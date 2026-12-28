@@ -12,7 +12,7 @@
 
   const NUMBER = /^(?:\d+(?:\.\d+)?|\.\d+)$/;
   const tidy = s => String(s == null ? '' : s).trim().replace(/\u00b7/g, '.').replace(/^(\d+),(\d{1,2})$/, '$1.$2');
-  const decimalsOf = s => (s.split('.')[1] || '').length;
+  const decimalsOf = s => Math.max(1, (s.split('.')[1] || '').length); // "1" is 1.0, not anything from 0.5 to 1.5
 
   /*
    * readRow({ name, ratio, low, high, p }) takes what was typed and returns
@@ -61,7 +61,7 @@
       if (!groups) return Object.assign({}, r, { state: 'waiting', agree });
       const found = B.recover(groups, r.interval);
       const refused = r.interval.each.low < 2 && r.interval.each.high < 2 ? 'too-coarse'
-        : found.problem || (found.reasons.includes('few-events') && found.reasons.includes('lopsided') ? 'wrong-method' : null);
+        : found.problem || (found.impossible ? 'impossible' : null) || (found.reasons.includes('few-events') && found.reasons.includes('lopsided') ? 'wrong-method' : null);
       if (refused) return Object.assign({}, r, { state: 'unusable', problem: refused, agree });
       const ends = found.change.map(Math.abs).sort((a, b) => a - b);
       return Object.assign({}, r, {

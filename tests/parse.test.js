@@ -141,3 +141,33 @@ test('a randomized trial is only assumed when the story says so', () => {
   for (const yes of ['Drug cuts deaths by 9% in trial of 20,127 patients', 'We randomly assigned 900 adults to placebo or the drug']) assert.equal(B.isTrial(yes), true, yes);
   for (const no of ['This was not a randomized trial', 'The study emulated a target trial', 'A non-randomized study of 900 adults', 'Coffee drinkers live longer, study of 900 adults']) assert.equal(B.isTrial(no), false, no);
 });
+
+test('where a rate ended up isn\u2019t how much it changed', () => {
+  const cases = {
+    'absolute': ['Dementia rates fall 5% to 2% in study of 900', 'Deaths dropped to 2% from 5%, 900 people', 'Risk rose from 5 to 8 percent in 4,000 adults', 'Infections went from 10% down to 4% in 700 patients',
+      'Strokes hit 4% on placebo compared with 2% on the drug. 8,000 people'],
+    'level': ['Deaths dropped to 2% in study of 900', 'Infections fell below 5% in 2,000 patients', 'Heart risk rises to 12% in 3,000 adults'],
+    'two-figures': ['Pill cuts strokes by 20% and heart attacks by 30% in 9,000 people', 'Cuts strokes 20% and deaths 30% in 9,000 people', 'Coffee lowers risk by 20% to 30% in 9,000 people', 'Lowers risk between 10% and 20% in 9,000 people']
+  };
+  for (const problem of Object.keys(cases)) for (const text of cases[problem]) assert.equal(B.parse(text).problem, problem, text);
+});
+
+test('with other percentages around, only the one tied to the change is used', () => {
+  const cases = [
+    ['Drug cuts deaths by 30% in 9,000 people, 45% of them women', '30', 'lower', 9000],
+    ['30% lower risk of stroke in 9,000 adults. About 12% dropped out', '30', 'lower', 9000],
+    ['Risk down 25% (95% CI 11% to 36%) in 9,361 people', '25', 'lower', 9361],
+    ['25% lower risk (95% CI, 11%-36%) in 9,361 people', '25', 'lower', 9361]
+  ];
+  for (const [text, change, direction, people] of cases) {
+    const r = B.parse(text);
+    assert.deepEqual([r.problem, r.change, r.direction, r.people], [null, change, direction, people], text);
+  }
+});
+
+test('numbers written the European way', () => {
+  for (const text of ['Pill cuts risk by 12,5% in 20.000 people', 'Pill cuts risk by 12.5% in 20 000 people', 'Pill cuts risk by 12,5% in study of 20.000']) {
+    const r = B.parse(text);
+    assert.deepEqual([r.problem, r.change, r.people], [null, '12.5', 20000], text);
+  }
+});

@@ -78,4 +78,15 @@ test('intervals people might type', () => {
   assert.deepEqual(ends('1.00 to 1.59', higher), [1.26, 1, 1.59]);
   assert.deepEqual(ends('0% to 59%', higher), [1.26, 1, 1.59]);
   assert.equal(ends('no idea', lower), null);
+  assert.deepEqual(ends('0,64 to 0,89', lower), [0.75, 0.64, 0.89]);
+  assert.deepEqual(ends('0.75 (0.64 to 0.89)', lower), [0.75, 0.64, 0.89]);
+  assert.deepEqual(ends('0.64 to 0.89, p<0.001', lower), [0.75, 0.64, 0.89]);
+  assert.equal(ends('0.6 to 0.89 to 0.95', lower), null);
+});
+
+test('groups too small for the interval are noticed', () => {
+  const k = { ratio: 0.75, low: 0.64, high: 0.89 };
+  assert.equal(B.recover({ nc: 3, nt: 3 }, k).impossible, true);
+  assert.equal(B.recover({ nc: 100, nt: 100 }, k).impossible, false); // 86 and 65 of 100 would do it
+  assert.ok(B.trials.every(t => !B.recover(t, t).impossible));
 });

@@ -123,3 +123,16 @@ test('typed in by hand, the open trials give the same answers as the recovery ru
     assert.deepEqual(r.risk || null, r.state === 'unusable' ? null : B.recover(t, { ratio: t.ratio, low: t.low, high: t.high, decimals: d }).risk, t.id);
   }
 });
+
+test('a ratio outside its own interval never fits, however it is rounded', () => {
+  for (const ratio of ['1', '1.0', '1.00', '0.5']) {
+    const r = B.readRow({ name: '', ratio, low: '0.64', high: '0.89', p: '<0.001' });
+    assert.equal(B.workOut([r], { nc: 4683, nt: 4678 })[0].state, 'misprint', ratio);
+  }
+});
+
+test('groups too small for the interval get no answer', () => {
+  const r = B.readRow({ name: '', ratio: '0.75', low: '0.64', high: '0.89', p: '' });
+  const out = B.workOut([r], { nc: 3, nt: 3 })[0];
+  assert.deepEqual([out.state, out.problem], ['unusable', 'impossible']);
+});

@@ -64,7 +64,8 @@
    *   interval  { ratio, low, high, decimals?, adjusted? }
    *   formula   leave out for both; 'plain' uses only the risk-ratio one
    * Returns the lowest and highest comparison risk, what that means per 10,000
-   * treated, and the reasons to be less certain.
+   * treated, and the reasons to be less certain. impossible means the groups are
+   * too small: even with everyone having the outcome, no formula gives the interval.
    */
   function recover(groups, k, formula) {
     const problem = intervalProblem(k);
@@ -72,7 +73,7 @@
     const { nc, nt } = groups;
     const u = halfStep(k);
     const plain = 1 / nc + 1 / nt;
-    const out = { risk: [Infinity, 0], treated: [Infinity, 0], change: [Infinity, -Infinity] };
+    const out = { risk: [Infinity, 0], treated: [Infinity, 0], change: [Infinity, -Infinity], impossible: true };
     const widen = (range, v) => {
       if (v < range[0]) range[0] = v;
       if (v > range[1]) range[1] = v;
@@ -80,7 +81,8 @@
     for (const w of widthRange(k)) {
       for (const extra of formula === 'plain' ? [plain] : [0, plain]) {
         for (const r of [k.ratio - u, k.ratio, k.ratio + u]) {
-          const risk = Math.min(1, (1 + nc / (r * nt)) / (w + extra) / nc);
+          const needed = (1 + nc / (r * nt)) / (w + extra) / nc, risk = Math.min(1, needed);
+          if (needed <= 1 && needed * r <= 1) out.impossible = false; // some way of making it fits in these groups
           widen(out.risk, risk);
           widen(out.treated, Math.min(1, risk * r));
           widen(out.change, risk * (r - 1) * 10000); // extra (+) or fewer (-) per 10,000
@@ -118,8 +120,13 @@
    * The ratio comes from the headline.
    */
   function readInterval(text, claim) {
-    const s = B.tidy(text).replace(/95\s*(%|per\s?cent)\s*(confidence|credible)?\s*(interval)?\s*(\(?CI\)?)?\s*[:=,]?/i, ' ');
-    const m = /(-?\d*\.?\d+)\s*(%?)\s*(?:to|-|,|and|;)\s*(-?\d*\.?\d+)\s*(%?)/i.exec(s);
+    const s = B.tidy(text).replace(/95\s*(%|per\s?cent)\s*(confidence|credible)?\s*(interval)?\s*(\(?CI\)?)?\s*[:=,]?/i, ' ')
+      .replace(/\bp\s*(?:-?value)?\s*[<=>\u2264].*$/i, ' ')
+      .replace(/(\d),(\d{1,2})(?![\d.])/g, '$1.$2'); // "0,64" as much of Europe writes it
+    const all = s.match(/\d*\.?\d+/g) || [];
+    // Two numbers, or the ratio and then two. Anything else could be misread.
+    if (all.length !== 2 && !(all.length === 3 && Math.abs(Number(all[0]) - (1 + claim.sign * claim.change / 100)) < 0.0051)) return null;
+    const m = /(-?\d*\.?\d+)\s*(%?)\s*(?:to|-|,|and|;)\s*(-?\d*\.?\d+)\s*(%?)/i.exec(all.length === 3 ? s.slice(s.indexOf(all[0]) + all[0].length) : s);
     if (!m) return null;
     let low = Number(m[1]), high = Number(m[3]);
     const ratio = Math.round((1 + claim.sign * claim.change / 100) * 1e6) / 1e6;

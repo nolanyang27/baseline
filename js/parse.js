@@ -32,6 +32,12 @@
       .replace(/\s+/g, ' ').trim();
   }
 
+  // "12,5%" and "20.000 people", as much of Europe writes them, and "20 000 people"
+  const american = text => text
+    .replace(/(?<![\d.,])(\d{1,2}),(\d{1,2})(?=\s?(?:%|per\s?cent))/gi, '$1.$2')
+    .replace(new RegExp('(?<![\\d.,])[1-9]\\d{0,2}(?:[. ]\\d{3})+(?=\\s+(?:[a-z\'-]+\\s+){0,2}(?:' + PEOPLE + ')\\b)', 'gi'), n => n.replace(/[. ]/g, ','))
+    .replace(/(\b(?:study|trial|survey) of )([1-9]\d{0,2}(?:\.\d{3})+)\b/gi, (all, of, n) => of + n.replace(/\./g, ','));
+
   // "0.750" and ".75" as people would print them, without losing decimals
   const percentFromRatio = text => {
     const decimals = (text.split('.')[1] || '').length;
@@ -79,6 +85,21 @@
   // Several studies put together. Their interval mixes in how much the studies differ.
   const isPooled = text => /meta-?\s?analy|systematic review|pooled (?:analysis|data|results?|estimates?)|\b(?:\d+|two|three|four|five|six|seven|eight|nine|ten) (?:[a-z-]+ ){0,3}(?:trials|studies)\b/i.test(text);
 
+  // "95% CI, 11% to 36%" is about the same change, so its percentages aren't read as others
+  const CI = new RegExp('9\\d(?:\\.\\d+)?\\s?(?:%|per\\s?cent)\\s*(?:confidence|credible|CI\\b|C\\.I\\.)[^\\d;)]{0,30}(?:' + NUMBER + ')\\s?%?\\s*(?:to|-|,|and)\\s*(?:' + NUMBER + ')\\s?%?', 'gi');
+  const withoutCI = text => text.replace(CI, m => ' '.repeat(m.length));
+
+  // "dropped to 2%" says where a rate ended up, not how much it changed
+  const LEVEL = new RegExp('\\b' + MOVES + '\\s+(?:[a-z]+\\s+){0,2}?(?:to|below|under|above)\\s+(?:about |around |nearly |almost |just )?(?:' + NUMBER + ')\\s?(?:%|per\\s?cent)', 'i');
+
+  // A percentage tied to the change: "by 30%", "cuts deaths 30%", "30% lower"
+  const TIED_BEFORE = new RegExp('(?:\\bby|\\b' + MOVES + '(?:\\s+(?!(?:to|from|at|had|in|were|was|below|under|above|between|and)\\b)[a-z-]+){0,5})\\s+(?:about |around |nearly |almost |roughly |some |as high as |at least |more than |over )?$', 'i');
+  const TIED_AFTER = /^\s+(?:[a-z]+\s+){0,2}(?:lower|less|fewer|smaller|higher|more|greater|extra|reduction|decrease|increase|rise|drop|cut|fall|decline|jump|effective|efficacy)\b/i;
+
+  // "20% and deaths 30%": a second change in the same breath
+  const TIED_NEXT = /(?:%|per\s?cent)(?:\s+[a-z-]+){0,4}?\s*(?:,|\band\b|\bor\b|\bbut\b)\s*(?:and\s+)?(?:[a-z-]+\s+){1,4}$/i;
+
+  // Returns the change, or { several: true } when more than one percentage could be it
   function findChange(text) {
     let m;
     // A printed ratio
@@ -88,7 +109,7 @@
       return { change: percentFromRatio(m[1]), direction: r < 1 ? 'lower' : 'higher', loose: false, at: m.index, length: m[0].length, ratio: true };
     }
     // Percentages, skipping the one in "95% confidence interval"
-    const percents = [];
+    const percents = [], values = new Set();
     const pattern = new RegExp('(' + NUMBER + '|\\b(?:' + WORDS + ')(?:-(?:' + WORDS + '))?)\\s?(?:%|per\\s?cent\\b)', 'gi');
     while ((m = pattern.exec(text))) {
       const after = text.slice(m.index + m[0].length);
@@ -96,7 +117,12 @@
       const raw = m[1].toLowerCase();
       const value = /[a-z]/.test(raw) ? String(raw.split('-').reduce((n, w) => n + SMALL[w], 0)) : raw.replace(/,/g, '');
       const near = directionNear(text, m.index, m[0].length);
+      values.add(Number(value));
       if (near) percents.push({ change: value, direction: near, loose: LOOSE.test(text.slice(0, m.index)), at: m.index, length: m[0].length });
+    }
+    if (percents.length && values.size > 1) {
+      const tied = percents.filter(p => TIED_BEFORE.test(text.slice(0, p.at)) || TIED_NEXT.test(text.slice(0, p.at)) || TIED_AFTER.test(text.slice(p.at + p.length)));
+      return new Set(tied.map(p => Number(p.change))).size === 1 ? tied[0] : { several: true };
     }
     if (percents.length) return percents[0];
 
@@ -194,7 +220,7 @@
   function parse(input) {
     const whole = tidy(input);
     const upTo = /\bup to\b/i.test(whole);
-    const text = whole.replace(/\bup to\b/gi, 'as high as');
+    const text = american(whole.replace(/\bup to\b/gi, 'as high as'));
     const out = {
       text: whole, change: null, direction: null, people: null, nc: null, nt: null,
       significance: 'yes', loose: false, within: null, adjusted: false, upTo,
@@ -221,12 +247,24 @@
     if (PER_STEP.test(text)) { out.problem = 'per-step'; return out; }
     if (MEASURED.test(text)) { out.problem = 'not-risk'; return out; }
     if (SHARE.test(text) && !/\b(?:risk|likely|chance)\b/i.test(text)) { out.problem = 'share'; return out; }
-    const pair = /\bfrom\s+(\d+(?:\.\d+)?)\s?(?:%|per\s?cent)?\s+(?:down\s+|up\s+)?to\s+(\d+(?:\.\d+)?)\s?(?:%|per\s?cent)/i.exec(text) ||
-                 /(\d+(?:\.\d+)?)\s?(?:%|per\s?cent)\s*(?:vs?\.?|versus|against|compared (?:with|to))\s*(\d+(?:\.\d+)?)\s?(?:%|per\s?cent)/i.exec(text);
+    const clear = withoutCI(text), amount = '(\\d+(?:\\.\\d+)?)\\s?(?:%|per\\s?cent)';
+    const pair = /\bfrom\s+(\d+(?:\.\d+)?)\s?(?:%|per\s?cent)?\s+(?:down\s+|up\s+)?to\s+(\d+(?:\.\d+)?)\s?(?:%|per\s?cent)/i.exec(clear) ||
+                 new RegExp(amount + '(?:\\s+[a-z]+){0,5}?\\s*(?:\\bvs?\\.?|\\bversus|\\bagainst|\\bcompared (?:with|to))\\s*' + amount, 'i').exec(clear);
+    const back = new RegExp('\\bto\\s+' + amount + ',?\\s+from\\s+' + amount, 'i').exec(clear); // "to 2% from 5%"
+    const run = new RegExp('(\\bby\\s+)?' + amount + '\\s+(?:down\\s+|up\\s+)?to\\s+' + amount, 'i').exec(clear); // "fall 5% to 2%", but "by 20% to 30%" is a spread
+    if (back) { out.problem = 'absolute'; out.pair = [Number(back[2]), Number(back[1])]; return out; }
+    if (run && !pair) {
+      const falls = !run[1] && Number(run[3]) < Number(run[2]) && directionNear(clear, run.index, run[0].length) === 'lower';
+      out.problem = falls ? 'absolute' : 'two-figures';
+      if (falls) out.pair = [Number(run[2]), Number(run[3])];
+      return out;
+    }
     if (pair) { out.problem = 'absolute'; out.pair = [Number(pair[1]), Number(pair[2])]; return out; }
 
-    const change = findChange(text);
+    if (LEVEL.test(clear)) { out.problem = 'level'; return out; }
+    const change = findChange(clear);
     if (!change) { out.problem = 'no-change'; return out; }
+    if (change.several) { out.problem = 'two-figures'; return out; }
     out.change = change.change;
     out.direction = change.direction;
     out.loose = change.loose;
