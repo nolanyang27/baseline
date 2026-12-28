@@ -139,7 +139,7 @@
     <section class="own-section section" id="own" aria-labelledby="own-title" hidden>
       <h2 id="own-title">Try your own headline</h2>
       <form class="claim-form" id="claim-form">
-        <label class="own-label" for="claim-input">Paste a health headline with a percentage and a number of people, or a whole study summary.</label>
+        <label class="own-label" id="own-label" for="claim-input">Paste a health headline that gives a percentage and a number of people.</label>
         <textarea class="claim-input" id="claim-input" rows="2" maxlength="6000"></textarea>
         <div class="claim-examples" id="own-examples"></div>
         <p class="message" id="own-message" role="status" hidden></p>
@@ -159,6 +159,7 @@
       <div class="summary" id="summary" hidden>
         <h3 class="summary-title" id="summary-title" tabindex="-1"></h3>
         <label class="field summary-people"><span class="field-label">People in the study</span><input class="field-input" id="summary-people" inputmode="numeric"></label>
+        <label class="adjusted-switch"><input type="checkbox" id="summary-randomized"> A randomized trial (people were put in groups by chance)</label>
         <p class="summary-lead" id="summary-lead"></p>
         <div class="summary-axis" id="summary-axis" aria-hidden="true"><span>fewer with the outcome</span><span>0</span><span>more with the outcome</span></div>
         <ol class="summary-rows" id="summary-rows"></ol>
@@ -191,11 +192,19 @@
       </div>
     </section>
 
+    <section class="wall-section half-section" id="half" aria-labelledby="half-title">
+      <h2 id="half-title">Real studies that all said “about half”</h2>
+      <p class="section-lead">Fifteen results from 13 trials, each reported as cutting something by 45% to 55%. Of every 10,000 people treated, the number helped ran from 10 to 4,206.</p>
+      <div class="wall-axis" aria-hidden="true"><span style="--at:0.091">10</span><span style="--at:0.394">100</span><span style="--at:0.697">1,000</span><span style="--at:1.0">10,000</span></div>
+      <ol class="wall" id="half-rows"></ol>
+      <p class="scene-caption">People helped of every 10,000 treated. The illnesses and lengths of time differ, so this doesn’t say which treatment is better. Collected by hand, not a random sample.</p>
+    </section>
+
     <section class="wall-section" id="wall" aria-labelledby="wall-title">
       <h2 id="wall-title">Thirty-one real trials, worked out at once</h2>
       <p class="section-lead">Baseline gets only each trial’s ratio, interval and number of people. The bar is its range for the comparison group’s risk. The mark is what the study published.</p>
       <div class="wall-controls">
-        <button class="btn" id="wall-run" type="button">Run all 31</button>
+        <button class="btn" id="wall-run" type="button">Run all 31 again</button>
         <label class="wall-switch"><input type="checkbox" id="wall-switch" checked> Allow both interval formulas</label>
       </div>
       <p class="wall-score" id="wall-score" aria-live="polite"></p>
@@ -268,6 +277,7 @@
   <script src="js/examples.js"></script>
   <script src="js/words.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/half.js"></script>
   <script src="js/wall.js"></script>
   <script src="js/results.js"></script>
   <script src="js/tiles.js"></script>

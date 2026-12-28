@@ -59,6 +59,12 @@
     $('wall-score').textContent = 'Working through ' + rows.length + ' trials.';
     step();
   }
+  // Runs by itself the first time it's on screen. The button runs it again.
+  new IntersectionObserver((seen, watch) => {
+    if (!seen.some(e => e.isIntersecting)) return;
+    watch.disconnect();
+    if (!turn) runAll();
+  }, { threshold: 0.05 }).observe(list);
   $('wall-run').addEventListener('click', runAll);
   $('wall-switch').addEventListener('change', runAll);
 })();

@@ -17,6 +17,8 @@
     after: null,    // the count with the clue in
     clue: null, guess: null, picked: -1, reading: null
   };
+  // Pasted study summaries aren't ready, so they're off unless the address asks for them.
+  const SUMMARIES = /[?&]summaries\b/.test(location.search);
   let turn = 0; // goes up with every new claim, so late animations are ignored
 
   /* ---------- small helpers ---------- */
@@ -241,7 +243,7 @@
     fillEnds(r);
     fillWorking();
     text('result-line', say.fits(r.total));
-    text('result-note', guess != null ? say.guess(guess, r, now.claim) : kind === 'example' ? '' : (now.example.fieldNote || now.example.note || W.changeText(now.claim).replace(/^./, s => s.toUpperCase()) + ', ' + W.whole(now.claim.people) + ' people.') + (pointsNow().sampled ? ' ' + say.each(now.points.n, r.total) : ''));
+    text('result-note', guess != null ? say.guess(guess, r, now.claim) : kind === 'example' ? '' : (now.example.fieldNote || now.example.note || W.changeText(now.claim).replace(/^./, s => s.toUpperCase()) + ', ' + W.whole(now.claim.people) + ' people.' + (now.claim.significance === 'no' ? ' ' + W.notClear : '')) + (pointsNow().sampled ? ' ' + say.each(now.points.n, r.total) : ''));
     text('scene-text', 'The grains spread out along a scale, from ' + W.whole(r.least.helped) + ' to ' + W.whole(r.most.helped) + ' ' + say.endLabel(now.claim, now.names) + '.');
     const parts = ['result-line', 'ends', 'scene-key', 'working'];
     if ($('result-note').textContent) parts.push('result-note');
@@ -717,7 +719,8 @@
     b.addEventListener('click', () => { $('claim-input').value = s; readOwn(); showOwn(); });
     $('own-examples').append(b);
   }
-  for (const s of B.summaryExamples) {
+  if (SUMMARIES) text('own-label', 'Paste a health headline with a percentage and a number of people, or a whole study summary.');
+  for (const s of SUMMARIES ? B.summaryExamples : []) {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'chip chip-summary';
@@ -732,7 +735,7 @@
 
   function readOwn() {
     const r = B.parse($('claim-input').value);
-    const summary = B.readSummary($('claim-input').value), one = summary.results[0];
+    const summary = SUMMARIES ? B.readSummary($('claim-input').value) : { results: [] }, one = summary.results[0];
     now.summary = one ? summary : null;
     if (summary.results.length === 1) {
       // One printed result: its own figures win over the first percentage in the text
@@ -745,7 +748,7 @@
     $('field-direction').value = r.direction || 'lower';
     $('field-comparison').value = r.nc != null ? W.whole(r.nc) : equal ? W.whole(Math.ceil(r.people / 2)) : '';
     $('field-treated').value = r.nt != null ? W.whole(r.nt) : equal ? W.whole(Math.floor(r.people / 2)) : '';
-    $('randomized').checked = /\b(randomi[sz]ed|randomly|trial|placebo|vaccine)\b/i.test(r.text);
+    $('randomized').checked = B.isTrial(r.text);
     $('adjusted').checked = !one && (r.adjusted || r.loose);
     return r;
   }
@@ -773,6 +776,7 @@
     $('agree-note').hidden = true;
     $('summary').hidden = false;
     text('summary-title', W.summary.title(s.results.length));
+    $('summary-randomized').checked = $('randomized').checked;
     people.value = s.people ? W.whole(s.people) : '';
     $('summary-skipped').hidden = !s.skipped.length;
     text('summary-skipped', s.skipped.length ? W.summary.skipped(s.skipped) : '');
@@ -787,7 +791,7 @@
     const fits = n >= 4 && n <= 1000000;
     list.textContent = '';
     $('summary-axis').hidden = !fits;
-    text('summary-lead', fits ? W.summary.lead : n > 1000000 ? W.problems['too-many'] : W.summary.noPeople);
+    text('summary-lead', fits ? W.summary.lead($('randomized').checked) : n > 1000000 ? W.problems['too-many'] : W.summary.noPeople);
     if (!fits) return;
     const own = s.nc && n === s.people;
     const groups = own ? { nc: s.nc, nt: s.nt } : { nc: Math.ceil(n / 2), nt: Math.floor(n / 2) };
@@ -803,7 +807,7 @@
       name.textContent = r.name;
       headline.textContent = W.summary.headline(r);
       go.append(name, ' ', headline);
-      go.addEventListener('click', () => openResult(r, groups, n));
+      go.addEventListener('click', () => openResult(r, r.groups, r.groups.nc + r.groups.nt));
       bar.className = 'summary-bar';
       bar.setAttribute('aria-hidden', 'true');
       if (r.state === 'extra' || r.state === 'fewer') {
@@ -824,6 +828,7 @@
     }
   }
   $('summary-people').addEventListener('input', fillSummary);
+  $('summary-randomized').addEventListener('change', e => { $('randomized').checked = e.target.checked; fillSummary(); });
 
   function openResult(r, groups, people) {
     now.reading = Object.assign({}, now.reading, { adjusted: r.adjusted });

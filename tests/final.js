@@ -3,7 +3,7 @@
  * before this code was frozen, and the run stops if a file has changed.
  *
  *   node tests/final.js --rehearse                         the open trials, as a dry run
- *   node tests/final.js --once --trials A --extra B        the real run, one time only
+ *   node tests/final.js --once --trials A --extra B --headlines C --key D    the real run, one time only
  *
  * What the rule gets: the ratio, the interval and the total number of people.
  * The published counts are used only to mark it. Every result is listed.
@@ -12,13 +12,15 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
-for (const f of ['parse', 'count', 'recover', 'agree', 'summary', 'trials']) require('../js/' + f + '.js');
+for (const f of ['parse', 'count', 'recover', 'agree', 'summary', 'trials', 'words']) require('../js/' + f + '.js');
 const { recoverV1 } = require('./recover-v1.js');
 const B = globalThis.Baseline;
 
 const FINGERPRINTS = {
   trials: '6fe42ba18d0881b9acdd18193ba834c4ebc0fc7b561eded755b252b9d83390b3',
-  extra: 'fbc324011e53af8ed3159c9f509b77642b5a4a8315a11f42d7cd3571b12a393a'
+  extra: 'fbc324011e53af8ed3159c9f509b77642b5a4a8315a11f42d7cd3571b12a393a',
+  headlines: '9069f88831ab6ad28c6031c738b9b4e199d141a9ff31c757dedc99da40ff96af',
+  key: null // the answers to the headlines, written after the freeze. Its fingerprint goes here first.
 };
 const GUESS = 0.106; // the best single guess on the open trials, fixed beforehand
 
@@ -105,7 +107,51 @@ function report(title, note, rows) {
   return { lines, facts };
 }
 
-function goals(sealed, extra) {
+/*
+ * Real headlines. The app gets the claim and the number of people exactly as
+ * collected. The key says what a careful reader would take from them.
+ *   Read right:  size, direction and people match the key. If the page gave no
+ *                number of people, or it isn't a comparison of risk between two
+ *                groups, the app has to say it can't count.
+ *   Holds the truth: where both real rates are known, one of the fitting results
+ *                has both, after rounding.
+ */
+function readHeadline(h, key) {
+  const text = h.claim + '. ' + h.people, r = B.parse(text), W = B.words;
+  const same = (list, v) => (list || []).some(x => Math.abs(Number(x) - Number(v)) < 1e-9);
+  const canCount = key.two_group_risk && key.people && key.people.length;
+  const right = canCount ? !r.problem && same(key.change, r.change) && r.direction === key.direction && same(key.people, r.people) : !!r.problem;
+  let says, truth = null;
+  if (r.problem) says = W.problem(r);
+  else {
+    const claim = B.makeClaim({ change: r.change, direction: r.direction, people: r.people, nc: r.nc, nt: r.nt, loose: r.adjusted || r.loose, within: r.within, significance: r.significance });
+    const n = B.count(claim);
+    says = 'Read as ' + W.changeText(claim) + ', ' + W.whole(claim.nc) + ' and ' + W.whole(claim.nt) + ' people' + (r.assumed.groups ? ' (equal groups assumed)' : '') + '. ' +
+      (n.total ? W.say.fits(n.total) + ' ' + W.say.band({ helped: [n.least.helped, n.most.helped] }, claim, B.groupNames.other) + '.' : W.problems['no-fit']);
+    if (key.rates && canCount) {
+      const part = (s, of) => { // every count that rounds to the printed rate
+        const half = 0.5 * Math.pow(10, -(String(s).split('.')[1] || '').length), per = key.rates.per;
+        return [Math.max(0, Math.ceil((Number(s) - half) / per * of)), Math.floor((Number(s) + half) / per * of)];
+      };
+      const [a, b] = part(key.rates.comparison, claim.nc), [x, y] = part(key.rates.treated, claim.nt);
+      truth = B.count(claim, [{ kind: 'comparison', low: a, high: b }, { kind: 'treated', low: x, high: y }]).total > 0;
+    }
+  }
+  return { id: h.id, text, right, says, truth };
+}
+
+function headlineReport(rows) {
+  const known = rows.filter(r => r.truth !== null), right = rows.filter(r => r.right).length, holds = known.filter(r => r.truth).length;
+  const cell = s => String(s).replace(/\|/g, '/');
+  return {
+    facts: { n: rows.length, right, known: known.length, holds },
+    lines: ['## Real headlines', '', 'Collected by a fixed rule before the code was written. What the app says about each one is printed in full.', '',
+      '| Headline and people, as given | What Baseline says | Read right | Holds the truth |', '|---|---|---|---|',
+      ...rows.map(r => '| ' + [cell(r.text), cell(r.says), r.right ? 'yes' : '**no**', r.truth === null ? 'not known' : r.truth ? 'yes' : '**no**'].join(' | ') + ' |'), '']
+  };
+}
+
+function goals(sealed, extra, headlines) {
   const rows = [], add = (goal, value, met) => rows.push('| ' + goal + ' | ' + value + ' | ' + (met ? 'Met' : '**Missed**') + ' |');
   if (sealed) {
     const f = sealed.facts;
@@ -114,6 +160,12 @@ function goals(sealed, extra) {
     add('3. High end typically no more than 1.5 times the low end', f.spread.toFixed(2) + ' times', f.spread <= 1.5);
     add('4. Closer than a fixed guess of 10.6%', (100 * f.error).toFixed(1) + ' points against ' + (100 * f.guess).toFixed(1), f.error < f.guess);
     add('5. Every result without a flag is inside', f.sureInside + ' of ' + f.sure, f.sureInside === f.sure);
+  }
+  if (headlines) {
+    const f = headlines.facts;
+    add('6. Reads at least 15 of 20 headlines right', f.right + ' of ' + f.n, f.right >= 0.75 * f.n);
+    rows.push('| 7. None marked \u201cconfident and wrong\u201d | Marked by hand from the list below | |');
+    add('8. The truth is in its range wherever it\u2019s known', f.holds + ' of ' + f.known, f.holds === f.known);
   }
   if (extra) add('9. The extra set: inside for at least 16 of 20', extra.facts.inside + ' of ' + extra.facts.n, extra.facts.inside >= Math.ceil(0.8 * extra.facts.n));
   return ['## Goals, written before the run', '', '| Goal | Result | |', '|---|---|---|', ...rows, ''];
@@ -125,15 +177,21 @@ function main() {
     if (!args.includes('--once')) throw new Error('Add --rehearse for a dry run, or --once for the real one.');
     if (fs.existsSync(saved)) throw new Error('results/final.md exists, so the real run has already happened.');
   }
-  const trials = load('trials') || (rehearse ? B.trials : null), extra = load('extra');
+  const trials = load('trials') || (rehearse ? B.trials : null), extra = load('extra'), headlines = load('headlines'), key = load('key');
+  if (!headlines !== !key) throw new Error('The headlines and their key go together.');
   if (!trials) throw new Error('Name the file with --trials.');
   const sealedRows = trials.map(mark), extraRows = extra && extra.map(mark);
   const sealed = report(rehearse ? 'Dry run' : 'Eighteen sealed trials', rehearse ? 'Not a result.' :
     'Picked by a fixed rule and locked before the code was written. Sealed, not blind: whoever collected them knew the method.', sealedRows);
   const more = extraRows && report('Extra trials', 'Chosen by a rule fixed in advance. Reported by themselves and never added to the eighteen.', extraRows);
+  const read = headlines && headlineReport(headlines.map(h => {
+    const k = key.find(x => x.id === h.id);
+    if (!k) throw new Error('No key for ' + h.id);
+    return readHeadline(h, k);
+  }));
   const rule = hash(fs.readFileSync(path.join(__dirname, '..', 'js', 'recover.js')));
   const text = ['# Results of the one final run', '', 'SHA-256 of `js/recover.js`: `' + rule + '`', '',
-    ...goals(sealed, more), ...sealed.lines, ...(more ? more.lines : [])].join('\n');
+    ...goals(sealed, more, read), ...sealed.lines, ...(more ? more.lines : []), ...(read ? read.lines : [])].join('\n');
   console.log(text);
   if (rehearse) return;
   fs.mkdirSync(outDir, { recursive: true });
