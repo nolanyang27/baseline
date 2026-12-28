@@ -1,0 +1,126 @@
+/*
+ * The one run on the sets kept aside. Each set's fingerprint was written down
+ * before this code was frozen, and the run stops if a file has changed.
+ *
+ *   node tests/final.js --rehearse                         the open trials, as a dry run
+ *   node tests/final.js --once --trials A --extra B        the real run, one time only
+ *
+ * What the rule gets: the ratio, the interval and the total number of people.
+ * The published counts are used only to mark it. Every result is listed.
+ */
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const { createHash } = require('node:crypto');
+for (const f of ['parse', 'count', 'recover', 'agree', 'summary', 'trials']) require('../js/' + f + '.js');
+const { recoverV1 } = require('./recover-v1.js');
+const B = globalThis.Baseline;
+
+const FINGERPRINTS = {
+  trials: '6fe42ba18d0881b9acdd18193ba834c4ebc0fc7b561eded755b252b9d83390b3',
+  extra: 'fbc324011e53af8ed3159c9f509b77642b5a4a8315a11f42d7cd3571b12a393a'
+};
+const GUESS = 0.106; // the best single guess on the open trials, fixed beforehand
+
+const args = process.argv.slice(2);
+const option = name => args.includes('--' + name) ? args[args.indexOf('--' + name) + 1] : null;
+const rehearse = args.includes('--rehearse');
+const outDir = path.join(__dirname, '..', 'results');
+
+const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+const percent = v => (100 * v).toFixed(v < 0.01 ? 2 : 1) + '%';
+const middle = list => {
+  const s = [...list].sort((a, b) => a - b), m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+};
+
+function load(name) {
+  const file = option(name);
+  if (!file) return null;
+  const bytes = fs.readFileSync(file);
+  if (!rehearse && hash(bytes) !== FINGERPRINTS[name]) throw new Error('The ' + name + ' file isn\u2019t the one that was locked. Nothing was run.');
+  const data = JSON.parse(bytes);
+  return Array.isArray(data) ? data : data.trials;
+}
+
+function mark(t) {
+  for (const k of ['nc', 'c', 'nt', 't', 'ratio', 'low', 'high']) {
+    if (typeof t[k] !== 'number') throw new Error((t.id || '?') + ' has no ' + k);
+  }
+  const n = t.nc + t.nt, equal = { nc: Math.ceil(n / 2), nt: Math.floor(n / 2) };
+  const truth = t.c / t.nc;
+  const adjusted = !!t.adjusted || /\badjusted\b/i.test(t.printed || '');
+  const k = { ratio: t.ratio, low: t.low, high: t.high, adjusted };
+  const r = B.recover(equal, k), real = B.recover({ nc: t.nc, nt: t.nt }, k), v1 = recoverV1(equal, k);
+  const holds = range => !!range && truth >= range[0] && truth <= range[1];
+  return {
+    id: t.id, name: t.name, url: t.study_url || t.url, truth, range: r.risk || null, problem: r.problem || null,
+    inside: holds(r.risk), insideReal: holds(real.risk), insideV1: holds(v1), reasons: r.reasons || [],
+    error: r.risk ? Math.abs((r.risk[0] + r.risk[1]) / 2 - truth) : null, guess: Math.abs(GUESS - truth)
+  };
+}
+
+function report(title, note, rows) {
+  const count = f => rows.filter(f).length, n = rows.length, ranged = rows.filter(r => r.range);
+  const sure = rows.filter(r => r.range && !r.reasons.length);
+  const lines = ['## ' + title, '', note, '',
+    '| Trial | Worked out | Published | Result | First design | Note |', '|---|---|---|---|---|---|'];
+  for (const r of rows) {
+    lines.push('| ' + [
+      r.url ? '[' + r.name + '](' + r.url + ')' : r.name,
+      r.range ? percent(r.range[0]) + ' to ' + percent(r.range[1]) : 'refused: ' + r.problem,
+      percent(r.truth), r.inside ? 'inside' : '**outside**', r.insideV1 ? 'inside' : 'outside',
+      r.reasons.length ? 'less certain: ' + r.reasons.join(', ') : ''
+    ].join(' | ') + ' |');
+  }
+  const facts = {
+    n, inside: count(r => r.inside), v1: count(r => r.insideV1), real: count(r => r.insideReal),
+    spread: ranged.length ? middle(ranged.map(r => r.range[1] / r.range[0])) : NaN,
+    error: ranged.length ? middle(ranged.map(r => r.error)) : NaN, guess: middle(rows.map(r => r.guess)),
+    sure: sure.length, sureInside: sure.filter(r => r.inside).length
+  };
+  lines.push('', '- Inside the range: **' + facts.inside + ' of ' + n + '**. First design: ' + facts.v1 + ' of ' + n + '. With each trial\u2019s real group sizes: ' + facts.real + ' of ' + n + '.',
+    '- The high end is typically ' + facts.spread.toFixed(2) + ' times the low end.',
+    '- The middle of the range is typically off by ' + (100 * facts.error).toFixed(1) + ' points. One fixed guess of 10.6% is typically off by ' + (100 * facts.guess).toFixed(1) + '.',
+    '- Without a \u201cless certain\u201d flag: ' + facts.sureInside + ' of ' + facts.sure + ' inside.', '');
+  return { lines, facts };
+}
+
+function goals(sealed, extra) {
+  const rows = [], add = (goal, value, met) => rows.push('| ' + goal + ' | ' + value + ' | ' + (met ? 'Met' : '**Missed**') + ' |');
+  if (sealed) {
+    const f = sealed.facts;
+    add('1. The true risk is inside for at least 15 of 18', f.inside + ' of ' + f.n, f.inside >= Math.ceil(15 / 18 * f.n));
+    add('2. At least 4 more than the first design', f.inside - f.v1 + ' more', f.inside - f.v1 >= 4);
+    add('3. High end typically no more than 1.5 times the low end', f.spread.toFixed(2) + ' times', f.spread <= 1.5);
+    add('4. Closer than a fixed guess of 10.6%', (100 * f.error).toFixed(1) + ' points against ' + (100 * f.guess).toFixed(1), f.error < f.guess);
+    add('5. Every result without a flag is inside', f.sureInside + ' of ' + f.sure, f.sureInside === f.sure);
+  }
+  if (extra) add('9. The extra set: inside for at least 16 of 20', extra.facts.inside + ' of ' + extra.facts.n, extra.facts.inside >= Math.ceil(0.8 * extra.facts.n));
+  return ['## Goals, written before the run', '', '| Goal | Result | |', '|---|---|---|', ...rows, ''];
+}
+
+function main() {
+  const saved = path.join(outDir, 'final.md');
+  if (!rehearse) {
+    if (!args.includes('--once')) throw new Error('Add --rehearse for a dry run, or --once for the real one.');
+    if (fs.existsSync(saved)) throw new Error('results/final.md exists, so the real run has already happened.');
+  }
+  const trials = load('trials') || (rehearse ? B.trials : null), extra = load('extra');
+  if (!trials) throw new Error('Name the file with --trials.');
+  const sealedRows = trials.map(mark), extraRows = extra && extra.map(mark);
+  const sealed = report(rehearse ? 'Dry run' : 'Eighteen sealed trials', rehearse ? 'Not a result.' :
+    'Picked by a fixed rule and locked before the code was written. Sealed, not blind: whoever collected them knew the method.', sealedRows);
+  const more = extraRows && report('Extra trials', 'Chosen by a rule fixed in advance. Reported by themselves and never added to the eighteen.', extraRows);
+  const rule = hash(fs.readFileSync(path.join(__dirname, '..', 'js', 'recover.js')));
+  const text = ['# Results of the one final run', '', 'SHA-256 of `js/recover.js`: `' + rule + '`', '',
+    ...goals(sealed, more), ...sealed.lines, ...(more ? more.lines : [])].join('\n');
+  console.log(text);
+  if (rehearse) return;
+  fs.mkdirSync(outDir, { recursive: true });
+  fs.writeFileSync(saved, text);
+  const tile = r => ({ id: r.id, name: r.name, first_design: r.insideV1 ? 'hit' : 'miss', final_design: r.inside ? 'hit' : 'miss', less_certain: r.reasons.length > 0 });
+  fs.writeFileSync(path.join(outDir, 'trial-tiles.json'), JSON.stringify({ fake: false, trials: sealedRows.map(tile), extra: (extraRows || []).map(tile) }, null, 1));
+}
+
+try { main(); } catch (e) { console.error(e.message); process.exitCode = 1; }

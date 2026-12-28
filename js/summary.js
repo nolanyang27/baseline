@@ -13,7 +13,7 @@
 
   const N = '\\d*\\.\\d+|\\d+';
   const INTERVAL = new RegExp(
-    '(?:\\b(\\d{2}(?:\\.\\d+)?)\\s?(?:%|per\\s?cent)?[- ]?(?:confidence intervals?|credible intervals?|CrI|CIs?|C\\.I\\.)' +
+    '(?:\\b(\\d{2}(?:\\.\\d+)?)\\s?(?:%|per\\s?cent)?[- ]?(?:Bayesian )?(?:confidence intervals?|credible intervals?|CrI|CIs?|C\\.I\\.)' +
     '(?:\\s*[\\[(]\\s*C[Ir]*I?\\s*[\\])])?\\s*[,:;=]?\\s*(?:of|from|was|is)?\\s*)?' +
     '([\\[(]?)\\s*([-+]?(?:' + N + '))\\s?(%?)\\s*(to|-|,|through)\\s*([-+]?(?:' + N + '))\\s?(%?)', 'gi');
   const DIFFERENCE = /\b(difference|reduction in points|points?|minus|change of|beta|SMD|mean)\b/i;

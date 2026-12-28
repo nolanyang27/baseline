@@ -89,3 +89,10 @@ test('the printed p-values of 27 trials agree with their ratios and intervals', 
   assert.equal(printed.length, 27); // the other four papers print none for this result
   assert.deepEqual(printed.filter(t => !B.agree(t).ok).map(t => t.id), []);
 });
+
+test('it reads the main result as each of the 31 trials printed it', () => {
+  const { wording } = require('./wording.json');
+  const missed = B.trials.filter(t => !B.readSummary(wording[t.id]).results.some(r =>
+    ['ratio', 'low', 'high'].every(k => Math.abs(r.interval[k] - t[k]) < 1e-9)));
+  assert.deepEqual(missed.map(t => t.id), []);
+});

@@ -59,7 +59,7 @@
   function findChange(text) {
     let m;
     // A printed ratio
-    m = /\b(?:relative risk|risk ratio|rate ratio|hazards? ratio|RR|HR)\b[^\d.]{0,14}(\d*\.\d+|\d+)/i.exec(text);
+    m = /\b(?:relative risk|risk ratio|rate ratio|hazards? ratio|RR|HR)\b[^\d.]{0,14}(\d*\.\d+|\d+)(?![\d.]*\s?(?:%|per\s?cent))/i.exec(text);
     if (m && Number(m[1]) > 0) {
       const r = Number(m[1]);
       return { change: percentFromRatio(m[1]), direction: r < 1 ? 'lower' : 'higher', loose: false, at: m.index, length: m[0].length, ratio: true };

@@ -842,7 +842,7 @@
       $(problem === 'no-people' ? 'field-treated' : 'claim-input').focus();
       return;
     }
-    const whole = one ? one.name + ', ' + W.summary.headline(one) : r.text;
+    const whole = one ? (/^Result \d/.test(one.name) ? '' : one.name + ', ') + W.summary.headline(one) : r.text;
     openClaim({
       randomized: $('randomized').checked,
       before: whole || change + '% ' + $('field-direction').value + ' risk', interval: one && change === one.change ? one.interval : null,
