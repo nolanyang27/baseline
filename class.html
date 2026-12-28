@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Baseline: a 20-minute class activity</title>
+  <meta name="description" content="A 20-minute lesson on the number health headlines leave out, with a student card to print.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="class-page">
+  <header class="topbar">
+    <a class="brand" href="index.html">Baseline</a>
+    <span class="brand-tagline">The number the headline left out</span>
+    <a class="topbar-link" href="index.html">Back to the app</a>
+  </header>
+  <main>
+    <section class="section">
+      <h1 class="class-title">Ask for the missing number</h1>
+      <p class="section-lead">A 20-minute activity for health classes, ages 14 to 18. One screen per pair, or one at the front. No accounts, and nothing typed is saved or sent. No class has tried it yet.</p>
+      <p class="section-lead">By the end, a student can look at a health headline with a percentage in it and name the number that’s missing. It fits the 2024 National Health Education Standards on evaluating health information (3.12.3) and managing misinformation (3.12.5).</p>
+      <table class="class-table">
+        <thead><tr><th scope="col">Minutes</th><th scope="col">Students do</th><th scope="col">Teacher asks</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">0 to 3</th><td><strong>Guess.</strong> “Cuts risk by 50%, 20,000 people.” Of the 10,000 who took it, how many did it help? Everyone writes a number before touching the app.</td><td>“Who said more than 1,000? Fewer than 100?”</td></tr>
+          <tr><th scope="row">3 to 7</th><td><strong>Open it.</strong> Enter the guess in Baseline and watch the field open: anywhere from 12 to 5,049 people.</td><td>“Whose guess was wrong?” (Nobody’s, if it was from 12 to 5,049.)</td></tr>
+          <tr><th scope="row">7 to 11</th><td><strong>Find the number.</strong> Try the real trial. Add its confidence interval, get a range, then check it against the published count.</td><td>“What did the headline leave out?”</td></tr>
+          <tr><th scope="row">11 to 17</th><td><strong>Your own headline.</strong> Pairs pick a health headline that gives a percentage, enter it, and look on the page for the missing number. If it isn’t there, copy the question Baseline writes.</td><td>“Did the story give it? Where?”</td></tr>
+          <tr><th scope="row">17 to 20</th><td><strong>Share.</strong> One sentence each: “The story said ___. It didn’t say ___.”</td><td>“Would you share this story now? With what added?”</td></tr>
+        </tbody>
+      </table>
+      <p class="section-lead"><strong>Say this out loud:</strong> “A small number helped doesn’t mean a medicine is bad. It depends on how serious the illness is. Nobody should start or stop a medicine because of this. Ask a doctor or pharmacist.”</p>
+      <p><button class="btn btn-primary" id="print" type="button">Print this page</button></p>
+    </section>
+    <section class="section student-card" aria-labelledby="card-title">
+      <h2 id="card-title">Student card</h2>
+      <ol class="card-lines">
+        <li>My guess: <span class="blank"></span> of 10,000 helped.</li>
+        <li>What fits the headline: from <span class="blank"></span> to <span class="blank"></span>.</li>
+        <li>My headline: <span class="blank blank-long"></span></li>
+        <li>Out of every 1,000 people who <strong>didn’t</strong> get it, how many had the problem? <span class="blank"></span> or: the story doesn’t say.</li>
+        <li>The question I’d ask: <span class="blank blank-long"></span></li>
+      </ol>
+    </section>
+  </main>
+  <footer class="footer"><p class="safety-line">Baseline is a learning tool, not medical advice.</p></footer>
+  <script>document.getElementById('print').addEventListener('click', () => window.print());</script>
+</body>
+</html>
