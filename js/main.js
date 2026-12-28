@@ -160,7 +160,7 @@
     now.claim = B.makeClaim(Object.assign({
       change: example.change, direction: example.direction, people: example.people, nc: example.nc, nt: example.nt
     }, extra));
-    now.names = B.groupNames[example.kind] || B.groupNames.own;
+    now.names = B.groupNames[example.kind === 'own' && !example.randomized ? 'other' : example.kind];
     scene.catchUp = null;
     now.points = null; now.bytes = null; now.clue = null; now.after = null; now.guess = null; now.picked = -1;
     now.before = B.count(now.claim);
@@ -227,12 +227,12 @@
   function fillEnds(r) {
     const c = now.claim;
     text('low-number', W.people(r.least.helped));
-    text('low-label', say.endLabel(c));
-    text('low-counts', countsText(r.least) + '. ' + W.treatedPer(r.least, c) + '.');
+    text('low-label', say.endLabel(c, now.names));
+    text('low-counts', countsText(r.least) + '. ' + W.treatedPer(r.least, c, now.names) + '.');
     text('high-number', W.people(r.most.helped));
-    text('high-label', say.endLabel(c));
-    text('high-counts', countsText(r.most) + '. ' + W.treatedPer(r.most, c) + '.');
-    text('high-note', say.extreme(both(r.most)));
+    text('high-label', say.endLabel(c, now.names));
+    text('high-counts', countsText(r.most) + '. ' + W.treatedPer(r.most, c, now.names) + '.');
+    text('high-note', say.extreme(both(r.most), now.names));
   }
 
   async function open(guess) {
@@ -241,8 +241,8 @@
     fillEnds(r);
     fillWorking();
     text('result-line', say.fits(r.total));
-    text('result-note', guess != null ? say.guess(guess, r, now.claim) : pointsNow().sampled ? say.each(now.points.n, r.total) : kind === 'example' ? '' : now.example.note);
-    text('scene-text', 'The grains spread out along a scale, from ' + W.whole(r.least.helped) + ' to ' + W.whole(r.most.helped) + ' ' + say.endLabel(now.claim) + '.');
+    text('result-note', guess != null ? say.guess(guess, r, now.claim) : kind === 'example' ? '' : (now.example.fieldNote || now.example.note || W.changeText(now.claim).replace(/^./, s => s.toUpperCase()) + ', ' + W.whole(now.claim.people) + ' people.') + (pointsNow().sampled ? ' ' + say.each(now.points.n, r.total) : ''));
+    text('scene-text', 'The grains spread out along a scale, from ' + W.whole(r.least.helped) + ' to ' + W.whole(r.most.helped) + ' ' + say.endLabel(now.claim, now.names) + '.');
     const parts = ['result-line', 'ends', 'scene-key', 'working'];
     if ($('result-note').textContent) parts.push('result-note');
     if (kind !== 'example') parts.push(interval ? 'clue' : 'routes');
@@ -260,12 +260,15 @@
     body.dataset.state = 'counted';
   }
 
+  // The real headline stands on its own first, so it's clear what was claimed.
   function openReal() {
     setClaim(B.examples.sprint);
-    show('field', 'counting', ['claim', 'claim-line']);
+    show('guess', 'real', ['claim', 'claim-line']);
+    nextStep('See what could fit', () => open(null));
+    wait();
     sendClaim();
     window.scrollTo({ top: 0 });
-    open(null);
+    text('scene-text', 'A large 25 percent, built from one grain for each result that fits the headline.');
   }
 
   /* ---------- how the count got here ---------- */
@@ -308,7 +311,7 @@
     $('ends').hidden = true;
     $('picked-open').hidden = false;
     text('picked-open', 'See the people');
-    text('picked-counts', 'One result: ' + countsText(r) + '. ' + W.whole(helped) + ' ' + say.endLabel(now.claim) + '.');
+    text('picked-counts', 'One result: ' + countsText(r) + '. ' + W.whole(helped) + ' ' + say.endLabel(now.claim, now.names) + '.');
   }
 
   $('picked-open').addEventListener('click', async () => {
@@ -339,6 +342,7 @@
     const r = B.recover(now.claim, k);
     if (r.problem) { message(W.problems[r.problem]); $('clue-input').focus(); return; }
     if (r.crosses) { noDifference(r); return; }
+    if (r.reasons.includes('few-events') && r.reasons.includes('lopsided')) { message(W.problems['wrong-method']); return; }
     useClue(k, r);
   });
 
@@ -376,11 +380,12 @@
 
   function answerScreen(state, recovered) {
     const r = now.after, s = now.span, trial = now.example.trial;
-    text('result-line', W.risk(s.risk[0], s.risk[1], now.names.comparison));
+    text('result-line', W.risk(s.risk[0], s.risk[1], now.names));
     const from = now.clue.kind === 'interval' ? (trial ? say.recovered : 'Worked out from the interval.') : '';
-    text('result-note', say.band(s, now.claim) + '. ' + from);
+    text('result-note', say.left(r.total, now.before.total) + ' ' + say.band(s, now.claim, now.names) + '. ' + from);
     const parts = ['result-line', 'result-note', 'full-headline', 'working', 'scene-key'];
-    if (recovered && recovered.reasons.length) { text('certainty', W.lessCertain(recovered.reasons)); parts.push('certainty'); }
+    const doubts = [recovered && recovered.reasons.length ? W.lessCertain(recovered.reasons) : '', now.names.trial ? '' : say.notTrial].filter(Boolean);
+    if (doubts.length) { text('certainty', doubts.join(' ')); parts.push('certainty'); }
     text('full-headline-text', say.fullHeadline({
       people: now.claim.people, outcome: now.example.outcome, risk: s.risk, treated: s.treated, names: now.names
     }));
@@ -392,7 +397,7 @@
 
   // The interval alone still gives a range when no whole-number pair fits both.
   function onlyRange(r) {
-    text('result-line', W.risk(r.risk[0], r.risk[1], now.names.comparison));
+    text('result-line', W.risk(r.risk[0], r.risk[1], now.names));
     text('result-note', 'Worked out from the interval alone. No pair of counts fits both the headline and the interval exactly, which often means the study adjusted its figure.');
     text('certainty', W.lessCertain(r.reasons.length ? r.reasons : ['adjusted']));
     text('full-headline-text', say.fullHeadline({ people: now.claim.people, outcome: now.example.outcome, risk: r.risk, treated: r.treated, names: now.names }));
@@ -403,7 +408,7 @@
   function noDifference(r) {
     turn++;
     text('result-line', say.noDifference);
-    text('result-note', W.risk(r.risk[0], r.risk[1], now.names.comparison) + ' Its interval includes no change at all, so there’s no number helped to show.');
+    text('result-note', W.risk(r.risk[0], r.risk[1], now.names) + ' Its interval includes no change at all, so there’s no number helped to show.');
     $('risk-bar').style.setProperty('--low', r.risk[0]);
     $('risk-bar').style.setProperty('--high', r.risk[1]);
     show('field', 'no-difference', ['result-line', 'result-note', 'risk']);
@@ -563,7 +568,7 @@
       const word = r.direction === 'extra' ? ' extra' : ' fewer';
       const tr = line([
         r.name, r.headline + (r.direction === 'extra' ? ' more' : ' fewer'), r.low + ' to ' + r.high + word + (r.borderline ? ', borderline' : ''),
-        r.inside ? Math.round(r.published) + word : r.published.toFixed(2) + word + ', just outside our ' + r.exact[0].toFixed(1) + ' to ' + r.exact[1].toFixed(1)
+        r.inside ? Math.round(r.published) + word : r.published.toFixed(2) + word + ', just outside Baseline\u2019s ' + r.exact[0].toFixed(1) + ' to ' + r.exact[1].toFixed(1)
       ], 'td');
       tr.className = r.inside ? 'is-inside' : 'is-outside';
       main.append(tr);
@@ -655,9 +660,9 @@
     now.span = { helped: [r.least.helped, r.most.helped], risk: r.risk, treated: r.treated };
     fillWorking();
     const one = r.total === 1;
-    text('result-line', one ? countsText(r.least) + '.' : W.risk(r.risk[0], r.risk[1], now.names.comparison));
-    text('result-note', (one ? W.whole(r.least.helped) + ' ' + say.endLabel(c) : say.band(now.span, c)) + '. ' +
-      (one ? W.treatedPer(r.least, c) + '. ' : '') + (madeUp ? 'This used an example number, not one from a study.' : ''));
+    text('result-line', one ? countsText(r.least) + '.' : W.risk(r.risk[0], r.risk[1], now.names));
+    text('result-note', (one ? W.whole(r.least.helped) + ' ' + say.endLabel(c, now.names) : say.band(now.span, c, now.names)) + '. ' +
+      (one ? W.treatedPer(r.least, c, now.names) + '. ' : '') + (madeUp ? 'This used an example number, not one from a study.' : ''));
     text('full-headline-text', say.fullHeadline({ people: c.people, outcome: now.example.outcome, risk: r.risk, treated: r.treated, names: now.names, exact: one }));
     show('ask', 'answered', ['result-line', 'result-note', 'full-headline', 'working']);
     nextStep(now.example.kind === 'own' ? 'Try another headline' : 'Try your own headline', openOwn, ['Put the results back', clearAnswer]);
@@ -699,26 +704,128 @@
     b.addEventListener('click', () => { $('claim-input').value = s; readOwn(); showOwn(); });
     $('own-examples').append(b);
   }
+  for (const s of B.summaryExamples) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip chip-summary';
+    b.textContent = s.label;
+    b.addEventListener('click', () => {
+      $('claim-input').value = s.text;
+      readTyped();
+      if (now.summary.results.length > 1) showSummary(); // a single result shows how its numbers fit first
+    });
+    $('own-examples').append(b);
+  }
 
   function readOwn() {
     const r = B.parse($('claim-input').value);
+    const summary = B.readSummary($('claim-input').value), one = summary.results[0];
+    now.summary = one ? summary : null;
+    if (summary.results.length === 1) {
+      // One printed result: its own figures win over the first percentage in the text
+      Object.assign(r, { change: one.change, direction: one.direction, people: summary.people, nc: summary.nc, nt: summary.nt,
+        loose: false, adjusted: one.adjusted, within: null, significance: 'any', problem: summary.people ? null : 'no-people' });
+    }
     now.reading = r;
     const equal = r.people != null && r.nc == null;
     $('field-change').value = r.change || '';
     $('field-direction').value = r.direction || 'lower';
     $('field-comparison').value = r.nc != null ? W.whole(r.nc) : equal ? W.whole(Math.ceil(r.people / 2)) : '';
     $('field-treated').value = r.nt != null ? W.whole(r.nt) : equal ? W.whole(Math.floor(r.people / 2)) : '';
-    $('adjusted').checked = r.adjusted || r.loose;
+    $('randomized').checked = /\b(randomi[sz]ed|randomly|trial|placebo|vaccine)\b/i.test(r.text);
+    $('adjusted').checked = !one && (r.adjusted || r.loose);
     return r;
   }
-  $('claim-input').addEventListener('input', () => {
+  function readTyped() {
     readOwn();
     ownMessage('');
-    $('reading-fields').hidden = !now.reading.change && now.reading.people == null;
-  });
+    const n = now.summary ? now.summary.results.length : 0;
+    $('summary').hidden = true;
+    $('reading-fields').hidden = n > 1 || !now.reading.change && now.reading.people == null;
+    $('agree-note').hidden = n !== 1;
+    if (n === 1) {
+      const [r] = B.sameScale(now.summary, { nc: 1000, nt: 1000 });
+      text('agree-note', W.agreeNote(r));
+      $('agree-note').classList.toggle('is-odd', !r.agree.ok);
+    }
+  }
+  $('claim-input').addEventListener('input', readTyped);
+
+  /* ---------- 9. a pasted summary, every result on one scale ---------- */
+
+  function showSummary() {
+    const s = now.summary, people = $('summary-people');
+    ownMessage('');
+    $('reading-fields').hidden = true;
+    $('agree-note').hidden = true;
+    $('summary').hidden = false;
+    text('summary-title', W.summary.title(s.results.length));
+    people.value = s.people ? W.whole(s.people) : '';
+    $('summary-skipped').hidden = !s.skipped.length;
+    text('summary-skipped', s.skipped.length ? W.summary.skipped(s.skipped) : '');
+    fillSummary();
+    body.dataset.state = 'summary';
+    (s.people ? $('summary-title') : people).focus({ preventScroll: true });
+    $('summary').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  }
+
+  function fillSummary() {
+    const s = now.summary, n = Math.round(plain($('summary-people').value)), list = $('summary-rows');
+    const fits = n >= 4 && n <= 1000000;
+    list.textContent = '';
+    $('summary-axis').hidden = !fits;
+    text('summary-lead', fits ? W.summary.lead : n > 1000000 ? W.problems['too-many'] : W.summary.noPeople);
+    if (!fits) return;
+    const own = s.nc && n === s.people;
+    const groups = own ? { nc: s.nc, nt: s.nt } : { nc: Math.ceil(n / 2), nt: Math.floor(n / 2) };
+    const rows = B.sameScale(s, groups), most = Math.max(1, ...rows.map(r => r.state === 'none' || !r.exact ? 0 : r.exact[1]));
+    const place = v => 0.5 + v / most * 0.48;
+    for (const r of rows) {
+      const li = document.createElement('li');
+      li.className = 'summary-row is-' + r.state + (r.agree.ok ? '' : ' is-odd');
+      const go = document.createElement('button'), bar = document.createElement('span'), says = document.createElement('span');
+      go.type = 'button';
+      go.className = 'summary-name';
+      const name = document.createElement('strong'), headline = document.createElement('span');
+      name.textContent = r.name;
+      headline.textContent = W.summary.headline(r);
+      go.append(name, ' ', headline);
+      go.addEventListener('click', () => openResult(r, groups, n));
+      bar.className = 'summary-bar';
+      bar.setAttribute('aria-hidden', 'true');
+      if (r.state === 'extra' || r.state === 'fewer') {
+        const ends = r.exact.map(v => place(r.state === 'fewer' ? -v : v)).sort((a, b) => a - b);
+        li.style.setProperty('--low', ends[0]);
+        li.style.setProperty('--high', ends[1]);
+      }
+      says.className = 'summary-result';
+      says.textContent = W.summary.result(r);
+      li.append(go, bar, says);
+      if (!r.agree.ok) {
+        const note = document.createElement('p');
+        note.className = 'summary-note';
+        note.textContent = W.agreeNote(r);
+        li.append(note);
+      }
+      list.append(li);
+    }
+  }
+  $('summary-people').addEventListener('input', fillSummary);
+
+  function openResult(r, groups, people) {
+    now.reading = { adjusted: r.adjusted };
+    openClaim({
+      randomized: $('randomized').checked,
+      before: r.name + ', ' + W.summary.headline(r), change: r.change, direction: r.direction, nc: groups.nc, nt: groups.nt,
+      interval: r.interval, outcome: r.name.split(' ').length <= 5 ? r.name.toLowerCase() : null,
+      note: r.name + ': ' + W.summary.headline(r) + ', ' + W.whole(people) + ' people.'
+    }, { significance: 'any' }, groups.nc !== groups.nt ? false : true);
+  }
 
   function showOwn() {
-    const r = now.reading || readOwn();
+    if (!now.reading) readOwn();
+    if (now.summary && now.summary.results.length > 1) { showSummary(); return; }
+    const r = now.reading, one = now.summary && now.summary.results[0];
     const typed = $('field-change').value, change = plain(typed) >= 0 ? typed.replace(/[^\d.]/g, '') : '';
     const nc = Math.round(plain($('field-comparison').value)), nt = Math.round(plain($('field-treated').value));
     const edited = change && nc && nt && !['points', 'absolute', 'odds'].includes(r.problem);
@@ -735,15 +842,20 @@
       $(problem === 'no-people' ? 'field-treated' : 'claim-input').focus();
       return;
     }
-    const whole = r.text;
-    setClaim({
-      kind: 'own', whole: true, before: whole || change + '% ' + $('field-direction').value + ' risk', after: '',
+    const whole = one ? one.name + ', ' + W.summary.headline(one) : r.text;
+    openClaim({
+      randomized: $('randomized').checked,
+      before: whole || change + '% ' + $('field-direction').value + ' risk', interval: one && change === one.change ? one.interval : null,
       change: change.replace(/^0+(?=\d)/, '').replace(/^\./, '0.'), direction: $('field-direction').value, nc, nt,
       note: r.upTo ? '“Up to” is the best case.' : ''
     }, {
       loose: $('adjusted').checked, within: change === r.change ? r.within : null, significance: r.significance
-    });
-    now.claim.equalAssumed = Math.abs(nc - nt) <= 1 && !!r.assumed.groups;
+    }, !!r.assumed.groups);
+  }
+
+  function openClaim(example, extra, equal) {
+    setClaim(Object.assign({ kind: 'own', whole: true, after: '' }, example), extra);
+    now.claim.equalAssumed = equal && Math.abs(now.claim.nc - now.claim.nt) <= 1;
     if (!now.before.total) {
       body.dataset.state = 'no-fit';
       ownMessage(W.problems['no-fit']);

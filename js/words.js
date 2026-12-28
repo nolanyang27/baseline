@@ -21,26 +21,27 @@
     return r.range + ' in every ' + whole(r.base);
   };
 
-  // Group names: "with standard treatment" follows "had it";
+  // Group names: "with standard treatment" follows "had a major heart problem";
   // "in the comparison group" follows "people".
   const inGroup = name => /^in /.test(name);
 
-  // "About 6 to 8 in every 100 people had it with standard treatment."
-  function risk(low, high, name) {
-    const s = 'About ' + share(low, high) + ' people ';
-    return inGroup(name) ? s + name + ' had it.' : s + 'had it ' + name + '.';
+  // "About 6 to 8 in every 100 people had a major heart problem with standard treatment."
+  function risk(low, high, names) {
+    const s = 'About ' + share(low, high) + ' people ', name = names.comparison;
+    return inGroup(name) ? s + name + ' ' + names.had + '.' : s + names.had + ' ' + name + '.';
   }
 
-  // "24 of 10,000 had it without the treatment, 12 of 10,000 with the treatment"
+  // "24 of 10,000 got sick without the treatment, 12 of 10,000 with the treatment"
   function counts(r, claim, names) {
     const one = (n, of, name) => whole(n) + ' of ' + whole(of) + ' ' + name;
-    const had = inGroup(names.comparison) ? '' : 'had it ';
+    const had = inGroup(names.comparison) ? '' : names.had + ' ';
     return one(r.c, claim.nc, had + names.comparison) + ', ' + one(r.t, claim.nt, names.treated);
   }
 
-  const helpedWord = claim => claim.direction === 'higher' ? 'harmed' : 'helped';
-  const eachWord = claim => claim.direction === 'higher' ? 'for each extra case' : 'for each one helped';
-  const treatedPer = (r, claim) => up(r.treatedPer) + ' treated ' + eachWord(claim);
+  // Only a randomized trial can say the treatment did it, so other studies get plainer words.
+  const treatedPer = (r, claim, names) => up(r.treatedPer) + (names.trial
+    ? ' treated ' + (claim.direction === 'higher' ? 'for each extra case' : 'for each one helped')
+    : ' people for each one ' + (claim.direction === 'higher' ? 'more' : 'fewer'));
 
   // "50% lower" with how it was read
   function changeText(claim) {
@@ -62,6 +63,7 @@
     'not-an-interval': 'That needs a low end and a high end, such as 0.64 to 0.89.',
     'ratio-outside': 'The headline\u2019s figure falls outside this interval. It may belong to a different result, or one of them may be a misprint.',
     'too-coarse': 'This interval is printed too roughly to work back from. Ask for the count instead.',
+    'wrong-method': 'Baseline can\u2019t work back from this interval. Too few people had the outcome, and the interval was made with a different method. Ask for the count instead.',
     'none-left': 'No result fits both the headline and this clue. It may belong to a different result, or the study may have adjusted its figure.'
   };
 
@@ -83,6 +85,32 @@
   };
   const lessCertain = list => 'Less certain, because ' + list.map(r => reasons[r]).join(', and ') + '.';
 
+  /* ---------- do the printed numbers agree? ---------- */
+
+  const MAYBE = ' It could be a misprint, or the study used a different test.';
+  const PRINTED = { ratio: 'ratio', low: 'low end of the interval', high: 'high end of the interval', p: 'p-value' };
+  function agreeNote(r) {
+    const a = r.agree;
+    if (a.ok) return 'The ratio, interval' + (r.p ? ' and p-value' : '') + ' fit together.';
+    if (a.odd.length !== 1 || r.percent) return 'These numbers don\u2019t fit the usual formula.' + MAYBE;
+    const name = a.odd[0], range = a.should[name];
+    if (!range) return 'The p-value is the odd one out. The ratio and interval fit each other.' + MAYBE;
+    const d = r.interval.decimals, low = range[0].toFixed(d), high = range[1].toFixed(d);
+    return 'The ' + PRINTED[name] + ' is the odd one out. ' + r.interval[name].toFixed(d) + ' is printed, and ' +
+      (low === high ? low : low + ' to ' + high) + ' would fit the others.' + MAYBE;
+  }
+
+  const summary = {
+    title: n => whole(n) + ' results, on one scale',
+    lead: 'People for every 10,000 treated, worked out from each ratio and interval. Pick one to open it.',
+    noPeople: 'The summary doesn\u2019t say how many people. Type the number to put these on one scale.',
+    result: r => r.state === 'none' ? 'No clear difference' : r.state === 'unusable' ? 'Can\u2019t be worked out'
+      : (r.low < 1 ? 'Under 1' : whole(r.low)) + ' to ' + whole(r.high) + (r.state === 'extra' ? ' more' : ' fewer') + (r.borderline ? ', borderline' : ''),
+    headline: r => r.change + '% ' + (r.direction === 'higher' ? 'more' : 'less'),
+    why: { odds: 'odds ratios, which aren\u2019t risk', level: 'intervals that aren\u2019t 95%', difference: 'differences, which need no working out', 'no-figure': 'intervals with no figure beside them' },
+    skipped: list => 'Left out: ' + [...new Set(list.map(s => summary.why[s.why]))].join('; ') + '.'
+  };
+
   /* ---------- the steps on the first screen ---------- */
 
   const say = {
@@ -96,22 +124,27 @@
       return r.gaps ? 'Your guess, ' + whole(value) + ', is inside the range. The headline allows ' + span + '.'
         : 'Your guess, ' + whole(value) + ', fits the headline. So does everything from ' + span + '.';
     },
-    endLabel: claim => (claim.direction === 'higher' ? 'more people had it' : 'people helped') + ', of every 10,000 treated',
-    extreme: r => 'An extreme case' + (r.c / r.nc > 0.9 ? ': nearly everyone had it.' : '.'),
+    endLabel: (claim, names) => names.trial ? (claim.direction === 'higher' ? 'people harmed' : 'people helped') + ', of every 10,000 treated'
+      : (claim.direction === 'higher' ? 'more' : 'fewer') + ' with the outcome, of every 10,000',
+    extreme: (r, names) => 'An extreme case' + (r.c / r.nc > 0.9 ? ': nearly everyone ' + names.had + '.' : '.'),
     each: (drawn, total) => 'Too many to draw one by one: ' + whole(drawn) + ' of the ' + whole(total) + ' results are shown.',
-    band: (s, claim) => outer(s.helped[0], s.helped[1]) + ' of every 10,000 treated ' + (claim.direction === 'higher' ? 'had it because of the treatment' : 'were helped'),
+    band: (s, claim, names) => names.trial
+      ? outer(s.helped[0], s.helped[1]) + ' of every 10,000 treated were ' + (claim.direction === 'higher' ? 'harmed' : 'helped')
+      : outer(s.helped[0], s.helped[1]) + (claim.direction === 'higher' ? ' more' : ' fewer') + ' of every 10,000 ' + names.had,
+    notTrial: 'Baseline was tested on randomized trials, and this story doesn\u2019t say it was one. So the difference may have another cause.',
     recovered: 'Worked out from the interval. The study\u2019s own numbers stay hidden until you check.',
+    left: (now, before) => whole(now) + ' of ' + whole(before) + (now === 1 ? ' results still fits.' : ' results still fit.'),
     settled: total => total === 1 ? 'Only one result fits now.' : whole(total) + ' results still fit.',
     funnel: {
       all: 'possible tables', change: c => 'give ' + c.change + '% ' + c.direction, significance: 'pass the significance test',
       interval: 'have this interval', comparison: 'match the count', treated: 'match both counts', total: 'match the total'
     },
-    published: (helped, inside) => 'The study\u2019s own counts say ' + whole(helped) + '. ' + (inside ? 'Inside our range.' : 'Outside our range.'),
-    publishedNote: (trial, s, names) => 'Our answer was ' + outer(s.helped[0], s.helped[1]) +
+    published: (helped, inside) => 'The study\u2019s own counts say ' + whole(helped) + '. ' + (inside ? 'Inside Baseline\u2019s range.' : 'Outside Baseline\u2019s range.'),
+    publishedNote: (trial, s, names) => 'Baseline said ' + outer(s.helped[0], s.helped[1]) +
       '. In the study, ' + counts(trial, trial, names) + '.',
     noDifference: 'This study found no clear difference.',
     question: (claim) => 'Out of the ' + whole(claim.nc) + ' people in the comparison group, how many had the outcome, and over how long?',
-    questionMore: 'And the same for the treated group, if you have it.',
+    questionMore: 'And the same for the other group, if you have it.',
     fullHeadline(o) {
       const outcome = o.outcome || 'the outcome';
       const base = baseFor(Math.min(o.risk[0], o.treated[0])); // one base for both, so they compare
@@ -123,13 +156,14 @@
 
   B.words = {
     say,
-    whole, up, people, outOf, share, risk, counts, helpedWord, eachWord, treatedPer, changeText,
-    problem, problems, lessCertain
+    whole, up, people, outOf, share, risk, counts, treatedPer, changeText,
+    problem, problems, lessCertain, agreeNote, summary
   };
 
   B.groupNames = {
-    example: { comparison: 'without the treatment', treated: 'with the treatment' },
-    sprint: { comparison: 'with standard treatment', treated: 'with intensive treatment' },
-    own: { comparison: 'in the comparison group', treated: 'in the treated group' }
+    example: { comparison: 'without the treatment', treated: 'with the treatment', had: 'got sick', trial: true },
+    sprint: { comparison: 'with standard treatment', treated: 'with intensive treatment', had: 'had a major heart problem', trial: true },
+    own: { comparison: 'in the comparison group', treated: 'in the treated group', had: 'had the outcome', trial: true },
+    other: { comparison: 'in the comparison group', treated: 'in the other group', had: 'had the outcome', trial: false }
   };
 })(typeof window !== 'undefined' ? window : globalThis);
