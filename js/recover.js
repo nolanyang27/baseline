@@ -62,10 +62,11 @@
    * recover(groups, interval)
    *   groups    { nc, nt }
    *   interval  { ratio, low, high, decimals?, adjusted? }
+   *   formula   leave out for both; 'plain' uses only the risk-ratio one
    * Returns the lowest and highest comparison risk, what that means per 10,000
    * treated, and the reasons to be less certain.
    */
-  function recover(groups, k) {
+  function recover(groups, k, formula) {
     const problem = intervalProblem(k);
     if (problem) return { problem };
     const { nc, nt } = groups;
@@ -77,7 +78,7 @@
       if (v > range[1]) range[1] = v;
     };
     for (const w of widthRange(k)) {
-      for (const extra of [0, plain]) {
+      for (const extra of formula === 'plain' ? [plain] : [0, plain]) {
         for (const r of [k.ratio - u, k.ratio, k.ratio + u]) {
           const risk = Math.min(1, (1 + nc / (r * nt)) / (w + extra) / nc);
           widen(out.risk, risk);
@@ -96,5 +97,41 @@
     return out;
   }
 
-  Object.assign(B, { recover, widthRange, middleAgrees, intervalProblem, halfStep });
+  /*
+   * The answer the page gives: the full span of the rule above and of the
+   * whole-number results still standing. The rule is what the trials test. The
+   * results only widen it when the headline's own figure was loose ("about half").
+   */
+  function answerSpan(recovered, left) {
+    const helped = recovered.change.map(Math.abs).sort((a, b) => a - b);
+    const join = (a, b) => [Math.min(a[0], b[0]), Math.max(a[1], b[1])];
+    if (!left || !left.total) return { helped, risk: recovered.risk, treated: recovered.treated };
+    return {
+      helped: join(helped, [left.least.helped, left.most.helped]),
+      risk: join(recovered.risk, left.risk),
+      treated: join(recovered.treated, left.treated)
+    };
+  }
+
+  /*
+   * Reads "0.64 to 0.89", "0.64-0.89" or "11% to 36%" (a cut or a rise).
+   * The ratio comes from the headline.
+   */
+  function readInterval(text, claim) {
+    const s = B.tidy(text).replace(/95\s*(%|per\s?cent)\s*(confidence|credible)?\s*(interval)?\s*(\(?CI\)?)?\s*[:=,]?/i, ' ');
+    const m = /(-?\d*\.?\d+)\s*(%?)\s*(?:to|-|,|and|;)\s*(-?\d*\.?\d+)\s*(%?)/i.exec(s);
+    if (!m) return null;
+    let low = Number(m[1]), high = Number(m[3]);
+    const ratio = Math.round((1 + claim.sign * claim.change / 100) * 1e6) / 1e6;
+    let decimals = Math.max(decimalsOf(m[1]), decimalsOf(m[3]), 2);
+    const percent = m[2] || m[4] || Math.max(Math.abs(low), Math.abs(high)) >= 10 && ratio < 5;
+    if (percent) {
+      decimals = Math.max(decimalsOf(m[1]), decimalsOf(m[3])) + 2;
+      const ends = [1 + claim.sign * low / 100, 1 + claim.sign * high / 100].sort((a, b) => a - b);
+      low = ends[0]; high = ends[1];
+    }
+    return { kind: 'interval', ratio, low, high, decimals };
+  }
+
+  Object.assign(B, { recover, answerSpan, readInterval, widthRange, middleAgrees, intervalProblem, halfStep });
 })(typeof window !== 'undefined' ? window : globalThis);

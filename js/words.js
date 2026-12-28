@@ -6,17 +6,18 @@
   const B = root.Baseline = root.Baseline || {};
 
   const whole = n => Math.round(n).toLocaleString('en-US');
+  const outer = (low, high) => people(low < 1 ? low : Math.floor(low + 1e-9)) + ' to ' + whole(Math.ceil(high - 1e-9)); // never narrower than worked out
   const up = n => Math.ceil(n - 1e-9).toLocaleString('en-US'); // "treated for each one" rounds up
-  const plural = (n, one, many) => whole(n) + ' ' + (Math.round(n) === 1 ? one : many);
+  const people = n => n < 0.95 ? 'Under 1' : whole(n);
 
   // "6 to 8 in every 100", with a base that keeps small risks readable.
-  function outOf(low, high) {
-    const base = low >= 0.02 ? 100 : low >= 0.002 ? 1000 : low >= 0.0002 ? 10000 : 1000000;
+  const baseFor = low => low >= 0.02 ? 100 : low >= 0.002 ? 1000 : low >= 0.0002 ? 10000 : 1000000;
+  function outOf(low, high, base = baseFor(low)) {
     const a = Math.round(low * base), b = Math.round(high * base);
     return { a, b, base, range: a === b ? whole(a) : whole(a) + ' to ' + whole(b) };
   }
-  const share = (low, high) => {
-    const r = outOf(low, high);
+  const share = (low, high, base) => {
+    const r = outOf(low, high, base);
     return r.range + ' in every ' + whole(r.base);
   };
 
@@ -30,12 +31,11 @@
     return inGroup(name) ? s + name + ' had it.' : s + 'had it ' + name + '.';
   }
 
-  // "24 of 10,000 had it without the treatment, 12 of 10,000 with the treatment."
+  // "24 of 10,000 had it without the treatment, 12 of 10,000 with the treatment"
   function counts(r, claim, names) {
-    const one = (n, of, name) => inGroup(name)
-      ? whole(n) + ' of ' + whole(of) + ' ' + name
-      : whole(n) + ' of ' + whole(of) + ' ' + name;
-    return one(r.c, claim.nc, names.comparison) + ', ' + one(r.t, claim.nt, names.treated);
+    const one = (n, of, name) => whole(n) + ' of ' + whole(of) + ' ' + name;
+    const had = inGroup(names.comparison) ? '' : 'had it ';
+    return one(r.c, claim.nc, had + names.comparison) + ', ' + one(r.t, claim.nt, names.treated);
   }
 
   const helpedWord = claim => claim.direction === 'higher' ? 'harmed' : 'helped';
@@ -82,8 +82,47 @@
   };
   const lessCertain = list => 'Less certain, because ' + list.map(r => reasons[r]).join(', and ') + '.';
 
+  /* ---------- the steps on the first screen ---------- */
+
+  const say = {
+    guessQuestion: 'Of every 10,000 people treated, how many did it help?',
+    fits: total => 'One headline. ' + whole(total) + ' results it could be.',
+    guess(value, r, claim) {
+      const low = Math.round(r.least.helped), high = Math.round(r.most.helped);
+      const span = whole(low) + ' to ' + whole(high);
+      if (value < low) return 'Your guess, ' + whole(value) + ', is lower than anything the headline allows. It could be ' + span + '.';
+      if (value > high) return 'Your guess, ' + whole(value) + ', is higher than anything the headline allows. It could be ' + span + '.';
+      return r.gaps ? 'Your guess, ' + whole(value) + ', is inside the range. The headline allows ' + span + '.'
+        : 'Your guess, ' + whole(value) + ', fits the headline. So does everything from ' + span + '.';
+    },
+    endLabel: claim => (claim.direction === 'higher' ? 'more people had it' : 'people helped') + ', of every 10,000 treated',
+    extreme: r => 'An extreme case' + (r.c / r.nc > 0.9 ? ': nearly everyone had it.' : '.'),
+    each: (drawn, total) => 'Too many to draw one by one: ' + whole(drawn) + ' of the ' + whole(total) + ' results are shown.',
+    band: (s, claim) => outer(s.helped[0], s.helped[1]) + ' of every 10,000 treated ' + (claim.direction === 'higher' ? 'had it because of the treatment' : 'were helped'),
+    recovered: 'Worked out from the interval. The study\u2019s own numbers stay hidden until you check.',
+    settled: total => total === 1 ? 'Only one result fits now.' : whole(total) + ' results still fit.',
+    funnel: {
+      all: 'possible tables', change: c => 'give ' + c.change + '% ' + c.direction, significance: 'pass the significance test',
+      interval: 'have this interval', comparison: 'match the count', treated: 'match both counts', total: 'match the total'
+    },
+    published: (helped, inside) => 'The study\u2019s own counts say ' + whole(helped) + '. ' + (inside ? 'Inside our range.' : 'Outside our range.'),
+    publishedNote: (trial, s, names) => 'Our answer was ' + outer(s.helped[0], s.helped[1]) +
+      '. In the study, ' + counts(trial, trial, names) + '.',
+    noDifference: 'This study found no clear difference.',
+    question: (claim) => 'Out of the ' + whole(claim.nc) + ' people in the comparison group, how many had the outcome, and over how long?',
+    questionMore: 'And the same for the treated group, if you have it.',
+    fullHeadline(o) {
+      const outcome = o.outcome || 'the outcome';
+      const base = baseFor(Math.min(o.risk[0], o.treated[0])); // one base for both, so they compare
+      const a = share(o.risk[0], o.risk[1], base), b = share(o.treated[0], o.treated[1], base);
+      return 'In a study of ' + whole(o.people) + ' people, ' + outcome + ' happened to ' + (o.exact ? '' : 'about ') + a + ' ' + o.names.comparison +
+        ', and ' + (o.exact ? '' : 'about ') + b + ' ' + o.names.treated + '.';
+    }
+  };
+
   B.words = {
-    whole, up, plural, outOf, share, risk, counts, helpedWord, eachWord, treatedPer, changeText,
+    say,
+    whole, up, people, outOf, share, risk, counts, helpedWord, eachWord, treatedPer, changeText,
     problem, problems, lessCertain
   };
 

@@ -373,6 +373,47 @@
     return p;
   }
 
+  /*
+   * For claims with too many results to draw: real results spread evenly along
+   * and across the field. Every one drawn is exact, only the number is smaller.
+   */
+  function sample(claim, limit) {
+    // Thicken the net until the next step would pass the limit
+    let best = null;
+    for (let k = 1; k <= 8; k *= 1.5) {
+      const p = net(claim, 2400 * k, 60 * k);
+      if (p.n > limit) break;
+      best = p;
+    }
+    return best || net(claim, 1200, 30);
+  }
+
+  function net(claim, columns, across) {
+    const rules = rulesFor(claim), c = [], t = [], { nc, nt, scale, lo, hi, sign } = claim;
+    let at = 1;
+    const growth = Math.log(nc) / columns;
+    while (at <= nc) {
+      let runs = rules[0].run(at);
+      for (let i = 1; i < rules.length; i++) runs = overlap(runs, rules[i].run(at));
+      for (const [a, b] of runs) {
+        const steps = Math.min(b - a, Math.floor(across) - 1);
+        for (let k = 0; k <= steps; k++) { c.push(at); t.push(steps ? a + Math.round(k * (b - a) / steps) : a); }
+      }
+      at = Math.max(at + 1, Math.round(at * (1 + growth)));
+    }
+    const n = c.length, p = {
+      n, nc, nt, sampled: true,
+      x: new Float32Array(n), y: new Float32Array(n), risk: new Float32Array(n),
+      c: Uint32Array.from(c), t: Uint32Array.from(t)
+    };
+    for (let i = 0; i < n; i++) {
+      p.x[i] = Math.log2(per10k(c[i], nc, t[i], nt));
+      p.y[i] = (sign * ((t[i] * nc) / (nt * c[i]) - 1) * scale - lo) / (hi - lo);
+      p.risk[i] = c[i] / nc;
+    }
+    return p;
+  }
+
   // One byte per point: 0 if it still fits, or the number (from 1) of the
   // first extra clue that rules it out.
   function ruledOut(claim, clues, pts) {
@@ -447,6 +488,6 @@
   Object.assign(B, {
     CRITICAL, MIN_PEOPLE, MAX_PEOPLE, EACH_LIMIT,
     chiSquare, pFromChi, chiFromP, per10k,
-    makeClaim, count, funnel, clash, points, ruledOut, grid, nearest, doublings
+    makeClaim, count, funnel, clash, points, sample, ruledOut, grid, nearest, doublings
   });
 })(typeof window !== 'undefined' ? window : globalThis);

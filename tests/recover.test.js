@@ -1,6 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+require('../js/parse.js');
 require('../js/count.js');
 require('../js/recover.js');
 require('../js/trials.js');
@@ -57,4 +58,24 @@ test('an interval across 1 is marked, and one that touches 1 is borderline', () 
   const breast = B.recover(g, { ratio: 1.26, low: 1.0, high: 1.59 });
   assert.equal(breast.crosses, false);
   assert.equal(breast.touches, true);
+});
+
+test('SPRINT on the page: 150 to 196 helped per 10,000, with every grain inside', () => {
+  const claim = sprintClaim(), left = B.count(claim, [sprint]);
+  const s = B.answerSpan(B.recover(claim, sprint), left);
+  assert.deepEqual([Math.floor(s.helped[0]), Math.ceil(s.helped[1])], [150, 196]);
+  assert.ok(left.least.helped >= s.helped[0] && left.most.helped <= s.helped[1]);
+  assert.ok(inside(s.helped, B.per10k(319, 4683, 243, 4678)));
+});
+
+test('intervals people might type', () => {
+  const lower = sprintClaim();
+  const ends = (text, claim) => { const k = B.readInterval(text, claim); return k && [k.ratio, +k.low.toFixed(3), +k.high.toFixed(3)]; };
+  for (const text of ['0.64 to 0.89', '0.64-0.89', '0.64\u20130.89', '95% CI 0.64 to 0.89', '95% confidence interval [CI], 0.64 to 0.89', '(0\u00b764, 0\u00b789)', '11% to 36%', '11 to 36']) {
+    assert.deepEqual(ends(text, lower), [0.75, 0.64, 0.89], text);
+  }
+  const higher = B.makeClaim({ change: 26, direction: 'higher', people: 16608 });
+  assert.deepEqual(ends('1.00 to 1.59', higher), [1.26, 1, 1.59]);
+  assert.deepEqual(ends('0% to 59%', higher), [1.26, 1, 1.59]);
+  assert.equal(ends('no idea', lower), null);
 });
