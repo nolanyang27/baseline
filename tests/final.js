@@ -40,7 +40,17 @@ function load(name) {
   const bytes = fs.readFileSync(file);
   if (!rehearse && hash(bytes) !== FINGERPRINTS[name]) throw new Error('The ' + name + ' file isn\u2019t the one that was locked. Nothing was run.');
   const data = JSON.parse(bytes);
-  return Array.isArray(data) ? data : data.trials;
+  return (Array.isArray(data) ? data : data.trials).map(plain);
+}
+
+// The two sets were typed in separately, so their fields have different names.
+function plain(t) {
+  if (!t.comparison || !t.treatment) return t;
+  return {
+    id: t.id, name: t.title, url: t.url, measure: t.measure, adjusted: t.adjusted === true,
+    nc: t.comparison.n, c: t.comparison.events, nt: t.treatment.n, t: t.treatment.events,
+    ratio: t.ratio, low: t.ci_low, high: t.ci_high, printed: (t.ratio_as_printed || []).join(' ')
+  };
 }
 
 function mark(t) {
@@ -50,7 +60,10 @@ function mark(t) {
   const n = t.nc + t.nt, equal = { nc: Math.ceil(n / 2), nt: Math.floor(n / 2) };
   const truth = t.c / t.nc;
   const adjusted = !!t.adjusted || /\badjusted\b/i.test(t.printed || '');
-  const k = { ratio: t.ratio, low: t.low, high: t.high, adjusted };
+  // Decimals as printed, so "0.850" counts as three
+  const decimals = Math.max(2, ...[t.ratio, t.low, t.high, ...((t.printed || '').match(/\d*\.\d+/g) || [])].map(v => (String(v).split('.')[1] || '').length));
+  const k = { ratio: t.ratio, low: t.low, high: t.high, decimals, adjusted };
+  if (/^OR$|odds/i.test(t.measure || t.ratio_type || '')) return refused(t, truth, 'odds ratio');
   const r = B.recover(equal, k), real = B.recover({ nc: t.nc, nt: t.nt }, k), v1 = recoverV1(equal, k);
   const holds = range => !!range && truth >= range[0] && truth <= range[1];
   return {
@@ -59,6 +72,12 @@ function mark(t) {
     error: r.risk ? Math.abs((r.risk[0] + r.risk[1]) / 2 - truth) : null, guess: Math.abs(GUESS - truth)
   };
 }
+
+// Baseline doesn't work with odds ratios. A refusal never counts as inside.
+const refused = (t, truth, problem) => ({
+  id: t.id, name: t.name, url: t.study_url || t.url, truth, range: null, problem,
+  inside: false, insideReal: false, insideV1: false, reasons: [], error: null, guess: Math.abs(GUESS - truth)
+});
 
 function report(title, note, rows) {
   const count = f => rows.filter(f).length, n = rows.length, ranged = rows.filter(r => r.range);
@@ -120,6 +139,9 @@ function main() {
   fs.mkdirSync(outDir, { recursive: true });
   fs.writeFileSync(saved, text);
   const tile = r => ({ id: r.id, name: r.name, first_design: r.insideV1 ? 'hit' : 'miss', final_design: r.inside ? 'hit' : 'miss', less_certain: r.reasons.length > 0 });
+  const row = r => ({ name: r.name, truth: r.truth, range: r.range, inside: r.inside, first: r.insideV1, unsure: r.reasons.length > 0 });
+  fs.writeFileSync(path.join(__dirname, '..', 'js', 'results.js'), '// Written by tests/final.js after its one run.\nwindow.Baseline = window.Baseline || {};\nwindow.Baseline.results = ' +
+    JSON.stringify({ trials: sealedRows.map(row), extra: (extraRows || []).map(row) }, null, 1) + ';\n');
   fs.writeFileSync(path.join(outDir, 'trial-tiles.json'), JSON.stringify({ fake: false, trials: sealedRows.map(tile), extra: (extraRows || []).map(tile) }, null, 1));
 }
 

@@ -6,8 +6,8 @@
  */
 'use strict';
 
-function recoverV1({ nc, nt }, { ratio, low, high }) {
-  const decimals = Math.max(2, ...[ratio, low, high].map(v => (String(v).split('.')[1] || '').length));
+function recoverV1({ nc, nt }, { ratio, low, high, decimals: given }) {
+  const decimals = given || Math.max(2, ...[ratio, low, high].map(v => (String(v).split('.')[1] || '').length));
   const u = 0.5 * Math.pow(10, -decimals);
   let least = Infinity, most = 0;
   for (const [a, b] of [[low - u, high + u], [low + u, high - u]]) {
