@@ -769,20 +769,17 @@
     b.addEventListener('click', () => {
       $('claim-input').value = s.text;
       readTyped();
-      if (now.summary.results.length > 1) showSummary(); // a single result shows how its numbers fit first
+      now.confirmed = true; // the head count in these is known
+      showSummary();
     });
     $('own-examples').append(b);
   }
 
   function readOwn() {
     const r = B.parse($('claim-input').value);
-    const summary = SUMMARIES ? B.readSummary($('claim-input').value) : { results: [] }, one = summary.results[0];
-    now.summary = one ? summary : null;
-    if (summary.results.length === 1) {
-      // One printed result: its own figures win over the first percentage in the text
-      if (r.problem !== 'absolute') Object.assign(r, { change: one.change, direction: one.direction, people: summary.people, nc: summary.nc, nt: summary.nt,
-        loose: false, adjusted: one.adjusted, within: null, significance: 'any', problem: summary.people ? null : 'no-people' });
-    }
+    const summary = SUMMARIES ? B.readSummary($('claim-input').value) : null;
+    now.summary = summary && summary.results.length + summary.skipped.length ? summary : null;
+    now.confirmed = false;
     now.reading = r;
     const equal = r.people != null && r.nc == null;
     $('field-change').value = r.change || '';
@@ -790,54 +787,51 @@
     $('field-comparison').value = r.nc != null ? W.whole(r.nc) : equal ? W.whole(Math.ceil(r.people / 2)) : '';
     $('field-treated').value = r.nt != null ? W.whole(r.nt) : equal ? W.whole(Math.floor(r.people / 2)) : '';
     $('randomized').checked = B.isTrial(r.text);
-    $('adjusted').checked = !one && (r.adjusted || r.loose);
+    $('adjusted').checked = r.adjusted || r.loose;
     return r;
   }
   function readTyped() {
     readOwn();
     ownMessage('');
-    const n = now.summary ? now.summary.results.length : 0;
     $('summary').hidden = true;
-    $('reading-fields').hidden = n > 1 || !now.reading.change && now.reading.people == null;
-    $('agree-note').hidden = n !== 1;
-    if (n === 1) {
-      const [r] = B.sameScale(now.summary, { nc: 1000, nt: 1000 });
-      text('agree-note', W.agreeNote(r));
-      $('agree-note').classList.toggle('is-odd', !r.agree.ok);
-    }
+    $('reading-fields').hidden = !!now.summary || !now.reading.change && now.reading.people == null;
   }
   $('claim-input').addEventListener('input', readTyped);
 
   /* ---------- 9. a pasted summary, every result on one scale ---------- */
 
   function showSummary() {
-    const s = now.summary, people = $('summary-people');
+    const s = now.summary, c = $('summary-comparison'), t = $('summary-treated');
     ownMessage('');
     $('reading-fields').hidden = true;
-    $('agree-note').hidden = true;
     $('summary').hidden = false;
-    text('summary-title', W.summary.title(s.results.length));
-    $('summary-randomized').checked = $('randomized').checked;
-    people.value = s.people ? W.whole(s.people) : '';
+    $('summary-randomized').checked = s.trial;
+    c.value = s.nc ? W.whole(s.nc) : s.people ? W.whole(Math.ceil(s.people / 2)) : '';
+    t.value = s.nt ? W.whole(s.nt) : s.people ? W.whole(Math.floor(s.people / 2)) : '';
     $('summary-skipped').hidden = !s.skipped.length;
     text('summary-skipped', s.skipped.length ? W.summary.skipped(s.skipped) : '');
     fillSummary();
     body.dataset.state = 'summary';
-    (s.people ? $('summary-title') : people).focus({ preventScroll: true });
+    $('summary-title').focus({ preventScroll: true });
     $('summary').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }
 
+  // The fit of the printed numbers shows at once. Head counts wait until the group sizes are confirmed.
   function fillSummary() {
-    const s = now.summary, n = Math.round(plain($('summary-people').value)), list = $('summary-rows');
-    const fits = n >= 4 && n <= 1000000;
+    const s = now.summary, list = $('summary-rows'), trial = $('summary-randomized').checked;
+    const nc = Math.round(plain($('summary-comparison').value)), nt = Math.round(plain($('summary-treated').value)), n = nc + nt;
+    const sized = nc >= 2 && nt >= 2 && n >= 4 && n <= 1000000, fits = trial && sized && now.confirmed;
+    // If every result prints both risks, or doesn't fit, the group sizes change nothing, so they aren't asked for
+    const asks = trial && B.sameScale(s, null).some(r => r.state === 'waiting');
     list.textContent = '';
-    $('summary-axis').hidden = !fits;
+    $('summary-axis').hidden = !fits || !asks;
+    $('summary-groups').hidden = !asks;
+    $('summary-confirm').hidden = !asks || now.confirmed;
+    text('summary-confirm', sized ? 'These are right' : 'Work it out');
+    text('summary-title', W.summary.title(s.results.length, fits && asks));
     $('summary-drop').hidden = true;
-    text('summary-lead', fits ? W.summary.lead($('randomized').checked) : n > 1000000 ? W.problems['too-many'] : W.summary.noPeople);
-    if (!fits) return;
-    const own = s.nc && n === s.people;
-    const groups = own ? { nc: s.nc, nt: s.nt } : { nc: Math.ceil(n / 2), nt: Math.floor(n / 2) };
-    const rows = B.sameScale(s, groups), most = Math.max(1, ...rows.map(r => r.state === 'none' || !r.exact ? 0 : r.exact[1]));
+    text('summary-lead', !trial ? W.summary.notTrial : !asks ? W.summary.nothingToAsk : n > 1000000 ? W.problems['too-many'] : fits ? W.summary.lead : W.summary.check(s, now.confirmed));
+    const rows = B.sameScale(s, fits ? { nc, nt } : null), most = Math.max(1, ...rows.map(r => r.state === 'none' || !r.exact ? 0 : r.exact[1]));
     const place = v => 0.5 + v / most * 0.48;
     // Up to six can fall onto the scale. Clear differences go first, then the rest, in the order printed.
     const usable = rows.filter(r => ['extra', 'fewer', 'none'].includes(r.state));
@@ -846,18 +840,18 @@
       const go = $('summary-drop');
       go.hidden = false;
       go.textContent = W.mine.button(six.size, usable.length);
-      go.onclick = () => openMine(usable.filter(r => six.has(r)).map(r => Object.assign({ study: n }, r)), $('randomized').checked);
+      go.onclick = () => openMine(usable.filter(r => six.has(r)).map(r => Object.assign({ study: n }, r)), true);
     }
     for (const r of rows) {
       const li = document.createElement('li');
-      li.className = 'summary-row is-' + ({ misprint: 'unusable', printed: 'unusable' }[r.state] || r.state) + (r.agree.ok ? '' : ' is-odd');
-      const opens = !['misprint', 'printed', 'unusable'].includes(r.state);
+      li.className = 'summary-row is-' + ({ misprint: 'unusable', printed: 'given', waiting: 'waiting-row' }[r.state] || r.state) + (r.agree.ok ? '' : ' is-odd');
+      const opens = !['misprint', 'printed', 'unusable', 'waiting'].includes(r.state);
       const go = document.createElement(opens ? 'button' : 'div'), bar = document.createElement('span'), says = document.createElement('span');
       if (opens) go.type = 'button';
       go.className = opens ? 'summary-name' : 'summary-name is-still';
       const name = document.createElement('strong'), headline = document.createElement('span');
       name.textContent = r.name;
-      headline.textContent = W.summary.headline(r);
+      headline.textContent = [W.summary.headline(r), W.summary.printed(r)].filter(Boolean).join(', ');
       go.append(name, ' ', headline);
       if (opens) go.addEventListener('click', () => openResult(r, r.groups, r.groups.nc + r.groups.nt));
       bar.className = 'summary-bar';
@@ -873,19 +867,25 @@
       if (!r.agree.ok) {
         const note = document.createElement('p');
         note.className = 'summary-note';
-        note.textContent = W.agreeNote(r);
+        note.textContent = W.agreeNote(r) + (r.state === 'misprint' ? ' ' + W.fixFirst : '');
         li.append(note);
       }
       list.append(li);
     }
   }
-  $('summary-people').addEventListener('input', fillSummary);
-  $('summary-randomized').addEventListener('change', e => { $('randomized').checked = e.target.checked; fillSummary(); });
+  for (const id of ['summary-comparison', 'summary-treated']) $(id).addEventListener('input', fillSummary);
+  $('summary-randomized').addEventListener('change', fillSummary);
+  $('summary-confirm').addEventListener('click', () => {
+    now.confirmed = true;
+    fillSummary();
+    const empty = ['summary-comparison', 'summary-treated'].find(id => !(plain($(id).value) >= 2));
+    if (empty) { now.confirmed = false; fillSummary(); $(empty).focus(); } else $('summary-title').focus({ preventScroll: true });
+  });
 
   function openResult(r, groups, people) {
     now.reading = Object.assign({}, now.reading, { adjusted: r.adjusted });
     openClaim({
-      randomized: $('randomized').checked,
+      randomized: true,
       before: r.name + ', ' + W.summary.headline(r), change: r.change, direction: r.direction, nc: groups.nc, nt: groups.nt,
       interval: r.interval, outcome: r.name.split(' ').length <= 5 ? r.name.toLowerCase() : null,
       note: r.name + ': ' + W.summary.headline(r) + ', ' + W.whole(people) + ' people.'
@@ -894,16 +894,15 @@
 
   function showOwn() {
     if (!now.reading) readOwn();
-    if (now.summary && now.summary.results.length > 1) { showSummary(); return; }
-    const r = now.reading, one = now.summary && now.summary.results[0];
-    if (one && !B.agree(Object.assign({ p: one.p }, one.interval)).ok) {
-      // A number in it is wrong, so an answer worked out from it would be too
-      ownMessage(W.fixFirst);
+    if (now.summary && now.summary.results.length) { showSummary(); return; }
+    if (now.summary) {
+      // Intervals, but none that can be used: say why, rather than guess from other numbers
+      ownMessage(W.summary.none(now.summary.skipped));
       body.dataset.state = 'cannot-count';
-      $('reading-fields').hidden = true;
       $('claim-input').focus();
       return;
     }
+    const r = now.reading;
     const typed = $('field-change').value, change = plain(typed) >= 0 ? typed.replace(/[^\d.]/g, '') : '';
     const nc = Math.round(plain($('field-comparison').value)), nt = Math.round(plain($('field-treated').value));
     const edited = change && nc && nt && !['points', 'absolute', 'odds'].includes(r.problem);
@@ -920,10 +919,9 @@
       $(problem === 'no-people' ? 'field-treated' : 'claim-input').focus();
       return;
     }
-    const whole = one ? (/^Result \d/.test(one.name) ? '' : one.name + ', ') + W.summary.headline(one) : r.text;
     openClaim({
       randomized: $('randomized').checked,
-      before: whole || change + '% ' + $('field-direction').value + ' risk', interval: one && change === one.change ? one.interval : null,
+      before: r.text || change + '% ' + $('field-direction').value + ' risk',
       change: change.replace(/^0+(?=\d)/, '').replace(/^\./, '0.'), direction: $('field-direction').value, nc, nt,
       note: r.upTo ? '“Up to” is the best case.' : ''
     }, {

@@ -142,7 +142,6 @@
         <label class="own-label" id="own-label" for="claim-input">Paste a health headline that gives a percentage and a number of people.</label>
         <textarea class="claim-input" id="claim-input" rows="2" maxlength="6000"></textarea>
         <div class="claim-examples" id="own-examples"></div>
-        <p class="agree-note" id="agree-note" role="status" hidden></p>
         <p class="message" id="own-message" role="status" hidden></p>
         <fieldset class="reading-fields" id="reading-fields" hidden>
           <legend class="reading-line">How it was read. Change anything that’s wrong.</legend>
@@ -158,9 +157,13 @@
       </form>
       <div class="summary" id="summary" hidden>
         <h3 class="summary-title" id="summary-title" tabindex="-1"></h3>
-        <label class="field summary-people"><span class="field-label">People in the study</span><input class="field-input" id="summary-people" inputmode="numeric"></label>
         <label class="adjusted-switch"><input type="checkbox" id="summary-randomized"> A randomized trial (people were put in groups by chance)</label>
-        <p class="summary-lead" id="summary-lead"></p>
+        <p class="summary-lead" id="summary-lead" role="status"></p>
+        <div class="summary-groups" id="summary-groups">
+          <label class="field summary-people"><span class="field-label">Comparison group</span><input class="field-input" id="summary-comparison" inputmode="numeric"></label>
+          <label class="field summary-people"><span class="field-label">Treated group</span><input class="field-input" id="summary-treated" inputmode="numeric"></label>
+        </div>
+        <button class="btn btn-primary" id="summary-confirm" type="button">These are right</button>
         <button class="btn" id="summary-drop" type="button" hidden></button>
         <div class="summary-axis" id="summary-axis" aria-hidden="true"><span>fewer with the outcome</span><span>0</span><span>more with the outcome</span></div>
         <ol class="summary-rows" id="summary-rows"></ol>
