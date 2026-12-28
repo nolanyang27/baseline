@@ -6,7 +6,7 @@
   'use strict';
   const B = root.Baseline = root.Baseline || {};
 
-  const LOWER = /\b(cut|cuts|cutting|reduc\w*|lower\w*|less|fewer|decreas\w*|drop\w*|fall|falls|fell|prevent\w*|protect\w*|slash\w*|halv\w*|effective|efficacy|down|shrink\w*|curb\w*|declin\w*|trim\w*|smaller|avoid\w*|plung\w*|plummet\w*|tumbl\w*|dipped|knock(?:s|ed)|shav(?:es|ed)|chopped)\b/gi;
+  const LOWER = /\b(cut|cuts|cutting|reduc\w*|lower(?! (?:back|legs?|limbs?|body|respiratory))\w*|less|fewer|decreas\w*|drop\w*|fall|falls|fell|prevent\w*|protect\w*|slash\w*|halv\w*|effective|efficacy|down|shrink\w*|curb\w*|declin\w*|trim\w*|smaller|avoid\w*|plung\w*|plummet\w*|tumbl\w*|dipped|knock(?:s|ed)|shav(?:es|ed)|chopped)\b/gi;
   const HIGHER = /\b(rais\w*|increas\w*|higher|more|greater|(?<!-)up(?!-)|jump\w*|doubl\w*|tripl\w*|trebl\w*|quadrupl\w*|quintupl\w*|hikes?|hiked|ups|upped|bump(?:s|ed)|heighten\w*|soar\w*|skyrocket\w*|balloon(?:s|ed)|boost\w*|elevat\w*|climb\w*|surg(?:e|es|ed|ing)|spik\w*|grow\w*|rise|rises|risen|rose|extra|worse)\b/gi;
   const LOOSE = /\b(about|around|nearly|almost|roughly|approximately|approx\.?|some|over|more than|at least|close to|as much as)\s+(a\s+|an\s+)?$/i;
   const PEOPLE = 'people|persons?|adults|women|woman|men|man|patients?|participants?|volunteers?|subjects|students|children|kids|babies|infants|teens|teenagers|adolescents|nurses|workers|americans|britons|individuals|users|smokers|cases|girls|boys|mothers|veterans|residents|seniors|pensioners|toddlers|youngsters|newborns|pupils|schoolchildren|mums|moms|dads|males|females|employees|athletes|twins|volunteers|(?:health|medical|patient|hospital) records|drivers|runners|doctors|health\\s?workers';
@@ -99,7 +99,7 @@
 
   // A change in a measurement ("blood pressure fell 10%") isn't a change in how many people had something.
   const MEASURE = '(?:blood pressure|weight|body fat|cholesterol|blood sugar|glucose|scores?|levels?|symptoms?|pain|heart rate|(?:waiting )?times?|waits?|delays?|temperatures?|appetite|intake|income|wages|speed|size|tumou?rs?|volume|memory|mood|performance|sleep|spending|costs?|prices?|sales)';
-  const MOVES = '(?:improv|f[ae]ll|drop|r[io]se|increas|decreas|declin|shr[aiu]nk|went (?:up|down)|c[ul]t|slash|halv|plung|plummet|tumbl|soar|skyrocket|hik(?=es?\\b|ed\\b)|low|reduc|rais|jump|climb)\\w*';
+  const MOVES = '(?:improv|f[ae]ll|drop|r[io]se|increas|decreas|declin|shr[aiu]nk|went (?:up|down)|c[ul]t|slash|halv|plung|plummet|tumbl|soar|skyrocket|hik(?=es?\\b|ed\\b)|low(?!er (?:back|legs?|limbs?|body|respiratory))|reduc|rais|jump|climb)\\w*';
   const AMOUNT = '(?:by\\s+)?(?:about |around |nearly |almost |up to |as high as )?(?:' + NUMBER + ')\\s?(?:%|per\\s?cent)';
   const MEASURED = new RegExp('\\b' + MEASURE + '\\s+(?:(?:was|were|had|has|have)\\s+)?' + MOVES + '\\s+' + AMOUNT + '|\\b' + MOVES + '\\s+(?:(?!risks?\\b|chances?\\b|likelihood\\b|odds\\b)[a-z]+\\s+){0,2}?' + MEASURE + '(?:\\s+(?:levels?|scores?|size))?(?:\\s+of(?:\\s+[a-z-]+){1,4}?)?\\s+' + AMOUNT +
     '|(?:' + NUMBER + ')\\s?(?:%|per\\s?cent)\\s+(?:of\\s+(?:(?:their|the|its|your|his|her)\\s+)?)?(?:(?:body|total|average|initial|starting|original|less|more|lower|higher|better|worse)\\s+){0,2}' + MEASURE + '\\b(?![- ](?:loss|risk|gain|drug))', 'i');
@@ -251,11 +251,30 @@
     return m ? scaled(m[1], (m[2] || '').trim()) : null;
   }
 
-  function findSignificance(text) {
-    // "Drug fails to cut deaths", "did not lower", "no clear benefit"
-    if (/\b(?:fail(?:s|ed|ing)? to|(?:did|does|do|was|were|is|could)(?:\s+not|n['\u2019]t))\s+(?:[a-z]+ly\s+)?(?:cut|lower|reduc|rais|increas|prevent|chang|protect|help|affect|make|better|different)/i.test(text) ||
-        /\bno\s+(?:clear\s+|real\s+|significant\s+|meaningful\s+)?(?:benefit|effect|difference|link|improvement|reduction|increase)\b/i.test(text)) return { value: 'no' };
-    if (/\b(not|no|without|isn't|wasn't)\s+(a\s+)?(statistically\s+)?significan/i.test(text) || /\bnon-?significant/i.test(text)) return { value: 'no' };
+  /*
+   * Does the story say nothing clear changed? "Did not cut strokes but lowered heart
+   * attacks by 30%" says so about strokes only, so a "but" on the way to the figure
+   * ends its reach. The one exception is "30% lower, but not significant".
+   */
+  function saysNoChange(text, figure) {
+    const tries = [
+      /\b(?:fail(?:s|ed|ing)? to|(?:did|does|do|was|were|is|could)(?:\s+not|n['\u2019]t))\s+(?:[a-z]+ly\s+)?(?:cut|lower|reduc|rais|increas|prevent|chang|protect|help|affect|make|better|different)/gi,
+      /\bno\s+(?:clear\s+|real\s+|significant\s+|meaningful\s+)?(?:benefit|effect|difference|link|improvement|reduction|increase)\b/gi,
+      /\b(?:not|no|without|isn't|wasn't)\s+(?:a\s+)?(?:statistically\s+)?significan\w*|\bnon-?significant/gi
+    ];
+    const turn = /\b(?:but|yet|however|although|though|while|whereas)\b|\band\s+(?:[a-z]+ly\s+)?(?:cut|lower|reduc|rais|increas)\w*/i;
+    for (const [i, pattern] of tries.entries()) for (const m of text.matchAll(pattern)) {
+      if (figure == null) return true;
+      const end = m.index + m[0].length, before = end <= figure;
+      if (!turn.test(before ? text.slice(end, figure) : text.slice(figure, m.index))) return true;
+      // After a "but": about the figure itself, unless it goes on to name something else
+      if (!before && i > 0 && !/ly$/i.test(m[0]) && !/^\s+(?:on|in|for|to|with|between)\b/i.test(text.slice(end))) return true;
+    }
+    return false;
+  }
+
+  function findSignificance(text, figure) {
+    if (saysNoChange(text, figure)) return { value: 'no' };
     const m = /\bp\s*(?:-?value)?\s*(?:of\s*)?([=<>])\s*(\d*\.\d+)/i.exec(text);
     if (m) {
       const p = m[2].startsWith('.') ? '0' + m[2] : m[2];
@@ -331,6 +350,9 @@
     out.loose = change.loose;
     out.within = change.within || null;
     out.at = change.at; out.length = change.length;
+    const about = findSignificance(text, change.at); // now that the figure's place is known
+    out.significance = about.value;
+    out.assumed.significance = !!about.assumed;
 
     if (Number(out.change) > 100 && out.direction === 'lower') out.problem = 'over-100';
     else if (Number(out.change) <= 0) out.problem = 'no-change';

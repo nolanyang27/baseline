@@ -270,3 +270,16 @@ test('the direction never flips, over thousands of made-up headlines', () => {
   }
   assert.ok(read / all > 0.9, read + ' of ' + all);
 });
+
+test('"did not" about one outcome isn\u2019t taken for the other', () => {
+  const says = text => { const r = B.parse(text); return [r.problem, r.direction, r.significance]; };
+  for (const text of ['Diet did not significantly cut strokes but lowered heart attack risk by 30% in 9,000 people', 'Pill had no effect on weight, yet cut deaths by 30% in 9,000 people',
+    'Shot cut deaths by 30% but did not reduce infections in 9,000 people', 'Deaths fell 30% although there was no difference in strokes. 9,000 people', 'Drug did not cut strokes and lowered deaths by 30% in 9,000 people']) {
+    assert.deepEqual(says(text), [null, 'lower', 'yes'], text);
+  }
+  for (const text of ['Risk was 4% lower, but the difference was not significant. 9,000 people', 'Drug failed to cut deaths: 3% lower risk in 9,000 people', 'Deaths were 5% lower in 9,000 people, not statistically significant',
+    'Pill did not cut deaths by 30% as hoped in 9,000 people']) {
+    assert.deepEqual(says(text), [null, 'lower', 'no'], text);
+  }
+  assert.deepEqual(says('Yoga cuts risk of lower back pain by 30% in 900 adults'), [null, 'lower', 'yes']);
+});
