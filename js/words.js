@@ -50,11 +50,16 @@
     return claim.change + '% ' + claim.direction + wide;
   }
 
+  const notClear = 'The story says there was no clear difference, so these are only the results that could be chance.';
+
   const problems = {
     'empty': 'Type or paste a headline that gives a percentage and a number of people.',
     'no-change': 'I can\u2019t find how big the change is. Try \u201ccuts risk by 50%, 20,000 people\u201d.',
     'no-people': 'The story doesn\u2019t say how many people. Without that there\u2019s no upper limit. Try 1,000, 20,000 or 100,000 to see how much it matters.',
     'odds': 'Odds and risk aren\u2019t the same number. Baseline counts risk, so look for a relative risk or a percentage.',
+    'per-step': 'This figure is for each step up, such as each extra hour. Baseline compares one group with another, so look for a figure that does too.',
+    'not-risk': 'This looks like a change in a measurement, such as weight or a score. Baseline works with how many people something happened to.',
+    'share': 'This gives a share of one group, with no other group to compare it with. So there\u2019s nothing hidden here to count.',
     'too-few': 'A study needs at least 4 people here.',
     'too-many': 'Baseline counts studies of up to 1,000,000 people.',
     'over-100': 'A risk can\u2019t fall by more than 100%. Check the figure in the story.',
@@ -91,7 +96,7 @@
   const PRINTED = { ratio: 'ratio', low: 'low end of the interval', high: 'high end of the interval', p: 'p-value' };
   function agreeNote(r) {
     const a = r.agree;
-    if (a.ok) return 'The ratio, interval' + (r.p ? ' and p-value' : '') + ' fit together.';
+    if (a.ok) return (r.p ? 'The ratio, interval and p-value' : 'The ratio and interval') + ' fit together.';
     if (a.odd.length !== 1 || r.percent) return 'These numbers don\u2019t fit the usual formula.' + MAYBE;
     const name = a.odd[0], range = a.should[name];
     if (!range) return 'The p-value is the odd one out. The ratio and interval fit each other.' + MAYBE;
@@ -102,12 +107,12 @@
 
   const summary = {
     title: n => whole(n) + ' results, on one scale',
-    lead: 'People for every 10,000 treated, worked out from each ratio and interval. Pick one to open it.',
+    lead: trial => 'People for every 10,000' + (trial ? ' treated' : '') + ', worked out from each ratio and interval. Pick one to open it.' + (trial ? '' : ' Baseline was tested on randomized trials, and this doesn\u2019t say it was one, so a difference may have another cause.'),
     noPeople: 'The summary doesn\u2019t say how many people. Type the number to put these on one scale.',
     result: r => r.state === 'none' ? 'No clear difference' : r.state === 'unusable' ? 'Can\u2019t be worked out'
       : (r.low < 1 ? 'Under 1' : whole(r.low)) + ' to ' + whole(r.high) + (r.state === 'extra' ? ' more' : ' fewer') + (r.borderline ? ', borderline' : ''),
-    headline: r => r.change + '% ' + (r.direction === 'higher' ? 'more' : 'less'),
-    why: { odds: 'odds ratios, which aren\u2019t risk', level: 'intervals that aren\u2019t 95%', difference: 'differences, which need no working out', 'no-figure': 'intervals with no figure beside them' },
+    headline: r => r.change + '% ' + (r.direction === 'higher' ? 'more' : 'less') + (r.people ? ', ' + whole(r.people) + ' people' : ''),
+    why: { odds: 'odds ratios, which aren\u2019t risk', level: 'intervals that aren\u2019t 95%', difference: 'differences, which need no working out', 'no-figure': 'intervals with no figure beside them', unnamed: 'figures not called a risk, rate or hazard ratio' },
     skipped: list => 'Left out: ' + [...new Set(list.map(s => summary.why[s.why]))].join('; ') + '.'
   };
 
@@ -164,7 +169,7 @@
 
   B.words = {
     say,
-    whole, up, people, outOf, share, risk, counts, treatedPer, changeText,
+    whole, up, people, outOf, share, risk, counts, treatedPer, changeText, notClear,
     problem, problems, lessCertain, agreeNote, summary
   };
 

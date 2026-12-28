@@ -7,7 +7,7 @@
   const B = root.Baseline = root.Baseline || {};
 
   const LOWER = /\b(cut|cuts|cutting|reduc\w*|lower\w*|less|fewer|decreas\w*|drop\w*|fall|falls|fell|prevent\w*|protect\w*|slash\w*|halv\w*|effective|efficacy|down|shrink\w*|curb\w*|declin\w*|trim\w*|smaller|avoid\w*)\b/gi;
-  const HIGHER = /\b(rais\w*|increas\w*|higher|more|greater|up|jump\w*|doubl\w*|tripl\w*|boost\w*|elevat\w*|climb\w*|surg\w*|spik\w*|grow\w*|rise|rises|risen|rose|extra|worse)\b/gi;
+  const HIGHER = /\b(rais\w*|increas\w*|higher|more|greater|(?<!-)up(?!-)|jump\w*|doubl\w*|tripl\w*|boost\w*|elevat\w*|climb\w*|surg\w*|spik\w*|grow\w*|rise|rises|risen|rose|extra|worse)\b/gi;
   const LOOSE = /\b(about|around|nearly|almost|roughly|approximately|approx\.?|some|over|more than|at least|close to|as much as)\s+(a\s+|an\s+)?$/i;
   const PEOPLE = 'people|persons?|adults|women|woman|men|man|patients?|participants?|volunteers?|subjects|students|children|kids|babies|infants|teens|teenagers|adolescents|nurses|workers|americans|britons|individuals|users|smokers|cases|girls|boys|mothers|veterans|residents|seniors|drivers|runners|doctors|health\\s?workers';
 
@@ -54,6 +54,23 @@
     look(LOWER, 'lower');
     look(HIGHER, 'higher');
     return off <= 60 ? best : null;
+  }
+
+  // A change in a measurement ("blood pressure fell 10%") isn't a change in how many people had something.
+  const MEASURE = '(?:blood pressure|weight|body fat|cholesterol|blood sugar|glucose|scores?|levels?|symptoms?|pain|heart rate|time|speed|size|tumou?rs?|volume|memory|mood|performance|sleep|spending|costs?|prices?|sales)';
+  const MOVES = '(?:improv|f[ae]ll|drop|r[io]se|increas|decreas|declin|shr[aiu]nk|went (?:up|down)|c[ul]t|low|reduc|rais|jump|climb)\\w*';
+  const AMOUNT = '(?:by\\s+)?(?:about |around |nearly |almost |up to |as high as )?(?:' + NUMBER + ')\\s?(?:%|per\\s?cent)';
+  const MEASURED = new RegExp('\\b' + MEASURE + '\\s+(?:(?:was|were|had|has|have)\\s+)?' + MOVES + '\\s+' + AMOUNT + '|\\b' + MOVES + '\\s+(?:[a-z]+\\s+){0,2}?' + MEASURE + '(?:\\s+(?:levels?|scores?|size))?\\s+' + AMOUNT, 'i');
+  // "each extra hour", "every additional 10 grams"
+  const PER_STEP = /\b(?:each|every|per)\s+(?:additional|extra|added|further|\d+(?:\.\d+)?[- ]?(?:g|mg|grams?|minutes?|hours?|points?|years?|cups?|calories|kcal|units?|steps|servings?|drinks?|kg|pounds?|degrees?)\b|(?:hour|cup|serving|drink|gram|unit|degree) (?:of|a|per)\b)/i;
+  // "35% of teens say", a share of one group with nobody to compare
+  const SHARE = new RegExp('(?:%|per\\s?cent)\\s+of\\s+(?:[a-z-]+\\s+){0,3}(?:' + PEOPLE + ')\\s+(?:said|say|report|reported|think|believe|want|had|have|use|used|are|were)\\b', 'i');
+
+  // Did people get their group by chance? The page only says "helped" if so.
+  function isTrial(text) {
+    if (/\b(?:not|non|no|never|wasn['\u2019]?t|isn['\u2019]?t|without)\b[\s-]+(?:[a-z]+\s+){0,2}(?:randomi[sz]|trial)/i.test(text)) return false;
+    if (/target trial|emulat|mendelian|observational|cohort|case-control|retrospective/i.test(text)) return false;
+    return /\b(?:randomi[sz]ed|randomly|trial|placebo)\b/i.test(text);
   }
 
   function findChange(text) {
@@ -118,7 +135,7 @@
       parts.push({ people: scaled(m[1], m[2]), words: m[3].toLowerCase() });
     }
     const other = /\b(placebo|control|comparison|dummy|didn'?t|did not|untreated|unvaccinated|standard|usual care|without)\b/;
-    const got = /\b(got|took|received|given|treated|treatment|drug|pill|vaccine|vaccinated|on the)\b/;
+    const got = /\b(got|took|receiv\w*|given|assigned|allocated|randomi[sz]ed|treated|treatment|drug|pill|vaccine|vaccinated|on the)\b/;
     const nc = parts.find(p => other.test(p.words)), nt = parts.find(p => p !== nc && got.test(p.words) && !other.test(p.words));
     return nc && nt && nc.people >= 2 && nt.people >= 2 ? { nc: nc.people, nt: nt.people } : null;
   }
@@ -145,6 +162,9 @@
   }
 
   function findSignificance(text) {
+    // "Drug fails to cut deaths", "did not lower", "no clear benefit"
+    if (/\b(?:fail(?:s|ed|ing)? to|(?:did|does|do|was|were|is|could)(?:\s+not|n['\u2019]t))\s+(?:[a-z]+ly\s+)?(?:cut|lower|reduc|rais|increas|prevent|chang|protect|help|affect|make|better|different)/i.test(text) ||
+        /\bno\s+(?:clear\s+|real\s+|significant\s+|meaningful\s+)?(?:benefit|effect|difference|link|improvement|reduction|increase)\b/i.test(text)) return { value: 'no' };
     if (/\b(not|no|without|isn't|wasn't)\s+(a\s+)?(statistically\s+)?significan/i.test(text) || /\bnon-?significant/i.test(text)) return { value: 'no' };
     const m = /\bp\s*(?:-?value)?\s*(?:of\s*)?([=<>])\s*(\d*\.\d+)/i.exec(text);
     if (m) {
@@ -190,6 +210,9 @@
     const points = new RegExp('(' + NUMBER + ')\\s?(?:percentage|percent|%)[- ]points?', 'i').exec(text);
     if (points) { out.problem = 'points'; out.points = Number(points[1]); return out; }
     if (/\bodds\b/i.test(text)) { out.problem = 'odds'; return out; }
+    if (PER_STEP.test(text)) { out.problem = 'per-step'; return out; }
+    if (MEASURED.test(text)) { out.problem = 'not-risk'; return out; }
+    if (SHARE.test(text) && !/\b(?:risk|likely|chance)\b/i.test(text)) { out.problem = 'share'; return out; }
     const pair = /\bfrom\s+(\d+(?:\.\d+)?)\s?(?:%|per\s?cent)?\s+(?:down\s+|up\s+)?to\s+(\d+(?:\.\d+)?)\s?(?:%|per\s?cent)/i.exec(text) ||
                  /(\d+(?:\.\d+)?)\s?(?:%|per\s?cent)\s*(?:vs?\.?|versus|against|compared (?:with|to))\s*(\d+(?:\.\d+)?)\s?(?:%|per\s?cent)/i.exec(text);
     if (pair) { out.problem = 'absolute'; out.pair = [Number(pair[1]), Number(pair[2])]; return out; }
@@ -211,5 +234,6 @@
   }
 
   B.parse = parse;
+  B.isTrial = isTrial;
   B.tidy = tidy;
 })(typeof window !== 'undefined' ? window : globalThis);

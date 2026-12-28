@@ -2,7 +2,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 require('../js/parse.js');
-const { parse } = globalThis.Baseline;
+const B = globalThis.Baseline;
+const { parse } = B;
 
 // [text, change, direction, people, anything else worth checking]
 // Written by hand before the reader was tuned.
@@ -103,4 +104,40 @@ test('text that looks like code stays text', () => {
   const r = parse('<img src=x onerror=alert(1)> cuts risk by 50%, 20,000 people');
   assert.equal(r.change, '50');
   assert.equal(r.people, 20000);
+});
+
+test('headlines that aren\u2019t a comparison of risk are refused, with the reason', () => {
+  const cases = {
+    'per-step': ['Every extra hour of sitting linked to 6% higher risk of death. 12,000 people', 'Each additional 10 grams of fiber a day cut risk by 10%. 200,000 people'],
+    'not-risk': ['New drug cuts cholesterol by 50% in trial of 2,000 adults', 'Blood pressure fell 10% in 500 patients', 'Symptom scores dropped by 30% in 500 people', 'Depression scores improved 30% over a year. 500 people'],
+    'share': ['35% of teens say they sleep less than eight hours. 5,000 teens'],
+    'absolute': ['Among 17,604 patients, the drug reduced heart attacks (6.5% vs 8.0%; hazard ratio, 0.80; 95% CI, 0.72 to 0.90; P<0.001)']
+  };
+  for (const problem of Object.keys(cases)) for (const text of cases[problem]) assert.equal(B.parse(text).problem, problem, text);
+});
+
+test('news wording with everyday words close to the figure', () => {
+  const cases = [
+    ['Made-up pill lowers risk of made-up illness by 40%. 2,000 people', '40', 'lower', 2000],
+    ['Weight-loss drug cuts heart attacks by 20% in 17,604 adults', '20', 'lower', 17604],
+    ['Lowering blood pressure cuts stroke risk by 25% in 9,361 people', '25', 'lower', 9361],
+    ['Eating the most ultra-processed food tied to 32% higher risk of early death. 114,064 adults', '32', 'higher', 114064],
+    ['Women who took aspirin were a third less likely to develop pre-eclampsia. 1,776 women', '33', 'lower', 1776],
+    ['Children exposed to smoke had 1.5 times the risk of asthma. 6,800 children', '50', 'higher', 6800]
+  ];
+  for (const [text, change, direction, people] of cases) {
+    const r = B.parse(text);
+    assert.deepEqual([r.problem, r.change, r.direction, r.people], [null, change, direction, people], text);
+  }
+});
+
+test('a story that says nothing changed isn\u2019t counted as a clear result', () => {
+  for (const text of ['Drug fails to cut deaths: 3% lower risk in 20,000 patients', 'Pill did not significantly lower risk, 4% lower in 9,000 people', 'No clear benefit: 5% fewer strokes in 8,000 adults']) {
+    assert.equal(B.parse(text).significance, 'no', text);
+  }
+});
+
+test('a randomized trial is only assumed when the story says so', () => {
+  for (const yes of ['Drug cuts deaths by 9% in trial of 20,127 patients', 'We randomly assigned 900 adults to placebo or the drug']) assert.equal(B.isTrial(yes), true, yes);
+  for (const no of ['This was not a randomized trial', 'The study emulated a target trial', 'A non-randomized study of 900 adults', 'Coffee drinkers live longer, study of 900 adults']) assert.equal(B.isTrial(no), false, no);
 });
