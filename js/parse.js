@@ -91,6 +91,7 @@
       [/\bhalv\w*\b/i, '50', 'lower'],
       [/\btwo[- ]thirds\b/i, '67'], [/\bthree[- ]quarters\b/i, '75'],
       [/\b(?:a|one)[- ]third\b/i, '33'], [/\b(?:a|one)[- ]quarter\b/i, '25'],
+      [/\b(?:a|one)[- ]fifth\b/i, '20'], [/\b(?:a|one)[- ]sixth\b/i, '17'], [/\b(?:a|one)[- ]tenth\b/i, '10'],
       [/\bhalf\b/i, '50']
     ];
     for (const [pattern2, change, fixed] of phrases) {
