@@ -77,21 +77,36 @@
     return function () { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
   }
 
+  // Long work is written as steps with pauses (yield), so the page can answer a press in between.
+  // finish() runs it in one go. inSlices() stops every few milliseconds to give the page a turn
+  function finish(work) { var step = work.next(); while (!step.done) step = work.next(); return step.value; }
+  function inSlices(work, wanted) {
+    return new Promise(function (resolve, reject) {
+      (function go() {
+        try {
+          var end = performance.now() + 24, step;
+          do { if (!wanted()) return resolve(null); step = work.next(); } while (!step.done && performance.now() < end);
+          if (step.done) resolve(step.value); else setTimeout(go, 0);
+        } catch (e) { reject(e); }
+      })();
+    });
+  }
+
   // Order of the items by value, using buckets. Fast enough for 600,000.
-  function orderBy(count, valueOf, buckets) {
+  function* orderBy(count, valueOf, buckets) {
     var i, lo = Infinity, hi = -Infinity, values = new Float32Array(count);
-    for (i = 0; i < count; i++) { values[i] = valueOf(i); if (values[i] < lo) lo = values[i]; if (values[i] > hi) hi = values[i]; }
+    for (i = 0; i < count; i++) { if (!(i & 4095)) yield; values[i] = valueOf(i); if (values[i] < lo) lo = values[i]; if (values[i] > hi) hi = values[i]; }
     var scale = hi > lo ? (buckets - 1) / (hi - lo) : 0, starts = new Uint32Array(buckets + 1), order = new Uint32Array(count);
-    for (i = 0; i < count; i++) starts[((values[i] - lo) * scale | 0) + 1]++;
+    for (i = 0; i < count; i++) { if (!(i & 16383)) yield; starts[((values[i] - lo) * scale | 0) + 1]++; }
     for (i = 0; i < buckets; i++) starts[i + 1] += starts[i];
-    for (i = 0; i < count; i++) order[starts[(values[i] - lo) * scale | 0]++] = i;
+    for (i = 0; i < count; i++) { if (!(i & 16383)) yield; order[starts[(values[i] - lo) * scale | 0]++] = i; }
     return order;
   }
 
   // ---------------------------------------------------------------- the giant number
 
   // Draws the text once, flat, and works out how high the surface is at every pixel.
-  function letterform(text) {
+  function* letterform(text) {
     var w = 900, h = 384, canvas = document.createElement("canvas"), i, x, y;
     canvas.width = w; canvas.height = h;
     var ctx = canvas.getContext("2d", { willReadFrequently: true }), size = 366;
@@ -104,7 +119,8 @@
     ctx.fillText(text, w / 2, h / 2 + size * 0.36);
     var data = ctx.getImageData(0, 0, w, h).data, ink = [], soft = new Float32Array(w * h);
     for (i = 0; i < w * h; i++) { soft[i] = data[i * 4 + 3] / 255; if (soft[i] > 0.5) ink.push(i); }
-    for (i = 0; i < 3; i++) soft = blurColumns(blurRows(soft, w, h, 6), w, h, 6);
+    for (i = 0; i < 3; i++) { yield; soft = blurRows(soft, w, h, 6); yield; soft = blurColumns(soft, w, h, 6); }
+    yield;
     var left = w, right = 0, top = h, bottom = 0;
     for (i = 0; i < ink.length; i++) {
       x = ink[i] % w; y = ink[i] / w | 0;
@@ -141,11 +157,12 @@
 
   // Fills the letters with grains. Writes x, y, z and how close to the surface each one is.
   // The seen surface goes first, in order from left to right, so sorted grains show their colors.
-  function pourNumber(text, count, width, thickness, seed) {
-    var form = letterform(text), random = seeded(seed), scale = width / (form.right - form.left + 1);
+  function* pourNumber(text, count, width, thickness, seed) {
+    var form = yield* letterform(text), random = seeded(seed), scale = width / (form.right - form.left + 1);
     var cx = (form.left + form.right) / 2, cy = (form.top + form.bottom) / 2, i, n = form.ink.length;
     var xs = new Float32Array(count), ys = new Float32Array(count), zs = new Float32Array(count), near = new Float32Array(count), shell = new Uint8Array(count);
     for (i = 0; i < count; i++) {
+      if (!(i & 4095)) yield;
       var p = form.ink[random() * n | 0], edge = clamp((form.soft[p] - 0.42) / 0.5, 0, 1);
       var top = thickness * (0.18 + 0.82 * Math.sqrt(edge)), up = random() < 0.62 ? 1 - 0.05 * random() : random();
       xs[i] = ((p % form.w) + random() - cx) * scale;
@@ -154,7 +171,7 @@
       near[i] = up;
       shell[i] = up > 0.9 || edge < 0.55 ? 1 : 0;
     }
-    var order = orderBy(count, function (k) {
+    var order = yield* orderBy(count, function (k) {
       return (shell[k] ? 0 : 100) + xs[k] / width - ys[k] / width * 0.35 + (random() - 0.5) * 0.09;
     }, 65536);
     return { x: xs, y: ys, z: zs, near: near, order: order, height: (form.bottom - form.top + 1) * scale };
@@ -182,16 +199,18 @@
 
   function fieldX(logHelped, claim) { return (logHelped - claim.middle) * FIELD.perDoubling; }
 
-  function claimCloud(points, headline) {
+  function* claimCloud(points, headline) {
     var n = points.n, cloud = makeCloud(n), random = seeded(7), i, lo = Infinity, hi = -Infinity;
+    yield;
     for (i = 0; i < n; i++) { if (points.x[i] < lo) lo = points.x[i]; if (points.x[i] > hi) hi = points.x[i]; }
     var claim = { points: points, cloud: cloud, low: lo, high: hi, middle: (lo + hi) / 2, headline: headline };
     cloud.size = clamp(GRAIN * Math.sqrt(500000 / n), GRAIN * 0.9, 0.034);
 
     // In the number: lowest comparison risk first, along the visible surface
-    var poured = pourNumber(headline, n, NUMBER_WIDTH, 0.2, 9);
-    var byRisk = orderBy(n, function (k) { return Math.log(points.risk[k]); }, 65536);
+    var poured = yield* pourNumber(headline, n, NUMBER_WIDTH, 0.2, 9);
+    var byRisk = yield* orderBy(n, function (k) { return Math.log(points.risk[k]); }, 65536);
     for (i = 0; i < n; i++) {
+      if (!(i & 4095)) yield;
       var s = poured.order[i];
       put(cloud.start, byRisk[i], poured.x[s], poured.y[s], poured.z[s], poured.near[s]);
     }
@@ -202,12 +221,14 @@
     var deep = upright() ? FIELD.depthUpright : FIELD.depth, step = Math.max(0.0065, cloud.size * 0.72), tallest = 0, front = Infinity, back = -Infinity;
     var cell = Math.max(0.03, step * 2), left = fieldX(lo, claim), wide = Math.ceil((fieldX(hi, claim) - left) / cell) + 3, high = Math.ceil(deep / cell) + 3, crowd = new Float32Array(wide * high), room = new Float32Array(wide * high);
     for (i = 0; i < n; i++) {
+      if (!(i & 4095)) yield;
       var cx = (fieldX(points.x[i], claim) - left) / cell + 1, cy = points.y[i] * deep / cell + 1, fx = cx - (cx | 0), fy = cy - (cy | 0), c = (cy | 0) * wide + (cx | 0);
       crowd[c] += (1 - fx) * (1 - fy); crowd[c + 1] += fx * (1 - fy); crowd[c + wide] += (1 - fx) * fy; crowd[c + wide + 1] += fx * fy;
     }
     for (i = 0; i < room.length; i++) { var gx = i % wide - 1, gy = (i / wide | 0) - 1; room[i] = gx >= 0 && gy >= 0 && gx * cell <= fieldX(hi, claim) - left && gy * cell <= deep ? 1 : 0; }
     for (i = 0; i < 3; i++) { crowd = blurColumns(blurRows(crowd, wide, high, 1), wide, high, 1); room = blurColumns(blurRows(room, wide, high, 1), wide, high, 1); }
     for (i = 0; i < n; i++) {
+      if (!(i & 4095)) yield;
       var x = fieldX(points.x[i], claim), y = (points.y[i] - 0.5) * deep;
       cx = (x - left) / cell + 1; cy = points.y[i] * deep / cell + 1; fx = cx - (cx | 0); fy = cy - (cy | 0); c = (cy | 0) * wide + (cx | 0);
       var at = function (grid) { return (grid[c] * (1 - fx) + grid[c + 1] * fx) * (1 - fy) + (grid[c + wide] * (1 - fx) + grid[c + wide + 1] * fx) * fy; };
@@ -260,7 +281,7 @@
   function laneY(lane) { return STUDY.first - lane * STUDY.lane * (stacked() ? 1.35 : 1); }
 
   function outcomeCloud(outcome, place, lane, unit_) {
-    var n = STUDY.women, cloud = makeCloud(n), poured = pourNumber(outcome.headline, n, place.width, 0.12 * place.width, 31 + lane);
+    var n = STUDY.women, cloud = makeCloud(n), poured = finish(pourNumber(outcome.headline, n, place.width, 0.12 * place.width, 31 + lane));
     var random = seeded(50 + lane), side = sideOf(outcome), i, k;
     var kept = outcome.direction === "unclear" ? 0 : outcome.high, y0 = laneY(lane);
     var length = STUDY.length, deep = clamp(Math.floor(Math.sqrt(0.2 / unit_)), 1, 24), ball = deep * unit_, columns = Math.round(Math.sqrt(n * length / STUDY.mat)), rows = Math.ceil(n / columns);
@@ -569,7 +590,9 @@
     if (!turnBy) { move(now, "ruleFrom", from, TIME.camera); move(now, "ruleTo", to, TIME.camera); }
     var spare = Math.max(0, mix(1.9, 0.9, close) - Math.max(x1, to) + Math.min(x0, from)) / 2;   // a handful of results isn't seen from too near
     var box = [Math.min(x0, from) - spare, Math.max(x1, to) + spare, rulerY() - (tall ? 0.42 : 0.12), claim.back, 0, Math.max(mix(claim.tallest, 0.02, close), now.lift)];
-    return tall ? frameHigh(box, mix(0.72, 0.3, close), 0.72, Math.PI / 2 - 0.12) : frameHigh(box, 0.72, mix(1.04, 1.12, close), mix(0.2, 0.95, close), close > 0.5 ? 26 : 0);
+    // On a phone a short range lies from corner to corner, where it has the most room
+    if (tall && close > 0.5) return frameHigh([box[0], box[1], rulerY() - 0.1, claim.back, 0, box[5]], 0.45, 0.8, 0.72, 30);
+    return tall ? frameBox(box, 0.72, Math.PI / 2 - 0.12) : frameHigh(box, 0.72, mix(1.04, 1.12, close), mix(0.2, 0.95, close), close > 0.5 ? 26 : 0);
   }
 
   var framed = "";
@@ -626,30 +649,34 @@
     move(now, "wave", 1, 200, 0); if (!stillOnly) moves.push({ target: now, key: "wave", from: null, to: 0, begin: clock() + TIME.sweep - 250, duration: 250, ease: easeOut }); else now.wave = 0;
     // What is left rises out of the grey, at different heights so that none hides another.
     // Many are drawn smaller than before, a few are drawn larger, so each can be told apart
-    var some = left && left < cloud.count, size = clamp((upright() ? 0.019 : 0.012) * Math.pow(227 / Math.max(1, left), 0.25), 0.0095, 0.05), few = some && left < 3000;
+    var some = left && left < cloud.count, size = clamp((upright() ? 0.021 : 0.012) * Math.pow(227 / Math.max(1, left), 0.25), 0.0095, 0.05), few = some && left < 3000;
     claim.left = some ? left : 0;
     move(now, "grow", !some ? 0 : few ? size / cloud.size - 1 : 0.1, TIME.sweep * 0.6, TIME.sweep * 0.4);
-    move(now, "lift", few ? clamp(left / 227, 0, 1) * 0.12 : 0, TIME.sweep * 0.6, TIME.sweep * 0.5);
+    move(now, "lift", few ? clamp(left / 227, 0, 1) * (upright() ? 0.2 : 0.12) : 0, TIME.sweep * 0.6, TIME.sweep * 0.5);
     claim.pending = false;
     refreshOut(cloud);
   }
 
   // ---------------------------------------------------------------- the graphics chip
 
-  function build(name) {
-    var program = gl.createProgram();
+  // Starts all programs first and asks for results after, so the chip can work on them side by side
+  function buildAll() { Object.keys(SHADERS).map(start).forEach(function (ready) { ready(); }); }
+
+  function start(name) {
+    var program = gl.createProgram(), shaders = [];
     [gl.VERTEX_SHADER, gl.FRAGMENT_SHADER].forEach(function (type, i) {
       var shader = gl.createShader(type);
       gl.shaderSource(shader, SHADERS[name][i]); gl.compileShader(shader);
-      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(name + ": " + gl.getShaderInfoLog(shader));
-      gl.attachShader(program, shader);
+      gl.attachShader(program, shader); shaders.push(shader);
     });
     ["aStart", "aEnd", "aLook", "aOut"].forEach(function (a, i) { gl.bindAttribLocation(program, i, a); });
     gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(name + ": " + gl.getProgramInfoLog(program));
-    var places = {}, n = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS), i;
-    for (i = 0; i < n; i++) { var u = gl.getActiveUniform(program, i); places[u.name.replace("[0]", "")] = { at: gl.getUniformLocation(program, u.name), type: u.type }; }
-    programs[name] = { program: program, places: places };
+    return function () {
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(name + ": " + gl.getProgramInfoLog(program) + shaders.map(function (x) { return gl.getShaderInfoLog(x); }).join(" "));
+      var places = {}, n = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS), i;
+      for (i = 0; i < n; i++) { var u = gl.getActiveUniform(program, i); places[u.name.replace("[0]", "")] = { at: gl.getUniformLocation(program, u.name), type: u.type }; }
+      programs[name] = { program: program, places: places };
+    };
   }
 
   function set(p, values) {
@@ -889,11 +916,14 @@
 
   // The same finished pictures, worked out here instead of on a graphics chip.
   // Same grains, places, colors and camera. No movement, only the end of each step.
-  function drawFlat() {
-    if (fade) { fade = false; softCut(); }
+  function* drawFlat() {
+    var mine = claim;
     var w = canvas.width, h = canvas.height, ctx = canvas.getContext("2d"), image = ctx.createImageData(w, h), px = image.data;
-    var depth = new Float32Array(w * h).fill(1e9), m = cameraMatrix(camera), k = SPAN / 32767, sun = unit(LOOK.light), pixels = h / Math.tan(LENS / 2);
-    var sw = Math.ceil(w / 4), sh = Math.ceil(h / 4), shade = new Float32Array(sw * sh), stamps = {}, list = clouds(), mark = markPlace(), i, x, y;
+    var m = cameraMatrix(camera), k = SPAN / 32767, sun = unit(LOOK.light), pixels = h / Math.tan(LENS / 2);
+    var sw = Math.ceil(w / 4), sh = Math.ceil(h / 4), shade = new Float32Array(sw * sh), stamps = {}, list = clouds(), mark = markPlace(), i, x, y, one;
+    yield;
+    var depth = new Float32Array(w * h).fill(1e9);
+    yield;
 
     function seen(X, Y, Z) { var q = project(m.matrix, X, Y, Z); q[0] = (q[0] + 1) / 2 * w; q[1] = (1 - q[1]) / 2 * h; return q; }
     function ink(v) { return Math.pow(clamp(v / (1 + v * 0.13), 0, 1), 1 / 2.2) * 255; }
@@ -912,10 +942,11 @@
       return (stamps[r] = list_);
     }
 
-    list.forEach(function (cloud) {
-      var v = cloudValues(cloud), landed = cloud.morph > 0.5, nearBy = nearPlace(cloud), from = landed ? cloud.end : cloud.start, study_ = v.uStudy > 0;
-      if (cloud.sink > 0.5) return;
+    for (one = 0; one < list.length; one++) {
+      var cloud = list[one], v = cloudValues(cloud), landed = cloud.morph > 0.5, nearBy = nearPlace(cloud), from = landed ? cloud.end : cloud.start, study_ = v.uStudy > 0;
+      if (cloud.sink > 0.5) continue;
       for (i = 0; i < cloud.count; i++) {
+        if (!(i & 2047)) yield;
         var pale = landed && cloud.out[i * 2] && (study_ || v.uShowOut > 0.5), X = from[i * 4] * k, Y = from[i * 4 + 1] * k, Z = pale ? 0.0016 : from[i * 4 + 2] * k + (landed ? v.uLift * ((cloud.look[i * 4 + 1] / 255 * 7.3 + cloud.look[i * 4] / 255) % 1) : 0);
         var size = cloud.size * (0.86 + 0.28 * cloud.look[i * 4 + 3] / 255) * (pale ? v.uPaleSize : landed ? 1 + v.uGrow : v.uSnug) * (i === v.uPick ? 2.6 : 1);
         if (!pale) {
@@ -944,10 +975,14 @@
           px[at * 4 + 3] = 255;
         }
       }
-    });
+    }
 
     for (i = 0; i < shade.length; i++) shade[i] = Math.min(1, shade[i]);
-    for (i = 0; i < 2; i++) shade = blurColumns(blurRows(shade, sw, sh, 3), sw, sh, 3);
+    for (i = 0; i < 2; i++) { yield; shade = blurColumns(blurRows(shade, sw, sh, 3), sw, sh, 3); }
+    yield;
+    // The picture on screen stays until here. If the scene has moved on meanwhile, the next one replaces it
+    if (claim !== mine || canvas.width !== w || canvas.height !== h || (again && fade)) return;
+    if (fade) { fade = false; softCut(); }
     ctx.fillStyle = "rgb(" + LOOK.ground.map(function (v) { return Math.round(v * 255); }).join(",") + ")"; ctx.fillRect(0, 0, w, h);
     var small = document.createElement("canvas"), soft = new ImageData(sw, sh); small.width = sw; small.height = sh;
     for (i = 0; i < shade.length; i++) { for (x = 0; x < 3; x++) soft.data[i * 4 + x] = LOOK.groundShadow[x] * 255; soft.data[i * 4 + 3] = shade[i] * 255; }
@@ -982,10 +1017,22 @@
     stillCount = 0;
     if (mode === "none" || !width) { advance(); return; }
     if (mode === "flat") {   // several changes in one step make one picture
-      if (!running) { running = true; requestAnimationFrame(function () { running = false; if (camera && width) { advance(); drawFlat(); drawLabels(); } }); }
+      again = true;
+      if (!running) { running = true; requestAnimationFrame(flatTurn); }
       return;
     }
     if (!running) { running = true; lastDraw = 0; requestAnimationFrame(tick); }
+  }
+
+  var again = false;
+  function flatTurn() {
+    again = false;
+    if (!camera || !width) { running = false; return; }
+    advance();
+    inSlices(drawFlat(), function () { return true; }).then(function () {
+      drawLabels();
+      if (again) requestAnimationFrame(flatTurn); else running = false;
+    });
   }
 
   function tick(time) {
@@ -1045,6 +1092,7 @@
     var q = project(cameraMatrix(camera).matrix, x, y, z);
     var left = (q[0] + 1) / 2 * width;
     if (key.indexOf("group") === 0) left = Math.max(8, Math.min(left, width - 12 - s.offsetWidth));
+    if (key === "band") left = Math.min(left, width - 26 - s.offsetWidth);
     s.style.transform = "translate(" + left.toFixed(1) + "px," + ((1 - q[1]) / 2 * height).toFixed(1) + "px)";
   }
 
@@ -1054,7 +1102,7 @@
     if (!labels || !camera) return;
     var key, moving = cameraMove !== null;
     for (key in spans) spans[key].used = false;
-    labels.classList.toggle("is-upright", upright());
+    labels.classList.toggle("is-upright", upright() && camera.yaw > 1.2);
     if (claim && claim.cloud.visible && now.ruler > 0.9 && now.sink < 0.1 && !moving) {
       [1, 10, 100, 1000, 10000].forEach(function (v) {
         if (scaleX(v) >= now.ruleFrom && scaleX(v) <= now.ruleTo && inView(scaleX(v), rulerY()) && !tooNear(v)) label("tick" + v, words(v), scaleX(v), rulerY() - 0.065, 0, "is-tick");
@@ -1069,7 +1117,7 @@
     }
     // On wide screens the page's buttons name the harms, so only the others need a name here
     if (study && study.visible && !study.landed && !moving && stage === "study") study.parts.forEach(function (p, i) {
-      var tall = stacked(), way = p.outcome.direction === "fewer" ? "fewer: " : p.outcome.direction === "extra" ? "more: " : "";
+      var tall = stacked(), way = p.outcome.direction === "fewer" ? "fewer: " : p.outcome.direction === "extra" ? "more: " : "unclear: ";
       if (tall || way !== "more: ") label("number" + i, way + p.outcome.name.toLowerCase(), study.places[i].x + (tall ? study.places[i].width / 2 + 0.1 : 0), study.places[i].y - (tall ? 0 : p.cloud.numberHeight / 2 + 0.03), 0, tall ? "is-lane is-name" : "is-tick is-dark");
     });
     // Too few results to spell the number in grains, so it's written out
@@ -1087,14 +1135,14 @@
     if (study && study.visible && study.landed && !moving && study.parts.every(function (p) { return p.cloud.morph > 0.99; })) {
       var tall = stacked(), rows = study.parts.length;
       if (study.high && study.mark > 0.9) label("mark", study.low + " to " + study.high + (tall ? "" : " extra"), (study.low + study.high) / 2 * study.unit, tall ? study.markLow - 0.02 : study.markHigh + 0.03, 0, tall ? "is-mark is-below" : "is-mark");
-      label("strips", "Each grey strip is 10,000 women. Each ball is one extra case, or one fewer. Paler balls show the range." + (study.parts.some(function (p) { return p.outcome.published; }) ? " White marks the study\u2019s own count." : ""),
+      label("strips", "Each grey strip is 10,000 " + study.who + ". Each ball is one extra case, or one fewer. Paler balls show the range." + (study.parts.some(function (p) { return p.outcome.published; }) ? " White marks the study\u2019s own count." : ""),
 0, laneY(rows - 1) - 0.15, 0, tall ? "is-note" : "is-note is-foot");
     }
     // What is left after a clue, counted, and where it lies on the scale
     if (claim && claim.cloud.visible && claim.left && band && now.band > 0.9 && !moving && (stage === "answer" || stage === "published")) {
       var middle = (scaleX(band.low) + scaleX(band.high)) / 2;
-      if (claim.each === 1) label("left", words(claim.left) + (claim.left === 1 ? " result left" : " results left"), upright() ? scaleX(band.high) + 0.1 : middle, upright() ? 0 : claim.back, now.lift + 0.05, "is-count");
-      if (published === null) label("band", words(Math.floor(band.low)) + " to " + words(Math.ceil(band.high)), middle, rulerY() - 0.05, 0, "is-published is-band" + (camera.yaw > 0.6 ? " is-beside" : ""));
+      if (claim.each === 1) label("left", words(claim.left) + (claim.left === 1 ? " result left" : " results left"), camera.yaw > 1.2 ? scaleX(band.high) + 0.1 : middle, camera.yaw > 1.2 ? 0 : claim.back, now.lift + 0.05 + claim.cloud.size * (1 + now.grow) * (now.lift > 0.05 ? 0 : 2), "is-count");
+      if (published === null) label("band", band.high - band.low < 0.5 ? words(band.low) : words(Math.floor(band.low)) + " to " + words(Math.ceil(band.high)), middle, rulerY() - 0.05, 0, "is-published is-band" + (camera.yaw > 0.6 ? " is-beside" : ""));
     }
     for (key in spans) spans[key].hidden = !spans[key].used;
   }
@@ -1199,20 +1247,27 @@
     },
 
     // points: x, y, risk, c, t (arrays), n, nc, nt. Returns how many results one grain stands for
+    // The grains are placed in short slices. Calls made meanwhile wait their turn, see below
     setClaim: function (points, options) {
       options = options || {};
-      if (claim) discard(claim.cloud);
-      clearPeople(); clearStudy();
-      moves = []; sweepPlan = null; pickIndex = -1; picked = null; band = null; published = null; guess = null;
-      now.sweep = 99; now.wave = 0; now.showOut = 1; now.grow = 0; now.lift = 0; now.near = 0; now.ruler = 0; now.band = 0; now.drop = 1; now.showPublished = 0; now.sink = 0;
-      claim = claimCloud(points, options.headline || "50%");
-      // The ruler runs a little past the claim on both sides
-      claim.scale = [Math.pow(2, claim.low) * 0.62, Math.min(10800, Math.pow(2, claim.high) * 1.9)];
-      now.ruleFrom = fieldX(Math.log2(claim.scale[0]), claim); now.ruleTo = fieldX(Math.log2(claim.scale[1]), claim);
-      claim.each = options.each || 1; claim.names = [options.comparison || "", options.treated || ""];
-      show(claim.cloud);
-      stage = "number"; cameraMove = null; aim("number", 0); settle(); wake();
-      return { each: claim.each };
+      var turn_ = ++claimTurn;
+      building = inSlices(claimCloud(points, options.headline || "50%"), function () { return turn_ === claimTurn; }).then(function (next) {
+        if (!next) return undefined;           // a newer claim took over
+        building = null;
+        if (claim) discard(claim.cloud);
+        clearPeople(); clearStudy();
+        moves = []; sweepPlan = null; pickIndex = -1; picked = null; band = null; published = null; guess = null;
+        now.sweep = 99; now.wave = 0; now.showOut = 1; now.grow = 0; now.lift = 0; now.near = 0; now.ruler = 0; now.band = 0; now.drop = 1; now.showPublished = 0; now.sink = 0;
+        claim = next; fade = true;
+        // The ruler runs a little past the claim on both sides
+        claim.scale = [Math.pow(2, claim.low) * 0.62, Math.min(10800, Math.pow(2, claim.high) * 1.9)];
+        now.ruleFrom = fieldX(Math.log2(claim.scale[0]), claim); now.ruleTo = fieldX(Math.log2(claim.scale[1]), claim);
+        claim.each = options.each || 1; claim.names = [options.comparison || "", options.treated || ""];
+        show(claim.cloud);
+        stage = "number"; cameraMove = null; aim("number", 0); settle(); wake();
+        return { each: claim.each };
+      });
+      return building;
     },
 
     // Resolves when the picture is still. Safe to call in the middle of a move
@@ -1309,12 +1364,13 @@
     },
 
     // outcomes: key, name, headline ("113%"), percent, direction ("extra", "fewer", "unclear"), low, high, published
+    // outcomes.who names them in the note: "women", or "people" when it's missing
     openStudy: function (outcomes) {
       clearPeople(); clearStudy(); stage = "study";
       var plan = layOutStudy(outcomes), most = 0;
       outcomes.forEach(function (o) { if (o.direction !== "unclear") most = Math.max(most, o.high); });
       var unit_ = STUDY.length * 0.92 / Math.max(1, most);
-      study = { unit: unit_, visible: true, landed: false, places: plan.places, half: plan.half, lift: plan.lift, parts: outcomes.map(function (o, i) { return { outcome: o, cloud: outcomeCloud(o, plan.places[i], i, unit_), fallen: false, ring: 0, side: sideOf(o) }; }) };
+      study = { unit: unit_, who: outcomes.who || "people", visible: true, landed: false, places: plan.places, half: plan.half, lift: plan.lift, parts: outcomes.map(function (o, i) { return { outcome: o, cloud: outcomeCloud(o, plan.places[i], i, unit_), fallen: false, ring: 0, side: sideOf(o) }; }) };
       var harms = study.parts.filter(function (p) { return p.outcome.direction === "extra"; });
       study.mark = 0;
       if (harms.length > 1) {   // drawn only when the rows end close together
@@ -1342,6 +1398,16 @@
     }
 
   };
+
+  // While a claim is being built, these wait for it. If a newer claim replaces it, they're dropped
+  var building = null, claimTurn = 0;
+  ["setStage", "setRuledOut", "setGuess", "setBand", "setPublished", "pick", "openStudy", "refit"].forEach(function (name) {
+    var run = Scene[name];
+    Scene[name] = function () {
+      var given = arguments, turn_ = claimTurn;
+      return building ? building.then(function () { return turn_ === claimTurn ? run.apply(Scene, given) : undefined; }) : run.apply(Scene, given);
+    };
+  });
 
   // Dragging sideways turns the picture a little. Up and down still scrolls the page
   var held = null, turned = false;
@@ -1387,11 +1453,11 @@
     // Drawing 3D without a 3D chip takes seconds a frame, so use the flat drawing instead
     if (wanted !== "webgl" && /swiftshader|llvmpipe|software|basic render/i.test(name)) return false;
     floatTargets = !!(gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float"));
-    Object.keys(SHADERS).forEach(build);
+    buildAll();
     canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); running = false; mode = "none"; });
     canvas.addEventListener("webglcontextrestored", function () {
       targets = null; programs = {}; floatTargets = !!(gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float"));
-      Object.keys(SHADERS).forEach(build); mode = "webgl"; running = false;
+      buildAll(); mode = "webgl"; running = false;
       clouds().forEach(function (c) { c.buffers = null; upload(c); });
       resize(true);
     });
