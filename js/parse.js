@@ -7,7 +7,7 @@
   const B = root.Baseline = root.Baseline || {};
 
   const LOWER = /\b(cut|cuts|cutting|reduc\w*|lower\w*|less|fewer|decreas\w*|drop\w*|fall|falls|fell|prevent\w*|protect\w*|slash\w*|halv\w*|effective|efficacy|down|shrink\w*|curb\w*|declin\w*|trim\w*|smaller|avoid\w*|plung\w*|plummet\w*|tumbl\w*|dipped|knock(?:s|ed)|shav(?:es|ed)|chopped)\b/gi;
-  const HIGHER = /\b(rais\w*|increas\w*|higher|more|greater|(?<!-)up(?!-)|jump\w*|doubl\w*|tripl\w*|quadrupl\w*|quintupl\w*|hikes?|hiked|ups|upped|bump(?:s|ed)|heighten\w*|soar\w*|skyrocket\w*|balloon(?:s|ed)|boost\w*|elevat\w*|climb\w*|surg\w*|spik\w*|grow\w*|rise|rises|risen|rose|extra|worse)\b/gi;
+  const HIGHER = /\b(rais\w*|increas\w*|higher|more|greater|(?<!-)up(?!-)|jump\w*|doubl\w*|tripl\w*|trebl\w*|quadrupl\w*|quintupl\w*|hikes?|hiked|ups|upped|bump(?:s|ed)|heighten\w*|soar\w*|skyrocket\w*|balloon(?:s|ed)|boost\w*|elevat\w*|climb\w*|surg(?:e|es|ed|ing)|spik\w*|grow\w*|rise|rises|risen|rose|extra|worse)\b/gi;
   const LOOSE = /\b(about|around|nearly|almost|roughly|approximately|approx\.?|some|over|more than|at least|close to|as much as)\s+(a\s+|an\s+)?$/i;
   const PEOPLE = 'people|persons?|adults|women|woman|men|man|patients?|participants?|volunteers?|subjects|students|children|kids|babies|infants|teens|teenagers|adolescents|nurses|workers|americans|britons|individuals|users|smokers|cases|girls|boys|mothers|veterans|residents|seniors|pensioners|toddlers|youngsters|newborns|pupils|schoolchildren|mums|moms|dads|males|females|employees|athletes|twins|volunteers|(?:health|medical|patient|hospital) records|drivers|runners|doctors|health\\s?workers';
 
@@ -48,25 +48,57 @@
     return change.toFixed(Math.max(0, decimals - 2));
   };
 
-  // The direction word closest to a place in the text
-  function directionNear(text, at, length) {
-    let best = null, off = Infinity;
-    const look = (pattern, name) => {
+  // "more than half" and "less than 10%" say how exact a figure is, not which way it went
+  const FIGURE = '(?:a |an |one |two|three|half|\\d|\\.\\d|' + WORDS + ')';
+  const THAN = new RegExp('\\b(?:more|less|fewer|greater|higher|lower) than(?=\\s+' + FIGURE + ')', 'gi');
+  // Words that end the reach of a verb: "cutting salt is linked to 20% ..."
+  const BREAK = /[.;:!?]|\b(?:linked|tied|associated|connected|have|has|had|is|are|was|were|face|faces|faced|see|sees|saw|finds?|found|shows?|leads?|led|than)\b/i;
+  // These can describe something else ("people on lower incomes"), so a clearer sign beats them
+  const DESCRIBES = /^(?:less|fewer|more|greater|higher|lower|smaller|extra|worse|effective|efficacy)$/i;
+
+  // "the risk of falls" and "fewer cuts" name what happened, not which way it went
+  const THINGS = /^(?:falls?|falling|cuts?|drops?|rises?|jumps?|surges?|spikes?|climbs?|growths?)$/i;
+
+  // Every direction word, leaving out those and parts of hyphenated ones such as "check-ups"
+  function directionWords(text) {
+    const s = text.replace(THAN, m => ' '.repeat(m.length)), found = [];
+    for (const [pattern, name] of [[LOWER, 'lower'], [HIGHER, 'higher']]) {
       pattern.lastIndex = 0;
       let m;
-      while ((m = pattern.exec(text))) {
+      while ((m = pattern.exec(s))) {
         const end = m.index + m[0].length;
-        const d = m.index >= at + length ? m.index - (at + length) : at >= end ? at - end : 0;
-        if (d < off) { off = d; best = name; }
+        const thing = THINGS.test(m[0]) && /\b(?:of|from|for|fewer|more|less|serious|bad|painful|prevent\w*|avoid\w*)\s+$/i.test(s.slice(0, m.index));
+        if (s[m.index - 1] !== '-' && s[end] !== '-' && !thing) found.push({ name, word: m[0], start: m.index, end });
       }
-    };
-    look(LOWER, 'lower');
-    look(HIGHER, 'higher');
-    return off <= 60 ? best : null;
+    }
+    return found.sort((a, b) => a.start - b.start);
+  }
+
+  /*
+   * Which way a figure points: 'lower', 'higher', 'unsure' or null.
+   * The word right after it ("20% lower") and the verb it belongs to ("cuts
+   * deaths by 20%") decide. If those two disagree, or there's only a mix of words
+   * nearby, it's unsure and the visitor is asked. A flipped answer is worse than none.
+   */
+  function directionNear(text, at, length) {
+    // "up" and "down" count only right beside the figure ("risk up 20%"), not in "going up stairs"
+    const beside = (w, gap) => !/^(?:up|down)$/i.test(w.word) || /^\s*(?:(?:by|about|around|nearly|almost|roughly|some|over|more than|less than|as high as|an?|to)\s+)*$/i.test(gap);
+    const stop = at + length, words = directionWords(text).filter(w => beside(w, w.start >= stop ? text.slice(stop, w.start) : text.slice(w.end, at)));
+    const after = words.find(w => w.start >= stop);
+    const near = after && /^\s*(?:(?!(?:in|of|for|among|with|after|compared|when|if|while|as|who|from|and|but|on)\b)[a-z-]+\s+){0,2}$/i.test(text.slice(stop, after.start)) ? after : null;
+    const before = words.filter(w => w.end <= at && !BREAK.test(text.slice(w.end, at)) && text.slice(w.end, at).trim().split(/\s+/).length <= 9);
+    const verbs = before.filter(w => !DESCRIBES.test(w.word)), main = verbs.filter(w => !/ing$/i.test(w.word)); // "cutting sleep raises ..."
+    if (main.some(w => w.name !== main[0].name)) return 'unsure';
+    const verb = (main.length ? main : verbs).pop();
+    if (near && verb) return near.name === verb.name ? near.name : 'unsure';
+    if (near || verb) return (near || verb).name;
+    const close = words.filter(w => w.start >= stop ? w.start - stop <= 60 : at - w.end <= 60);
+    if (!close.length) return null;
+    return close.every(w => w.name === close[0].name) ? close[0].name : 'unsure';
   }
 
   // A change in a measurement ("blood pressure fell 10%") isn't a change in how many people had something.
-  const MEASURE = '(?:blood pressure|weight|body fat|cholesterol|blood sugar|glucose|scores?|levels?|symptoms?|pain|heart rate|time|speed|size|tumou?rs?|volume|memory|mood|performance|sleep|spending|costs?|prices?|sales)';
+  const MEASURE = '(?:blood pressure|weight|body fat|cholesterol|blood sugar|glucose|scores?|levels?|symptoms?|pain|heart rate|(?:waiting )?times?|waits?|delays?|temperatures?|appetite|intake|income|wages|speed|size|tumou?rs?|volume|memory|mood|performance|sleep|spending|costs?|prices?|sales)';
   const MOVES = '(?:improv|f[ae]ll|drop|r[io]se|increas|decreas|declin|shr[aiu]nk|went (?:up|down)|c[ul]t|slash|halv|plung|plummet|tumbl|soar|skyrocket|hik(?=es?\\b|ed\\b)|low|reduc|rais|jump|climb)\\w*';
   const AMOUNT = '(?:by\\s+)?(?:about |around |nearly |almost |up to |as high as )?(?:' + NUMBER + ')\\s?(?:%|per\\s?cent)';
   const MEASURED = new RegExp('\\b' + MEASURE + '\\s+(?:(?:was|were|had|has|have)\\s+)?' + MOVES + '\\s+' + AMOUNT + '|\\b' + MOVES + '\\s+(?:(?!risks?\\b|chances?\\b|likelihood\\b|odds\\b)[a-z]+\\s+){0,2}?' + MEASURE + '(?:\\s+(?:levels?|scores?|size))?(?:\\s+of(?:\\s+[a-z-]+){1,4}?)?\\s+' + AMOUNT +
@@ -74,7 +106,7 @@
   // "each extra hour", "every additional 10 grams"
   const PER_STEP = /\b(?:each|every|per)\s+(?:additional|extra|added|further|\d+(?:\.\d+)?[- ]?(?:g|mg|grams?|minutes?|hours?|points?|years?|cups?|calories|kcal|units?|steps|servings?|drinks?|kg|pounds?|degrees?)\b|(?:hour|cup|serving|drink|gram|unit|degree) (?:of|a|per)\b)/i;
   // "35% of teens say", a share of one group with nobody to compare
-  const SHARE = new RegExp('(?:%|per\\s?cent)\\s+of\\s+(?:[a-z-]+\\s+){0,3}(?:' + PEOPLE + ')\\s+(?:said|say|report|reported|think|believe|want|had|have|use|used|are|were)\\b', 'i');
+  const SHARE = new RegExp('(?:%|per\\s?cent|\\bhalf|\\bthirds?|\\bquarters?|\\bfifths?|\\btenths?)\\s+of\\s+(?:all\\s+|the\\s+)?(?:[a-z-]+\\s+){0,2}(?:' + PEOPLE + ')\\b', 'i');
 
   // Did people get their group by chance? The page only says "helped" if so.
   function isTrial(text) {
@@ -140,9 +172,10 @@
     // Words
     const phrases = [
       [/\b(doubl\w*|twice)\b/i, '100', 'higher'],
-      [/\btripl\w*\b/i, '200', 'higher'], [/\bquadrupl\w*\b/i, '300', 'higher'], [/\bquintupl\w*\b/i, '400', 'higher'],
+      [/\b(?:tripl|trebl)\w*\b/i, '200', 'higher'], [/\bquadrupl\w*\b/i, '300', 'higher'], [/\bquintupl\w*\b/i, '400', 'higher'],
       [/\bhalv\w*\b/i, '50', 'lower'],
       [/\btwo[- ]thirds\b/i, '67'], [/\bthree[- ]quarters\b/i, '75'],
+      [/\btwo[- ]fifths\b/i, '40'], [/\bthree[- ]fifths\b/i, '60'], [/\bfour[- ]fifths\b/i, '80'],
       [/\b(?:a|one)[- ]third\b/i, '33'], [/\b(?:a|one)[- ]quarter\b/i, '25'],
       [/\b(?:a|one)[- ]fifth\b/i, '20'], [/\b(?:a|one)[- ]sixth\b/i, '17'], [/\b(?:a|one)[- ]tenth\b/i, '10'],
       [/\bhalf\b/i, '50']
@@ -163,7 +196,7 @@
     if (!m) return null;
     const a = scaled(m[1], m[2]), b = scaled(m[4], m[5]), first = m[3], second = m[6];
     const counted = new RegExp('\\b(?:' + PEOPLE + ')\\b', 'i'), isCase = /^\s+(?:cases|deaths|events|strokes|heart attacks)\b/i;
-    if (a < 10 || b < 10 || !(counted.test(first) || counted.test(second)) || isCase.test(first) || isCase.test(second)) return null;
+    if (a < 10 || b < 10 || !(counted.test(first + second) || OTHER.test(first + second)) || isCase.test(first) || isCase.test(second)) return null;
     // The second number says who they were ("on placebo", "who didn't"), so these are the two groups
     if (/^\s+(?:on|in|who|had|got|took|given|receiv\w*|assigned|using|taking|with|without|that|controls?|placebo|non-?\w+)\b/i.test(second) && !/^\s+(?:in|with)\s+\d/i.test(second)) {
       return OTHER.test(first) && !OTHER.test(second) ? { nc: a, nt: b } : { nt: a, nc: b, guess: !OTHER.test(second) };
@@ -266,12 +299,14 @@
       out.assumed.groups = true;
     }
 
-    const points = new RegExp('(' + NUMBER + ')\\s?(?:percentage|percent|%)[- ]points?', 'i').exec(text);
-    if (points) { out.problem = 'points'; out.points = Number(points[1]); return out; }
+    const points = new RegExp('(' + NUMBER + '|\\b(?:' + WORDS + '))[ -]?(?:percentage|percent|%)[- ]points?', 'i').exec(text);
+    if (points) { out.problem = 'points'; out.points = SMALL[points[1].toLowerCase()] || Number(points[1]); return out; }
     if (/\bodds\b/i.test(text)) { out.problem = 'odds'; return out; }
     if (PER_STEP.test(text)) { out.problem = 'per-step'; return out; }
     if (MEASURED.test(text)) { out.problem = 'not-risk'; return out; }
-    if (SHARE.test(text) && !/\b(?:risk|likely|chance)\b/i.test(text)) { out.problem = 'share'; return out; }
+    // "cuts deaths by 30%, 45% of patients were women" has its own change, so the share doesn't matter
+    const changes = /\bby\s+(?:[a-z]+\s+){0,2}\d[\d.,]*\s?(?:%|per\s?cent)|(?:%|per\s?cent)\s+(?:lower|less|fewer|higher|more|greater|reduction|increase|drop|cut|rise)\b/i;
+    if (SHARE.test(text) && !changes.test(text) && !/\b(?:risk|likely|chance)\b/i.test(text)) { out.problem = 'share'; return out; }
     const clear = withoutCI(text), amount = '(\\d+(?:\\.\\d+)?)\\s?(?:%|per\\s?cent)';
     const pair = /\bfrom\s+(\d+(?:\.\d+)?)\s?(?:%|per\s?cent)?\s+(?:down\s+|up\s+)?to\s+(\d+(?:\.\d+)?)\s?(?:%|per\s?cent)/i.exec(clear) ||
                  new RegExp(amount + '(?:\\s+[a-z]+){0,5}?\\s*(?:\\bvs?\\.?|\\bversus|\\bagainst|\\bcompared (?:with|to))\\s*' + amount, 'i').exec(clear);
@@ -290,6 +325,7 @@
     const change = findChange(clear);
     if (!change) { out.problem = 'no-change'; return out; }
     if (change.several) { out.problem = 'two-figures'; return out; }
+    if (change.direction === 'unsure') { out.problem = 'direction'; return out; }
     out.change = change.change;
     out.direction = change.direction;
     out.loose = change.loose;

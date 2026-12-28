@@ -58,6 +58,7 @@
     'no-people': 'The story doesn\u2019t say how many people. Type the size of each group in the two boxes. If you don\u2019t know, try 10,000 in each.',
     'one-group': 'One more number: how many people were in the other group? If you don\u2019t know, use the same size for both.',
     'two-figures': 'This gives more than one percentage. Type the change you want to check in the box marked \u201cChange, %\u201d.',
+    'direction': 'It isn\u2019t clear if the risk went up or down. Type the change in the box marked \u201cChange, %\u201d and pick the direction beside it.',
     'level': 'This says where the rate ended up, not how much it changed. If the story gives the change, type it in the box marked \u201cChange, %\u201d.',
     'odds': 'Odds and risk aren\u2019t the same number. Baseline counts risk, so look for a relative risk or a percentage.',
     'per-step': 'This figure is for each step up, such as each extra hour. Baseline compares one group with another, so look for a figure that does too.',

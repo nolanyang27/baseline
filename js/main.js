@@ -956,12 +956,12 @@
       const people = nc + nt;
       problem = Number(change) <= 0 ? 'no-change' : Number(change) > 100 && $('field-direction').value === 'lower' ? 'over-100'
         : people < 4 || nc < 2 || nt < 2 ? 'too-few' : people > 1000000 ? 'too-many' : null;
-    } else if (change && ['no-people', 'two-figures', 'level', null].includes(problem)) problem = given(nc) || given(nt) ? 'one-group' : 'no-people';
+    } else if (change && ['no-people', 'two-figures', 'direction', 'level', null].includes(problem)) problem = given(nc) || given(nt) ? 'one-group' : 'no-people';
     else if (!problem) problem = 'no-change';
     if (problem) {
       body.dataset.state = 'cannot-count';
       $('reading-fields').hidden = ['points', 'absolute', 'odds', 'empty'].includes(problem);
-      const box = typed && !change || ['two-figures', 'level'].includes(problem) ? 'field-change'
+      const box = typed && !change || ['two-figures', 'direction', 'level'].includes(problem) ? 'field-change'
         : problem === 'no-people' ? 'field-treated' : problem === 'one-group' ? (given(nt) ? 'field-comparison' : 'field-treated') : null;
       ownMessage(typed && !change ? W.problems['not-a-number'] : W.problem(Object.assign({}, r, { problem })), box && $(box));
       if (!box) $('claim-input').focus({ preventScroll: true });

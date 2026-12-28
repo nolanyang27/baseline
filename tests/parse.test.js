@@ -215,3 +215,58 @@ test('more of something good is never called harm', () => {
   for (const text of ['New drug raises survival by 20%', 'Patch makes smokers 50% more likely to quit', 'Twice as many in remission']) assert.equal(B.isGood(text), true, text);
   assert.equal(B.isGood('Hormone pills raise breast cancer risk 26%'), false);
 });
+
+test('the direction comes from the word tied to the figure, never from "more than" or a hyphenated word', () => {
+  const cases = [
+    ['Tablet cuts risk of ulcers by more than half in 3,000 patients', '50', 'lower'],
+    ['Risk of burns fell by more than a third in 3,000 cooks and other workers', '33', 'lower'],
+    ['Regular check-ups cut deaths by 20% in 3,000 adults', '20', 'lower'],
+    ['Routine follow-ups tied to 20% fewer falls in 3,000 adults', '20', 'lower'],
+    ['Noise raises risk of stroke by less than 10% in 3,000 adults', '10', 'higher'],
+    ['Eating more beans linked to 20% lower risk of gout in 3,000 adults', '20', 'lower'],
+    ['Cutting sleep raises risk of colds 40% in 3,000 adults', '40', 'higher'],
+    ['People who eat less fiber have 30% higher risk of illness, 3,000 adults', '30', 'higher'],
+    ['People on lower incomes have 30% higher risk of asthma, 3,000 adults', '30', 'higher'],
+    ['Higher-dose shot reduces flu by over 25% in 3,000 seniors', '25', 'lower'],
+    ['Lowering salt cuts strokes by a quarter in 3,000 adults', '25', 'lower'],
+    ['Poor eyesight increases the risk of falls by 40 per cent in 3,000 adults', '40', 'higher'],
+    ['Balance classes reduce falls by 23% in 3,000 older adults', '23', 'lower'],
+    ['New boots cut the risk of falls 20% in 3,000 adults', '20', 'lower']
+  ];
+  for (const [text, change, direction] of cases) {
+    const r = B.parse(text);
+    assert.deepEqual([r.problem, r.change, r.direction], [null, change, direction], text);
+  }
+  for (const text of ['Pill cuts strokes 30% more than the old one in 3,000 adults', 'Heart deaths drop as pill use rises 20% in 3,000 adults', 'More rest, less stress: illness risk 20% different in 3,000 adults']) {
+    assert.equal(B.parse(text).problem, 'direction', text);
+  }
+});
+
+test('a share of a group, a waiting time and points are turned down', () => {
+  for (const text of ['Fewer than half of adults get enough sleep, survey of 3,000 people', 'Less than a third of nurses feel rested. 3,000 nurses', 'Shot is effective in 90% of people, 3,000 adults']) {
+    assert.equal(B.parse(text).problem, 'share', text);
+  }
+  for (const text of ['Clinic waiting times rise 40% for 3,000 patients', 'Average wait jumped 25% for 3,000 patients']) assert.equal(B.parse(text).problem, 'not-risk', text);
+  assert.equal(B.parse('Risk fell five percentage points in 3,000 adults').problem, 'points');
+});
+
+test('two group sizes need no word for people when one is the comparison', () => {
+  const r = B.parse('Drug cuts risk 30%. 2,000 got the drug and 1,900 got placebo');
+  assert.deepEqual([r.problem, r.nt, r.nc], [null, 2000, 1900]);
+});
+
+test('the direction never flips, over thousands of made-up headlines', () => {
+  const subjects = ['New pill', 'Eating more nuts', 'Lower-dose aspirin', 'Cutting sugar', 'Raising the dose', 'Less sleep', 'Regular check-ups', 'Growing up near a park', 'Weight-loss surgery', 'Going up stairs'];
+  const verbs = [['cuts', 'lower'], ['reduces', 'lower'], ['lowers', 'lower'], ['slashed', 'lower'], ['raises', 'higher'], ['increases', 'higher'], ['ups', 'higher'], ['hiked', 'higher']];
+  const outcomes = ['the risk of falls', 'strokes', 'heart attack risk', 'cancer', 'risk of high blood pressure', 'the risk of growths', 'back pain risk'];
+  const figures = ['by 40%', '40%', 'by more than 40%', 'by up to 40 percent', 'by less than 40%'], ends = ['in 3,000 adults', 'among more than 3,000 older women'];
+  let read = 0, all = 0;
+  for (const s of subjects) for (const [verb, direction] of verbs) for (const o of outcomes) for (const f of figures) for (const e of ends) {
+    const text = [s, verb, o, f, e].join(' '), r = B.parse(text);
+    all++;
+    if (r.problem) { assert.equal(r.problem, 'direction', text); continue; } // it asked, which is fine
+    assert.deepEqual([r.direction, r.change, r.people], [direction, '40', 3000], text);
+    read++;
+  }
+  assert.ok(read / all > 0.9, read + ' of ' + all);
+});
