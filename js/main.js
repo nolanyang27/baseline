@@ -59,6 +59,12 @@
   }
   const text = (id, s) => { $(id).textContent = s; };
 
+  // One plain number, such as "1,000", "0.5" or "7%". Anything else is NaN.
+  const plain = s => {
+    const found = /^\s*(\d[\d,]*(?:\.\d{1,6})?|\.\d{1,6})\s*(?:%|percent|people|patients|women|men)?\s*$/i.exec(s);
+    return found ? Number(found[1].replace(/,/g, '')) : NaN;
+  };
+
   function nextStep(label, action, quiet) {
     const go = $('next-go'), other = $('next-quiet');
     $('next-step').hidden = !label && !quiet;
@@ -183,19 +189,36 @@
     text('scene-text', 'A large 50 percent, built from 500,039 grains, one for each result that fits the headline.');
   }
 
+  // Back to the first screen. An open example gathers itself up into the 50% again.
+  async function home(e) {
+    e.preventDefault();
+    history.replaceState(null, '', location.pathname + location.search);
+    window.scrollTo({ top: 0 });
+    if (now.example.kind !== 'example' || body.dataset.state !== 'counted' || now.after) { start(); return; }
+    const mine = ++turn;
+    now.picked = -1;
+    scene.call('pick', null);
+    scene.call('setGuess', null);
+    show('guess', 'ready', ['claim', 'claim-line', 'guess']);
+    wait('scene-top', 'scene-bottom');
+    await scene.call('setStage', 'number');
+    if (mine === turn) wait();
+  }
+  document.querySelector('.brand').addEventListener('click', home);
+
   $('marker').addEventListener('input', () => {
     $('guess-number').value = W.whole(toValue(Number($('marker').value)));
     $('marker').setAttribute('aria-valuetext', $('guess-number').value + ' people');
     body.dataset.state = 'guessing';
   });
   $('guess-number').addEventListener('input', () => {
-    const v = Number($('guess-number').value.replace(/[^\d.]/g, ''));
+    const v = plain($('guess-number').value);
     if (v > 0) $('marker').value = toPosition(v);
   });
   $('guess').addEventListener('submit', e => {
     e.preventDefault();
-    const v = Math.round(Number($('guess-number').value.replace(/[^\d.]/g, '')));
-    open(v >= 0 && $('guess-number').value.trim() ? Math.min(10000, v) : null);
+    const v = Math.round(plain($('guess-number').value));
+    open(v >= 0 ? Math.min(10000, v) : null);
   });
   $('guess-skip').addEventListener('click', () => open(null));
 
@@ -602,8 +625,14 @@
 
   async function useAnswer(madeUp) {
     const c = now.claim;
+    // "100 of 10,000" typed in one box fills both
+    const pair = /^(.+?)\s*(?:\/|\bout of\b|\bof\b|\bin\b)(?:\s+every)?\s*(.+)$/i.exec($('answer-input').value);
+    if (pair && plain(pair[1]) >= 0 && plain(pair[2]) > 0) {
+      $('answer-input').value = pair[1].trim();
+      $('answer-of').value = W.whole(plain(pair[2]));
+    }
     const typed = $('answer-input').value.trim(), percent = /%|percent/i.test(typed);
-    const n = Number(typed.replace(/[^\d.]/g, '')), of = Number($('answer-of').value.replace(/[^\d.]/g, ''));
+    const n = plain(typed), of = plain($('answer-of').value);
     if (!typed || !(n >= 0) || (!percent && !(of > 0)) || (!percent && n > of)) {
       message('Type how many people had the outcome, such as 100 of ' + W.whole(c.nc) + '.');
       $('answer-input').focus();
@@ -611,7 +640,7 @@
     }
     let low, high;
     if (percent) {
-      const half = 0.5 * Math.pow(10, -(typed.replace(/[^\d.]/g, '').split('.')[1] || '').length);
+      const half = 0.5 * Math.pow(10, -(String(typed).replace(/[^\d.]/g, '').split('.')[1] || '').length);
       low = Math.max(1, Math.ceil((n - half) / 100 * c.nc)); high = Math.ceil((n + half) / 100 * c.nc) - 1;
     } else {
       low = Math.floor(n / of * c.nc + 1e-9); high = Math.ceil(n / of * c.nc - 1e-9);
@@ -690,8 +719,8 @@
 
   function showOwn() {
     const r = now.reading || readOwn();
-    const plain = id => Number($(id).value.replace(/[^\d.]/g, ''));
-    const change = $('field-change').value.replace(/[^\d.]/g, ''), nc = plain('field-comparison'), nt = plain('field-treated');
+    const typed = $('field-change').value, change = plain(typed) >= 0 ? typed.replace(/[^\d.]/g, '') : '';
+    const nc = Math.round(plain($('field-comparison').value)), nt = Math.round(plain($('field-treated').value));
     const edited = change && nc && nt && !['points', 'absolute', 'odds'].includes(r.problem);
     let problem = r.problem;
     if (edited) {
@@ -700,7 +729,7 @@
         : people < 4 || nc < 2 || nt < 2 ? 'too-few' : people > 1000000 ? 'too-many' : null;
     } else if (!problem) problem = change ? 'no-people' : 'no-change';
     if (problem) {
-      ownMessage(W.problem(Object.assign({}, r, { problem })));
+      ownMessage(typed && !change ? W.problems['not-a-number'] : W.problem(Object.assign({}, r, { problem })));
       body.dataset.state = 'cannot-count';
       $('reading-fields').hidden = ['points', 'absolute', 'odds', 'empty'].includes(problem);
       $(problem === 'no-people' ? 'field-treated' : 'claim-input').focus();
@@ -709,7 +738,7 @@
     const whole = r.text;
     setClaim({
       kind: 'own', whole: true, before: whole || change + '% ' + $('field-direction').value + ' risk', after: '',
-      change: String(+change), direction: $('field-direction').value, nc, nt,
+      change: change.replace(/^0+(?=\d)/, '').replace(/^\./, '0.'), direction: $('field-direction').value, nc, nt,
       note: r.upTo ? '“Up to” is the best case.' : ''
     }, {
       loose: $('adjusted').checked, within: change === r.change ? r.within : null, significance: r.significance
