@@ -83,7 +83,8 @@
    *   direction   'lower' or 'higher'
    *   people      total, or give nc and nt
    *   loose       true for "about", "half", "adjusted": 5 points either way
-   *   significance 'yes' (default), 'no', 'any', or { p: '0.03' }
+   *   within      points either way, when the wording sets its own
+   *   significance 'yes' (default), 'no', 'any', { p: '0.03' } or { below: '0.001' }
    */
   function makeClaim(o) {
     const text = String(o.change);
@@ -92,7 +93,8 @@
     // Percent bounds as whole numbers over `scale`, so rounding is exact.
     const scale = 1000 * Math.pow(10, decimals); // 50% -> 500 of 1000
     const middle = Math.round(change * scale / 100);
-    const half = o.loose ? 5 * scale / 100 : 5;
+    const points = o.within || (o.loose ? 5 : 0);
+    const half = points ? Math.round(points * scale / 100) : 5;
     let nc = o.nc, nt = o.nt;
     if (nc == null || nt == null) {
       nt = Math.floor(o.people / 2);
@@ -181,6 +183,7 @@
     const s = claim.significance;
     if (s === 'any') return null;
     if (s === 'no') return chiRun(claim, 0, CRITICAL + 1e-12, false);
+    if (s && s.below != null) return chiRun(claim, chiFromP(Number(s.below)), Infinity, true);
     if (s && s.p != null) {
       const text = String(s.p);
       const half = 0.5 * Math.pow(10, -(text.split('.')[1] || '').length);
@@ -269,13 +272,15 @@
 
   /*
    * How many results fit, and the two ends.
-   * Returns { total, least, most, gaps, values } where least and most are
-   * { c, t, helped, treatedPer }.
+   * Returns { total, least, most, gaps, values, risk, treated }. least and most
+   * are { c, t, helped, treatedPer }; risk and treated are the lowest and
+   * highest share of each group who had the outcome.
    */
   function summarize(claim, rules) {
     const { nc, nt } = claim;
     const seen = new Uint8Array(10002);
     let total = 0, least = null, most = null, low = Infinity, high = -1;
+    let cLow = Infinity, cHigh = 0, tLow = Infinity, tHigh = 0;
     const look = (c, t) => {
       const h = per10k(c, nc, t, nt);
       if (h < low) { low = h; least = { c, t }; }
@@ -284,6 +289,10 @@
     };
     eachRun(claim, rules, (c, a, b) => {
       total += b - a + 1;
+      if (c < cLow) cLow = c;
+      if (c > cHigh) cHigh = c;
+      if (a < tLow) tLow = a;
+      if (b > tHigh) tHigh = b;
       const x = look(c, a), y = look(c, b);
       const from = Math.round(Math.min(x, y)), to = Math.round(Math.max(x, y));
       if ((to - from) <= (b - a)) seen.fill(1, from, to + 1); // steps of one or less
@@ -298,7 +307,11 @@
     let values = 0;
     const from = Math.round(low), to = Math.round(high);
     for (let i = from; i <= to; i++) values += seen[i];
-    return { total, least: finish(least), most: finish(most), gaps: values !== to - from + 1, values };
+    return {
+      total, values, gaps: values !== to - from + 1,
+      least: finish(least), most: finish(most),
+      risk: [cLow / nc, cHigh / nc], treated: [tLow / nt, tHigh / nt]
+    };
   }
 
   const count = (claim, clues) => summarize(claim, rulesFor(claim, clues));
