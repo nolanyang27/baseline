@@ -248,6 +248,9 @@
     return claim;
   }
 
+  // On a phone the groups stand one above the other, with room between them for the second one's label
+  function groupGap(tall) { return Math.max(0.2, tall * 0.19); }
+
   // Two groups of people. Each person is two grains, a body and a head.
   function peopleCloud(counts, from) {
     var total = counts.nc + counts.nt, each = Math.max(1, Math.ceil(total / 40000)), random = seeded(21), reach = [0, 0];
@@ -260,7 +263,7 @@
       var rows = Math.ceil(n / columns), wide = columns * step, tall = stacked();
       reach = [Math.max(reach[0], wide), Math.max(reach[1], rows * step)];
       for (i = 0; i < n; i++) {
-        var x = (tall ? -wide / 2 : side ? 0.07 : -0.07 - wide) + (i % columns + 0.5) * step, y = (tall ? (side ? -0.2 : 0.02 + rows * step) : rows * step / 2) - ((i / columns | 0) + 0.5) * step, sick = had.has(i);
+        var x = (tall ? -wide / 2 : side ? 0.07 : -0.07 - wide) + (i % columns + 0.5) * step, y = (tall ? (side ? -groupGap(rows * step) : 0.02 + rows * step) : rows * step / 2) - ((i / columns | 0) + 0.5) * step, sick = had.has(i);
         x += (random() - 0.5) * step * 0.16; y += (random() - 0.5) * step * 0.16;
         for (var part = 0; part < 2; part++) {
           var lift = sick ? 1.45 : 1;
@@ -577,7 +580,7 @@
     var tall = upright(), w = NUMBER_WIDTH / 2;
     if (name === "people") {
       var s = people.reach;
-      return stacked() ? frameBox([-s[0] / 2, s[0] / 2, -s[1] - 0.22, s[1] + 0.22, 0, 0.05], 0.5, 0.06) : frameHigh([-s[0] - 0.07, s[0] + 0.07, -s[1] / 2 - 0.12, s[1] / 2, 0, 0.05], 0.4, 1, 0.1);
+      return stacked() ? frameBox([-s[0] / 2, s[0] / 2, -s[1] - groupGap(s[1]) - 0.02, s[1] + 0.22, 0, 0.05], 0.5, 0) : frameHigh([-s[0] - 0.07, s[0] + 0.07, -s[1] / 2 - 0.12, s[1] / 2, 0, 0.05], 0.4, 1, 0.1);
     }
     if (name === "study" || name === "landed") return studyCamera(name, stacked());
     if (!claim || name === "number") {
@@ -1133,7 +1136,7 @@
     if (claim && claim.cloud.visible && claim.cloud.count < 900 && stage === "number" && claim.cloud.morph < 0.05) label("number", claim.headline, 0, 0, 0.1, "is-number");
     if (people && stage === "people" && !moving && people.cloud.morph > 0.99) [["c", "nc"], ["t", "nt"]].forEach(function (k, side) {
       var tall = stacked(), n = people.counts, text = words(n[k[0]]) + " of " + words(n[k[1]]) + " " + claim.names[side];
-      label("group" + side, text, tall ? -people.reach[0] / 2 : side ? 0.07 : -0.07 - people.reach[0], tall ? (side ? -0.2 : 0.02 + people.reach[1]) + 0.07 : -people.reach[1] / 2 - 0.03, 0, tall ? "is-group is-above" : "is-group");
+      label("group" + side, text, tall ? -people.reach[0] / 2 : side ? 0.07 : -0.07 - people.reach[0], tall ? (side ? -groupGap(people.reach[1]) : 0.02 + people.reach[1]) + 0.08 : -people.reach[1] / 2 - 0.03, 0, tall ? "is-group is-above" : "is-group");
     });
     if (study && study.visible && study.landed && !moving) study.parts.forEach(function (p, lane) {
       if (p.cloud.morph < 0.99) return;
