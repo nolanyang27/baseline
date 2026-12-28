@@ -40,7 +40,7 @@
 
   // Only a randomized trial can say the treatment did it, so other studies get plainer words.
   const treatedPer = (r, claim, names) => up(r.treatedPer) + (names.trial
-    ? ' treated ' + (claim.direction === 'higher' ? 'for each extra case' : 'for each one helped')
+    ? ' treated ' + (claim.direction === 'higher' ? 'for each extra one' : names.neutral ? 'for each one fewer' : 'for each one helped')
     : ' people for each one ' + (claim.direction === 'higher' ? 'more' : 'fewer'));
 
   // "50% lower" with how it was read
@@ -173,12 +173,13 @@
       return r.gaps ? 'Your guess, ' + whole(value) + ', is inside the range. The headline allows ' + span + '.'
         : 'Your guess, ' + whole(value) + ', fits the headline. So does everything from ' + span + '.';
     },
-    endLabel: (claim, names) => names.trial ? (claim.direction === 'higher' ? 'people harmed' : 'people helped') + ', of every 10,000 treated'
+    endLabel: (claim, names) => names.trial ? (claim.direction === 'higher' ? 'more with the outcome' : names.neutral ? 'fewer with the outcome' : 'people helped') + ', of every 10,000 treated'
       : (claim.direction === 'higher' ? 'more' : 'fewer') + ' with the outcome, of every 10,000',
     extreme: (r, names) => 'An extreme case' + (r.c / r.nc > 0.9 ? ': nearly everyone ' + names.had + '.' : '.'),
     each: (drawn, total) => 'Too many to draw one by one: ' + whole(drawn) + ' of the ' + whole(total) + ' results are shown.',
     band: (s, claim, names) => names.trial
-      ? outer(s.helped[0], s.helped[1]) + ' of every 10,000 treated were ' + (claim.direction === 'higher' ? 'harmed' : 'helped')
+      ? outer(s.helped[0], s.helped[1]) + (claim.direction === 'higher' ? ' more of every 10,000 treated had the outcome'
+        : names.neutral ? ' fewer of every 10,000 treated had the outcome' : ' of every 10,000 treated were helped')
       : outer(s.helped[0], s.helped[1]) + (claim.direction === 'higher' ? ' more' : ' fewer') + ' of every 10,000 ' + names.had,
     notTrial: 'Baseline was tested on randomized trials, and this story doesn\u2019t say it was one. So the difference may have another cause.',
     recovered: 'Worked out from the interval. The study\u2019s own numbers stay hidden until you check.',

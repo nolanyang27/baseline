@@ -161,6 +161,7 @@
       change: example.change, direction: example.direction, people: example.people, nc: example.nc, nt: example.nt
     }, extra));
     now.names = B.groupNames[example.kind === 'own' && !example.randomized ? 'other' : example.kind];
+    if (example.kind === 'own' && B.isGood(example.before)) now.names = Object.assign({ neutral: true }, now.names);
     scene.catchUp = null;
     now.points = null; now.bytes = null; now.clue = null; now.after = null; now.guess = null; now.picked = -1;
     now.before = B.count(now.claim);

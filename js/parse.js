@@ -6,10 +6,10 @@
   'use strict';
   const B = root.Baseline = root.Baseline || {};
 
-  const LOWER = /\b(cut|cuts|cutting|reduc\w*|lower\w*|less|fewer|decreas\w*|drop\w*|fall|falls|fell|prevent\w*|protect\w*|slash\w*|halv\w*|effective|efficacy|down|shrink\w*|curb\w*|declin\w*|trim\w*|smaller|avoid\w*)\b/gi;
-  const HIGHER = /\b(rais\w*|increas\w*|higher|more|greater|(?<!-)up(?!-)|jump\w*|doubl\w*|tripl\w*|boost\w*|elevat\w*|climb\w*|surg\w*|spik\w*|grow\w*|rise|rises|risen|rose|extra|worse)\b/gi;
+  const LOWER = /\b(cut|cuts|cutting|reduc\w*|lower\w*|less|fewer|decreas\w*|drop\w*|fall|falls|fell|prevent\w*|protect\w*|slash\w*|halv\w*|effective|efficacy|down|shrink\w*|curb\w*|declin\w*|trim\w*|smaller|avoid\w*|plung\w*|plummet\w*|tumbl\w*|dipped|knock(?:s|ed)|shav(?:es|ed)|chopped)\b/gi;
+  const HIGHER = /\b(rais\w*|increas\w*|higher|more|greater|(?<!-)up(?!-)|jump\w*|doubl\w*|tripl\w*|quadrupl\w*|quintupl\w*|hikes?|hiked|ups|upped|bump(?:s|ed)|heighten\w*|soar\w*|skyrocket\w*|balloon(?:s|ed)|boost\w*|elevat\w*|climb\w*|surg\w*|spik\w*|grow\w*|rise|rises|risen|rose|extra|worse)\b/gi;
   const LOOSE = /\b(about|around|nearly|almost|roughly|approximately|approx\.?|some|over|more than|at least|close to|as much as)\s+(a\s+|an\s+)?$/i;
-  const PEOPLE = 'people|persons?|adults|women|woman|men|man|patients?|participants?|volunteers?|subjects|students|children|kids|babies|infants|teens|teenagers|adolescents|nurses|workers|americans|britons|individuals|users|smokers|cases|girls|boys|mothers|veterans|residents|seniors|drivers|runners|doctors|health\\s?workers';
+  const PEOPLE = 'people|persons?|adults|women|woman|men|man|patients?|participants?|volunteers?|subjects|students|children|kids|babies|infants|teens|teenagers|adolescents|nurses|workers|americans|britons|individuals|users|smokers|cases|girls|boys|mothers|veterans|residents|seniors|pensioners|toddlers|youngsters|newborns|pupils|schoolchildren|mums|moms|dads|males|females|employees|athletes|twins|volunteers|(?:health|medical|patient|hospital) records|drivers|runners|doctors|health\\s?workers';
 
   const SMALL = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
   const WORDS = Object.keys(SMALL).join('|');
@@ -32,8 +32,11 @@
       .replace(/\s+/g, ' ').trim();
   }
 
-  // "12,5%" and "20.000 people", as much of Europe writes them, and "20 000 people"
+  // "12pc", "two million", "12,5%" and "20.000 people", as much of Europe writes them, and "20 000 people"
   const american = text => text
+    .replace(/(\d)\s?pc\b/gi, '$1%')
+    .replace(new RegExp('\\b(an?|' + WORDS + ')\\s+(hundred\\s+)?(thousand|million)\\b', 'gi'), (all, n, hundred, unit, at, s) =>
+      /half\s$/i.test(s.slice(0, at)) ? all : (/^an?$/i.test(n) ? 1 : SMALL[n.toLowerCase()]) * (hundred ? 100 : 1) + ' ' + unit)
     .replace(/(?<![\d.,])(\d{1,2}),(\d{1,2})(?=\s?(?:%|per\s?cent))/gi, '$1.$2')
     .replace(new RegExp('(?<![\\d.,])[1-9]\\d{0,2}(?:[. ]\\d{3})+(?=\\s+(?:[a-z\'-]+\\s+){0,2}(?:' + PEOPLE + ')\\b)', 'gi'), n => n.replace(/[. ]/g, ','))
     .replace(/(\b(?:study|trial|survey) of )([1-9]\d{0,2}(?:\.\d{3})+)\b/gi, (all, of, n) => of + n.replace(/\./g, ','));
@@ -64,9 +67,10 @@
 
   // A change in a measurement ("blood pressure fell 10%") isn't a change in how many people had something.
   const MEASURE = '(?:blood pressure|weight|body fat|cholesterol|blood sugar|glucose|scores?|levels?|symptoms?|pain|heart rate|time|speed|size|tumou?rs?|volume|memory|mood|performance|sleep|spending|costs?|prices?|sales)';
-  const MOVES = '(?:improv|f[ae]ll|drop|r[io]se|increas|decreas|declin|shr[aiu]nk|went (?:up|down)|c[ul]t|low|reduc|rais|jump|climb)\\w*';
+  const MOVES = '(?:improv|f[ae]ll|drop|r[io]se|increas|decreas|declin|shr[aiu]nk|went (?:up|down)|c[ul]t|slash|halv|plung|plummet|tumbl|soar|skyrocket|hik(?=es?\\b|ed\\b)|low|reduc|rais|jump|climb)\\w*';
   const AMOUNT = '(?:by\\s+)?(?:about |around |nearly |almost |up to |as high as )?(?:' + NUMBER + ')\\s?(?:%|per\\s?cent)';
-  const MEASURED = new RegExp('\\b' + MEASURE + '\\s+(?:(?:was|were|had|has|have)\\s+)?' + MOVES + '\\s+' + AMOUNT + '|\\b' + MOVES + '\\s+(?:[a-z]+\\s+){0,2}?' + MEASURE + '(?:\\s+(?:levels?|scores?|size))?\\s+' + AMOUNT, 'i');
+  const MEASURED = new RegExp('\\b' + MEASURE + '\\s+(?:(?:was|were|had|has|have)\\s+)?' + MOVES + '\\s+' + AMOUNT + '|\\b' + MOVES + '\\s+(?:(?!risks?\\b|chances?\\b|likelihood\\b|odds\\b)[a-z]+\\s+){0,2}?' + MEASURE + '(?:\\s+(?:levels?|scores?|size))?(?:\\s+of(?:\\s+[a-z-]+){1,4}?)?\\s+' + AMOUNT +
+    '|(?:' + NUMBER + ')\\s?(?:%|per\\s?cent)\\s+(?:of\\s+(?:(?:their|the|its|your|his|her)\\s+)?)?(?:(?:body|total|average|initial|starting|original|less|more|lower|higher|better|worse)\\s+){0,2}' + MEASURE + '\\b(?![- ](?:loss|risk|gain|drug))', 'i');
   // "each extra hour", "every additional 10 grams"
   const PER_STEP = /\b(?:each|every|per)\s+(?:additional|extra|added|further|\d+(?:\.\d+)?[- ]?(?:g|mg|grams?|minutes?|hours?|points?|years?|cups?|calories|kcal|units?|steps|servings?|drinks?|kg|pounds?|degrees?)\b|(?:hour|cup|serving|drink|gram|unit|degree) (?:of|a|per)\b)/i;
   // "35% of teens say", a share of one group with nobody to compare
@@ -136,7 +140,7 @@
     // Words
     const phrases = [
       [/\b(doubl\w*|twice)\b/i, '100', 'higher'],
-      [/\btripl\w*\b/i, '200', 'higher'],
+      [/\btripl\w*\b/i, '200', 'higher'], [/\bquadrupl\w*\b/i, '300', 'higher'], [/\bquintupl\w*\b/i, '400', 'higher'],
       [/\bhalv\w*\b/i, '50', 'lower'],
       [/\btwo[- ]thirds\b/i, '67'], [/\bthree[- ]quarters\b/i, '75'],
       [/\b(?:a|one)[- ]third\b/i, '33'], [/\b(?:a|one)[- ]quarter\b/i, '25'],
@@ -152,6 +156,21 @@
     return null;
   }
 
+  const OTHER = /\b(placebo|control|comparison|dummy|didn'?t|did not|untreated|unvaccinated|standard|usual care|without)\b/i;
+  function twoCounts(text) {
+    const words = "((?:\\s+[a-z'-]+){0,7}?)", one = '(?:^|[^\\d.,-])(' + NUMBER + ')(?:\\s?(k|thousand|million)\\b)?(?!\\s?(?:%|per\\s?cent))';
+    const m = new RegExp(one + words + ',?\\s+and\\s+(?:about |another |a further |some )?(' + NUMBER + ")(?:\\s?(k|thousand|million)\\b)?(?!\\s?(?:%|per\\s?cent))((?:\\s+[a-z'-]+){0,4})", 'i').exec(text);
+    if (!m) return null;
+    const a = scaled(m[1], m[2]), b = scaled(m[4], m[5]), first = m[3], second = m[6];
+    const counted = new RegExp('\\b(?:' + PEOPLE + ')\\b', 'i'), isCase = /^\s+(?:cases|deaths|events|strokes|heart attacks)\b/i;
+    if (a < 10 || b < 10 || !(counted.test(first) || counted.test(second)) || isCase.test(first) || isCase.test(second)) return null;
+    // The second number says who they were ("on placebo", "who didn't"), so these are the two groups
+    if (/^\s+(?:on|in|who|had|got|took|given|receiv\w*|assigned|using|taking|with|without|that|controls?|placebo|non-?\w+)\b/i.test(second) && !/^\s+(?:in|with)\s+\d/i.test(second)) {
+      return OTHER.test(first) && !OTHER.test(second) ? { nc: a, nt: b } : { nt: a, nc: b, guess: !OTHER.test(second) };
+    }
+    return new RegExp('^\\s+(?:[a-z-]+\\s+)?(?:' + PEOPLE + ')\\b', 'i').test(second) && counted.test(first) ? { people: a + b } : null;
+  }
+
   function findGroups(text) {
     const n = '(' + NUMBER + ')\\s?(k|thousand|million)?\\b';
     let m = new RegExp(n + '\\s*(?:vs?\\.?|versus|against|compared (?:with|to))\\s*' + n + '(?!\\s*%)', 'i').exec(text);
@@ -159,6 +178,9 @@
       const a = scaled(m[1], m[2]), b = scaled(m[3], m[4]);
       if (a >= 2 && b >= 2 && Number.isInteger(toNumber(m[1])) && !/%/.test(m[0])) return { nt: a, nc: b, guess: true };
     }
+    // "2,000 patients on the pill and 1,950 on placebo", or "1,000 men and 2,000 women", who are one study
+    const joined = twoCounts(text);
+    if (joined) return joined;
     // Each number with the words that follow it, up to the next number
     const parts = [];
     const each = new RegExp(n + '([^\\d%]*)', 'gi');
@@ -168,9 +190,8 @@
       if (/^\s?per\s?cent/i.test(m[3]) || /[a-z]-$/i.test(text.slice(0, m.index))) continue; // "7 percent", "Covid-19"
       parts.push({ people: scaled(m[1], m[2]), words: m[3].toLowerCase() });
     }
-    const other = /\b(placebo|control|comparison|dummy|didn'?t|did not|untreated|unvaccinated|standard|usual care|without)\b/;
     const got = /\b(got|took|receiv\w*|given|assigned|allocated|randomi[sz]ed|treated|treatment|drug|pill|vaccine|vaccinated|on the)\b/;
-    const nc = parts.find(p => other.test(p.words)), nt = parts.find(p => p !== nc && got.test(p.words) && !other.test(p.words));
+    const nc = parts.find(p => OTHER.test(p.words)), nt = parts.find(p => p !== nc && got.test(p.words) && !OTHER.test(p.words));
     return nc && nt && nc.people >= 2 && nt.people >= 2 ? { nc: nc.people, nt: nt.people } : null;
   }
 
@@ -178,9 +199,11 @@
     const n = '(' + NUMBER + ')\\s?(k|m|thousand|million)?';
     const tries = [
       new RegExp('\\bn\\s*=\\s*' + n + '\\b', 'i'),
-      new RegExp('(?:^|[^\\d.,-])' + n + '[- ](?:[a-z\'-]+ ){0,3}(?:' + PEOPLE + ')\\b', 'i'),
+      new RegExp('(?:^|[^\\d.,-])' + n + '(?!\\s?(?:%|per\\s?cent|percentage|times\\b|fold\\b))[- ](?:[a-z\'-]+ ){0,3}(?:' + PEOPLE + ')\\b', 'i'),
       new RegExp('\\b(?:study|trial|survey|analysis|review) of (?:about |some |nearly |more than |over |around )?' + n + '\\b(?!-year)', 'i'),
-      new RegExp('(?:^|[^\\d.,-])()(half a million)()', 'i')
+      new RegExp('(?:^|[^\\d.,-])()(half a million)()', 'i'),
+      // "enrolled 800 tots", whatever they're called
+      new RegExp('\\b(?:enrol|recruit|follow|track|involv|includ|survey|studied|examin|analy[sz])\\w*\\s+(?:about |some |nearly |more than |over |around )?' + n + '\\s+(?!(?:%|per\\s?cent|percentage|times|(?:hour|day|week|month|year|decade)s?|hospitals?|countries|studies|trials|sites?|cent(?:er|re)s?|clinics?|cities|states|cases|deaths|foods?|genes?|mg|g|kg|ml)\\b)[a-z]', 'i')
     ];
     for (const t of tries) {
       const m = t.exec(text);
@@ -219,8 +242,10 @@
    */
   function parse(input) {
     const whole = tidy(input);
-    const upTo = /\bup to\b/i.test(whole);
-    const text = american(whole.replace(/\bup to\b/gi, 'as high as'));
+    // "Up to", "as much as": the best case, not the usual one
+    const best = new RegExp('\\b(?:up to|as (?:much|many|high) as|at most|no more than|a maximum of)(?=\\s+(?:(?:about |around |nearly )?(?:' + NUMBER + ')\\s?(?:%|per\\s?cent|pc\\b|times\\b|fold\\b)|an?\\b|one\\b|half\\b|two[- ]thirds|three[- ]quarters))', 'gi');
+    const upTo = best.test(whole);
+    const text = american(whole.replace(best, 'as high as'));
     const out = {
       text: whole, change: null, direction: null, people: null, nc: null, nt: null,
       significance: 'yes', loose: false, within: null, adjusted: false, upTo,
@@ -234,7 +259,7 @@
     out.adjusted = /\badjust/i.test(text) || /\bhazards? ratio\b|\bHR\b/i.test(text.replace(/HR(?=[a-z])/g, ''));
 
     const groups = findGroups(text);
-    if (groups) {
+    if (groups && groups.people) { out.people = groups.people; out.assumed.groups = true; } else if (groups) {
       out.nc = groups.nc; out.nt = groups.nt; out.people = groups.nc + groups.nt;
     } else {
       out.people = findPeople(text);
@@ -279,7 +304,11 @@
     return out;
   }
 
+  // More of these is good news, so more of them isn't harm and fewer isn't help
+  const isGood = text => /\b(?:surviv\w*|recover(?:y|ies|ed|ing)?|remission|quit\w*|cessation|cured?|cures|heal(?:ed|ing|s)?|success\w*|respon(?:se|d|ded|ders?)|live births?|smoke-free|symptom-free|cleared|clearance)\b/i.test(text);
+
   B.parse = parse;
+  B.isGood = isGood;
   B.isTrial = isTrial;
   B.isPooled = isPooled;
   B.tidy = tidy;

@@ -171,3 +171,47 @@ test('numbers written the European way', () => {
     assert.deepEqual([r.problem, r.change, r.people], [null, '12.5', 20000], text);
   }
 });
+
+test('a percentage is never taken for the number of people', () => {
+  for (const text of ['Asthma falls 30 percent when children get a cat', 'Risk drops 40 per cent when older adults walk daily']) {
+    assert.equal(B.parse(text).problem, 'no-people', text);
+  }
+});
+
+test('two counts joined by "and"', () => {
+  const read = text => { const r = B.parse(text); return [r.problem, r.nt, r.nc, r.people]; };
+  assert.deepEqual(read('Pill cuts strokes by 30%. 2,000 patients took it and 1,950 got placebo'), [null, 2000, 1950, 3950]);
+  assert.deepEqual(read('Drug lowers risk 25% in trial of 4,000 adults on the drug and 3,900 on placebo'), [null, 4000, 3900, 7900]);
+  assert.deepEqual(read('Nuts lower risk 20% in 1,000 men and 2,000 women'), [null, null, null, 3000]);
+  assert.deepEqual(read('Shot cuts risk 50%. 8,000 people took part and 120 cases were seen').slice(0, 1).concat(B.parse('Shot cuts risk 50%. 8,000 people took part and 120 cases were seen').people), [null, 8000]);
+});
+
+test('a change in a body measurement or a price isn\u2019t a risk', () => {
+  for (const text of ['Patients lost 12% of their body weight in study of 900 adults', 'Firm cuts the price of its inhaler by 60% for 30,000 patients', 'People on the diet had 10% lower cholesterol, 400 adults']) {
+    assert.equal(B.parse(text).problem, 'not-risk', text);
+  }
+  assert.equal(B.parse('Stretching cuts risk of pain by 20% in 900 adults').problem, null);
+  assert.equal(B.parse('Weight-loss drug cuts heart attacks by 20% in 17,604 adults').problem, null);
+});
+
+test('other ways newspapers write it', () => {
+  const cases = [
+    ['Vaping quadruples risk of cough in 3,000 teens', '300', 'higher', 3000],
+    ['Tea lowers dementia risk by 12pc in 8,000 adults', '12', 'lower', 8000],
+    ['Skipping sleep hikes risk of colds by 45% in 1,200 adults', '45', 'higher', 1200],
+    ['Flu shot cuts hospital stays 35%, study enrolled 6,300 tots', '35', 'lower', 6300],
+    ['Salt raises risk 8% in review of half a million medical records', '8', 'higher', 500000],
+    ['Deaths plunged 22% in trial of 5,000 patients', '22', 'lower', 5000]
+  ];
+  for (const [text, change, direction, people] of cases) {
+    const r = B.parse(text);
+    assert.deepEqual([r.problem, r.change, r.direction, r.people], [null, change, direction, people], text);
+  }
+  for (const how of ['up to', 'as much as', 'as high as']) assert.equal(B.parse('Cuts risk by ' + how + ' 40% in 9,000 people').upTo, true, how);
+  assert.equal(B.parse('Cuts risk by 40% in up to 9,000 people').upTo, false);
+});
+
+test('more of something good is never called harm', () => {
+  for (const text of ['New drug raises survival by 20%', 'Patch makes smokers 50% more likely to quit', 'Twice as many in remission']) assert.equal(B.isGood(text), true, text);
+  assert.equal(B.isGood('Hormone pills raise breast cancer risk 26%'), false);
+});
