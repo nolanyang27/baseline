@@ -22,8 +22,8 @@
   /* ---------- small helpers ---------- */
 
   const PARTS = ['claim', 'risk', 'claim-line', 'guess', 'ends', 'scene-key', 'picked', 'routes', 'clue', 'ask', 'certainty', 'full-headline',
-    'study', 'own', 'next-step', 'working', 'message', 'result-line', 'result-note', 'truth-link', 'next-quiet', 'study-detail'];
-  const BELOW = ['full-headline', 'working', 'study-detail'];
+    'study', 'own', 'next-step', 'working', 'message', 'result-line', 'result-note', 'truth-link', 'next-quiet', 'study-detail', 'why-clue'];
+  const BELOW = ['full-headline', 'working', 'study-detail', 'why-clue'];
 
   function show(view, state, parts) {
     body.dataset.view = view;
@@ -549,19 +549,29 @@
     wait();
   }
 
+  // One table row. Heads are th with a scope, and so is the first cell of each row.
+  function line(cells, tag) {
+    const tr = document.createElement('tr');
+    cells.forEach((c, i) => {
+      const cell = document.createElement(i === 0 && tag !== 'th' ? 'th' : tag);
+      if (cell.tagName === 'TH') cell.scope = tag === 'th' ? 'col' : 'row';
+      cell.textContent = c;
+      tr.append(cell);
+    });
+    return tr;
+  }
+
+  function fillWhy() {
+    const t = $('why-clue-table'), head = document.createElement('thead'), main = document.createElement('tbody');
+    text('why-clue-lead', say.whyClue);
+    head.append(line(say.whyClueHead, 'th'));
+    for (const r of B.questions(now.claim)) main.append(line(say.whyClueRow(r, now.claim), 'td'));
+    t.replaceChildren(head, main);
+  }
+
   function fillStudyTable(rows) {
     const t = $('study-table');
     t.textContent = '';
-    const line = (cells, tag) => {
-      const tr = document.createElement('tr');
-      cells.forEach((c, i) => {
-        const cell = document.createElement(i === 0 && tag !== 'th' ? 'th' : tag);
-        if (cell.tagName === 'TH') cell.scope = tag === 'th' ? 'col' : 'row';
-        cell.textContent = c;
-        tr.append(cell);
-      });
-      return tr;
-    };
     const head = document.createElement('thead'), main = document.createElement('tbody');
     head.append(line(['Outcome', 'As a headline', 'Baseline works out, per 10,000', 'The study’s own counts'], 'th'));
     for (const r of rows) {
@@ -609,7 +619,10 @@
     $('answer-input').value = '';
     $('answer-of').value = W.whole(now.claim.nc);
     message('');
+    const small = now.claim.people <= 200000; // larger studies take over a second to compare
+    if (small) fillWhy();
     const parts = ['result-line', 'ask', 'working'];
+    if (small) parts.push('why-clue');
     if (now.example.kind === 'own') parts.push('routes');
     text('result-line', say.fits(now.before.total));
     show('ask', 'counted', parts);
@@ -813,7 +826,7 @@
   $('summary-people').addEventListener('input', fillSummary);
 
   function openResult(r, groups, people) {
-    now.reading = { adjusted: r.adjusted };
+    now.reading = Object.assign({}, now.reading, { adjusted: r.adjusted });
     openClaim({
       randomized: $('randomized').checked,
       before: r.name + ', ' + W.summary.headline(r), change: r.change, direction: r.direction, nc: groups.nc, nt: groups.nt,

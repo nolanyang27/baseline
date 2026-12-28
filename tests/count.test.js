@@ -146,3 +146,13 @@ test('a million people counts in under three seconds', () => {
   assert.ok(r.total > 1e9);
   assert.ok(performance.now() - start < 3000);
 });
+
+test('asking for the count settles more than the other questions', () => {
+  const rows = B.questions(B.makeClaim({ change: 50, direction: 'lower', people: 20000 }));
+  assert.deepEqual(rows.map(r => [r.ask, r.answer, Math.round(r.least), Math.round(r.most)]), [
+    ['sizes', null, 12, 5049], ['p', '0.001', 33, 5049], ['percent', 1, 25, 75], ['count', 100, 50, 50]]);
+  for (const claim of [{ change: 25, direction: 'lower', people: 9361 }, { change: 26, direction: 'higher', people: 16608 }, { change: 60, direction: 'lower', people: 120 }]) {
+    const spread = B.questions(B.makeClaim(claim)).map(r => r.most / r.least);
+    assert.equal(Math.min(...spread), spread[spread.length - 1]);
+  }
+});

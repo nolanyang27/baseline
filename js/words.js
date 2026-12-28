@@ -144,6 +144,14 @@
       '. In the study, ' + counts(trial, trial, names) + '.',
     noDifference: 'This study found no clear difference.',
     question: (claim) => 'Out of the ' + whole(claim.nc) + ' people in the comparison group, how many had the outcome, and over how long?',
+    whyClue: 'Four questions you could ask, and what one answer to each would still leave. The count settles the most.',
+    whyClueHead: ['If you ask', 'And they say', 'It could still be, per 10,000'],
+    whyClueRow(r, claim) {
+      const ask = { sizes: 'How many were in each group?', p: 'What was the p-value?', percent: 'What percent of the comparison group had the outcome?', count: 'How many in the comparison group had the outcome?' }[r.ask];
+      const answer = r.ask === 'sizes' ? 'two equal groups' : r.ask === 'p' ? 'below ' + r.answer : r.ask === 'percent' ? (r.answer < 1 ? 'under 1%' : r.answer + '%') : whole(r.answer) + ' of ' + whole(claim.nc);
+      const low = people(r.least), high = people(r.most);
+      return [ask, answer, (low === high ? low : low + ' to ' + high) + (claim.direction === 'higher' ? ' more' : ' fewer')];
+    },
     questionMore: 'And the same for the other group, if you have it.',
     fullHeadline(o) {
       const outcome = o.outcome || 'the outcome';

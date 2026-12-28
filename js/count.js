@@ -471,6 +471,30 @@
     return best && Object.assign(best, { helped: per10k(best.c, nc, best.t, nt) });
   }
 
+  /*
+   * What each question you could ask would settle, with one example answer each.
+   * Returns [{ ask, answer, least, most }], people helped per 10,000. The count
+   * leaves the smallest range, so that's the one the page asks for.
+   */
+  function questions(claim) {
+    const { nc } = claim, all = summarize(claim, rulesFor(claim));
+    if (!all.total) return [];
+    const row = (ask, answer, r) => ({ ask, answer, least: r.least.helped, most: r.most.helped });
+    const rows = [row('sizes', null, all)];
+    for (const below of ['0.001', '0.01']) {
+      const r = count(Object.assign({}, claim, { significance: { below } }));
+      if (r.total) { rows.push(row('p', below, r)); break; }
+    }
+    // One answer for both of the others, so they can be compared: about 1 in 100, or the closest that fits
+    const middle = Math.sqrt(all.least.helped * all.most.helped), aim = Math.max(1, Math.round(nc / 100));
+    const c = count(claim, [{ kind: 'comparison', low: aim, high: aim }]).total ? aim : nearest(claim, middle).c;
+    const p = Math.round(100 * c / nc);
+    const share = count(claim, [{ kind: 'comparison', low: Math.max(1, Math.ceil((p - 0.5) / 100 * nc)), high: Math.ceil((p + 0.5) / 100 * nc) - 1 }]);
+    if (share.total) rows.push(row('percent', p, share));
+    rows.push(row('count', c, count(claim, [{ kind: 'comparison', low: c, high: c }])));
+    return rows;
+  }
+
   // Results in each doubling of "treated for each one helped": 1 to 2, 2 to 4...
   function doublings(claim, clues) {
     const { nc, nt } = claim;
@@ -488,6 +512,6 @@
   Object.assign(B, {
     CRITICAL, MIN_PEOPLE, MAX_PEOPLE, EACH_LIMIT,
     chiSquare, pFromChi, chiFromP, per10k,
-    makeClaim, count, funnel, clash, points, sample, ruledOut, grid, nearest, doublings
+    makeClaim, count, funnel, clash, points, sample, ruledOut, grid, nearest, questions, doublings
   });
 })(typeof window !== 'undefined' ? window : globalThis);
