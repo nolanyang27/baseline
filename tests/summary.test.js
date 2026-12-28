@@ -19,7 +19,7 @@ test('a list of results in the short table form', () => {
 
 test('ways papers print one result', () => {
   const cases = [
-    ['The main outcome was less common with the drug (1.65% per year vs. 2.19% per year; hazard ratio, 0.75; 95% confidence interval [CI], 0.64 to 0.89; P<0.001).', ['The main outcome', '25', 'lower', 0.64, 0.89, '<0.001']],
+    ['The main outcome was less common with the drug (1.65% per year vs. 2.19% per year; hazard ratio, 0.75; 95% confidence interval [CI], 0.64 to 0.89; P<0.001).', ['Main outcome', '25', 'lower', 0.64, 0.89, '<0.001']],
     ['In 20 127 patients, death was reduced (relative risk 0\u00b791, 95% CI 0\u00b785\u20130\u00b797; p=0\u00b70035).', ['Death', '9', 'lower', 0.85, 0.97, '=0.0035']],
     ['Adjusted HR for death was 0.83 (95% CI 0.75-0.93).', ['Death', '17', 'lower', 0.75, 0.93, '']],
     ['Vaccine efficacy against severe disease was 95.0% (95% CI, 90.3% to 97.6%).', ['Vaccine efficacy against severe disease', '95.0', 'lower', 0.024, 0.097, '']],
@@ -172,4 +172,37 @@ test('numbers printed to one decimal don\u2019t raise a false alarm, and aren\u2
 test('several studies put together are not worked back as one', () => {
   const s = B.readSummary('In this meta-analysis of 23 trials (68,000 participants), relative risk of falls 0.90 (95% CI, 0.84 to 0.96).');
   assert.equal(B.sameScale(s, { nc: 34000, nt: 34000 })[0].problem, 'pooled');
+});
+
+test('group sizes: two groups, one total, or a question when the text names several', () => {
+  const cases = [
+    ['We randomly assigned 15,603 patients to receive the drug (75 mg per day) plus aspirin or placebo plus aspirin. The rate was 6.8 percent with the drug and 7.3 percent with placebo.', 15603, null, null],
+    ['A total of 933 patients were assigned to receive the drug (2 were later excluded) and 1018 were assigned to receive placebo. Patients with Covid-19 were enrolled.', 1951, 1018, 933],
+    ['4996 healthy men aged 15-49 years were enrolled in this randomised trial. Men were randomly assigned to treatment now (n=2474) or treatment delayed for 24 months (2522).', 4996, 2522, 2474],
+    ['We randomly assigned 8351 patients to receive the drug (n=4174) or placebo (n=4177).', 8351, 4177, 4174],
+    ['Of 19342 patients randomised to one of two regimens, 10305 were randomly assigned the drug 10 mg or placebo.', null, null, null],
+    ['We randomly assigned 1000 adults in a 2:1 ratio to the drug or placebo.', 1000, 333, 667],
+    ['A total of 25,871 participants underwent randomization. Cancer was diagnosed in 1617 participants (793 in the drug group and 824 in the placebo group).', 25871, null, null],
+    ['We randomly assigned 27,395 participants to receive the drug (5 mg) plus aspirin, the drug alone, or aspirin alone.', null, null, null]
+  ];
+  for (const [text, people, nc, nt] of cases) {
+    const h = B.headCount(text);
+    assert.deepEqual([h.people, h.nc, h.nt], [people, nc, nt], text);
+  }
+});
+
+test('printed risks are taken only from the result they belong to', () => {
+  const s = B.readSummary('We randomly assigned 8442 patients. A total of 711 patients (17.0%) receiving the drug and 835 (19.8%) receiving the older one died (hazard ratio for death, 0.84; 95% CI, 0.76 to 0.93); of these, 558 (13.3%) and 693 (16.5%) died from heart causes (hazard ratio, 0.80; 95% CI, 0.71 to 0.89). Admissions were fewer (hazard ratio, 0.79; 95% CI, 0.71 to 0.89).');
+  assert.deepEqual(s.results.map(r => r.printed), [['17.0', '19.8'], ['13.3', '16.5'], null]);
+});
+
+test('a ratio named once is followed through the bare figures after it', () => {
+  const s = B.readSummary('We randomly assigned 8351 patients. The endpoint was reached less often (hazard ratio 0.84, 95% CI 0.70-0.99; p=0.0399). Heart attack was less common (0.73, 0.60-0.89; p=0.0017). The mean stay changed (1.20, 0.90-2.90).');
+  assert.deepEqual(s.results.map(r => r.change), ['16', '27']);
+  assert.deepEqual(s.skipped.map(x => x.why), ['difference']);
+});
+
+test('nothing is worked out until group sizes are given', () => {
+  const s = B.readSummary('We randomly assigned 9361 people (hazard ratio, 0.75; 95% CI, 0.64 to 0.89).');
+  assert.equal(B.sameScale(s, null)[0].state, 'waiting');
 });

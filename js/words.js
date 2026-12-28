@@ -109,14 +109,24 @@
   }
 
   const summary = {
-    title: n => whole(n) + ' results, on one scale',
-    lead: trial => 'People for every 10,000' + (trial ? ' treated' : '') + ', worked out from each ratio and interval. Pick one to open it.' + (trial ? '' : ' Baseline was tested on randomized trials, and this doesn\u2019t say it was one, so a difference may have another cause.'),
-    noPeople: 'The summary doesn\u2019t say how many people. Type the number to put these on one scale.',
-    result: r => r.state === 'none' ? 'No clear difference' : r.state === 'misprint' ? 'Check the paper first'
+    title: (n, scale) => n === 1 ? 'One result' : whole(n) + ' results' + (scale ? ', on one scale' : ''),
+    nothingToAsk: 'There\u2019s nothing here to work out. Each result either prints both risks already or has a number that doesn\u2019t fit.',
+    lead: 'People for every 10,000 treated, worked out from each ratio and interval. Pick one to open it.',
+    notTrial: 'Head counts are only worked out for randomized trials. Other studies often compare more than two groups, or groups that differed from the start. Whether the printed numbers fit together is checked either way.',
+    check(s, pressed) {
+      if (pressed) return 'Type how many people were in each group.';
+      if (s.nc) return 'Check the group sizes first, because every answer depends on them. Baseline read ' + whole(s.nc) + ' and ' + whole(s.nt) + '.';
+      if (s.people) return 'Check the group sizes first, because every answer depends on them. Baseline read ' + whole(s.people) + ' people and split them equally.';
+      if (s.seen.length > 1) return 'This names more than one head count: ' + s.seen.map(whole).join(', ') + '. Type how many people were in each group.';
+      return 'Type how many people were in each group. ' + (s.seen.length ? 'Baseline read ' + whole(s.seen[0]) + ' people in more than two groups.' : 'Baseline couldn\u2019t find it.');
+    },
+    none: list => 'There\u2019s nothing here Baseline can use. ' + summary.skipped(list) + ' It needs a hazard, risk or rate ratio with a 95% interval.',
+    result: r => r.state === 'waiting' ? 'These numbers fit together' : r.state === 'none' ? 'No clear difference' : r.state === 'misprint' ? 'Check the paper first'
       : r.state === 'printed' ? 'Nothing missing: ' + r.printed[0] + '% and ' + r.printed[1] + '%' : r.state === 'unusable' ? 'Can\u2019t be worked out'
       : (r.low < 1 ? 'Under 1' : whole(r.low)) + ' to ' + whole(r.high) + (r.state === 'extra' ? ' more' : ' fewer') + (r.borderline ? ', borderline' : ''),
-    headline: r => r.change + '% ' + (r.direction === 'higher' ? 'more' : 'less') + (r.people ? ', ' + whole(r.people) + ' people' : ''),
-    why: { odds: 'odds ratios, which aren\u2019t risk', level: 'intervals that aren\u2019t 95%', difference: 'differences, which need no working out', 'no-figure': 'intervals with no figure beside them', unnamed: 'figures not called a risk, rate or hazard ratio' },
+    headline: r => (Number(r.change) === 0 ? 'The same' : r.change + '% ' + (r.direction === 'higher' ? 'more' : 'less')) + (r.people ? ', ' + whole(r.people) + ' people' : ''),
+    printed: r => r.percent ? '' : 'printed as ' + ['ratio', 'low', 'high'].map(k => r.interval[k].toFixed(r.interval.each[k])).join(' (').replace(/ \(([^(]*)$/, ' to $1)'),
+    why: { outside: 'figures outside their own interval, so one of them is misprinted or misread', odds: 'odds ratios, which aren\u2019t risk', level: 'intervals that aren\u2019t 95%', difference: 'differences, which need no working out', 'no-figure': 'intervals with no figure beside them', unnamed: 'figures not called a risk, rate or hazard ratio' },
     skipped: list => 'Left out: ' + [...new Set(list.map(s => summary.why[s.why]))].join('; ') + '.'
   };
 

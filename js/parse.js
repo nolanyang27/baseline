@@ -68,9 +68,12 @@
 
   // Did people get their group by chance? The page only says "helped" if so.
   function isTrial(text) {
-    if (/\b(?:not|non|no|never|wasn['\u2019]?t|isn['\u2019]?t|without)\b[\s-]+(?:[a-z]+\s+){0,2}(?:randomi[sz]|trial)/i.test(text)) return false;
-    if (/target trial|emulat|mendelian|observational|cohort|case-control|retrospective/i.test(text)) return false;
-    return /\b(?:randomi[sz]ed|randomly|trial|placebo)\b/i.test(text);
+    if (/\b(?:not|never|wasn['\u2019]?t|isn['\u2019]?t)\s+(?:a\s+|an\s+)?randomi[sz]|\bnon-?\s?randomi[sz]|\bwithout randomi[sz]|\bno randomi[sz]/i.test(text)) return false;
+    if (/target trial|emulat|mendelian/i.test(text)) return false;
+    // Said outright, so a mention of older observational studies doesn't matter
+    if (/\brandomly (?:assigned|allocated)|\b(?:this|a|our) (?:[a-z-]+,? ){0,4}randomi[sz]ed,? (?:[a-z-]+,? ){0,4}trial|\bunderwent randomi[sz]ation|\bwe randomi[sz]ed|\bwere randomi[sz]ed/i.test(text)) return true;
+    if (/observational|cohort|case-control|retrospective/i.test(text)) return false;
+    return /\b(?:randomi[sz]ed|randomly|trial|placebo)\b/i.test(text) && !/\b(?:not|no)\s+(?:[a-z]+\s+){0,2}trial/i.test(text);
   }
 
   // Several studies put together. Their interval mixes in how much the studies differ.
@@ -136,6 +139,7 @@
     while ((m = each.exec(text))) {
       if (text[m.index + m[0].length] === '%' && !m[3].trim()) continue;
       if (/^\s?(?:mg|mcg|\u00b5g|g|kg|ml|iu|units?|mm|doses?|times|(?:hour|day|week|month|year)s?)\b/i.test(m[3])) continue; // a dose or a time, not people
+      if (/^\s?per\s?cent/i.test(m[3]) || /[a-z]-$/i.test(text.slice(0, m.index))) continue; // "7 percent", "Covid-19"
       parts.push({ people: scaled(m[1], m[2]), words: m[3].toLowerCase() });
     }
     const other = /\b(placebo|control|comparison|dummy|didn'?t|did not|untreated|unvaccinated|standard|usual care|without)\b/;
