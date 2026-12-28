@@ -17,8 +17,6 @@
     after: null,    // the count with the clue in
     clue: null, guess: null, picked: -1, reading: null
   };
-  // Pasted study summaries aren't ready, so they're off unless the address asks for them.
-  const SUMMARIES = /[?&]summaries\b/.test(location.search);
   let turn = 0; // goes up with every new claim, so late animations are ignored
 
   /* ---------- small helpers ---------- */
@@ -340,6 +338,8 @@
     e.preventDefault();
     const k = B.readInterval($('clue-input').value, now.claim);
     if (!k) { message(W.problems['not-an-interval']); $('clue-input').focus(); return; }
+    if (k.rough) { message(W.problems['too-coarse']); $('clue-input').focus(); return; }
+    if (now.example.kind === 'own' && now.reading && B.isPooled(now.reading.text || '')) { message(W.problems.pooled); return; }
     if (now.reading && now.reading.adjusted && now.example.kind === 'own') k.adjusted = true;
     const r = B.recover(now.claim, k);
     if (r.problem) { message(W.problems[r.problem]); $('clue-input').focus(); return; }
@@ -719,8 +719,7 @@
     b.addEventListener('click', () => { $('claim-input').value = s; readOwn(); showOwn(); });
     $('own-examples').append(b);
   }
-  if (SUMMARIES) text('own-label', 'Paste a health headline with a percentage and a number of people, or a whole study summary.');
-  for (const s of SUMMARIES ? B.summaryExamples : []) {
+  for (const s of B.summaryExamples) {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'chip chip-summary';
@@ -735,11 +734,11 @@
 
   function readOwn() {
     const r = B.parse($('claim-input').value);
-    const summary = SUMMARIES ? B.readSummary($('claim-input').value) : { results: [] }, one = summary.results[0];
+    const summary = B.readSummary($('claim-input').value), one = summary.results[0];
     now.summary = one ? summary : null;
     if (summary.results.length === 1) {
       // One printed result: its own figures win over the first percentage in the text
-      Object.assign(r, { change: one.change, direction: one.direction, people: summary.people, nc: summary.nc, nt: summary.nt,
+      if (r.problem !== 'absolute') Object.assign(r, { change: one.change, direction: one.direction, people: summary.people, nc: summary.nc, nt: summary.nt,
         loose: false, adjusted: one.adjusted, within: null, significance: 'any', problem: summary.people ? null : 'no-people' });
     }
     now.reading = r;
@@ -799,15 +798,16 @@
     const place = v => 0.5 + v / most * 0.48;
     for (const r of rows) {
       const li = document.createElement('li');
-      li.className = 'summary-row is-' + r.state + (r.agree.ok ? '' : ' is-odd');
-      const go = document.createElement('button'), bar = document.createElement('span'), says = document.createElement('span');
-      go.type = 'button';
-      go.className = 'summary-name';
+      li.className = 'summary-row is-' + ({ misprint: 'unusable', printed: 'unusable' }[r.state] || r.state) + (r.agree.ok ? '' : ' is-odd');
+      const opens = !['misprint', 'printed', 'unusable'].includes(r.state);
+      const go = document.createElement(opens ? 'button' : 'div'), bar = document.createElement('span'), says = document.createElement('span');
+      if (opens) go.type = 'button';
+      go.className = opens ? 'summary-name' : 'summary-name is-still';
       const name = document.createElement('strong'), headline = document.createElement('span');
       name.textContent = r.name;
       headline.textContent = W.summary.headline(r);
       go.append(name, ' ', headline);
-      go.addEventListener('click', () => openResult(r, r.groups, r.groups.nc + r.groups.nt));
+      if (opens) go.addEventListener('click', () => openResult(r, r.groups, r.groups.nc + r.groups.nt));
       bar.className = 'summary-bar';
       bar.setAttribute('aria-hidden', 'true');
       if (r.state === 'extra' || r.state === 'fewer') {
@@ -844,6 +844,14 @@
     if (!now.reading) readOwn();
     if (now.summary && now.summary.results.length > 1) { showSummary(); return; }
     const r = now.reading, one = now.summary && now.summary.results[0];
+    if (one && !B.agree(Object.assign({ p: one.p }, one.interval)).ok) {
+      // A number in it is wrong, so an answer worked out from it would be too
+      ownMessage(W.fixFirst);
+      body.dataset.state = 'cannot-count';
+      $('reading-fields').hidden = true;
+      $('claim-input').focus();
+      return;
+    }
     const typed = $('field-change').value, change = plain(typed) >= 0 ? typed.replace(/[^\d.]/g, '') : '';
     const nc = Math.round(plain($('field-comparison').value)), nt = Math.round(plain($('field-treated').value));
     const edited = change && nc && nt && !['points', 'absolute', 'odds'].includes(r.problem);

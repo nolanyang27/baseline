@@ -139,9 +139,10 @@
     <section class="own-section section" id="own" aria-labelledby="own-title" hidden>
       <h2 id="own-title">Try your own headline</h2>
       <form class="claim-form" id="claim-form">
-        <label class="own-label" id="own-label" for="claim-input">Paste a health headline that gives a percentage and a number of people.</label>
+        <label class="own-label" for="claim-input">Paste a health headline with a percentage and a number of people, or a whole study summary.</label>
         <textarea class="claim-input" id="claim-input" rows="2" maxlength="6000"></textarea>
         <div class="claim-examples" id="own-examples"></div>
+        <p class="agree-note" id="agree-note" role="status" hidden></p>
         <p class="message" id="own-message" role="status" hidden></p>
         <fieldset class="reading-fields" id="reading-fields" hidden>
           <legend class="reading-line">How it was read. Change anything that’s wrong.</legend>
@@ -152,7 +153,6 @@
           <label class="adjusted-switch"><input type="checkbox" id="randomized"> A randomized trial (people were put in groups by chance)</label>
           <label class="adjusted-switch"><input type="checkbox" id="adjusted"> Rough or adjusted figure (allow 5 points either way)</label>
         </fieldset>
-        <p class="agree-note" id="agree-note" role="status" hidden></p>
         <button class="btn btn-primary" id="claim-go" type="submit">Show the results</button>
         <button class="btn-quiet" id="own-back" type="button">Back to the example</button>
       </form>
