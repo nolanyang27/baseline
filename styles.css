@@ -71,6 +71,12 @@ h3 { font-size: 24px; font-weight: 700; line-height: 1.2; letter-spacing: -0.015
 .btn-quiet:hover { text-decoration-thickness: 2px; }
 .btn[disabled], .btn-quiet[disabled] { opacity: 0.45; cursor: default; }
 
+/* The first Tab stop. Out of sight until the keyboard reaches it */
+.skip-link.visually-hidden:focus {
+  position: fixed; top: 8px; left: var(--edge); z-index: 20; width: auto; height: auto; margin: 0; padding: 10px 18px; clip: auto; clip-path: none; overflow: visible;
+  border-radius: var(--round); background: var(--ink); color: #fff; font-weight: 700;
+}
+
 /* ---------- top bar ---------- */
 
 .topbar {

@@ -351,7 +351,8 @@
     "float lit(vec3 w, float radius, float bias, int taps, float turn) {",
     "  vec3 q = (uLight * vec4(w, 1.)).xyz * .5 + .5; float s = 0.;",
     "  for (int i = 0; i < taps; i++) { float a = float(i) * 2.39996 + turn, r = sqrt((float(i) + .5) / float(taps)) * radius;",
-    "    s += step(q.z - bias, textureLod(uShadow, q.xy + vec2(cos(a), sin(a)) * r, 0.).r); }",
+    "    vec2 at = q.xy + vec2(cos(a), sin(a)) * r, off = abs(at - .5);",   // past the edge of the light's view, nothing is in shadow
+    "    s += max(step(q.z - bias, textureLod(uShadow, at, 0.).r), step(.499, max(off.x, off.y))); }",
     "  return s / float(taps);",
     "}"
   ].join("\n");
