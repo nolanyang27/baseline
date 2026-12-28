@@ -120,6 +120,34 @@
     skipped: list => 'Left out: ' + [...new Set(list.map(s => summary.why[s.why]))].join('; ') + '.'
   };
 
+  /* ---------- a pasted study, dropped onto the scale ---------- */
+
+  // A name in the middle of a sentence: "Stroke" to "stroke", but not HIV, Covid or Crohn\u2019s
+  const soft = s => /^[A-Z][a-z]/.test(s) && !/^(?:Alzheimer|Parkinson|Crohn|Covid|Hodgkin|Ebola|Zika|Lyme|Down)/.test(s) ? s[0].toLowerCase() + s.slice(1) : s;
+  const NUMBERS = ['', 'one', 'two', 'three', 'four', 'five', 'six'];
+  const way = r => r.direction === 'extra' ? 'more' : 'fewer';
+  const amount = r => (r.low < 1 ? 'under 1' : whole(r.low)) + ' to ' + whole(r.high) + ' ' + way(r) + ' in every 10,000';
+  const mine = {
+    button: (n, all) => n < all ? 'Drop ' + NUMBERS[n] + ' of them on the scale' : 'Drop them on the scale',
+    title: n => 'One study, ' + NUMBERS[n] + ' headlines',
+    line: n => whole(n) + ' people. The bigger the percentage, the bigger it\u2019s drawn.',
+    note: 'Worked out from the numbers you pasted.',
+    question: 'Which one sounds biggest?',
+    falling: trial => 'Now each grain is one of 10,000 people' + (trial ? ' treated.' : '.'),
+    // Names on the drawing stay under about 25 letters
+    short: s => s.length <= 24 ? s : s.slice(0, 23).replace(/[\s,;:-]+\S*$/, '') + '\u2026',
+    one: r => r.full + ', ' + r.headline + ' ' + (r.more ? 'more' : 'fewer') + ': ' + (r.direction === 'unclear' ? 'no clear difference.' : 'about ' + amount(r) + '.'),
+    all(rows) {
+      const clear = rows.filter(r => r.direction !== 'unclear');
+      const loud = clear.reduce((a, b) => b.percent > a.percent ? b : a), most = clear.reduce((a, b) => b.exact[0] + b.exact[1] > a.exact[0] + a.exact[1] ? b : a);
+      if (clear.length === 1) return 'Only one clear difference: ' + soft(loud.full) + ', about ' + amount(loud) + '.';
+      if (loud === most) return 'Biggest percentage and most people: ' + soft(loud.full) + ', about ' + amount(loud) + '.';
+      if (loud.exact[1] >= most.exact[0]) return loud.headline + ' sounds biggest, but ' + soft(most.full) + ' at ' + most.headline + ' is about as many people.';
+      return loud.headline + ' sounds biggest. ' + most.full + ' at ' + most.headline + ' is more people: about ' + amount(most) + '.';
+    },
+    last: 'The outcomes may not be equally serious, so more people doesn\u2019t always mean it matters more.'
+  };
+
   /* ---------- the steps on the first screen ---------- */
 
   const say = {
@@ -174,7 +202,7 @@
   B.words = {
     say,
     whole, up, people, outOf, share, risk, counts, treatedPer, changeText, notClear, fixFirst,
-    problem, problems, lessCertain, agreeNote, summary
+    problem, problems, lessCertain, agreeNote, summary, mine, soft
   };
 
   B.groupNames = {

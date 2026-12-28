@@ -17,6 +17,8 @@
     after: null,    // the count with the clue in
     clue: null, guess: null, picked: -1, reading: null
   };
+  // Pasted study summaries are off until they read real ones right, unless the address asks for them.
+  const SUMMARIES = /[?&]summaries\b/.test(location.search);
   let turn = 0; // goes up with every new claim, so late animations are ignored
 
   /* ---------- small helpers ---------- */
@@ -484,20 +486,62 @@
     });
   }
 
-  async function openStudy() {
-    turn++;
+  function openStudy() {
     const rows = readStudy(), harms = rows.filter(r => r.direction === 'extra');
-    text('claim-before', 'One trial, four scary headlines');
+    showStudy({
+      rows, choices: harms,
+      who: 'women',
+      title: 'One trial, four scary headlines',
+      line: 'Hormone therapy against placebo, 16,608 women, about 5 years.',
+      note: B.hormoneTrial.name + '. Baseline gets only its ratios, intervals and head count.',
+      question: 'Which one scares you most?',
+      falling: 'Now each grain is one of 10,000 women who took the hormones.',
+      one: r => r.headline + ' more: about ' + r.low + ' to ' + r.high + ' extra women in every 10,000.',
+      all: () => {
+        const low = Math.min(...harms.map(r => r.low)), high = Math.max(...harms.map(r => r.high)), percents = harms.map(r => r.percent);
+        return Math.min(...percents) + '% to ' + Math.max(...percents) + '% more. Each one is about ' + low + ' to ' + high + ' extra women in every 10,000.';
+      },
+      last: 'Very different percentages, about the same number of women. The illnesses aren’t equally serious.',
+      landed() {
+        fillStudyTable(rows);
+        show('study', 'study-landed', ['result-line', 'result-note', 'truth-link', 'study-detail']);
+        text('truth-link', 'The study, Table 2');
+        $('truth-link').href = B.hormoneTrial.url;
+        nextStep('Try your own headline', openOwn, ['Pick again', openStudy]);
+      }
+    });
+  }
+
+  // A visitor's own pasted study, dropped onto the same scale
+  function openMine(rows, trial) {
+    const L = W.mine, shown = rows.map((r, i) => ({
+      key: 'r' + i, name: L.short(r.name), full: r.name, headline: r.change + '%', percent: Number(r.change),
+      direction: r.state === 'none' ? 'unclear' : r.state, more: r.direction === 'higher', exact: r.exact, low: r.low, high: r.high
+    }));
+    showStudy({
+      rows: shown, choices: shown, title: L.title(shown.length), line: L.line(rows[0].study), note: L.note, question: L.question, falling: L.falling(trial),
+      one: L.one, all: () => L.all(shown), last: L.last,
+      landed() {
+        show('study', 'study-landed', ['result-line', 'result-note']);
+        nextStep('Back to the list', () => { openOwn(); showSummary(); }, ['Pick again', () => openMine(rows, trial)]);
+      }
+    });
+  }
+
+  function showStudy(story) {
+    turn++;
+    text('claim-before', story.title);
     text('claim-number', '');
-    text('claim-after', 'Hormone therapy against placebo, 16,608 women, about 5 years.');
-    text('claim-note', B.hormoneTrial.name + '. Baseline gets only its ratios, intervals and head count.');
+    text('claim-after', story.line);
+    text('claim-note', story.note);
     body.classList.add('claim-whole');
-    text('study-question', 'Which one scares you most?');
+    text('study-question', story.question);
     $('study-question').hidden = false;
     const box = $('study-choices');
     box.hidden = false;
     box.textContent = '';
-    for (const r of harms) {
+    const way = r => r.direction === 'extra' || r.more ? 'more' : 'fewer';
+    for (const r of story.choices) {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'btn study-choice';
@@ -505,49 +549,46 @@
       const big = document.createElement('strong');
       big.textContent = r.headline;
       const name = document.createElement('span');
-      name.textContent = 'more: ' + r.name.toLowerCase();
+      name.textContent = way(r) + ': ' + W.soft(r.name);
       b.append(big, ' ', name);
-      b.addEventListener('click', () => dropStudy(rows, r));
+      b.addEventListener('click', () => dropStudy(story, r));
       box.append(b);
     }
     show('study', 'study-pick', ['claim', 'claim-line', 'study']);
     nextStep(null);
     wait();
     window.scrollTo({ top: 0 });
-    text('scene-text', 'Four percentages, each sized by its own number: ' + harms.map(r => r.headline + ' more, ' + r.name).join('; ') + '.');
-    const outcomes = rows.map(r => ({
+    text('scene-text', story.choices.length + ' percentages, bigger ones drawn bigger: ' + story.choices.map(r => r.headline + ' ' + way(r) + ', ' + (r.full || r.name)).join('; ') + '.');
+    const outcomes = story.rows.map(r => ({
       key: r.key, name: r.name, headline: r.headline, percent: r.percent, direction: r.direction,
-      low: r.low, high: r.high, published: r.published, text: r.name + ', ' + r.headline + (r.direction === 'extra' ? ' more' : ' fewer')
+      low: r.low, high: r.high, published: r.published, text: r.name + ', ' + r.headline + ' ' + way(r)
     }));
+    outcomes.who = story.who || 'people';
     scene.catchUp = () => window.Scene.setStage('study', outcomes);
-    scene.call('setStage', 'study', outcomes);
+    // The drawing just came back into view, so let it take its new size before anything is placed
+    const mine = turn;
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (mine === turn) scene.call('setStage', 'study', outcomes); }));
   }
 
-  async function dropStudy(rows, chosen) {
-    const mine = turn, harms = rows.filter(r => r.direction === 'extra');
+  async function dropStudy(story, chosen) {
+    const mine = turn;
     $('study-choices').hidden = true;
     body.dataset.state = 'study-falling';
-    text('study-question', 'Now each grain is one of 10,000 women who took the hormones.');
+    text('study-question', story.falling);
     let falls = null;
     if (scene.on) falls = window.Scene.study(chosen.key);
     if (falls) await inTime(falls.first);
     if (mine !== turn) return;
-    text('result-line', chosen.headline + ' more: about ' + chosen.low + ' to ' + chosen.high + ' extra women in every 10,000.');
+    text('result-line', story.one(chosen));
     $('claim').hidden = true;
     $('claim-line').hidden = true;
     $('result-line').hidden = false;
     if (falls) await inTime(falls.all);
     if (mine !== turn) return;
-    const low = Math.min(...harms.map(r => r.low)), high = Math.max(...harms.map(r => r.high));
-    const percents = harms.map(r => r.percent);
-    text('result-line', Math.min(...percents) + '% to ' + Math.max(...percents) + '% more. Each one is about ' + low + ' to ' + high + ' extra women in every 10,000.');
-    text('result-note', 'Very different percentages, about the same number of women. The illnesses aren’t equally serious.');
-    fillStudyTable(rows);
-    show('study', 'study-landed', ['result-line', 'result-note', 'truth-link', 'study-detail']);
-    text('truth-link', 'The study, Table 2');
-    $('truth-link').href = B.hormoneTrial.url;
+    text('result-line', story.all());
+    text('result-note', story.last);
+    story.landed();
     text('scene-text', $('result-line').textContent);
-    nextStep('Try your own headline', openOwn, ['Pick again', openStudy]);
     wait();
   }
 
@@ -719,7 +760,8 @@
     b.addEventListener('click', () => { $('claim-input').value = s; readOwn(); showOwn(); });
     $('own-examples').append(b);
   }
-  for (const s of B.summaryExamples) {
+  if (SUMMARIES) text('own-label', 'Paste a health headline with a percentage and a number of people, or a whole study summary.');
+  for (const s of SUMMARIES ? B.summaryExamples : []) {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'chip chip-summary';
@@ -734,7 +776,7 @@
 
   function readOwn() {
     const r = B.parse($('claim-input').value);
-    const summary = B.readSummary($('claim-input').value), one = summary.results[0];
+    const summary = SUMMARIES ? B.readSummary($('claim-input').value) : { results: [] }, one = summary.results[0];
     now.summary = one ? summary : null;
     if (summary.results.length === 1) {
       // One printed result: its own figures win over the first percentage in the text
@@ -790,12 +832,22 @@
     const fits = n >= 4 && n <= 1000000;
     list.textContent = '';
     $('summary-axis').hidden = !fits;
+    $('summary-drop').hidden = true;
     text('summary-lead', fits ? W.summary.lead($('randomized').checked) : n > 1000000 ? W.problems['too-many'] : W.summary.noPeople);
     if (!fits) return;
     const own = s.nc && n === s.people;
     const groups = own ? { nc: s.nc, nt: s.nt } : { nc: Math.ceil(n / 2), nt: Math.floor(n / 2) };
     const rows = B.sameScale(s, groups), most = Math.max(1, ...rows.map(r => r.state === 'none' || !r.exact ? 0 : r.exact[1]));
     const place = v => 0.5 + v / most * 0.48;
+    // Up to six can fall onto the scale. Clear differences go first, then the rest, in the order printed.
+    const usable = rows.filter(r => ['extra', 'fewer', 'none'].includes(r.state));
+    const six = new Set([...usable.filter(r => r.state !== 'none'), ...usable.filter(r => r.state === 'none')].slice(0, 6));
+    if (six.size > 1 && usable.some(r => r.state !== 'none')) {
+      const go = $('summary-drop');
+      go.hidden = false;
+      go.textContent = W.mine.button(six.size, usable.length);
+      go.onclick = () => openMine(usable.filter(r => six.has(r)).map(r => Object.assign({ study: n }, r)), $('randomized').checked);
+    }
     for (const r of rows) {
       const li = document.createElement('li');
       li.className = 'summary-row is-' + ({ misprint: 'unusable', printed: 'unusable' }[r.state] || r.state) + (r.agree.ok ? '' : ' is-odd');

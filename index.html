@@ -139,7 +139,7 @@
     <section class="own-section section" id="own" aria-labelledby="own-title" hidden>
       <h2 id="own-title">Try your own headline</h2>
       <form class="claim-form" id="claim-form">
-        <label class="own-label" for="claim-input">Paste a health headline with a percentage and a number of people, or a whole study summary.</label>
+        <label class="own-label" id="own-label" for="claim-input">Paste a health headline that gives a percentage and a number of people.</label>
         <textarea class="claim-input" id="claim-input" rows="2" maxlength="6000"></textarea>
         <div class="claim-examples" id="own-examples"></div>
         <p class="agree-note" id="agree-note" role="status" hidden></p>
@@ -161,6 +161,7 @@
         <label class="field summary-people"><span class="field-label">People in the study</span><input class="field-input" id="summary-people" inputmode="numeric"></label>
         <label class="adjusted-switch"><input type="checkbox" id="summary-randomized"> A randomized trial (people were put in groups by chance)</label>
         <p class="summary-lead" id="summary-lead"></p>
+        <button class="btn" id="summary-drop" type="button" hidden></button>
         <div class="summary-axis" id="summary-axis" aria-hidden="true"><span>fewer with the outcome</span><span>0</span><span>more with the outcome</span></div>
         <ol class="summary-rows" id="summary-rows"></ol>
         <p class="scene-caption" id="summary-skipped" hidden></p>
