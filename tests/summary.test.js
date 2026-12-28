@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-for (const f of ['parse', 'count', 'recover', 'agree', 'summary', 'trials']) require('../js/' + f + '.js');
+for (const f of ['parse', 'count', 'recover', 'agree', 'summary', 'trials', 'examples']) require('../js/' + f + '.js');
 const B = globalThis.Baseline;
 
 const read = text => {
@@ -19,8 +19,8 @@ test('a list of results in the short table form', () => {
 
 test('ways papers print one result', () => {
   const cases = [
-    ['The main outcome was less common with the drug (1.65% per year vs. 2.19% per year; hazard ratio, 0.75; 95% confidence interval [CI], 0.64 to 0.89; P<0.001).', ['The main outcome was less common with the drug', '25', 'lower', 0.64, 0.89, '<0.001']],
-    ['In 20 127 patients, death was reduced (relative risk 0\u00b791, 95% CI 0\u00b785\u20130\u00b797; p=0\u00b70035).', ['In 20,127 patients, death was reduced', '9', 'lower', 0.85, 0.97, '=0.0035']],
+    ['The main outcome was less common with the drug (1.65% per year vs. 2.19% per year; hazard ratio, 0.75; 95% confidence interval [CI], 0.64 to 0.89; P<0.001).', ['The main outcome', '25', 'lower', 0.64, 0.89, '<0.001']],
+    ['In 20 127 patients, death was reduced (relative risk 0\u00b791, 95% CI 0\u00b785\u20130\u00b797; p=0\u00b70035).', ['Death', '9', 'lower', 0.85, 0.97, '=0.0035']],
     ['Adjusted HR for death was 0.83 (95% CI 0.75-0.93).', ['Death', '17', 'lower', 0.75, 0.93, '']],
     ['Vaccine efficacy against severe disease was 95.0% (95% CI, 90.3% to 97.6%).', ['Vaccine efficacy against severe disease', '95.0', 'lower', 0.024, 0.097, '']],
     ['The drug lowered the risk of stroke by 23% (95% CI 11 to 36; P=.002) in 8,442 adults.', ['Stroke', '23', 'lower', 0.64, 0.89, '=0.002']],
@@ -96,4 +96,80 @@ test('it reads the main result as each of the 31 trials printed it', () => {
   const missed = B.trials.filter(t => !B.readSummary(wording[t.id]).results.some(r =>
     ['ratio', 'low', 'high'].every(k => Math.abs(r.interval[k] - t[k]) < 1e-9)));
   assert.deepEqual(missed.map(t => t.id), ['whi']); // that fragment never says what kind of figure it is, so it's left out
+});
+
+// Texts a reviewer broke an earlier version with
+const row = r => [r.name, r.change, r.direction];
+test('a name printed after its figure stays with that figure', () => {
+  const odds = B.readSummary('The odds ratios were 1.24 (0.91 to 1.82) for celecoxib, 1.48 (1.00 to 2.26) for ibuprofen, and 1.70 (1.19 to 2.46) for diclofenac.');
+  assert.equal(odds.results.length, 0);
+  assert.deepEqual(odds.skipped.map(s => s.why), ['odds', 'odds', 'odds']);
+  const risk = B.readSummary('In 20,000 patients, the hazard ratios were 1.24 (95% CI, 0.91 to 1.82) for celecoxib, 1.48 (95% CI, 1.00 to 2.26) for ibuprofen, and 1.70 (95% CI, 1.19 to 2.46) for diclofenac.');
+  assert.deepEqual(risk.results.map(row), [['Celecoxib', '24', 'higher'], ['Ibuprofen', '48', 'higher'], ['Diclofenac', '70', 'higher']]);
+});
+
+test('two group sizes are read as two groups', () => {
+  const s = B.readSummary('A total of 2104 patients were assigned to receive dexamethasone and 4321 to receive usual care. Death within 28 days: rate ratio, 0.83; 95% CI, 0.75 to 0.93; P<0.001.');
+  assert.deepEqual([s.people, s.nt, s.nc], [6425, 2104, 4321]);
+  assert.deepEqual([s.results[0].change, s.results[0].p.p], ['17', '0.001']);
+});
+
+test('averages and test accuracy are never read as risks', () => {
+  for (const text of ['The average weight was 80.5 kg (95% CI, 79.1 to 81.9) in 900 adults.', 'Sensitivity was 0.92 (95% CI, 0.88 to 0.95) in 1,200 people.']) assert.equal(B.readSummary(text).results.length, 0, text);
+});
+
+test('a smaller group is worked out with its own size', () => {
+  const s = B.readSummary('We enrolled 17,604 patients. The hazard ratio was 0.80 (95% CI, 0.72 to 0.90). In the subgroup of 2,100 patients with heart failure, the hazard ratio was 0.75 (95% CI, 0.58 to 0.97).');
+  assert.equal(s.people, 17604);
+  assert.deepEqual(s.results.map(r => r.people), [null, 2100]);
+});
+
+test('a p-value for noninferiority is not used to check a ratio against no difference', () => {
+  const s = B.readSummary('In 14,000 patients the primary outcome was less common: hazard ratio, 0.87; 95% CI, 0.78 to 0.97; P<0.001 for noninferiority; P=0.01 for superiority.');
+  assert.equal(s.results[0].p.p, '0.01');
+  assert.equal(B.sameScale(s, { nc: 7000, nt: 7000 })[0].agree.ok, true);
+  const only = B.readSummary('In 14,000 patients: hazard ratio, 0.96; 95% CI, 0.85 to 1.08; P<0.001 for noninferiority.');
+  assert.equal(only.results[0].p, null);
+});
+
+test('an interval close to 95% still counts as one', () => {
+  const s = B.readSummary('In 7,020 patients, the primary outcome: hazard ratio, 0.86; 95.02% CI, 0.74 to 0.99; P=0.04 for superiority.');
+  assert.deepEqual(s.results.map(r => r.change), ['14']);
+  assert.equal(B.readSummary('In 7,020 patients: hazard ratio, 0.86; 90% CI, 0.74 to 0.99.').results.length, 0);
+});
+
+test('a result with both risks printed says so', () => {
+  const s = B.readSummary('Among 17,604 patients, semaglutide reduced heart attack (6.5% vs 8.0%; hazard ratio, 0.80; 95% CI, 0.72 to 0.90; P<0.001)');
+  assert.equal(s.results.length, 1);
+  assert.deepEqual(s.results[0].printed, ['6.5', '8.0']);
+});
+
+test('a result with a number that doesn\u2019t fit is never worked out', () => {
+  const s = B.readSummary(B.summaryExamples.find(e => /wrong/i.test(e.label)).text);
+  const bad = B.sameScale(s, { nc: Math.ceil(s.people / 2), nt: Math.floor(s.people / 2) }).filter(r => !r.agree.ok);
+  assert.ok(bad.length);
+  for (const r of bad) { assert.equal(r.state, 'misprint'); assert.equal(r.low, undefined); }
+});
+
+// Texts written for this test in the many ways studies are written up. The figures aren't quotes.
+test('27 study texts, each with its results, names and what was left out', () => {
+  for (const t of require('./studies.json')) {
+    const s = B.readSummary(t.text);
+    assert.deepEqual({ people: s.people, results: s.results.map(r => [r.name, r.change, r.direction, r.p ? r.p.sign + r.p.p : '']), leftOut: s.skipped.map(x => x.why) },
+      { people: t.people, results: t.results, leftOut: t.leftOut }, t.text);
+  }
+});
+
+test('numbers printed to one decimal don\u2019t raise a false alarm, and aren\u2019t worked out', () => {
+  const s = B.readSummary('In 116,000 women, relative risk 1.35 (95% CI, 1.1 to 1.7).');
+  const [r] = B.sameScale(s, { nc: 58000, nt: 58000 });
+  assert.equal(r.agree.ok, true);
+  assert.equal(r.problem, 'too-coarse');
+  assert.equal(B.readInterval('1.1 to 1.7', { sign: 1, change: 35 }).rough, true);
+  assert.equal(B.readInterval('0.64 to 0.89', { sign: -1, change: 25 }).rough, undefined);
+});
+
+test('several studies put together are not worked back as one', () => {
+  const s = B.readSummary('In this meta-analysis of 23 trials (68,000 participants), relative risk of falls 0.90 (95% CI, 0.84 to 0.96).');
+  assert.equal(B.sameScale(s, { nc: 34000, nt: 34000 })[0].problem, 'pooled');
 });
