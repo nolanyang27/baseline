@@ -7,12 +7,14 @@
  *
  * What the rule gets: the ratio, the interval and the total number of people.
  * The published counts are used only to mark it. Every result is listed.
+ * A hit means it gave a range and the true risk is inside. A refusal is a miss
+ * and stays in the count, but is listed by itself too.
  */
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
-for (const f of ['parse', 'count', 'recover', 'agree', 'summary', 'trials', 'words']) require('../js/' + f + '.js');
+for (const f of ['parse', 'count', 'recover', 'agree', 'trials', 'words']) require('../js/' + f + '.js');
 const { recoverV1 } = require('./recover-v1.js');
 const B = globalThis.Baseline;
 
@@ -90,7 +92,7 @@ function report(title, note, rows) {
     lines.push('| ' + [
       r.url ? '[' + r.name + '](' + r.url + ')' : r.name,
       r.range ? percent(r.range[0]) + ' to ' + percent(r.range[1]) : 'refused: ' + r.problem,
-      percent(r.truth), r.inside ? 'inside' : '**outside**', r.insideV1 ? 'inside' : 'outside',
+      percent(r.truth), r.inside ? 'inside' : r.range ? '**outside**' : '**refused**', r.insideV1 ? 'inside' : 'outside',
       r.reasons.length ? 'less certain: ' + r.reasons.join(', ') : ''
     ].join(' | ') + ' |');
   }
@@ -100,7 +102,9 @@ function report(title, note, rows) {
     error: ranged.length ? middle(ranged.map(r => r.error)) : NaN, guess: middle(rows.map(r => r.guess)),
     sure: sure.length, sureInside: sure.filter(r => r.inside).length
   };
+  const refusals = rows.filter(r => !r.range), missed = rows.filter(r => r.range && !r.inside), names = list => list.length ? ' (' + list.map(r => r.id).join(', ') + ')' : '';
   lines.push('', '- Inside the range: **' + facts.inside + ' of ' + n + '**. First design: ' + facts.v1 + ' of ' + n + '. With each trial\u2019s real group sizes: ' + facts.real + ' of ' + n + '.',
+    '- Not inside: ' + missed.length + ' outside its range' + names(missed) + ', ' + refusals.length + ' refused' + names(refusals) + '. Both count as misses.',
     '- The high end is typically ' + facts.spread.toFixed(2) + ' times the low end.',
     '- The middle of the range is typically off by ' + (100 * facts.error).toFixed(1) + ' points. One fixed guess of 10.6% is typically off by ' + (100 * facts.guess).toFixed(1) + '.',
     '- Without a \u201cless certain\u201d flag: ' + facts.sureInside + ' of ' + facts.sure + ' inside.', '');
@@ -200,7 +204,9 @@ function main() {
   const row = r => ({ name: r.name, truth: r.truth, range: r.range, inside: r.inside, first: r.insideV1, unsure: r.reasons.length > 0 });
   fs.writeFileSync(path.join(__dirname, '..', 'js', 'results.js'), '// Written by tests/final.js after its one run.\nwindow.Baseline = window.Baseline || {};\nwindow.Baseline.results = ' +
     JSON.stringify({ trials: sealedRows.map(row), extra: (extraRows || []).map(row) }, null, 1) + ';\n');
-  fs.writeFileSync(path.join(outDir, 'trial-tiles.json'), JSON.stringify({ fake: false, trials: sealedRows.map(tile), extra: (extraRows || []).map(tile) }, null, 1));
+  const tiles = rows => fs.writeFileSync(path.join(outDir, 'trial-tiles-' + rows.length + '.json'), JSON.stringify({ fake: false, trials: rows.map(tile) }, null, 1) + '\n');
+  tiles(sealedRows);
+  if (extraRows) tiles(extraRows);
 }
 
 try { main(); } catch (e) { console.error(e.message); process.exitCode = 1; }
