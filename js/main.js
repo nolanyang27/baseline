@@ -227,14 +227,24 @@
 
   /* ---------- 2. open the field ---------- */
 
+  // "24 of 10,000 got sick without the treatment" is the number the headline left out,
+  // so phones keep that much. The rest sits in a span they hide.
+  function endCounts(id, r) {
+    const all = countsText(r) + '. ' + W.treatedPer(r, now.claim, now.names) + '.', at = all.indexOf(', ');
+    const rest = document.createElement('span');
+    rest.className = 'end-rest';
+    rest.textContent = all.slice(at);
+    $(id).replaceChildren(all.slice(0, at), rest);
+  }
+
   function fillEnds(r) {
     const c = now.claim;
     text('low-number', W.people(r.least.helped));
     text('low-label', say.endLabel(c, now.names));
-    text('low-counts', countsText(r.least) + '. ' + W.treatedPer(r.least, c, now.names) + '.');
+    endCounts('low-counts', r.least);
     text('high-number', W.people(r.most.helped));
     text('high-label', say.endLabel(c, now.names));
-    text('high-counts', countsText(r.most) + '. ' + W.treatedPer(r.most, c, now.names) + '.');
+    endCounts('high-counts', r.most);
     text('high-note', say.extreme(both(r.most), now.names));
   }
 

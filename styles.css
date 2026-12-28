@@ -475,8 +475,10 @@ th, td { padding: 6px 20px 6px 0; border-bottom: 1px solid var(--line); text-ali
   .numbers-legend, .numbers-row:first-child .numbers-legend { grid-column: 1 / -1; padding: 0; color: var(--ink); font-size: 20px; font-weight: 800; }
   .numbers-name { grid-column: 1 / -1; }
   .brand-tagline { display: none; }
-  /* The first screen still says who it's for */
-  [data-view="guess"][data-state="ready"] .brand-tagline { display: block; position: absolute; top: 45px; left: var(--edge); font-size: 14.5px; white-space: nowrap; }
+  /* The first screen still says who it's for. This copy sits in the scene, not the bar, so it scrolls away with it */
+  [data-view="guess"][data-state="ready"] .scene::before {
+    content: "The number the headline left out, for health classes"; position: absolute; top: 45px; left: var(--edge); z-index: 3; color: var(--soft); font-size: 14.5px; white-space: nowrap;
+  }
   [data-view="guess"][data-state="ready"] .scene-top { padding-top: 24px; }
 }
 
@@ -492,6 +494,7 @@ th, td { padding: 6px 20px 6px 0; border-bottom: 1px solid var(--line); text-ali
   [data-view="study"] h1, .claim-whole h1, .claim-whole .claim-before { font-size: 26px; }
   [data-view="study"] .scene-frame, .scene:has(.clue:not([hidden])) .scene-frame { min-height: 31svh; }
   .scene:has(.clue:not([hidden])) .end-note { display: none; }
+  @media (max-width: 640px) { .scene:has(.clue:not([hidden])) .end-counts { display: none; } }
   #guess-question { font-size: 22px; }
   .guess { grid-template-columns: auto 1fr; gap: 4px 20px; }
   .guess .guess-slider { grid-column: 1 / -1; }
@@ -501,7 +504,8 @@ th, td { padding: 6px 20px 6px 0; border-bottom: 1px solid var(--line); text-ali
   .guess > .btn { margin-top: 6px; }
   .ends { gap: 16px; }
   .end-number { font-size: 40px; }
-  .end-counts { display: none; }
+  .end-counts:not(:has(.end-rest)), .end-rest { display: none; }   /* room for the starting risk only */
+  .end-counts, .end-note { margin-top: 4px; line-height: 1.3; }
   .end-label { font-size: 16px; }
   .scene { height: auto; min-height: 100svh; }
   [data-view="guess"] .scene-frame { min-height: 34svh; }
@@ -555,7 +559,7 @@ th, td { padding: 6px 20px 6px 0; border-bottom: 1px solid var(--line); text-ali
   .tiles, .results-tiles { grid-template-columns: repeat(2, 1fr); }
 }
 
-@media (max-width: 372px) { [data-view="guess"][data-state="ready"] .brand-tagline { display: none; } }
+@media (max-width: 372px) { [data-view="guess"][data-state="ready"] .scene::before { content: none; } }
 @media (max-width: 350px) {
   .brand { font-size: 21px; }
   .topbar-link { font-size: 15px; }
