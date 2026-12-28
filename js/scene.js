@@ -19,16 +19,18 @@
     ink: [0.102, 0.106, 0.239],
     // Comparison risk from 0.1% to 100%, as linear light
     ramp: [[0.010, 0.026, 0.19], [0.032, 0.05, 0.70], [0.34, 0.045, 0.70], [0.93, 0.095, 0.34], [1.0, 0.34, 0.04]],
-    ruledOut: [0.44, 0.45, 0.56],
+    ruledOut: [0.56, 0.57, 0.68],
+    markedOut: [0.57, 0.285, 0.42],     // the same grey where the finale's range crosses it
     person: [0.55, 0.57, 0.68],
     extra: [0.92, 0.12, 0.36],
     fewer: [0.032, 0.05, 0.70],
+    unclear: [0.42, 0.44, 0.56],
     light: [-0.62, 0.42, 0.72]
   };
 
   var TIME = { open: 2600, gather: 2000, sweep: 1700, camera: 1200, land: 700, people: 1500, fall: 1500, next: 900 };
 
-  var FIELD = { perDoubling: 0.39, depth: 1.12, cell: 0.0065, rulerGap: 0.15 };
+  var FIELD = { perDoubling: 0.39, depth: 1.12, depthUpright: 2.3, rulerGap: 0.15 };
   var NUMBER_WIDTH = 2.5;
   var GRAIN = 0.0088;                   // radius-like size at 500,000 grains
   var SPAN = 4;                         // positions are stored as 16-bit parts of this
@@ -195,13 +197,22 @@
     }
     claim.numberHeight = poured.height;
 
-    // In the field: its true place. Grains that share a spot are stacked so none is hidden
-    var stacks = new Map(), step = Math.max(FIELD.cell, cloud.size * 0.72), tallest = 0, front = Infinity, back = -Infinity;
+    // In the field: its true place. Where results crowd together they pile up, and the pile follows
+    // how crowded the area is, not which grains happen to share a spot. That would draw false ripples
+    var deep = upright() ? FIELD.depthUpright : FIELD.depth, step = Math.max(0.0065, cloud.size * 0.72), tallest = 0, front = Infinity, back = -Infinity;
+    var cell = Math.max(0.03, step * 2), left = fieldX(lo, claim), wide = Math.ceil((fieldX(hi, claim) - left) / cell) + 3, high = Math.ceil(deep / cell) + 3, crowd = new Float32Array(wide * high), room = new Float32Array(wide * high);
     for (i = 0; i < n; i++) {
-      var x = fieldX(points.x[i], claim), y = (points.y[i] - 0.5) * FIELD.depth;
-      var key = Math.round(x / step) * 8192 + Math.round(y / step), below = stacks.get(key) || 0;
-      stacks.set(key, below + 1);
-      var z = cloud.size * ((cloud.size > 0.02 ? 0.95 : 0.55) + 1.05 * Math.pow(below, 0.62));
+      var cx = (fieldX(points.x[i], claim) - left) / cell + 1, cy = points.y[i] * deep / cell + 1, fx = cx - (cx | 0), fy = cy - (cy | 0), c = (cy | 0) * wide + (cx | 0);
+      crowd[c] += (1 - fx) * (1 - fy); crowd[c + 1] += fx * (1 - fy); crowd[c + wide] += (1 - fx) * fy; crowd[c + wide + 1] += fx * fy;
+    }
+    for (i = 0; i < room.length; i++) { var gx = i % wide - 1, gy = (i / wide | 0) - 1; room[i] = gx >= 0 && gy >= 0 && gx * cell <= fieldX(hi, claim) - left && gy * cell <= deep ? 1 : 0; }
+    for (i = 0; i < 3; i++) { crowd = blurColumns(blurRows(crowd, wide, high, 1), wide, high, 1); room = blurColumns(blurRows(room, wide, high, 1), wide, high, 1); }
+    for (i = 0; i < n; i++) {
+      var x = fieldX(points.x[i], claim), y = (points.y[i] - 0.5) * deep;
+      cx = (x - left) / cell + 1; cy = points.y[i] * deep / cell + 1; fx = cx - (cx | 0); fy = cy - (cy | 0); c = (cy | 0) * wide + (cx | 0);
+      var at = function (grid) { return (grid[c] * (1 - fx) + grid[c + 1] * fx) * (1 - fy) + (grid[c + wide] * (1 - fx) + grid[c + wide + 1] * fx) * fy; };
+      var piled = at(crowd) / Math.max(0.15, at(room)) * (step / cell) * (step / cell);
+      var z = cloud.size * ((cloud.size > 0.02 ? 0.95 : 0.55) + 1.05 * Math.pow(Math.max(0, piled - 1) * ((i * 0.61803399) % 1), 0.62));
       if (y < front) front = y; if (y > back) back = y;
       if (z > tallest) tallest = z;
       put(cloud.end, i, x, y, z, 0);
@@ -241,19 +252,20 @@
   }
 
   // The finale. One outcome: 10,000 women shaped as its percentage, then nearly all lie down pale.
-  var STUDY = { women: 10000, unit: 0.043, lane: 0.36, carpet: 0.17, first: -0.55 };
+  // The longest row nearly fills the strip. A small row is two balls deep, a long one has more and smaller balls
+  var STUDY = { women: 10000, length: 2.15, lane: 0.37, mat: 0.25, first: -0.55 };
 
   // Fewer goes left of zero. A phone is too narrow for two sides, so there the color and the words say it
   function sideOf(outcome) { return outcome.direction === "fewer" && !stacked() ? -1 : 1; }
   function laneY(lane) { return STUDY.first - lane * STUDY.lane * (stacked() ? 1.35 : 1); }
 
-  function outcomeCloud(outcome, place, lane) {
+  function outcomeCloud(outcome, place, lane, unit_) {
     var n = STUDY.women, cloud = makeCloud(n), poured = pourNumber(outcome.headline, n, place.width, 0.12 * place.width, 31 + lane);
     var random = seeded(50 + lane), side = sideOf(outcome), i, k;
     var kept = outcome.direction === "unclear" ? 0 : outcome.high, y0 = laneY(lane);
-    var columns = 230, rows = Math.ceil(n / columns), length = 50 * STUDY.unit;
+    var length = STUDY.length, deep = clamp(Math.floor(Math.sqrt(0.2 / unit_)), 1, 24), ball = deep * unit_, columns = Math.round(Math.sqrt(n * length / STUDY.mat)), rows = Math.ceil(n / columns);
     cloud.size = clamp(place.width * 0.0135, 0.006, 0.019);
-    cloud.colors = outcome.direction === "fewer" ? "fewer" : "extra"; cloud.air = 0.55;
+    cloud.colors = outcome.direction; cloud.air = 0.55;
     var chosen = new Set();
     while (chosen.size < kept) chosen.add(random() * n | 0);
     var order = 0, rest = 0;
@@ -262,17 +274,17 @@
       cloud.look[i * 4] = random() * 255; cloud.look[i * 4 + 1] = random() * 255; cloud.look[i * 4 + 3] = random() * 255;
       if (chosen.has(i)) {
         order++;
-        put(cloud.end, i, side * (order - 0.5) * STUDY.unit, y0, 0.0225, 0);
+        put(cloud.end, i, side * (Math.floor((order - 1) / deep) + 0.5) * ball, y0 + 0.043 + ((order - 1) % deep - (deep - 1) / 2) * ball, ball / 2, 0);
         cloud.look[i * 4 + 2] = order <= outcome.low ? 255 : 90;
       } else {
         k = rest++;
-        put(cloud.end, i, side * ((k % columns) + 0.5) / columns * length, y0 + 0.055 + (k / columns | 0) / rows * STUDY.carpet, 0.002, 0);
+        put(cloud.end, i, side * ((k % columns) + random()) / columns * length, y0 + 0.043 + ((k / columns | 0) + random() - rows / 2) / rows * STUDY.mat, 0.002, 0);
         cloud.look[i * 4 + 2] = 255;
         cloud.out[i * 2] = 1;
       }
     }
     cloud.numberHeight = poured.height;
-    cloud.keptSize = STUDY.unit * 0.5 / cloud.size;
+    cloud.keptSize = ball * 0.475 / cloud.size;
     return cloud;
   }
 
@@ -282,9 +294,11 @@
     "#version 300 es",
     "precision highp float; precision highp int; precision highp sampler2D;",
     "in vec4 aStart, aEnd, aLook; in vec2 aOut;",
-    "uniform float uMorph, uSweep, uWave, uShowOut, uSink, uSize, uGrow, uAir, uStudy, uSnug, uTear; uniform vec3 uMove; uniform int uPick;",
+    "uniform float uMorph, uSweep, uWave, uShowOut, uSink, uSize, uGrow, uAir, uStudy, uSnug, uTear, uPaleSize, uLift; uniform vec3 uMove; uniform vec4 uNear; uniform int uPick;",
     "out vec3 vColor; out float vPale;",
     "vec3 flow(vec3 p) { return vec3(sin(p.y * 3.1 + p.z * 2.0) + .6 * sin(p.z * 6.3 + 1.0), sin(p.z * 2.7 + p.x * 2.3) + .6 * sin(p.x * 5.9 + 2.0), sin(p.x * 2.9 + p.y * 3.3) + .6 * sin(p.y * 6.1 + 4.0)); }",
+    // uNear: around the answer the ruled-out grains stay, and farther away they fade into the ground
+    "float away(float x) { return smoothstep(.22, .55, max(uNear.x - x, x - uNear.y)) * uNear.z; }",
     // Where this grain is now, and how far it is ruled out (pale)
     "vec3 place(out float pale, out float scale) {",
     "  vec3 a = aStart.xyz * " + SPAN.toFixed(1) + ", b = aEnd.xyz * " + SPAN.toFixed(1) + ";",
@@ -299,9 +313,10 @@
     "  pale = max(out01 * (1. - uStudy), aOut.x * uStudy * smoothstep(.35, .95, t));",
     "  float wave = exp(-pow((uSweep - b.x + .02) / .06, 2.)) * uWave * abs(aOut.x - aOut.y);",
     "  p.z = mix(p.z, .0016, pale * step(.5, t)) + wave * (.03 + .11 * aLook.y);",
-    "  p.z += uSize * uGrow * .9 * passed * (1. - pale) * (1. - uStudy) * t;",
+    "  p.z += uSize * max(uGrow, 0.) * .9 * passed * (1. - pale) * (1. - uStudy) * t;",
+    "  p.z += uLift * fract(aLook.y * 7.3 + aLook.x) * passed * (1. - pale) * t;",
     "  p.z -= uSink * (.12 + p.z + aLook.y * .2);",
-    "  scale = (.86 + .28 * aLook.w) * mix(uSnug, 1., t) * mix(1., .50, pale) * (1. + (1. - pale) * uGrow * mix(passed, t, uStudy));",
+    "  scale = (.86 + .28 * aLook.w) * mix(uSnug, 1., t) * mix(1., uPaleSize, pale) * (1. + (1. - pale) * uGrow * mix(passed, t, uStudy));",
     "  if (gl_VertexID == uPick) { scale *= 2.6; p.z += uSize * 1.4; }",
     "  return p;",
     "}"
@@ -318,12 +333,12 @@
   ].join("\n");
 
   var SHADERS = {
-    shadow: [VERTEX_COMMON + "\nuniform mat4 uLight; uniform float uPixels;\nvoid main() { float pale, s; vec3 p = place(pale, s); gl_Position = p.z < 0. ? vec4(9., 9., 9., 1.) : uLight * vec4(p, 1.); gl_PointSize = max(1., uSize * s * uPixels) * (1. - .6 * pale); vColor = vec3(0.); vPale = 0.; }",
+    shadow: [VERTEX_COMMON + "\nuniform mat4 uLight; uniform float uPixels;\nvoid main() { float pale, s; vec3 p = place(pale, s); gl_Position = p.z < 0. ? vec4(9., 9., 9., 1.) : uLight * vec4(p, 1.); gl_PointSize = max(1., uSize * s * uPixels) * (1. - .6 * pale); if (away(p.x) * pale > .3) gl_Position = vec4(9., 9., 9., 1.); vColor = vec3(0.); vPale = 0.; }",
       "#version 300 es\nprecision mediump float; in vec3 vColor; in float vPale; void main() { vec2 p = gl_PointCoord * 2. - 1.; if (dot(p, p) > 1.) discard; }"],
 
     grains: [VERTEX_COMMON + "\n" + SHADOW_LOOKUP + [
       "",
-      "uniform mat4 uCamera; uniform float uPixels, uLightSpan, uTurn; uniform int uTaps, uColors; uniform vec3 uRamp[5], uPaleColor, uPlain, uStrong;",
+      "uniform mat4 uCamera; uniform float uPixels, uLightSpan, uTurn; uniform int uTaps, uColors; uniform vec3 uRamp[5], uPaleColor, uPlain, uStrong; uniform vec4 uMark;",
       "out float vLit, vOpen;",
       "vec3 ramp(float x) { float f = clamp(x, 0., .9999) * 4.; int i = int(f); return mix(uRamp[i], uRamp[i + 1], fract(f)); }",
       "void main() {",
@@ -335,7 +350,10 @@
       "  vOpen = mix(.74 + .26 * smoothstep(0., .06, p.z), .42 + .58 * aStart.w, early);",
       "  vec3 c = uColors == 0 ? ramp(aLook.z) : uColors == 1 ? mix(uPlain, uStrong, aLook.z) : mix(mix(uStrong, vec3(1.), .55), uStrong, aLook.z);",
       "  c *= .86 + .28 * aLook.y;",
-      "  vColor = mix(c, uPaleColor * (.92 + .16 * aLook.y), pale); vPale = pale;",
+      "  vec3 grey = mix(uPaleColor, uPaleColor * vec3(1.02, .50, .62), uMark.z * step(uMark.x, p.x) * step(p.x, uMark.y));",
+      "  float far = away(p.x); if (far * pale > .985) gl_Position = vec4(9., 9., 9., 1.);",
+      "  grey = mix(grey * (.92 + .16 * aLook.y), vec3(.788, .79, .811), far);",
+      "  vColor = mix(c, grey, pale); vPale = pale;",
       "}"].join("\n"),
       ["#version 300 es",
         "precision highp float; uniform vec3 uSun, uRight, uUp, uForward; in vec3 vColor; in float vLit, vOpen, vPale; out vec4 color;",
@@ -353,7 +371,7 @@
     ground: ["#version 300 es\nprecision highp float; uniform mat4 uCamera; out vec3 vPlace; void main() { vPlace = vec3(float(gl_VertexID & 1) * 60. - 30., float(gl_VertexID >> 1) * 60. - 30., 0.); gl_Position = uCamera * vec4(vPlace, 1.); }",
       "#version 300 es\nprecision highp float; precision highp int; precision highp sampler2D;\n" + SHADOW_LOOKUP + [
         "",
-        "uniform float uLightSpan, uTurn, uRuler; uniform int uTaps; uniform vec3 uGround, uShade, uInk; uniform vec4 uRule, uBand; uniform vec2 uTicks; uniform vec3 uBandColor;",
+        "uniform float uLightSpan, uTurn, uRuler; uniform int uTaps; uniform vec3 uGround, uShade, uInk; uniform vec4 uRule, uBand, uMark; uniform vec2 uMarkY; uniform vec2 uTicks; uniform vec3 uBandColor;",
         "in vec3 vPlace; out vec4 color;",
         "float bar(float v, float half_, float soft) { return 1. - smoothstep(half_ - soft, half_ + soft, abs(v)); }",
         "void main() {",
@@ -371,6 +389,8 @@
         "    float band = bar(vPlace.x - mix(uBand.x, uBand.y, .5), (uBand.y - uBand.x) * .5 * uBand.z, w.x) * bar(across, uBand.w, w.y) * step(.001, uBand.z);",
         "    c = mix(c, uBandColor * mix(.72, 1., s), band);",
         "  }",
+        // uMark: the finale's shared range, x from, x to, strength
+        "  if (uMark.z > 0.) c = mix(c, c * vec3(1., .80, .86), uMark.z * step(uMark.x, vPlace.x) * step(vPlace.x, uMark.y) * step(uMarkY.x, vPlace.y) * step(vPlace.y, uMarkY.y));",
         "  color = vec4(c, 1.);",
         "}"].join("\n")],
 
@@ -400,7 +420,7 @@
   var claim = null, people = null, study = null, stage = "number";
   var camera = null, cameraMove = null;
   // Everything that changes over time and isn't a grain
-  var now = { sweep: 99, wave: 0, showOut: 1, grow: 0, ruler: 0, band: 0, drop: 1, showPublished: 0, sink: 0 };
+  var now = { sweep: 99, wave: 0, showOut: 1, grow: 0, lift: 0, near: 0, ruler: 0, band: 0, drop: 1, showPublished: 0, sink: 0 };
   var moves = [], pickIndex = -1, picked = null, guess = null, band = null, published = null;
   var countListener = null, sweepPlan = null, waiting = [];
   var running = false, forced = false, stillCount = 0, slow = [], lastDraw = 0;
@@ -492,8 +512,10 @@
   var turnBy = 0;                       // how far the visitor has turned the picture
 
   // Backs away until the box fits the free area, then slides the picture to its middle
-  function frameBox(box, tilt, yaw) {
-    var area = freeArea(), corners = [], i, near = 0.15, far = 60;
+  function frameBox(box, tilt, yaw, headroom) {
+    var area = freeArea(), corners = [], i;
+    area.top -= (headroom || 0) / height * 2;
+    var near = 0.15, far = 60;
     for (i = 0; i < 8; i++) corners.push([box[i & 1 ? 1 : 0], box[i & 2 ? 3 : 2], box[i & 4 ? 5 : 4]]);
     var c = { tilt: tilt, yaw: yaw + turnBy, x: (box[0] + box[1]) / 2, y: (box[2] + box[3]) / 2, z: (box[4] + box[5]) / 2, shiftX: 0, shiftY: 0, distance: 1 }, seen;
     function bounds() {
@@ -516,9 +538,9 @@
   }
 
   // Looks from as high up as it can without making the picture smaller, so spare height is used
-  function frameHigh(box, highest, lowest, yaw) {
-    var low = frameBox(box, lowest, yaw), i, c;
-    for (i = 0; i < 6; i++) { c = frameBox(box, mix(highest, lowest, i / 6), yaw); if (c.distance <= low.distance * 1.03) return c; }
+  function frameHigh(box, highest, lowest, yaw, headroom) {
+    var low = frameBox(box, lowest, yaw, headroom), i, c;
+    for (i = 0; i < 6; i++) { c = frameBox(box, mix(highest, lowest, i / 6), yaw, headroom); if (c.distance <= low.distance * 1.03) return c; }
     return low;
   }
 
@@ -537,17 +559,17 @@
       var h = (claim ? claim.numberHeight : 1) / 2;
       return frameBox([-w, w, -h, h, 0, 0.2], tall ? 0.42 : 0.66, tall ? -0.1 : -0.14);
     }
-    var x0 = fieldX(claim.low, claim), x1 = fieldX(claim.high, claim);
+    var x0 = fieldX(claim.low, claim), x1 = fieldX(claim.high, claim), close = 0;
     if ((name === "answer" || name === "published") && band) {
-      var b0 = scaleX(band.low), b1 = scaleX(band.high);
-      x0 = Math.max(x0, b0 - 0.62); x1 = Math.min(x1, b1 + 0.62);
+      x0 = Math.max(x0, scaleX(band.low) - 0.36); x1 = Math.min(x1, scaleX(band.high) + 0.26);
       if (name === "published" && published !== null) { x0 = Math.min(x0, scaleX(published) - 0.2); x1 = Math.max(x1, scaleX(published) + 0.2); }
+      close = 1 - smooth((x1 - x0 - 1.1) / 0.9);      // a short range is seen from near, and from the side
     }
-    var from = Math.max(x0 - 0.28, fieldX(Math.log2(claim.scale[0]), claim)), to = Math.min(x1 + 0.38, fieldX(Math.log2(claim.scale[1]), claim));
-    if (!turnBy) move(now, "ruleFrom", from, TIME.camera); if (!turnBy) move(now, "ruleTo", to, TIME.camera);
-    var spare = Math.max(0, 1.9 - Math.max(x1, to) + Math.min(x0, from)) / 2;   // a handful of results isn't seen from too near
-    var box = [Math.min(x0, from) - spare, Math.max(x1, to) + spare, rulerY() - (tall ? 0.42 : 0.12), claim.back, 0, claim.tallest];
-    return tall ? frameBox(box, 0.72, Math.PI / 2 - 0.12) : frameHigh(box, 0.72, 1.04, 0.2);
+    var from = Math.max(x0 - mix(0.28, 0, close), fieldX(Math.log2(claim.scale[0]), claim)), to = Math.min(x1 + mix(0.38, 0, close), fieldX(Math.log2(claim.scale[1]), claim));
+    if (!turnBy) { move(now, "ruleFrom", from, TIME.camera); move(now, "ruleTo", to, TIME.camera); }
+    var spare = Math.max(0, mix(1.9, 0.9, close) - Math.max(x1, to) + Math.min(x0, from)) / 2;   // a handful of results isn't seen from too near
+    var box = [Math.min(x0, from) - spare, Math.max(x1, to) + spare, rulerY() - (tall ? 0.42 : 0.12), claim.back, 0, Math.max(mix(claim.tallest, 0.02, close), now.lift)];
+    return tall ? frameHigh(box, mix(0.72, 0.3, close), 0.72, Math.PI / 2 - 0.12) : frameHigh(box, 0.72, mix(1.04, 1.12, close), mix(0.2, 0.95, close), close > 0.5 ? 26 : 0);
   }
 
   var framed = "";
@@ -595,15 +617,19 @@
   }
 
   function startSweep() {
+    fade = true;
     var cloud = claim.cloud, left = 0, i;
     for (i = 0; i < cloud.count; i++) if (!cloud.out[i * 2]) left++;
     planSweep();
     now.sweep = sweepPlan.x0 - 0.1; now.showOut = 1;
     move(now, "sweep", sweepPlan.x1 + 0.2, TIME.sweep, 0, function (t) { return t; });
     move(now, "wave", 1, 200, 0); if (!stillOnly) moves.push({ target: now, key: "wave", from: null, to: 0, begin: clock() + TIME.sweep - 250, duration: 250, ease: easeOut }); else now.wave = 0;
-    // The fewer that are left, the larger they get, so a single one can be seen
-    var room = left && left < cloud.count ? clamp(Math.min(Math.pow(300 / left, 0.25), 0.05 / cloud.size) - 1, 0, 2) : 0;
-    move(now, "grow", left < cloud.count ? Math.max(room, 0.1) : 0, TIME.sweep * 0.6, TIME.sweep * 0.4);
+    // What is left rises out of the grey, at different heights so that none hides another.
+    // Many are drawn smaller than before, a few are drawn larger, so each can be told apart
+    var some = left && left < cloud.count, size = clamp((upright() ? 0.019 : 0.012) * Math.pow(227 / Math.max(1, left), 0.25), 0.0095, 0.05), few = some && left < 3000;
+    claim.left = some ? left : 0;
+    move(now, "grow", !some ? 0 : few ? size / cloud.size - 1 : 0.1, TIME.sweep * 0.6, TIME.sweep * 0.4);
+    move(now, "lift", few ? clamp(left / 227, 0, 1) * 0.12 : 0, TIME.sweep * 0.6, TIME.sweep * 0.5);
     claim.pending = false;
     refreshOut(cloud);
   }
@@ -708,24 +734,30 @@
   }
 
   function cloudValues(cloud) {
-    var inStudy = cloud.colors === "extra" || cloud.colors === "fewer", isClaim = claim && cloud === claim.cloud;
+    var inStudy = cloud.colors !== "ramp" && cloud.colors !== "people", isClaim = claim && cloud === claim.cloud;
     return {
       uMorph: cloud.morph, uMove: cloud.move, uSize: cloud.size, uAir: cloud.air, uStudy: inStudy ? 1 : 0, uSnug: isClaim ? 0.8 : 1, uTear: cloud.tear || 1, uSink: cloud.sink,
       uSweep: isClaim ? now.sweep : 99, uWave: isClaim ? now.wave : 0, uShowOut: isClaim ? now.showOut : 1,
-      uGrow: isClaim ? now.grow : inStudy ? cloud.keptSize - 1 : 0, uPick: isClaim ? pickIndex : -1
+      uPaleSize: inStudy ? 0.0056 / cloud.size : 0.5,
+      uGrow: isClaim ? now.grow : inStudy ? cloud.keptSize - 1 : 0, uPick: isClaim ? pickIndex : -1, uLift: isClaim ? now.lift : 0
     };
   }
 
   // How far the light has to reach to cover everything in view
   function lightSpan() {
     if (study && study.visible) {
-      var bottom = laneY(study.parts.length - 1) - 0.2, top = study.lift + study.half[1] + 0.2, side = stacked() ? 25 * STUDY.unit : 0;
-      return { size: Math.max((top - bottom) / 2, study.half[0] + 0.2, 50 * STUDY.unit * (side ? 0.6 : 1.05)) + 0.3, x: side, y: (top + bottom) / 2 };
+      var bottom = laneY(study.parts.length - 1) - 0.2, top = study.lift + study.half[1] + 0.2, side = stacked() ? STUDY.length / 2 : 0;
+      return { size: Math.max((top - bottom) / 2, study.half[0] + 0.2, STUDY.length * (side ? 0.6 : 1.05)) + 0.3, x: side, y: (top + bottom) / 2 };
     }
     var reach = 1.7;
     if (claim && claim.cloud.visible) reach = Math.max(reach, mix(1.5, (claim.high - claim.low) * FIELD.perDoubling / 2 + 0.35, claim.cloud.morph));
     return { size: reach, x: 0, y: 0 };
   }
+
+  function nearPlace(cloud) { return band && claim && cloud === claim.cloud ? [scaleX(band.low), scaleX(band.high), now.near, 0] : [0, 0, 0, 0]; }
+
+  // Where the finale's harms all end: from the lowest result to the highest
+  function markPlace() { return study && study.visible && study.high ? [study.low * study.unit, study.high * study.unit, study.mark, 0] : [0, 0, 0, 0]; }
 
   function balls() {
     var list = [];
@@ -734,7 +766,7 @@
       if (published !== null && now.showPublished > 0) list.push({ at: [scaleX(published), rulerY(), 0.05 + now.drop * 0.9], size: 0.05, fill: [1, 1, 1], show: now.showPublished });
     }
     if (study && study.visible) study.parts.forEach(function (p, lane) {
-      if (p.ring > 0 && p.outcome.published) list.push({ at: [p.side * p.outcome.published * STUDY.unit, laneY(lane) - 0.07, 0.027 + (1 - p.ring) * 0.6], size: 0.027, fill: [1, 1, 1], show: 1 });
+      if (p.ring > 0 && p.outcome.published) list.push({ at: [p.side * p.outcome.published * study.unit, laneY(lane) - 0.09, 0.034 + (1 - p.ring) * 0.6], size: 0.034, fill: [1, 1, 1], show: 1 });
     });
     return list;
   }
@@ -754,7 +786,7 @@
     list.forEach(function (cloud) {
       var skip = cloud.count > 60000 ? every : 1;
       set(p, cloudValues(cloud));
-      set(p, { uLight: light, uPixels: targets.map / span * 1.15 * Math.sqrt(skip) });
+      set(p, { uNear: nearPlace(cloud), uLight: light, uPixels: targets.map / span * 1.15 * Math.sqrt(skip) });
       gl.bindVertexArray(cloud.array);
       thin(cloud, skip);
       gl.drawArrays(gl.POINTS, 0, Math.floor(cloud.count / skip));
@@ -772,7 +804,7 @@
     var shared = { uCamera: c.matrix, uLight: light, uLightSpan: span, uShadow: 0, uTurn: turn, uSun: sun, uRight: c.view.right, uUp: c.view.up, uForward: c.view.forward, uInk: LOOK.ink };
 
     p = programs.ground; gl.useProgram(p.program); set(p, shared);
-    set(p, { uGround: LOOK.ground, uShade: LOOK.groundShadow, uTaps: still ? 6 : q.taps, uRuler: 0 });
+    set(p, { uGround: LOOK.ground, uShade: LOOK.groundShadow, uTaps: still ? 6 : q.taps, uRuler: 0, uMark: markPlace(), uMarkY: study ? [study.markLow, study.markHigh] : [0, 0] });
     if (claim && claim.cloud.visible && now.ruler > 0) {
       var b0 = band ? scaleX(band.low) : 0, b1 = band ? scaleX(band.high) : 0, slim = 0.035;
       if (b1 - b0 < slim) { b0 = (b0 + b1 - slim) / 2; b1 = b0 + slim; }
@@ -788,9 +820,9 @@
     list.forEach(function (cloud) {
       set(p, cloudValues(cloud));
       set(p, {
-        uPixels: pixels, uTaps: still ? 6 : q.taps, uPaleColor: LOOK.ruledOut, uPlain: LOOK.person,
+        uPixels: pixels, uTaps: still ? 6 : q.taps, uPaleColor: LOOK.ruledOut, uPlain: LOOK.person, uMark: cloud.colors === "extra" ? markPlace() : [0, 0, 0, 0], uNear: nearPlace(cloud),
         uColors: cloud.colors === "ramp" ? 0 : cloud.colors === "people" ? 1 : 2,
-        uStrong: cloud.colors === "fewer" ? LOOK.fewer : cloud.colors === "people" ? LOOK.ramp[4] : LOOK.extra
+        uStrong: cloud.colors === "people" || cloud.colors === "ramp" ? LOOK.ramp[4] : LOOK[cloud.colors]
       });
       gl.bindVertexArray(cloud.array); gl.drawArrays(gl.POINTS, 0, cloud.count);
     });
@@ -844,12 +876,24 @@
 
   // ---------------------------------------------------------------- without a 3D chip
 
+  // Between two steps the old picture fades into the new one
+  var fade = false;
+  function softCut() {
+    var old = document.createElement("canvas");
+    old.width = canvas.width; old.height = canvas.height; old.className = "scene-old"; old.setAttribute("aria-hidden", "true");
+    old.getContext("2d").drawImage(canvas, 0, 0);
+    canvas.after(old);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { old.style.opacity = 0; }); });
+    setTimeout(function () { old.remove(); }, 700);
+  }
+
   // The same finished pictures, worked out here instead of on a graphics chip.
   // Same grains, places, colors and camera. No movement, only the end of each step.
   function drawFlat() {
+    if (fade) { fade = false; softCut(); }
     var w = canvas.width, h = canvas.height, ctx = canvas.getContext("2d"), image = ctx.createImageData(w, h), px = image.data;
     var depth = new Float32Array(w * h).fill(1e9), m = cameraMatrix(camera), k = SPAN / 32767, sun = unit(LOOK.light), pixels = h / Math.tan(LENS / 2);
-    var sw = Math.ceil(w / 4), sh = Math.ceil(h / 4), shade = new Float32Array(sw * sh), stamps = {}, list = clouds(), i, x, y;
+    var sw = Math.ceil(w / 4), sh = Math.ceil(h / 4), shade = new Float32Array(sw * sh), stamps = {}, list = clouds(), mark = markPlace(), i, x, y;
 
     function seen(X, Y, Z) { var q = project(m.matrix, X, Y, Z); q[0] = (q[0] + 1) / 2 * w; q[1] = (1 - q[1]) / 2 * h; return q; }
     function ink(v) { return Math.pow(clamp(v / (1 + v * 0.13), 0, 1), 1 / 2.2) * 255; }
@@ -869,11 +913,11 @@
     }
 
     list.forEach(function (cloud) {
-      var v = cloudValues(cloud), landed = cloud.morph > 0.5, from = landed ? cloud.end : cloud.start, study_ = v.uStudy > 0;
+      var v = cloudValues(cloud), landed = cloud.morph > 0.5, nearBy = nearPlace(cloud), from = landed ? cloud.end : cloud.start, study_ = v.uStudy > 0;
       if (cloud.sink > 0.5) return;
       for (i = 0; i < cloud.count; i++) {
-        var pale = landed && cloud.out[i * 2] && (study_ || v.uShowOut > 0.5), X = from[i * 4] * k, Y = from[i * 4 + 1] * k, Z = pale ? 0.0016 : from[i * 4 + 2] * k;
-        var size = cloud.size * (0.86 + 0.28 * cloud.look[i * 4 + 3] / 255) * (pale ? 0.5 : landed ? 1 + v.uGrow : v.uSnug) * (i === v.uPick ? 2.6 : 1);
+        var pale = landed && cloud.out[i * 2] && (study_ || v.uShowOut > 0.5), X = from[i * 4] * k, Y = from[i * 4 + 1] * k, Z = pale ? 0.0016 : from[i * 4 + 2] * k + (landed ? v.uLift * ((cloud.look[i * 4 + 1] / 255 * 7.3 + cloud.look[i * 4] / 255) % 1) : 0);
+        var size = cloud.size * (0.86 + 0.28 * cloud.look[i * 4 + 3] / 255) * (pale ? v.uPaleSize : landed ? 1 + v.uGrow : v.uSnug) * (i === v.uPick ? 2.6 : 1);
         if (!pale) {
           var g = seen(X - sun[0] / sun[2] * Z, Y - sun[1] / sun[2] * Z, 0), gx = g[0] / 4 | 0, gy = g[1] / 4 | 0;
           if (gx >= 0 && gy >= 0 && gx < sw && gy < sh) shade[gy * sw + gx] += Math.min(1, size * 14 * (size * pixels / g[2] / 6));
@@ -881,10 +925,11 @@
         var q = seen(X, Y, Z), r = clamp(Math.round(size * pixels / q[2] / 2 - 0.35), 0, 24), cx = Math.round(q[0]), cy = Math.round(q[1]);
         if (cx < -r || cy < -r || cx >= w + r || cy >= h + r) continue;
         var tone = cloud.look[i * 4 + 2] / 255, c, open = landed ? 0.74 + 0.26 * smooth(Z / 0.06) : 0.42 + 0.58 * from[i * 4 + 3] / 32767;
-        if (pale) c = LOOK.ruledOut;
+        if (pale) c = cloud.colors === "extra" && mark[2] > 0.5 && X >= mark[0] && X <= mark[1] ? LOOK.markedOut : LOOK.ruledOut;
         else if (cloud.colors === "ramp") c = rampColor(Math.pow(10, tone * 3 - 3));
         else if (cloud.colors === "people") c = tone > 0.5 ? LOOK.ramp[4] : LOOK.person;
-        else { c = cloud.colors === "fewer" ? LOOK.fewer : LOOK.extra; if (tone < 0.6) c = c.map(function (e) { return mix(e, 1, 0.5); }); }
+        else { c = LOOK[cloud.colors]; if (tone < 0.6) c = c.map(function (e) { return mix(e, 1, 0.5); }); }
+        if (pale && nearBy[2] > 0.5) { var far = smooth((Math.max(nearBy[0] - X, X - nearBy[1]) - 0.22) / 0.33); if (far > 0.985) continue; c = [mix(c[0], 0.788, far), mix(c[1], 0.79, far), mix(c[2], 0.811, far)]; }
         var own = 0.86 + 0.28 * cloud.look[i * 4 + 1] / 255, dots = stamp(r);
         for (var j = 0; j < dots.length; j++) {
           var s = dots[j]; x = cx + s[0]; y = cy + s[1];
@@ -919,6 +964,10 @@
       line(now.ruleFrom, ry, now.ruleTo, ry, 2 * density, "#40415d");
       for (v = 1; v <= 10000; v *= 10) if (scaleX(v) >= now.ruleFrom && scaleX(v) <= now.ruleTo) line(scaleX(v), ry, scaleX(v), ry - 0.045, 2 * density, "#40415d");
       if (band && now.band > 0.5) line(Math.min(scaleX(band.low), scaleX((band.low + band.high) / 2) - 0.018), ry, Math.max(scaleX(band.high), scaleX((band.low + band.high) / 2) + 0.018), ry, 0.05 * pixels / seen(scaleX(band.low), ry, 0)[2] / 2, css(rampColor(band.risk || 0.07)));
+    }
+    if (mark[2] > 0.5) {
+      ctx.beginPath(); [[0, 0], [1, 0], [1, 1], [0, 1]].forEach(function (p) { var q = seen(mark[p[0]], p[1] ? study.markHigh : study.markLow, 0); ctx.lineTo(q[0], q[1]); });
+      ctx.fillStyle = "#ecd8e0"; ctx.fill();
     }
     var grains = document.createElement("canvas"); grains.width = w; grains.height = h; grains.getContext("2d").putImageData(image, 0, 0); ctx.drawImage(grains, 0, 0);
     balls().forEach(function (b) {
@@ -1008,19 +1057,20 @@
     labels.classList.toggle("is-upright", upright());
     if (claim && claim.cloud.visible && now.ruler > 0.9 && now.sink < 0.1 && !moving) {
       [1, 10, 100, 1000, 10000].forEach(function (v) {
-        if (scaleX(v) >= now.ruleFrom && scaleX(v) <= now.ruleTo && inView(scaleX(v), rulerY()) && !(published !== null && Math.abs(scaleX(v) - scaleX(published)) < 0.17)) label("tick" + v, words(v), scaleX(v), rulerY() - 0.065, 0, "is-tick");
+        if (scaleX(v) >= now.ruleFrom && scaleX(v) <= now.ruleTo && inView(scaleX(v), rulerY()) && !tooNear(v)) label("tick" + v, words(v), scaleX(v), rulerY() - 0.065, 0, "is-tick");
       });
       // With no whole ten in view, the claim's own two ends mark the scale
       var low = Math.pow(2, claim.low), high = Math.pow(2, claim.high);
       if (![1, 10, 100, 1000, 10000].some(function (v) { return scaleX(v) >= now.ruleFrom && scaleX(v) <= now.ruleTo; })) [low, high].forEach(function (v, i) {
-        if (published === null || Math.abs(scaleX(v) - scaleX(published)) > 0.17) label("end" + i, words(v), scaleX(v), rulerY() - 0.02, 0, "is-tick");
+        if (!tooNear(v)) label("end" + i, words(v), scaleX(v), rulerY() - 0.02, 0, "is-tick");
       });
       if (guess !== null) label("guess", "Your guess", scaleX(guess), rulerY(), 0.07, "is-guess");
-      if (published !== null && now.showPublished > 0.9 && now.drop < 0.05) label("published", words(published), scaleX(published), rulerY() - 0.05, 0, "is-published");
+      if (published !== null && now.showPublished > 0.9 && now.drop < 0.05) label("published", words(published), scaleX(published), rulerY() - 0.05, 0, "is-published" + (camera.yaw > 0.6 ? " is-beside" : ""));
     }
-    // The page's buttons name the harms, so only the others need a name here
+    // On wide screens the page's buttons name the harms, so only the others need a name here
     if (study && study.visible && !study.landed && !moving && stage === "study") study.parts.forEach(function (p, i) {
-      if (p.outcome.direction === "fewer") label("number" + i, "fewer: " + p.outcome.name.toLowerCase(), study.places[i].x + (stacked() ? study.places[i].width / 2 + 0.06 : 0), study.places[i].y - (stacked() ? 0 : p.cloud.numberHeight / 2 + 0.03), 0, stacked() ? "is-lane" : "is-tick is-dark");
+      var tall = stacked(), way = p.outcome.direction === "fewer" ? "fewer: " : p.outcome.direction === "extra" ? "more: " : "";
+      if (tall || way !== "more: ") label("number" + i, way + p.outcome.name.toLowerCase(), study.places[i].x + (tall ? study.places[i].width / 2 + 0.1 : 0), study.places[i].y - (tall ? 0 : p.cloud.numberHeight / 2 + 0.03), 0, tall ? "is-lane is-name" : "is-tick is-dark");
     });
     // Too few results to spell the number in grains, so it's written out
     if (claim && claim.cloud.visible && claim.cloud.count < 900 && stage === "number" && claim.cloud.morph < 0.05) label("number", claim.headline, 0, 0, 0.1, "is-number");
@@ -1034,7 +1084,25 @@
       // The name sits on the empty side of zero, level with its row
       label("lane" + lane, p.outcome.text || p.outcome.name + ", " + p.outcome.headline, tall ? 0 : -side * 0.06, laneY(lane) + (tall ? 0.33 : 0.085), 0, side > 0 && !tall ? "is-lane is-left" : "is-lane");
     });
+    if (study && study.visible && study.landed && !moving && study.parts.every(function (p) { return p.cloud.morph > 0.99; })) {
+      var tall = stacked(), rows = study.parts.length;
+      if (study.high && study.mark > 0.9) label("mark", study.low + " to " + study.high + (tall ? "" : " extra"), (study.low + study.high) / 2 * study.unit, tall ? study.markLow - 0.02 : study.markHigh + 0.03, 0, tall ? "is-mark is-below" : "is-mark");
+      label("strips", "Each grey strip is 10,000 women. Each ball is one extra case, or one fewer. Paler balls show the range." + (study.parts.some(function (p) { return p.outcome.published; }) ? " White marks the study\u2019s own count." : ""),
+0, laneY(rows - 1) - 0.15, 0, tall ? "is-note" : "is-note is-foot");
+    }
+    // What is left after a clue, counted, and where it lies on the scale
+    if (claim && claim.cloud.visible && claim.left && band && now.band > 0.9 && !moving && (stage === "answer" || stage === "published")) {
+      var middle = (scaleX(band.low) + scaleX(band.high)) / 2;
+      if (claim.each === 1) label("left", words(claim.left) + (claim.left === 1 ? " result left" : " results left"), upright() ? scaleX(band.high) + 0.1 : middle, upright() ? 0 : claim.back, now.lift + 0.05, "is-count");
+      if (published === null) label("band", words(Math.floor(band.low)) + " to " + words(Math.ceil(band.high)), middle, rulerY() - 0.05, 0, "is-published is-band" + (camera.yaw > 0.6 ? " is-beside" : ""));
+    }
     for (key in spans) spans[key].hidden = !spans[key].used;
+  }
+
+  // Keeps the scale's own numbers off the larger one beside them
+  function tooNear(v) {
+    var big = published !== null ? scaleX(published) : band && now.band > 0.1 ? (scaleX(band.low) + scaleX(band.high)) / 2 : null;
+    return big !== null && Math.abs(scaleX(v) - big) < (published !== null ? 0.1 : 0.16);
   }
 
   function inView(x, y) { var q = project(cameraMatrix(camera).matrix, x, y, 0); return Math.abs(q[0]) < 0.97 && Math.abs(q[1]) < 0.97; }
@@ -1042,38 +1110,43 @@
   // ---------------------------------------------------------------- the finale
 
   function layOutStudy(outcomes) {
-    var tall = stacked(), hasFewer = outcomes.some(function (o) { return o.direction === "fewer"; }), biggest = 0, places = [], gap = 0.14, x = 0, y = 0;
+    var tall = stacked(), biggest = 0, places = [], gap = 0.14, x = 0, y = 0;
     outcomes.forEach(function (o) { biggest = Math.max(biggest, Math.abs(o.percent)); });
     outcomes.forEach(function (o) {
       // Area follows the percentage, so 113% towers over 26%
-      var size = Math.sqrt(Math.abs(o.percent) / biggest), wide = size * (o.headline.length > 3 ? 1.32 : 1.0);
-      if (tall) { wide *= 1.5; places.push({ x: (hasFewer ? 19 : 25) * STUDY.unit, y: y - size * 0.36, width: wide }); y -= size * 0.72 + 0.16; }
+      var size = Math.max(0.3, Math.sqrt(Math.abs(o.percent) / biggest)), wide = size * (o.headline.length > 3 ? 1.32 : 1.0);
+      if (tall) { wide *= 1.5; places.push({ x: wide / 2, y: y - size * 0.36, width: wide }); y -= size * 0.72 + 0.16; }
       else { places.push({ x: x + wide / 2, y: size * 0.2, width: wide }); x += wide + gap; }
     });
     if (tall) {
       places.forEach(function (p) { p.y += -y; });
-      return { places: places, half: [1.08, -y / 2], lift: -y / 2 };
+      return { places: places, half: [2.05, -y / 2], lift: -y / 2 };
     }
     // The harms stand in front. Anything the treatment lowered stands behind them, on the right
     var rows = { extra: 0, fewer: 0 }, wide;
     places.forEach(function (p, i) { p.row = outcomes[i].direction === "fewer" ? "fewer" : "extra"; p.x = rows[p.row] + p.width / 2; rows[p.row] += p.width + gap; });
     wide = Math.max(rows.extra, rows.fewer) - gap;
-    places.forEach(function (p) { p.x += p.row === "fewer" ? wide / 2 - rows.fewer + gap : -wide / 2; if (p.row === "fewer") p.y += 0.52; });
-    return { places: places, half: [wide / 2, rows.fewer ? 0.86 : 0.42], lift: 0 };
+    places.forEach(function (p) { p.x += p.row === "fewer" ? wide / 2 - rows.fewer + gap : -wide / 2; });
+    // Far enough back to clear whatever stands in front of them, and their own labels
+    var clear = rows.extra ? 0.52 : 0, start = wide / 2 - rows.fewer + gap;
+    places.forEach(function (p) { if (p.row === "extra" && p.x + p.width / 2 > start) clear = Math.max(clear, p.y * 2.1 + 0.24); });
+    places.forEach(function (p) { if (p.row === "fewer") p.y += clear; });
+    return { places: places, half: [wide / 2, rows.fewer && rows.extra ? 0.34 + clear : 0.42], lift: 0 };
   }
 
   function studyCamera(name, tall) {
     if (name === "study") { var h = study.half; return tall ? frameBox([0, 2 * h[0], study.lift - h[1], study.lift + h[1], 0, 0.12], 0.45, 0) : frameHigh([-h[0], h[0], -0.06, h[1] + 0.02, 0, 0.12], 0.4, 0.8, -0.08); }
     var last = 0, left = false, falling = study.parts.some(function (p) { return !p.fallen; });
     study.parts.forEach(function (p, i) { if (p.fallen) last = Math.max(last, i); if (p.outcome.direction === "fewer") left = true; });
-    var wide = 50 * STUDY.unit + 0.06, bottom = laneY(Math.max(last, tall ? 3 : 2)) - 0.12;
+    var wide = STUDY.length + 0.06, bottom = laneY(Math.max(last, tall ? 3 : 2)) - 0.12;
     // While numbers are still standing they stay in view, above the rows
     if (falling) return tall ? frameBox([0, wide, bottom, study.half[1] + study.lift, 0, 0.12], 0.4, 0) : frameBox([-study.half[0], study.half[0], bottom, study.half[1], 0, 0.12], 0.62, 0);
-    return frameBox([tall ? 0 : left ? -wide : -0.7, wide, bottom, laneY(0) + (tall ? 0.42 : 0.3), 0, 0.05], tall ? 0.3 : 0.5, 0);
+    return frameBox([tall ? 0 : left ? -wide : -0.7, wide, bottom - (tall ? 0.5 : 0), laneY(0) + (tall ? 0.46 : 0.38), 0, 0.05], tall ? 0.3 : 0.5, 0);
   }
 
   function dropOutcome(index, duration) {
     var part = study.parts[index];
+    fade = true;
     part.fallen = true; study.landed = true;
     aim("landed", duration);
     move(part.cloud, "morph", 1, duration, 0, function (t) { return t; });
@@ -1131,7 +1204,7 @@
       if (claim) discard(claim.cloud);
       clearPeople(); clearStudy();
       moves = []; sweepPlan = null; pickIndex = -1; picked = null; band = null; published = null; guess = null;
-      now.sweep = 99; now.wave = 0; now.showOut = 1; now.grow = 0; now.ruler = 0; now.band = 0; now.drop = 1; now.showPublished = 0; now.sink = 0;
+      now.sweep = 99; now.wave = 0; now.showOut = 1; now.grow = 0; now.lift = 0; now.near = 0; now.ruler = 0; now.band = 0; now.drop = 1; now.showPublished = 0; now.sink = 0;
       claim = claimCloud(points, options.headline || "50%");
       // The ruler runs a little past the claim on both sides
       claim.scale = [Math.pow(2, claim.low) * 0.62, Math.min(10800, Math.pow(2, claim.high) * 1.9)];
@@ -1145,13 +1218,14 @@
     // Resolves when the picture is still. Safe to call in the middle of a move
     setStage: function (name, details) {
       var from = stage;
+      fade = true;
       if (name === "study") return Scene.openStudy(details);
       if (!claim) return Promise.resolve();
       stage = name;
       if (name !== "people" && people) { var old = people; move(people.cloud, "sink", 1.2, 500); setTimeout(function () { if (people === old && stage !== "people") { clearPeople(); wake(); } }, 700); }
       if (name === "number") {
         clearStudy(); claim.cloud.visible = true; pickIndex = -1;
-        move(claim.cloud, "sink", 0, 400); move(now, "ruler", 0, 300); move(now, "band", 0, 300); move(now, "showPublished", 0, 300); move(now, "grow", 0, 500);
+        move(claim.cloud, "sink", 0, 400); move(now, "ruler", 0, 300); move(now, "band", 0, 300); move(now, "showPublished", 0, 300); move(now, "grow", 0, 500); move(now, "lift", 0, 500); move(now, "near", 0, 300);
         move(now, "showOut", 0, 500); move(claim.cloud, "morph", 0, TIME.gather, 200, function (t) { return t; });
         aim("number", TIME.gather, 200);
         return whenStill();
@@ -1161,7 +1235,7 @@
         toField(TIME.open, 0);
         // The tear starts with the camera still. Then the camera swings as grains settle
         aim("field", opening ? TIME.open - 700 : time, opening ? 700 : 0);
-        move(now, "band", 0, 300); move(now, "showPublished", 0, 200);
+        move(now, "band", 0, 300); move(now, "near", 0, 600); move(now, "showPublished", 0, 200);
         if (claim.pending) return whenStill().then(function () { startSweep(); return whenStill(); });
         return whenStill();
       }
@@ -1174,12 +1248,12 @@
           return whenStill();
         }).then(function () {
           if (stage !== "answer") return;
-          move(now, "band", 1, 500, 300, easeOut); aim("answer", TIME.camera);
+          move(now, "band", 1, 500, 300, easeOut); move(now, "near", 1, 600, 200); aim("answer", TIME.camera);
           return whenStill();
         });
       }
       if (name === "published") {
-        toField(TIME.open, 0); now.band = 1; aim("published", TIME.camera);
+        toField(TIME.open, 0); now.band = 1; move(now, "near", 1, 600); aim("published", TIME.camera);
         now.drop = 1; now.showPublished = 0;
         var first = from === "published" || from === "answer" ? 0 : 500;
         move(now, "showPublished", 1, 120, first); move(now, "drop", 0, TIME.land, first, easeIn);
@@ -1237,8 +1311,17 @@
     // outcomes: key, name, headline ("113%"), percent, direction ("extra", "fewer", "unclear"), low, high, published
     openStudy: function (outcomes) {
       clearPeople(); clearStudy(); stage = "study";
-      var plan = layOutStudy(outcomes);
-      study = { visible: true, landed: false, places: plan.places, half: plan.half, lift: plan.lift, parts: outcomes.map(function (o, i) { return { outcome: o, cloud: outcomeCloud(o, plan.places[i], i), fallen: false, ring: 0, side: sideOf(o) }; }) };
+      var plan = layOutStudy(outcomes), most = 0;
+      outcomes.forEach(function (o) { if (o.direction !== "unclear") most = Math.max(most, o.high); });
+      var unit_ = STUDY.length * 0.92 / Math.max(1, most);
+      study = { unit: unit_, visible: true, landed: false, places: plan.places, half: plan.half, lift: plan.lift, parts: outcomes.map(function (o, i) { return { outcome: o, cloud: outcomeCloud(o, plan.places[i], i, unit_), fallen: false, ring: 0, side: sideOf(o) }; }) };
+      var harms = study.parts.filter(function (p) { return p.outcome.direction === "extra"; });
+      study.mark = 0;
+      if (harms.length > 1) {   // drawn only when the rows end close together
+        study.low = Math.min.apply(null, harms.map(function (p) { return p.outcome.low; })); study.high = Math.max.apply(null, harms.map(function (p) { return p.outcome.high; }));
+        if (study.high > study.low * 1.6) study.high = 0;
+        study.markHigh = laneY(study.parts.indexOf(harms[0])) + STUDY.mat; study.markLow = laneY(study.parts.indexOf(harms[harms.length - 1])) - STUDY.mat / 2;
+      }
       study.parts.forEach(function (p, i) { p.cloud.move = [plan.places[i].x, 0, 0]; show(p.cloud); });
       if (claim) claim.cloud.visible = false;
       now.ruler = 0; now.band = 0; now.showPublished = 0;
@@ -1254,7 +1337,7 @@
       order.splice(chosen, 1);
       var first = dropOutcome(chosen, TIME.fall), all = order.reduce(function (chain, i) {
         return chain.then(function () { if (study === mine) return dropOutcome(i, TIME.next); });
-      }, first).then(function () { if (study === mine) { aim("landed", TIME.camera); return whenStill(); } });
+      }, first).then(function () { if (study === mine) { aim("landed", TIME.camera); move(study, "mark", 1, 600, TIME.camera - 300); return whenStill(); } });
       return { first: first, all: all };
     }
 
