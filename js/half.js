@@ -2,6 +2,7 @@
  * Fifteen published results, from 13 randomized trials, that were each reported
  * as cutting something by 45% to 55%. Collected by hand, not a random sample.
  * They show how far apart real results behind the same headline can be.
+ * The Uganda row counts everyone randomized. js/trials.js has the people analyzed.
  * In date order, because the illnesses differ and this isn't a ranking.
  */
 (function () {
@@ -21,7 +22,7 @@
     { id: "jupiter-stroke", name: "Rosuvastatin, strokes", year: 2008, change: 48, nc: 8901, c: 64, nt: 8901, t: 33, outcome: "stroke", duration: "median 1.9 years", url: "https://jhanley.biostat.mcgill.ca/c634/JUPITER/jupiter-nejm-article.pdf" },
     { id: "ercp", name: "Indomethacin around a bile duct procedure", year: 2012, change: 46, nc: 307, c: 52, nt: 295, t: 27, outcome: "pancreatitis after the procedure", duration: "just after the procedure", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3339271" },
     { id: "capita", name: "Pneumococcal vaccine, adults 65 and over", year: 2015, change: 45.6, nc: 42256, c: 90, nt: 42240, t: 49, outcome: "pneumonia from strains in the vaccine", duration: "about 4 years", url: "https://www.mcdonoughcr.com/wp-content/uploads/2026/07/bonten-2015.pdf" },
-    { id: "csection", name: "Vacuum dressing after a C-section", year: 2018, change: 50, nc: 444, c: 41, nt: 432, t: 20, outcome: "wound infection", duration: "30 days", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6586160/" },
+    { id: "csection", name: "Vacuum dressing after a C-section", year: 2019, change: 50, nc: 444, c: 41, nt: 432, t: 20, outcome: "wound infection", duration: "30 days", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6586160/" },
     { id: "molnupiravir", name: "Molnupiravir, first results", year: 2021, change: 50, nc: 377, c: 53, nt: 385, t: 28, outcome: "hospital stay or death with Covid-19", duration: "29 days", url: "https://www.merck.com/news/merck-and-ridgebacks-investigational-oral-antiviral-molnupiravir-reduced-the-risk-of-hospitalization-or-death-by-approximately-50-percent-compared-to-placebo-for-patients-with-mild-or-moderat/" },
     { id: "lambda", name: "Peginterferon lambda", year: 2023, change: 51, nc: 1018, c: 57, nt: 931, t: 25, outcome: "hospital or long emergency visit with Covid-19", duration: "28 days", url: "https://www.prnewswire.com/news-releases/new-england-journal-of-medicine-publishes-positive-phase-3-together-results-with-peginterferon-lambda-in-covid-19-301742477.html" }
   ];

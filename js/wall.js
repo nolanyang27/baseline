@@ -29,9 +29,25 @@
     li.style.setProperty('--true', place(t.c / t.nc));
   }
 
+  // Only the head count goes in, so the groups are taken as equal
+  function worked(t, both) {
+    const n = t.nc + t.nt;
+    return B.recover({ nc: Math.ceil(n / 2), nt: Math.floor(n / 2) }, t, both ? undefined : 'plain');
+  }
+
+  // Six to start with, both misses among them. The rest are one press away.
+  const miss = r => { const risk = worked(r.t, true).risk; return r.truth < risk[0] || r.truth > risk[1]; };
+  let more = 4;
+  for (const r of rows) r.li.hidden = !miss(r) && more-- <= 0;
+  $('wall-more').addEventListener('click', () => {
+    for (const r of rows) r.li.hidden = false;
+    $('wall-more').hidden = true;
+    $('wall-both').hidden = false;
+    rows.find(r => !miss(r)).li.querySelector('a').focus({ preventScroll: true });
+  });
+
   function run(both, i) {
-    const { t, li, says, truth } = rows[i], n = t.nc + t.nt;
-    const r = B.recover({ nc: Math.ceil(n / 2), nt: Math.floor(n / 2) }, t, both ? undefined : 'plain');
+    const { t, li, says, truth } = rows[i], r = worked(t, both);
     const inside = truth >= r.risk[0] && truth <= r.risk[1];
     li.style.setProperty('--low', place(r.risk[0]));
     li.style.setProperty('--high', place(r.risk[1]));
@@ -54,7 +70,7 @@
       const stop = still ? rows.length : Math.min(rows.length, i + 1);
       while (i < stop) inside += run(both, i++);
       if (i < rows.length) { setTimeout(step, 45); return; }
-      $('wall-score').textContent = inside + ' of ' + rows.length + ' inside' + (both ? ', with both formulas.' : ', with only the plain formula. Turn the second one back on.');
+      $('wall-score').textContent = inside + ' of ' + rows.length + ' inside' + (both ? '.' : ', with only one formula. Turn the second one back on.');
     };
     $('wall-score').textContent = 'Working through ' + rows.length + ' trials.';
     step();

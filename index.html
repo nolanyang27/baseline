@@ -90,6 +90,7 @@
 
         <!-- 5. The clue -->
         <form class="clue" id="clue" hidden>
+          <p class="clue-hint" id="clue-hint"></p>
           <div class="clue-form">
             <label class="clue-label" for="clue-input">95% confidence interval</label>
             <input class="clue-input" id="clue-input" type="text" autocomplete="off" placeholder="0.64 to 0.89">
@@ -102,11 +103,11 @@
         <div class="ask" id="ask" hidden>
           <p class="ask-question" id="ask-question"></p>
           <div class="scene-actions">
-            <button class="btn" id="ask-copy" type="button">Copy the question</button>
+            <button class="btn" id="ask-copy" type="button">Copy the question to send the reporter</button>
             <span class="ask-more" id="ask-more"></span>
           </div>
           <form class="answer-form" id="answer-form">
-            <label class="answer-label" for="answer-input">They said</label>
+            <label class="answer-label" for="answer-input">The answer you got</label>
             <input class="answer-input" id="answer-input" type="text" autocomplete="off">
             <span class="answer-of">of</span>
             <input class="answer-input" id="answer-of" type="text" inputmode="numeric" autocomplete="off" aria-label="People in the comparison group">
@@ -142,7 +143,6 @@
         <label class="own-label" for="claim-input">Paste a health headline that gives a percentage and a number of people.</label>
         <textarea class="claim-input" id="claim-input" rows="2" maxlength="6000"></textarea>
         <div class="claim-examples" id="own-examples"></div>
-        <p class="message" id="own-message" role="status" hidden></p>
         <fieldset class="reading-fields" id="reading-fields" hidden>
           <legend class="reading-line">How it was read. Change anything that’s wrong.</legend>
           <label class="field field-change"><span class="field-label">Change, %</span><input class="field-input" id="field-change" inputmode="decimal"></label>
@@ -152,6 +152,7 @@
           <label class="adjusted-switch"><input type="checkbox" id="randomized"> A randomized trial (people were put in groups by chance)</label>
           <label class="adjusted-switch"><input type="checkbox" id="adjusted"> Rough or adjusted figure (allow 5 points either way)</label>
         </fieldset>
+        <p class="message" id="own-message" role="alert" hidden></p>
         <button class="btn btn-primary" id="claim-go" type="submit">Show the results</button>
         <button class="btn-quiet" id="own-back" type="button">Back to the example</button>
       </form>
@@ -215,13 +216,14 @@
       <h2 id="wall-title">Thirty-one real trials, worked out at once</h2>
       <p class="section-lead">Baseline gets only each trial’s ratio, interval and number of people. The bar is its range for the comparison group’s risk. The mark is what the study published.</p>
       <div class="wall-controls">
-        <button class="btn" id="wall-run" type="button">Run all 31 again</button>
-        <label class="wall-switch"><input type="checkbox" id="wall-switch" checked> Allow both interval formulas</label>
+        <button class="btn" id="wall-run" type="button">Run them again</button>
+        <label class="wall-switch" id="wall-both" hidden><input type="checkbox" id="wall-switch" checked> Allow both interval formulas</label>
       </div>
       <p class="wall-score" id="wall-score" aria-live="polite"></p>
       <div class="wall-axis" aria-hidden="true"><span style="--at:0.207">1%</span><span style="--at:0.604">10%</span><span style="--at:1">100%</span></div>
       <ol class="wall" id="wall-rows"></ol>
-      <p class="scene-caption">These are the trials the rule was chosen on, collected by hand. Two more sets are kept aside and get one run each, after the code is frozen.</p>
+      <button class="btn-quiet" id="wall-more" type="button">Show all 31 trials</button>
+      <p class="scene-caption">The rule was chosen on these trials, so they aren’t a fair test of it. Two more sets are kept aside for that, with one run each.</p>
     </section>
 
     <section class="results" id="results" aria-labelledby="results-title" hidden>
@@ -238,11 +240,11 @@
     </section>
 
     <section class="why" id="why" aria-labelledby="why-title">
-      <h2 id="why-title">Most stories never give the number that matters</h2>
+      <h2 id="why-title">In a sample of 20 health stories, 13 never gave the number that matters</h2>
       <p class="why-reason" id="why-reason" hidden></p>
       <ul class="why-figures">
-        <li><strong>57%</strong> of US teens say social media led them to change a health behavior. <a href="https://www.norc.org/research/library/nearly-6-in-10-teens-say-social-media-influenced-health-related-decision.html" rel="noopener">NORC, 1,017 teens, 2026</a></li>
-        <li><strong>13 of 20</strong> recent health headlines never gave the comparison group’s risk anywhere on the page. <span class="why-source">A sample made for this project, November and December 2026</span></li>
+        <li><strong>57%</strong> of US teens say something on social media influenced a health decision. <a href="https://www.norc.org/research/library/nearly-6-in-10-teens-say-social-media-influenced-health-related-decision.html" rel="noopener">NORC, 1,017 teens, 2026</a></li>
+        <li><strong>13 of 20</strong> recent health stories never gave the comparison group’s risk anywhere on the page. <span class="why-source">A sample made for this project, November and December 2026</span></li>
         <li><strong>68%</strong> of journal articles that gave a ratio in their summary left the plain risks out of the summary. About half of those gave them nowhere in the article. <a href="https://www.scilit.com/publications/91363720d41a313e12ea72ba8fb0c5b7" rel="noopener">BMJ 2006, 222 articles from 2003 and 2004</a></li>
       </ul>
       <p class="why-class"><a href="class.html">A 20-minute class activity</a>, with a student card to print.</p>

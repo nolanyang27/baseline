@@ -55,7 +55,10 @@
   const problems = {
     'empty': 'Type or paste a headline that gives a percentage and a number of people.',
     'no-change': 'I can\u2019t find how big the change is. Try \u201ccuts risk by 50%, 20,000 people\u201d.',
-    'no-people': 'The story doesn\u2019t say how many people. Without that there\u2019s no upper limit. Try 1,000, 20,000 or 100,000 to see how much it matters.',
+    'no-people': 'The story doesn\u2019t say how many people. Type the size of each group in the two boxes. If you don\u2019t know, try 10,000 in each.',
+    'one-group': 'One more number: how many people were in the other group? If you don\u2019t know, use the same size for both.',
+    'two-figures': 'This gives more than one percentage. Type the change you want to check in the box marked \u201cChange, %\u201d.',
+    'level': 'This says where the rate ended up, not how much it changed. If the story gives the change, type it in the box marked \u201cChange, %\u201d.',
     'odds': 'Odds and risk aren\u2019t the same number. Baseline counts risk, so look for a relative risk or a percentage.',
     'per-step': 'This figure is for each step up, such as each extra hour. Baseline compares one group with another, so look for a figure that does too.',
     'not-risk': 'This looks like a change in a measurement, such as weight or a score. Baseline works with how many people something happened to.',
@@ -70,6 +73,7 @@
     'pooled': 'This puts several studies together, and its interval also carries how much they differ. Baseline works back from one study at a time.',
     'too-coarse': 'This interval is printed too roughly to work back from. Ask for the count instead.',
     'wrong-method': 'Baseline can\u2019t work back from this interval. Too few people had the outcome, and the interval was made with a different method. Ask for the count instead.',
+    'impossible': 'These groups are too small for this interval, even if everyone had the outcome. Check the group sizes and the interval.',
     'none-left': 'No result fits both the headline and this clue. It may belong to a different result, or the study may have adjusted its figure.'
   };
 
@@ -184,9 +188,13 @@
       all: 'possible tables', change: c => 'give ' + c.change + '% ' + c.direction, significance: 'pass the significance test',
       interval: 'have this interval', comparison: 'match the count', treated: 'match both counts', total: 'match the total'
     },
-    published: (helped, inside) => 'The study\u2019s own counts say ' + whole(helped) + '. ' + (inside ? 'Inside Baseline\u2019s range.' : 'Outside Baseline\u2019s range.'),
+    published: (helped, inside) => 'The study\u2019s own counts say ' + whole(helped) + ' helped. ' + (inside ? 'Inside Baseline\u2019s range.' : 'Outside Baseline\u2019s range.'),
     publishedNote: (trial, s, names) => 'Baseline said ' + outer(s.helped[0], s.helped[1]) +
       '. In the study, ' + counts(trial, trial, names) + '.',
+    // What the clue is, said before it's used
+    clueHint: own => (own ? 'Look for this range in the study\u2019s summary.' : 'The study\u2019s summary prints this range around its result.') + ' The more people had the problem, the narrower it gets.',
+    people: (r, names) => (r && r.each > 1 ? 'Each mark is ' + r.each + ' people. ' : '') + 'Orange marks the people who ' + names.had + '. Where each person stands is random. The counts are exact.',
+    badGuess: 'Type your guess as a number from 0 to 10,000, or press \u201cJust show me\u201d.',
     noDifference: 'This study found no clear difference.',
     question: (claim) => 'Out of the ' + whole(claim.nc) + ' people in the comparison group, how many had the outcome, and over how long?',
     whyClue: 'Four questions you could ask, and what one answer to each would still leave. The count settles the most.',

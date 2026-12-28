@@ -61,8 +61,8 @@
 
   // One plain number, such as "1,000", "0.5" or "7%". Anything else is NaN.
   const plain = s => {
-    const found = /^\s*(\d[\d,]*(?:\.\d{1,6})?|\.\d{1,6})\s*(?:%|percent|people|patients|women|men)?\s*$/i.exec(s);
-    return found ? Number(found[1].replace(/,/g, '')) : NaN;
+    const found = /^\s*(\d{1,3}(?: \d{3})+|\d[\d,]*(?:\.\d{1,6})?|\.\d{1,6})\s*(?:%|percent|people|patients|women|men)?\s*$/i.exec(s);
+    return found ? Number(found[1].replace(/[, ]/g, '')) : NaN;
   };
 
   function nextStep(label, action, quiet) {
@@ -217,8 +217,11 @@
   });
   $('guess').addEventListener('submit', e => {
     e.preventDefault();
-    const v = Math.round(plain($('guess-number').value));
-    open(v >= 0 ? Math.min(10000, v) : null);
+    const typed = $('guess-number').value, v = Math.round(plain(typed) * (/%|percent/i.test(typed) ? 100 : 1)); // 50% of 10,000 is 5,000
+    if (!(v >= 0 && v <= 10000)) { message(say.badGuess); $('guess-number').focus(); return; }
+    message('');
+    $('guess-number').value = W.whole(v);
+    open(v);
   });
   $('guess-skip').addEventListener('click', () => open(null));
 
@@ -247,6 +250,7 @@
     if ($('result-note').textContent) parts.push('result-note');
     if (kind !== 'example') parts.push(interval ? 'clue' : 'routes');
     show('field', 'counting', parts);
+    text('clue-hint', say.clueHint(kind === 'own'));
     if (kind === 'example') nextStep('Now try a real one', openReal);
     else if (interval) { $('clue-input').value = interval.low.toFixed(2) + ' to ' + interval.high.toFixed(2); nextStep(null); }
     else { pressRoute(null); nextStep(null, null, ['Change the headline', openOwn]); }
@@ -320,7 +324,7 @@
     $('picked-open').hidden = true;
     body.dataset.view = 'inside';
     const r = await scene.call('setStage', 'people', { c: p.c[i], nc: p.nc, t: p.t[i], nt: p.nt });
-    $('picked-counts').textContent += ' ' + (r && r.each > 1 ? 'Each mark is ' + r.each + ' people. ' : '') + 'Where each person stands is random. The counts are exact.';
+    $('picked-counts').textContent += ' ' + say.people(r, now.names);
   });
   $('picked-close').addEventListener('click', () => {
     now.picked = -1;
@@ -343,6 +347,7 @@
     if (now.reading && now.reading.adjusted && now.example.kind === 'own') k.adjusted = true;
     const r = B.recover(now.claim, k);
     if (r.problem) { message(W.problems[r.problem]); $('clue-input').focus(); return; }
+    if (r.impossible) { message(W.problems.impossible); $('clue-input').focus(); return; }
     if (r.crosses) { noDifference(r); return; }
     if (r.reasons.includes('few-events') && r.reasons.includes('lopsided')) { message(W.problems['wrong-method']); return; }
     useClue(k, r);
@@ -453,7 +458,7 @@
     $('next-quiet').hidden = true;
     $('scene-key').hidden = true;
     const r = await scene.call('setStage', 'people', { c: trial.c, nc: trial.nc, t: trial.t, nt: trial.nt });
-    text('result-note', (r && r.each > 1 ? 'Each mark is ' + r.each + ' people. ' : '') + 'Where each person stands is random. The counts are exact.');
+    text('result-note', say.people(r, now.names));
     $('result-note').hidden = false;
   }
 
@@ -742,10 +747,14 @@
     window.scrollTo({ top: 0 });
     $('claim-input').focus({ preventScroll: true });
   }
-  function ownMessage(s) {
+  function ownMessage(s, input) {
     $('own-message').hidden = !s;
     text('own-message', s || '');
+    for (const f of $('claim-form').querySelectorAll('[aria-invalid]')) f.removeAttribute('aria-invalid');
+    if (input) { input.setAttribute('aria-invalid', 'true'); input.focus(); }
+    if (s) $('own-message').scrollIntoView({ block: 'nearest' });
   }
+  $('reading-fields').addEventListener('input', () => ownMessage(''));
   $('own-back').addEventListener('click', start);
   $('nav-own').addEventListener('click', openOwn);
   $('own-go').addEventListener('click', openOwn);
@@ -930,18 +939,21 @@
     const r = now.reading;
     const typed = $('field-change').value, change = plain(typed) >= 0 ? typed.replace(/[^\d.]/g, '') : '';
     const nc = Math.round(plain($('field-comparison').value)), nt = Math.round(plain($('field-treated').value));
-    const edited = change && nc && nt && !['points', 'absolute', 'odds'].includes(r.problem);
+    const given = v => v > 0, edited = change && given(nc) && given(nt) && !['points', 'absolute', 'odds'].includes(r.problem);
     let problem = r.problem;
     if (edited) {
       const people = nc + nt;
       problem = Number(change) <= 0 ? 'no-change' : Number(change) > 100 && $('field-direction').value === 'lower' ? 'over-100'
         : people < 4 || nc < 2 || nt < 2 ? 'too-few' : people > 1000000 ? 'too-many' : null;
-    } else if (!problem) problem = change ? 'no-people' : 'no-change';
+    } else if (change && ['no-people', 'two-figures', 'level', null].includes(problem)) problem = given(nc) || given(nt) ? 'one-group' : 'no-people';
+    else if (!problem) problem = 'no-change';
     if (problem) {
-      ownMessage(typed && !change ? W.problems['not-a-number'] : W.problem(Object.assign({}, r, { problem })));
       body.dataset.state = 'cannot-count';
       $('reading-fields').hidden = ['points', 'absolute', 'odds', 'empty'].includes(problem);
-      $(problem === 'no-people' ? 'field-treated' : 'claim-input').focus();
+      const box = typed && !change || ['two-figures', 'level'].includes(problem) ? 'field-change'
+        : problem === 'no-people' ? 'field-treated' : problem === 'one-group' ? (given(nt) ? 'field-comparison' : 'field-treated') : null;
+      ownMessage(typed && !change ? W.problems['not-a-number'] : W.problem(Object.assign({}, r, { problem })), box && $(box));
+      if (!box) $('claim-input').focus({ preventScroll: true });
       return;
     }
     openClaim({
