@@ -130,7 +130,10 @@
       const ends = [1 + claim.sign * low / 100, 1 + claim.sign * high / 100].sort((a, b) => a - b);
       low = ends[0]; high = ends[1];
     }
-    return { kind: 'interval', ratio, low, high, decimals };
+    const k = { kind: 'interval', ratio, low, high, decimals };
+    // "1.1 to 1.7" could be anything from 1.05 to 1.75. One end alone may just have lost its last zero.
+    if (!percent && decimalsOf(m[1]) < 2 && decimalsOf(m[3]) < 2) k.rough = true;
+    return k;
   }
 
   Object.assign(B, { recover, answerSpan, readInterval, widthRange, middleAgrees, intervalProblem, halfStep });

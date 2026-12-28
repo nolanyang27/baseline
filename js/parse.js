@@ -73,6 +73,9 @@
     return /\b(?:randomi[sz]ed|randomly|trial|placebo)\b/i.test(text);
   }
 
+  // Several studies put together. Their interval mixes in how much the studies differ.
+  const isPooled = text => /meta-?\s?analy|systematic review|pooled (?:analysis|data|results?|estimates?)|\b(?:\d+|two|three|four|five|six|seven|eight|nine|ten) (?:[a-z-]+ ){0,3}(?:trials|studies)\b/i.test(text);
+
   function findChange(text) {
     let m;
     // A printed ratio
@@ -132,6 +135,7 @@
     const each = new RegExp(n + '([^\\d%]*)', 'gi');
     while ((m = each.exec(text))) {
       if (text[m.index + m[0].length] === '%' && !m[3].trim()) continue;
+      if (/^\s?(?:mg|mcg|\u00b5g|g|kg|ml|iu|units?|mm|doses?|times|(?:hour|day|week|month|year)s?)\b/i.test(m[3])) continue; // a dose or a time, not people
       parts.push({ people: scaled(m[1], m[2]), words: m[3].toLowerCase() });
     }
     const other = /\b(placebo|control|comparison|dummy|didn'?t|did not|untreated|unvaccinated|standard|usual care|without)\b/;
@@ -235,5 +239,6 @@
 
   B.parse = parse;
   B.isTrial = isTrial;
+  B.isPooled = isPooled;
   B.tidy = tidy;
 })(typeof window !== 'undefined' ? window : globalThis);

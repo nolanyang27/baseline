@@ -52,6 +52,8 @@
 
   const notClear = 'The story says there was no clear difference, so these are only the results that could be chance.';
 
+  const fixFirst = 'Baseline stops here, because a wrong number would give a wrong answer. Check the study. If it\u2019s a misprint, fix it above and try again.';
+
   const problems = {
     'empty': 'Type or paste a headline that gives a percentage and a number of people.',
     'no-change': 'I can\u2019t find how big the change is. Try \u201ccuts risk by 50%, 20,000 people\u201d.',
@@ -67,6 +69,7 @@
     'not-a-number': 'Type one number for the change, such as 50 or 7.5.',
     'not-an-interval': 'That needs a low end and a high end, such as 0.64 to 0.89.',
     'ratio-outside': 'The headline\u2019s figure falls outside this interval. It may belong to a different result, or one of them may be a misprint.',
+    'pooled': 'This puts several studies together, and its interval also carries how much they differ. Baseline works back from one study at a time.',
     'too-coarse': 'This interval is printed too roughly to work back from. Ask for the count instead.',
     'wrong-method': 'Baseline can\u2019t work back from this interval. Too few people had the outcome, and the interval was made with a different method. Ask for the count instead.',
     'none-left': 'No result fits both the headline and this clue. It may belong to a different result, or the study may have adjusted its figure.'
@@ -100,8 +103,8 @@
     if (a.odd.length !== 1 || r.percent) return 'These numbers don\u2019t fit the usual formula.' + MAYBE;
     const name = a.odd[0], range = a.should[name];
     if (!range) return 'The p-value is the odd one out. The ratio and interval fit each other.' + MAYBE;
-    const d = r.interval.decimals, low = range[0].toFixed(d), high = range[1].toFixed(d);
-    return 'The ' + PRINTED[name] + ' is the odd one out. ' + r.interval[name].toFixed(d) + ' is printed, and ' +
+    const d = r.interval.each ? Math.max(r.interval.each[name], 2) : r.interval.decimals, low = range[0].toFixed(d), high = range[1].toFixed(d);
+    return 'The ' + PRINTED[name] + ' is the odd one out. ' + r.interval[name].toFixed(r.interval.each ? r.interval.each[name] : d) + ' is printed, and ' +
       (low === high ? low : low + ' to ' + high) + ' would fit the others.' + MAYBE;
   }
 
@@ -109,7 +112,8 @@
     title: n => whole(n) + ' results, on one scale',
     lead: trial => 'People for every 10,000' + (trial ? ' treated' : '') + ', worked out from each ratio and interval. Pick one to open it.' + (trial ? '' : ' Baseline was tested on randomized trials, and this doesn\u2019t say it was one, so a difference may have another cause.'),
     noPeople: 'The summary doesn\u2019t say how many people. Type the number to put these on one scale.',
-    result: r => r.state === 'none' ? 'No clear difference' : r.state === 'unusable' ? 'Can\u2019t be worked out'
+    result: r => r.state === 'none' ? 'No clear difference' : r.state === 'misprint' ? 'Check the paper first'
+      : r.state === 'printed' ? 'Nothing missing: ' + r.printed[0] + '% and ' + r.printed[1] + '%' : r.state === 'unusable' ? 'Can\u2019t be worked out'
       : (r.low < 1 ? 'Under 1' : whole(r.low)) + ' to ' + whole(r.high) + (r.state === 'extra' ? ' more' : ' fewer') + (r.borderline ? ', borderline' : ''),
     headline: r => r.change + '% ' + (r.direction === 'higher' ? 'more' : 'less') + (r.people ? ', ' + whole(r.people) + ' people' : ''),
     why: { odds: 'odds ratios, which aren\u2019t risk', level: 'intervals that aren\u2019t 95%', difference: 'differences, which need no working out', 'no-figure': 'intervals with no figure beside them', unnamed: 'figures not called a risk, rate or hazard ratio' },
@@ -169,7 +173,7 @@
 
   B.words = {
     say,
-    whole, up, people, outOf, share, risk, counts, treatedPer, changeText, notClear,
+    whole, up, people, outOf, share, risk, counts, treatedPer, changeText, notClear, fixFirst,
     problem, problems, lessCertain, agreeNote, summary
   };
 

@@ -52,12 +52,16 @@
 
   // The strips, as lists of [a, b, c] meaning a*m + b*s <= c
   function strips(k, side) {
-    const u = B.halfStep(k), z = k.p ? zRange(k.p) : null;
-    const band = (value, slope) => [
+    const z = k.p ? zRange(k.p) : null;
+    const band = (name, slope) => {
+      // Each number is as rough as its own printed decimals: 1.1 allows more than 1.10
+      const value = k[name], u = k.each ? 0.5 * Math.pow(10, -k.each[name]) : B.halfStep(k);
+      return [
       [1, slope, Math.log(value + u)],
       [-1, -slope, -Math.log(Math.max(value - u, 1e-9))]
-    ];
-    const list = { ratio: band(k.ratio, 0), low: band(k.low, -Z), high: band(k.high, Z) };
+      ];
+    };
+    const list = { ratio: band('ratio', 0), low: band('low', -Z), high: band('high', Z) };
     if (z) {
       list.p = [[-side, z[0], 0]];
       if (z[1] < Infinity) list.p.push([side, -z[1], 0]);
@@ -92,7 +96,8 @@
   }
 
   /*
-   * agree({ ratio, low, high, decimals, p: { sign, p } })
+   * agree({ ratio, low, high, decimals, each: { ratio, low, high }, p: { sign, p } })
+   *   each    decimals printed for each number, when they differ
    *   ok      true when one middle and one width explain every number
    *   odd     the numbers whose removal makes the rest agree
    *   should  for each odd one, the range the others allow
