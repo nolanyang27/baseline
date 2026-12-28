@@ -955,7 +955,11 @@
         var size = cloud.size * (0.86 + 0.28 * cloud.look[i * 4 + 3] / 255) * (pale ? v.uPaleSize : landed ? 1 + v.uGrow : v.uSnug) * (i === v.uPick ? 2.6 : 1);
         if (!pale) {
           var g = seen(X - sun[0] / sun[2] * Z, Y - sun[1] / sun[2] * Z, 0), gx = g[0] / 4 | 0, gy = g[1] / 4 | 0;
-          if (gx >= 0 && gy >= 0 && gx < sw && gy < sh) shade[gy * sw + gx] += Math.min(1, size * 14 * (size * pixels / g[2] / 6));
+          var wide = size * pixels / g[2] / 8, reach = Math.min(12, wide | 0);   // a big ball shades more than one spot
+          for (y = gy - reach; y <= gy + reach; y++) for (x = gx - reach; x <= gx + reach; x++) {
+            if (x < 0 || y < 0 || x >= sw || y >= sh || (x - gx) * (x - gx) + (y - gy) * (y - gy) > wide * wide + 0.2) continue;
+            shade[y * sw + x] += reach ? 1 : Math.min(1, size * 14 * (size * pixels / g[2] / 6));
+          }
         }
         var q = seen(X, Y, Z), r = clamp(Math.round(size * pixels / q[2] / 2 - 0.35), 0, 24), cx = Math.round(q[0]), cy = Math.round(q[1]);
         if (cx < -r || cy < -r || cx >= w + r || cy >= h + r) continue;

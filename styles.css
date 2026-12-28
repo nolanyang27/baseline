@@ -260,10 +260,31 @@ input[type="checkbox"] { flex: none; width: 22px; height: 22px; margin: 0; accen
 .summary-title { font-size: clamp(28px, 3.2vw, 46px); font-weight: 800; line-height: 1.06; letter-spacing: -0.03em; text-wrap: balance; }
 .summary-title:focus { outline: none; }
 .summary-lead { max-width: 44em; margin-top: 8px; }
-.summary-groups:not([hidden]) { display: flex; flex-wrap: wrap; gap: 14px 24px; margin-top: 18px; }
+/* The second way in: a study's own printed numbers, one result to a line */
+.numbers { max-width: 1040px; margin-top: 72px; padding-top: 40px; border-top: 2px solid var(--ink); }
+.numbers .claim-examples { margin-top: 18px; }
+.numbers-rows { display: grid; gap: 10px; margin-top: 24px; }
+.numbers-row { display: grid; grid-template-columns: 5em minmax(12em, 1fr) 6.5em 7.5em 6.5em 7.5em; align-items: end; gap: 6px 14px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.numbers-legend { float: left; align-self: center; padding: 0; color: var(--soft); }   /* floated, or it can't sit in the grid */
+.numbers-row:first-child .numbers-legend { align-self: end; padding-bottom: 11px; }
+.numbers-row .field { min-width: 0; }
+.numbers-row .field-input { width: 100%; min-width: 0; min-height: 48px; padding: 8px 14px; }
+.numbers-row .field-label { line-height: 1.25; }
+.numbers .message { margin-top: 16px; }
+.numbers .adjusted-switch { margin-top: 14px; }
+#numbers-add { margin-top: 6px; }
+#numbers-go { display: block; margin-top: 20px; }
+.field-input[aria-invalid="true"] {
+  border: 4px solid #a3123d; padding-right: 44px;
+  background: var(--raised) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23a3123d'/%3E%3Cpath d='M12 5v8.5M12 16.6v2.6' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E") no-repeat right 12px center / 22px;
+}
+@media (min-width: 861px) {
+  /* The first line's labels stand over every line. Screen readers still hear them on each one */
+  .numbers-row:not(:first-child) .field-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+.summary-groups:not([hidden]) { display: flex; flex-wrap: wrap; gap: 14px 24px; margin-top: 24px; }
 label.summary-people { display: grid; gap: 6px; }
-#summary-confirm, #summary-drop { margin-top: 20px; }
-#summary-confirm { margin-bottom: 14px; }
+#summary-drop { margin-top: 20px; }
 .summary-people .field-input { width: 7.5em; min-height: 44px; padding: 7px 14px; }
 .summary-axis, .summary-row { display: grid; grid-template-columns: 17em minmax(0, 1fr) 15em; gap: 4px 28px; }
 .summary-axis { position: relative; margin-top: 28px; color: var(--soft); font-size: 16px; }
@@ -286,16 +307,15 @@ label.summary-people { display: grid; gap: 6px; }
 .is-fewer .summary-bar::after { right: calc(50% + 1px); width: max(6px, calc((0.5 - var(--low)) * 100%)); background: linear-gradient(270deg, var(--blue) 0 calc((0.5 - var(--high)) / (0.5 - var(--low)) * 100%), #a9aef0 0); }
 .is-none .summary-bar::after { content: ""; position: absolute; top: 50%; left: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border: 3px solid var(--ink); border-radius: 50%; background: var(--ground); }
 .is-unusable .summary-bar { background: linear-gradient(90deg, var(--line) 50%, transparent 0) 0 50% / 10px 2px repeat-x; }
-.is-waiting-row .summary-bar { visibility: hidden; }
+.is-waiting-row .summary-bar, .summary-axis[hidden] ~ .summary-rows .summary-bar { visibility: hidden; }
+.summary-axis[hidden] ~ .summary-rows { margin-top: 18px; }
 .summary-result { font-weight: 700; line-height: 1.3; }
+.summary-row.is-odd .summary-result { color: var(--ink); font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
 /* The paper printed both risks, so there was nothing to work out */
-.is-given .summary-bar::after { content: "\2713"; position: absolute; top: 50%; left: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 17px; font-weight: 800; line-height: 28px; text-align: center; }
 .is-none .summary-result, .is-unusable .summary-result { color: var(--soft); font-weight: 500; }
 .summary-note { grid-column: 1 / -1; margin: 2px 0 8px; }
-.summary-note, .agree-note { max-width: 44em; padding: 10px 16px; border-left: 4px solid var(--line); line-height: 1.4; }
-.agree-note { flex: 1 1 100%; }
-.summary-note, .agree-note.is-odd { border-left: 4px solid var(--ink); background: var(--raised); font-weight: 600; }
-#summary-skipped { margin-top: 16px; }
+.summary-note { max-width: 44em; padding: 10px 16px; border-left: 4px solid var(--line); line-height: 1.4; }
+.summary-note { border-left: 4px solid var(--ink); background: var(--raised); font-weight: 600; }
 #why-clue { margin-top: 28px; }
 #results-extra { margin-top: 48px; }
 
@@ -443,6 +463,11 @@ th, td { padding: 6px 20px 6px 0; border-bottom: 1px solid var(--line); text-ali
 }
 
 @media (max-width: 860px) {
+  .numbers { margin-top: 56px; padding-top: 32px; }
+  .numbers-rows { gap: 26px; }
+  .numbers-row { grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+  .numbers-legend, .numbers-row:first-child .numbers-legend { grid-column: 1 / -1; padding: 0; color: var(--ink); font-size: 20px; font-weight: 800; }
+  .numbers-name { grid-column: 1 / -1; }
   .brand-tagline { display: none; }
   /* The first screen still says who it's for */
   [data-view="guess"][data-state="ready"] .brand-tagline { display: block; position: absolute; top: 45px; left: var(--edge); font-size: 14.5px; white-space: nowrap; }
@@ -504,7 +529,7 @@ th, td { padding: 6px 20px 6px 0; border-bottom: 1px solid var(--line); text-ali
   .summary-bar { grid-column: 1 / -1; grid-row: 2; }
   .summary-bar { min-height: 30px; }
   .summary-bar::before { top: 0; bottom: 0; }
-  .is-waiting-row .summary-bar { display: none; }
+  .is-waiting-row .summary-bar, .summary-axis[hidden] ~ .summary-rows .summary-bar { display: none; }
   .summary-groups:not([hidden]) { gap: 14px; }
   .summary-people .field-input { width: 6.5em; }
   .is-extra .summary-bar::after, .is-fewer .summary-bar::after { top: 5px; bottom: 5px; }
