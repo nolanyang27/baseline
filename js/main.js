@@ -17,8 +17,6 @@
     after: null,    // the count with the clue in
     clue: null, guess: null, picked: -1, reading: null
   };
-  // Pasted study summaries are off until they read real ones right, unless the address asks for them.
-  const SUMMARIES = /[?&]summaries\b/.test(location.search);
   let turn = 0; // goes up with every new claim, so late animations are ignored
 
   /* ---------- small helpers ---------- */
@@ -513,17 +511,17 @@
   }
 
   // A visitor's own pasted study, dropped onto the same scale
-  function openMine(rows, trial) {
+  function openMine(rows, groups) {
     const L = W.mine, shown = rows.map((r, i) => ({
       key: 'r' + i, name: L.short(r.name), full: r.name, headline: r.change + '%', percent: Number(r.change),
       direction: r.state === 'none' ? 'unclear' : r.state, more: r.direction === 'higher', exact: r.exact, low: r.low, high: r.high
     }));
     showStudy({
-      rows: shown, choices: shown, title: L.title(shown.length), line: L.line(rows[0].study), note: L.note, question: L.question, falling: L.falling(trial),
+      rows: shown, choices: shown, title: L.title(shown.length), line: L.line(groups.nc + groups.nt), note: L.note, question: L.question, falling: L.falling,
       one: L.one, all: () => L.all(shown), last: L.last,
       landed() {
         show('study', 'study-landed', ['result-line', 'result-note']);
-        nextStep('Back to the list', () => { openOwn(); showSummary(); }, ['Pick again', () => openMine(rows, trial)]);
+        nextStep('Back to the list', () => { openOwn(); checkNumbers(); }, ['Pick again', () => openMine(rows, groups)]);
       }
     });
   }
@@ -760,26 +758,8 @@
     b.addEventListener('click', () => { $('claim-input').value = s; readOwn(); showOwn(); });
     $('own-examples').append(b);
   }
-  if (SUMMARIES) text('own-label', 'Paste a health headline with a percentage and a number of people, or a whole study summary.');
-  for (const s of SUMMARIES ? B.summaryExamples : []) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'chip chip-summary';
-    b.textContent = s.label;
-    b.addEventListener('click', () => {
-      $('claim-input').value = s.text;
-      readTyped();
-      now.confirmed = true; // the head count in these is known
-      showSummary();
-    });
-    $('own-examples').append(b);
-  }
-
   function readOwn() {
     const r = B.parse($('claim-input').value);
-    const summary = SUMMARIES ? B.readSummary($('claim-input').value) : null;
-    now.summary = summary && summary.results.length + summary.skipped.length ? summary : null;
-    now.confirmed = false;
     now.reading = r;
     const equal = r.people != null && r.nc == null;
     $('field-change').value = r.change || '';
@@ -793,67 +773,117 @@
   function readTyped() {
     readOwn();
     ownMessage('');
-    $('summary').hidden = true;
-    $('reading-fields').hidden = !!now.summary || !now.reading.change && now.reading.people == null;
+    $('reading-fields').hidden = !now.reading.change && now.reading.people == null;
   }
   $('claim-input').addEventListener('input', readTyped);
 
-  /* ---------- 9. a pasted summary, every result on one scale ---------- */
+  /* ---------- 9. a study's printed numbers, every result on one scale ---------- */
 
-  function showSummary() {
-    const s = now.summary, c = $('summary-comparison'), t = $('summary-treated');
-    ownMessage('');
-    $('reading-fields').hidden = true;
-    $('summary').hidden = false;
-    $('summary-randomized').checked = s.trial;
-    c.value = s.nc ? W.whole(s.nc) : s.people ? W.whole(Math.ceil(s.people / 2)) : '';
-    t.value = s.nt ? W.whole(s.nt) : s.people ? W.whole(Math.floor(s.people / 2)) : '';
-    $('summary-skipped').hidden = !s.skipped.length;
-    text('summary-skipped', s.skipped.length ? W.summary.skipped(s.skipped) : '');
-    fillSummary();
-    body.dataset.state = 'summary';
-    $('summary-title').focus({ preventScroll: true });
-    $('summary').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  const MOST_ROWS = 8;
+  const FIELDS = [['name', 'Outcome'], ['ratio', 'Ratio'], ['low', '95% interval, low end'], ['high', 'High end'], ['p', 'P-value, if printed']];
+
+  function addRow(values) {
+    const box = $('numbers-rows'), n = box.children.length + 1;
+    const row = document.createElement('fieldset'), legend = document.createElement('legend');
+    row.className = 'numbers-row';
+    legend.className = 'numbers-legend';
+    legend.textContent = 'Result ' + n;
+    row.append(legend);
+    FIELDS.forEach(([key, label], i) => {
+      const field = document.createElement('label'), name = document.createElement('span'), input = document.createElement('input');
+      field.className = 'field numbers-' + key;
+      name.className = 'field-label';
+      name.textContent = label;
+      input.className = 'field-input';
+      input.autocomplete = 'off';
+      if (key !== 'name') input.inputMode = 'decimal';
+      input.maxLength = key === 'name' ? 60 : 12;
+      input.dataset.key = key;
+      input.value = values ? values[i] : '';
+      field.append(name, input);
+      row.append(field);
+    });
+    box.append(row);
+    $('numbers-add').hidden = n >= MOST_ROWS;
+    return row;
+  }
+  const rowField = (row, key) => row.querySelector('[data-key="' + key + '"]');
+  $('numbers-add').addEventListener('click', () => rowField(addRow(), 'name').focus());
+
+  for (const s of B.printedExamples) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.textContent = s.label;
+    b.addEventListener('click', () => {
+      $('numbers-rows').textContent = '';
+      s.rows.forEach(r => addRow(r));
+      $('numbers-comparison').value = s.nc;
+      $('numbers-treated').value = s.nt;
+      $('numbers-randomized').checked = s.trial;
+      checkNumbers();
+    });
+    $('numbers-examples').append(b);
+  }
+  addRow();
+
+  function numbersMessage(s, input) {
+    $('numbers-message').hidden = !s;
+    text('numbers-message', s || '');
+    for (const f of $('numbers').querySelectorAll('[aria-invalid]')) f.removeAttribute('aria-invalid');
+    if (input) { input.setAttribute('aria-invalid', 'true'); input.focus(); }
+  }
+  // What was worked out no longer matches what's typed, so it goes
+  $('numbers').addEventListener('input', () => { $('summary').hidden = true; numbersMessage(''); });
+  $('numbers').addEventListener('submit', e => { e.preventDefault(); checkNumbers(); });
+
+  function checkNumbers() {
+    const L = W.printed, results = [];
+    numbersMessage('');
+    $('summary').hidden = true;
+    for (const row of $('numbers-rows').children) {
+      const typed = Object.fromEntries(FIELDS.map(([key]) => [key, rowField(row, key).value])), r = B.readRow(typed);
+      if (r.empty) continue;
+      if (r.problem) { numbersMessage(L.problems[r.problem], rowField(row, r.field)); return; }
+      results.push(Object.assign(r, { name: r.name || row.firstChild.textContent }));
+    }
+    if (!results.length) { numbersMessage(L.problems.missing, rowField($('numbers-rows').firstChild, 'ratio')); return; }
+    const size = id => { const v = $(id).value.trim(); return v ? plain(v) : null; };
+    const nc = size('numbers-comparison'), nt = size('numbers-treated'), trial = $('numbers-randomized').checked;
+    for (const [id, n] of [['numbers-comparison', nc], ['numbers-treated', nt]]) {
+      if (n !== null && !(Number.isInteger(n) && n >= 2 && n <= 1000000)) { numbersMessage(L.problems.size, $(id)); return; }
+    }
+    if (nc && nt && nc + nt > 1000000) { numbersMessage(W.problems['too-many'], $('numbers-comparison')); return; }
+    showResults(results, trial && nc && nt ? { nc, nt } : null, trial);
   }
 
-  // The fit of the printed numbers shows at once. Head counts wait until the group sizes are confirmed.
-  function fillSummary() {
-    const s = now.summary, list = $('summary-rows'), trial = $('summary-randomized').checked;
-    const nc = Math.round(plain($('summary-comparison').value)), nt = Math.round(plain($('summary-treated').value)), n = nc + nt;
-    const sized = nc >= 2 && nt >= 2 && n >= 4 && n <= 1000000, fits = trial && sized && now.confirmed;
-    // If every result prints both risks, or doesn't fit, the group sizes change nothing, so they aren't asked for
-    const asks = trial && B.sameScale(s, null).some(r => r.state === 'waiting');
+  function showResults(results, groups, trial) {
+    const L = W.printed, rows = B.workOut(results, groups), list = $('summary-rows');
+    const wrong = rows.filter(r => r.state === 'misprint').length, scaled = rows.some(r => r.exact);
     list.textContent = '';
-    $('summary-axis').hidden = !fits || !asks;
-    $('summary-groups').hidden = !asks;
-    $('summary-confirm').hidden = !asks || now.confirmed;
-    text('summary-confirm', sized ? 'These are right' : 'Work it out');
-    text('summary-title', W.summary.title(s.results.length, fits && asks));
-    $('summary-drop').hidden = true;
-    text('summary-lead', !trial ? W.summary.notTrial : !asks ? W.summary.nothingToAsk : n > 1000000 ? W.problems['too-many'] : fits ? W.summary.lead : W.summary.check(s, now.confirmed));
-    const rows = B.sameScale(s, fits ? { nc, nt } : null), most = Math.max(1, ...rows.map(r => r.state === 'none' || !r.exact ? 0 : r.exact[1]));
-    const place = v => 0.5 + v / most * 0.48;
-    // Up to six can fall onto the scale. Clear differences go first, then the rest, in the order printed.
-    const usable = rows.filter(r => ['extra', 'fewer', 'none'].includes(r.state));
-    const six = new Set([...usable.filter(r => r.state !== 'none'), ...usable.filter(r => r.state === 'none')].slice(0, 6));
-    if (six.size > 1 && usable.some(r => r.state !== 'none')) {
-      const go = $('summary-drop');
-      go.hidden = false;
-      go.textContent = W.mine.button(six.size, usable.length);
-      go.onclick = () => openMine(usable.filter(r => six.has(r)).map(r => Object.assign({ study: n }, r)), true);
-    }
+    $('summary').hidden = false;
+    $('summary-axis').hidden = !scaled;
+    text('summary-title', L.title(rows.length, wrong));
+    text('summary-lead', wrong === rows.length ? L.fix : !trial ? L.notTrial : !groups ? L.noSizes : L.lead);
+    // The scale runs to the biggest clear difference
+    const most = Math.max(1, ...rows.map(r => r.state === 'none' || !r.exact ? 0 : r.exact[1])), place = v => 0.5 + v / most * 0.48;
+    // Up to six can fall onto the scale. Clear differences go first, then the rest, in the order typed.
+    const clear = rows.filter(r => ['extra', 'fewer'].includes(r.state)), usable = rows.filter(r => clear.includes(r) || r.state === 'none');
+    const six = [...clear, ...usable.filter(r => r.state === 'none')].slice(0, 6), drop = $('summary-drop');
+    drop.hidden = six.length < 2 || !clear.length;
+    text('summary-drop', W.mine.button(six.length, usable.length));
+    drop.onclick = () => openMine(usable.filter(r => six.includes(r)), groups);
     for (const r of rows) {
-      const li = document.createElement('li');
-      li.className = 'summary-row is-' + ({ misprint: 'unusable', printed: 'given', waiting: 'waiting-row' }[r.state] || r.state) + (r.agree.ok ? '' : ' is-odd');
-      const opens = !['misprint', 'printed', 'unusable', 'waiting'].includes(r.state);
+      const li = document.createElement('li'), opens = clear.includes(r) || r.state === 'none';
+      li.className = 'summary-row is-' + ({ misprint: 'unusable', waiting: 'waiting-row' }[r.state] || r.state) + (r.agree.ok ? '' : ' is-odd');
       const go = document.createElement(opens ? 'button' : 'div'), bar = document.createElement('span'), says = document.createElement('span');
       if (opens) go.type = 'button';
       go.className = opens ? 'summary-name' : 'summary-name is-still';
       const name = document.createElement('strong'), headline = document.createElement('span');
       name.textContent = r.name;
-      headline.textContent = [W.summary.headline(r), W.summary.printed(r)].filter(Boolean).join(', ');
+      headline.textContent = L.headline(r);
       go.append(name, ' ', headline);
-      if (opens) go.addEventListener('click', () => openResult(r, r.groups, r.groups.nc + r.groups.nt));
+      if (opens) go.addEventListener('click', () => openResult(r, groups, groups.nc + groups.nt));
       bar.className = 'summary-bar';
       bar.setAttribute('aria-hidden', 'true');
       if (r.state === 'extra' || r.state === 'fewer') {
@@ -862,44 +892,39 @@
         li.style.setProperty('--high', ends[1]);
       }
       says.className = 'summary-result';
-      says.textContent = W.summary.result(r);
+      says.textContent = L.result(r);
       li.append(go, bar, says);
-      if (!r.agree.ok) {
+      if (!r.agree.ok || r.state === 'unusable') {
         const note = document.createElement('p');
         note.className = 'summary-note';
-        note.textContent = W.agreeNote(r) + (r.state === 'misprint' ? ' ' + W.fixFirst : '');
+        note.textContent = r.agree.ok ? W.problems[r.problem] : W.agreeNote(r);
         li.append(note);
       }
       list.append(li);
     }
+    body.dataset.state = 'summary';
+    $('summary-title').focus({ preventScroll: true });
+    $('summary').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }
-  for (const id of ['summary-comparison', 'summary-treated']) $(id).addEventListener('input', fillSummary);
-  $('summary-randomized').addEventListener('change', fillSummary);
-  $('summary-confirm').addEventListener('click', () => {
-    now.confirmed = true;
-    fillSummary();
-    const empty = ['summary-comparison', 'summary-treated'].find(id => !(plain($(id).value) >= 2));
-    if (empty) { now.confirmed = false; fillSummary(); $(empty).focus(); } else $('summary-title').focus({ preventScroll: true });
-  });
 
   function openResult(r, groups, people) {
-    now.reading = Object.assign({}, now.reading, { adjusted: r.adjusted });
+    now.reading = null;
     openClaim({
       randomized: true,
-      before: r.name + ', ' + W.summary.headline(r), change: r.change, direction: r.direction, nc: groups.nc, nt: groups.nt,
+      before: r.name + ', ' + W.printed.headline(r), change: r.change, direction: r.direction, nc: groups.nc, nt: groups.nt,
       interval: r.interval, outcome: r.name.split(' ').length <= 5 ? r.name.toLowerCase() : null,
-      note: r.name + ': ' + W.summary.headline(r) + ', ' + W.whole(people) + ' people.'
+      note: r.name + ': ' + W.printed.headline(r) + ', ' + W.whole(people) + ' people.'
     }, { significance: 'any' }, groups.nc !== groups.nt ? false : true);
   }
 
   function showOwn() {
     if (!now.reading) readOwn();
-    if (now.summary && now.summary.results.length) { showSummary(); return; }
-    if (now.summary) {
-      // Intervals, but none that can be used: say why, rather than guess from other numbers
-      ownMessage(W.summary.none(now.summary.skipped));
+    if (/9\d(?:\.\d+)?\s?(?:%|per\s?cent)\s*(?:CI\b|confidence|credible)/i.test($('claim-input').value) || $('claim-input').value.length > 600) {
+      // Part of a study, not a headline. Reading those got too much wrong, so the visitor types the numbers.
+      ownMessage(W.printed.study);
+      $('reading-fields').hidden = true;
       body.dataset.state = 'cannot-count';
-      $('claim-input').focus();
+      rowField($('numbers-rows').firstChild, 'ratio').focus();
       return;
     }
     const r = now.reading;

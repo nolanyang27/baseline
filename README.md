@@ -19,6 +19,12 @@
 2. **Recover.** Many papers print a 95% confidence interval beside the percentage. The interval gets narrower as more people have the outcome, so its width gives back how common the outcome was. Baseline works that out as a range, covering the rounding of the printed figures and both standard interval formulas.
 3. **Check.** The answer goes on screen first. Then the study's own counts land beside it, inside the range or outside.
 
+## Check a study's printed numbers
+
+Under **Try your own**, type a ratio, its 95% interval and its p-value as the study prints them. The four numbers rest on only two unknowns, so Baseline leaves each one out in turn. If the other three then fit, that one is the odd one out, and Baseline shows what would fit. It may be a misprint, or a study that used a different test, and the page says both. Either way it stops there, because a wrong number would give a wrong answer.
+
+If the numbers fit, it works out the people behind each result and puts up to eight on one scale.
+
 There's no trained model. The counting is exact, and it all runs in the browser.
 
 ## Results so far
@@ -30,7 +36,11 @@ There's no trained model. The counting is exact, and it all runs in the browser.
 | The same trials with only one interval formula | 18 of 31 | What the second formula adds |
 | Outcomes of one trial, Women's Health Initiative, 2002 | 21 of 22 | 22 outcomes of a single trial, not 22 trials |
 | Headline wordings read correctly | 50 of 50 | Written for this project while building the reader, so not a fair test by itself |
-| Reading whole pasted study summaries | 13 right, 23 refused, 24 wrong, 3 missed, of 63 results | 30 trial summaries picked by a rule fixed in advance, run once and marked by a separate AI reviewer. That's too many wrong, so the feature is switched off |
+| Printed ratio and interval agree | 29 of 31 | The same trials. The other two used a different method, so these are false alarms |
+| Printed p-value agrees too | 27 of 27 | The trials whose paper prints one, when the test statistic may be off by up to a tenth. With no margin it's 24 |
+| Made-up misprints noticed | 2,253 of 2,427 | One digit changed, or two swapped, in the 29 trials that agree. P-values were worked out, not printed |
+| Of those, narrowed to a single number | 1,071 of 2,253 | The same misprints. For the rest it says only that something doesn't fit |
+| Reading whole pasted study summaries | 13 right, 23 refused, 24 wrong, 3 missed, of 63 results | 30 trial summaries picked by a rule fixed in advance, run once and marked by a separate AI reviewer. That's too many wrong, so it was removed. Visitors type a study's numbers into boxes instead |
 
 Two more sets of trials and a set of real headlines are kept aside. Each gets one run after the code is frozen, and the results go here whatever they are.
 
@@ -49,6 +59,7 @@ node --test
 | `js/count.js` | Counts the results that fit a headline |
 | `js/recover.js` | Works back from an interval to the missing risk |
 | `js/parse.js` | Reads a headline with plain rules |
+| `js/printed.js`, `js/agree.js` | Read typed numbers, and check that they fit together |
 | `js/trials.js` | The published trials, each with a link to its paper |
 | `js/scene.js` | Draws the results in 3D, or flat if there's no 3D support |
 | `js/main.js`, `js/wall.js`, `js/words.js` | The page |
@@ -58,7 +69,7 @@ A [20-minute class activity](class.html) with a student card is included. No cla
 ## Credits
 
 - Typeface: [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk), SIL Open Font License 1.1. Its license is in `assets/SchibstedGrotesk-OFL.txt`.
-- Interval formulas: [Cochrane Handbook](https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/technical-supplement-chapter-10-statistical-algorithms) for risk ratios, and [Tierney and others, 2007](https://pmc.ncbi.nlm.nih.gov/articles/PMC1920534) for hazard ratios. A similar recovery for odds ratios is in [Di Pietrantonj, 2006](https://doi.org/10.1002/sim.2287).
+- Interval formulas: [Cochrane Handbook](https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/technical-supplement-chapter-10-statistical-algorithms) for risk ratios, and [Tierney and others, 2007](https://pmc.ncbi.nlm.nih.gov/articles/PMC1920534) for hazard ratios. The p-value check follows [Altman and Bland, 2011](https://doi.org/10.1136/bmj.d2304). A similar recovery for odds ratios is in [Di Pietrantonj, 2006](https://doi.org/10.1002/sim.2287).
 - Trial figures are published numbers, with links in `js/trials.js`. The page links the sources for its other figures.
 - No outside code libraries.
 

@@ -139,7 +139,7 @@
     <section class="own-section section" id="own" aria-labelledby="own-title" hidden>
       <h2 id="own-title">Try your own headline</h2>
       <form class="claim-form" id="claim-form">
-        <label class="own-label" id="own-label" for="claim-input">Paste a health headline that gives a percentage and a number of people.</label>
+        <label class="own-label" for="claim-input">Paste a health headline that gives a percentage and a number of people.</label>
         <textarea class="claim-input" id="claim-input" rows="2" maxlength="6000"></textarea>
         <div class="claim-examples" id="own-examples"></div>
         <p class="message" id="own-message" role="status" hidden></p>
@@ -155,19 +155,26 @@
         <button class="btn btn-primary" id="claim-go" type="submit">Show the results</button>
         <button class="btn-quiet" id="own-back" type="button">Back to the example</button>
       </form>
+      <form class="numbers" id="numbers" novalidate>
+        <h3 class="summary-title" id="numbers-title">Or check a study’s printed numbers</h3>
+        <p class="summary-lead">Type each result just as the study prints it. Baseline checks that the numbers fit together, then works out how many people they mean.</p>
+        <div class="claim-examples" id="numbers-examples"></div>
+        <div class="numbers-rows" id="numbers-rows"></div>
+        <button class="btn-quiet" id="numbers-add" type="button">Add another result</button>
+        <div class="summary-groups" id="summary-groups">
+          <label class="field summary-people"><span class="field-label">People in the comparison group</span><input class="field-input" id="numbers-comparison" inputmode="numeric" autocomplete="off"></label>
+          <label class="field summary-people"><span class="field-label">People in the treated group</span><input class="field-input" id="numbers-treated" inputmode="numeric" autocomplete="off"></label>
+        </div>
+        <label class="adjusted-switch"><input type="checkbox" id="numbers-randomized"> A randomized trial (people were put in these two groups by chance)</label>
+        <p class="message" id="numbers-message" role="alert" hidden></p>
+        <button class="btn btn-primary" id="numbers-go" type="submit">Check the numbers</button>
+      </form>
       <div class="summary" id="summary" hidden>
         <h3 class="summary-title" id="summary-title" tabindex="-1"></h3>
-        <label class="adjusted-switch"><input type="checkbox" id="summary-randomized"> A randomized trial (people were put in groups by chance)</label>
         <p class="summary-lead" id="summary-lead" role="status"></p>
-        <div class="summary-groups" id="summary-groups">
-          <label class="field summary-people"><span class="field-label">Comparison group</span><input class="field-input" id="summary-comparison" inputmode="numeric"></label>
-          <label class="field summary-people"><span class="field-label">Treated group</span><input class="field-input" id="summary-treated" inputmode="numeric"></label>
-        </div>
-        <button class="btn btn-primary" id="summary-confirm" type="button">These are right</button>
         <button class="btn" id="summary-drop" type="button" hidden></button>
         <div class="summary-axis" id="summary-axis" aria-hidden="true"><span>fewer with the outcome</span><span>0</span><span>more with the outcome</span></div>
         <ol class="summary-rows" id="summary-rows"></ol>
-        <p class="scene-caption" id="summary-skipped" hidden></p>
       </div>
     </section>
 
@@ -276,7 +283,7 @@
   <script src="js/count.js"></script>
   <script src="js/recover.js"></script>
   <script src="js/agree.js"></script>
-  <script src="js/summary.js"></script>
+  <script src="js/printed.js"></script>
   <script src="js/trials.js"></script>
   <script src="js/examples.js"></script>
   <script src="js/words.js"></script>

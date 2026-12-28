@@ -31,8 +31,13 @@
   ];
 
   // Written for this project from published figures. The second one has a digit changed on purpose.
-  B.summaryExamples = [
-    { label: 'A whole study: 7 results', text: 'Hormones or placebo for 16,608 women, about 5 years (Women\u2019s Health Initiative, 2002). Hazard ratios (95% CI): heart disease, 1.29 (1.02-1.63); breast cancer, 1.26 (1.00-1.59); stroke, 1.41 (1.07-1.85); blood clot in the lung, 2.13 (1.39-3.25); bowel cancer, 0.63 (0.43-0.92); womb cancer, 0.83 (0.47-1.47); hip fracture, 0.66 (0.45-0.98).' },
-    { label: 'Find the wrong digit', text: 'Stronger blood pressure treatment lowered the risk of a major heart problem in a trial of 9,361 people (hazard ratio, 0.75; 95% CI, 0.64 to 0.98; P<0.001).' }
+  // Printed numbers to try. Hormone trial: JAMA 2002, group sizes from its abstract. SPRINT: NEJM 2015.
+  B.printedExamples = [
+    { label: 'SPRINT, 2015', nc: '4,683', nt: '4,678', trial: true, rows: [
+      ['Major heart problem', '0.75', '0.64', '0.89', '<0.001'], ['Death from any cause', '0.73', '0.60', '0.90', '0.003']] },
+    { label: 'Hormone therapy, 2002', nc: '8,102', nt: '8,506', trial: true, rows: [
+      ['Blood clot in the lung', '2.13', '1.39', '3.25', ''], ['Stroke', '1.41', '1.07', '1.85', ''], ['Heart disease', '1.29', '1.02', '1.63', ''],
+      ['Breast cancer', '1.26', '1.00', '1.59', ''], ['Bowel cancer', '0.63', '0.43', '0.92', ''], ['Hip fracture', '0.66', '0.45', '0.98', '']] },
+    { label: 'Find the wrong digit', nc: '4,683', nt: '4,678', trial: true, rows: [['Major heart problem', '0.75', '0.64', '0.98', '<0.001']] }
   ];
 })(typeof window !== 'undefined' ? window : globalThis);

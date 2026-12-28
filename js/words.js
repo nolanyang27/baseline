@@ -52,8 +52,6 @@
 
   const notClear = 'The story says there was no clear difference, so these are only the results that could be chance.';
 
-  const fixFirst = 'Baseline stops here, because a wrong number would give a wrong answer. Check the study. If it\u2019s a misprint, fix it above and try again.';
-
   const problems = {
     'empty': 'Type or paste a headline that gives a percentage and a number of people.',
     'no-change': 'I can\u2019t find how big the change is. Try \u201ccuts risk by 50%, 20,000 people\u201d.',
@@ -108,29 +106,29 @@
       (low === high ? low : low + ' to ' + high) + ' would fit the others.' + MAYBE;
   }
 
-  const summary = {
-    title: (n, scale) => n === 1 ? 'One result' : whole(n) + ' results' + (scale ? ', on one scale' : ''),
-    nothingToAsk: 'There\u2019s nothing here to work out. Each result either prints both risks already or has a number that doesn\u2019t fit.',
+  const printed = {
+    title: (n, wrong) => wrong ? (n === 1 ? 'These numbers don\u2019t fit together' : 'The numbers don\u2019t fit in ' + whole(wrong) + ' of ' + whole(n) + ' results')
+      : n === 1 ? 'These numbers fit together' : 'The numbers fit in all ' + whole(n) + ' results',
     lead: 'People for every 10,000 treated, worked out from each ratio and interval. Pick one to open it.',
-    notTrial: 'Head counts are only worked out for randomized trials. Other studies often compare more than two groups, or groups that differed from the start. Whether the printed numbers fit together is checked either way.',
-    check(s, pressed) {
-      if (pressed) return 'Type how many people were in each group.';
-      if (s.nc) return 'Check the group sizes first, because every answer depends on them. Baseline read ' + whole(s.nc) + ' and ' + whole(s.nt) + '.';
-      if (s.people) return 'Check the group sizes first, because every answer depends on them. Baseline read ' + whole(s.people) + ' people and split them equally.';
-      if (s.seen.length > 1) return 'This names more than one head count: ' + s.seen.map(whole).join(', ') + '. Type how many people were in each group.';
-      return 'Type how many people were in each group. ' + (s.seen.length ? 'Baseline read ' + whole(s.seen[0]) + ' people in more than two groups.' : 'Baseline couldn\u2019t find it.');
-    },
-    none: list => 'There\u2019s nothing here Baseline can use. ' + summary.skipped(list) + ' It needs a hazard, risk or rate ratio with a 95% interval.',
-    result: r => r.state === 'waiting' ? 'These numbers fit together' : r.state === 'none' ? 'No clear difference' : r.state === 'misprint' ? 'Check the paper first'
-      : r.state === 'printed' ? 'Nothing missing: ' + r.printed[0] + '% and ' + r.printed[1] + '%' : r.state === 'unusable' ? 'Can\u2019t be worked out'
+    fix: 'Baseline stops here, because a wrong number would give a wrong answer. Check the study. If it\u2019s a misprint, fix it above and try again.',
+    noSizes: 'Type how many people were in each group to see what these mean in people.',
+    notTrial: 'Baseline works out people only for randomized trials with two groups. Other studies often compare groups that differed from the start. If this was one, tick the box above.',
+    study: 'This looks like part of a study, not a headline. Type its numbers in the boxes below, so nothing gets misread.',
+    result: r => r.state === 'waiting' ? 'Fits' : r.state === 'none' ? 'No clear difference' : r.state === 'misprint' ? 'Doesn\u2019t fit'
+      : r.state === 'unusable' ? 'Can\u2019t be worked out'
       : (r.low < 1 ? 'Under 1' : whole(r.low)) + ' to ' + whole(r.high) + (r.state === 'extra' ? ' more' : ' fewer') + (r.borderline ? ', borderline' : ''),
-    headline: r => (Number(r.change) === 0 ? 'The same' : r.change + '% ' + (r.direction === 'higher' ? 'more' : 'less')) + (r.people ? ', ' + whole(r.people) + ' people' : ''),
-    printed: r => r.percent ? '' : 'printed as ' + ['ratio', 'low', 'high'].map(k => r.interval[k].toFixed(r.interval.each[k])).join(' (').replace(/ \(([^(]*)$/, ' to $1)'),
-    why: { outside: 'figures outside their own interval, so one of them is misprinted or misread', odds: 'odds ratios, which aren\u2019t risk', level: 'intervals that aren\u2019t 95%', difference: 'differences, which need no working out', 'no-figure': 'intervals with no figure beside them', unnamed: 'figures not called a risk, rate or hazard ratio' },
-    skipped: list => 'Left out: ' + [...new Set(list.map(s => summary.why[s.why]))].join('; ') + '.'
+    headline: r => Number(r.change) === 0 ? 'The same' : r.change + '% ' + (r.direction === 'higher' ? 'more' : 'less'),
+    problems: {
+      'missing': 'Each result needs a ratio and both ends of its 95% interval.',
+      'percent': 'Type the ratio, not a percentage. \u201c25% lower\u201d is 0.75.',
+      'not-a-ratio': 'That isn\u2019t a ratio. Type a number such as 0.75 or 1.29.',
+      'backwards': 'The interval runs from the smaller number to the bigger one.',
+      'not-a-p': 'Type the p-value as it\u2019s printed, such as 0.03 or <0.001, or leave it empty.',
+      'size': 'Type each group size as a whole number of people.'
+    }
   };
 
-  /* ---------- a pasted study, dropped onto the scale ---------- */
+  /* ---------- a visitor's own study, dropped onto the scale ---------- */
 
   // A name in the middle of a sentence: "Stroke" to "stroke", but not HIV, Covid or Crohn\u2019s
   const soft = s => /^[A-Z][a-z]/.test(s) && !/^(?:Alzheimer|Parkinson|Crohn|Covid|Hodgkin|Ebola|Zika|Lyme|Down)/.test(s) ? s[0].toLowerCase() + s.slice(1) : s;
@@ -141,9 +139,9 @@
     button: (n, all) => n < all ? 'Drop ' + NUMBERS[n] + ' of them on the scale' : 'Drop them on the scale',
     title: n => 'One study, ' + NUMBERS[n] + ' headlines',
     line: n => whole(n) + ' people. The bigger the percentage, the bigger it\u2019s drawn.',
-    note: 'Worked out from the numbers you pasted.',
+    note: 'Worked out from the numbers you typed.',
     question: 'Which one sounds biggest?',
-    falling: trial => 'Now each grain is one of 10,000 people' + (trial ? ' treated.' : '.'),
+    falling: 'Now each grain is one of 10,000 people treated.',
     // Names on the drawing stay under about 25 letters
     short: s => s.length <= 24 ? s : s.slice(0, 23).replace(/[\s,;:-]+\S*$/, '') + '\u2026',
     one: r => r.full + ', ' + r.headline + ' ' + (r.more ? 'more' : 'fewer') + ': ' + (r.direction === 'unclear' ? 'no clear difference.' : 'about ' + amount(r) + '.'),
@@ -211,8 +209,8 @@
 
   B.words = {
     say,
-    whole, up, people, outOf, share, risk, counts, treatedPer, changeText, notClear, fixFirst,
-    problem, problems, lessCertain, agreeNote, summary, mine, soft
+    whole, up, people, outOf, share, risk, counts, treatedPer, changeText, notClear,
+    problem, problems, lessCertain, agreeNote, printed, mine, soft
   };
 
   B.groupNames = {
