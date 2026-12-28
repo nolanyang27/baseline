@@ -441,7 +441,7 @@
     text('truth-link', now.example.source);
     $('truth-link').href = trial.url;
     show('field', 'checking', ['result-line', 'result-note', 'full-headline', 'working', 'truth-link', 'scene-key']);
-    nextStep('Now read a whole study', openStudy, ['See the people', () => publishedPeople(trial)]);
+    nextStep('Now see one whole trial', openStudy, ['See the people', () => publishedPeople(trial)]);
     wait('scene-top', 'scene-bottom');
     scene.call('setPublished', helped);
     await scene.call('setStage', 'published');

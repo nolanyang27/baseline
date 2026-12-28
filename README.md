@@ -30,6 +30,7 @@ There's no trained model. The counting is exact, and it all runs in the browser.
 | The same trials with only one interval formula | 18 of 31 | What the second formula adds |
 | Outcomes of one trial, Women's Health Initiative, 2002 | 21 of 22 | 22 outcomes of a single trial, not 22 trials |
 | Headline wordings read correctly | 50 of 50 | Written for this project while building the reader, so not a fair test by itself |
+| Reading whole pasted study summaries | 13 right, 23 refused, 24 wrong, 3 missed, of 63 results | 30 trial summaries picked by a rule fixed in advance, run once and marked by a separate AI reviewer. That's too many wrong, so the feature is switched off |
 
 Two more sets of trials and a set of real headlines are kept aside. Each gets one run after the code is frozen, and the results go here whatever they are.
 

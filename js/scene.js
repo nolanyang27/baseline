@@ -82,13 +82,16 @@
   function finish(work) { var step = work.next(); while (!step.done) step = work.next(); return step.value; }
   function inSlices(work, wanted) {
     return new Promise(function (resolve, reject) {
-      (function go() {
+      var turns = new MessageChannel();   // unlike a timer, it doesn't wait between two turns
+      turns.port1.onmessage = go;
+      go();
+      function go() {
         try {
-          var end = performance.now() + 24, step;
+          var end = performance.now() + 9, step;
           do { if (!wanted()) return resolve(null); step = work.next(); } while (!step.done && performance.now() < end);
-          if (step.done) resolve(step.value); else setTimeout(go, 0);
+          if (step.done) resolve(step.value); else turns.port2.postMessage(0);
         } catch (e) { reject(e); }
-      })();
+      }
     });
   }
 
@@ -920,8 +923,9 @@
     var mine = claim;
     var w = canvas.width, h = canvas.height, ctx = canvas.getContext("2d"), image = ctx.createImageData(w, h), px = image.data;
     var m = cameraMatrix(camera), k = SPAN / 32767, sun = unit(LOOK.light), pixels = h / Math.tan(LENS / 2);
-    var sw = Math.ceil(w / 4), sh = Math.ceil(h / 4), shade = new Float32Array(sw * sh), stamps = {}, list = clouds(), mark = markPlace(), i, x, y, one;
+    var sw = Math.ceil(w / 4), sh = Math.ceil(h / 4), shade = new Float32Array(sw * sh), stamps = {}, ramp = [], list = clouds(), mark = markPlace(), i, x, y, one;
     yield;
+    for (i = 0; i < 256; i++) ramp[i] = rampColor(Math.pow(10, i / 85 - 3));
     var depth = new Float32Array(w * h).fill(1e9);
     yield;
 
@@ -957,7 +961,7 @@
         if (cx < -r || cy < -r || cx >= w + r || cy >= h + r) continue;
         var tone = cloud.look[i * 4 + 2] / 255, c, open = landed ? 0.74 + 0.26 * smooth(Z / 0.06) : 0.42 + 0.58 * from[i * 4 + 3] / 32767;
         if (pale) c = cloud.colors === "extra" && mark[2] > 0.5 && X >= mark[0] && X <= mark[1] ? LOOK.markedOut : LOOK.ruledOut;
-        else if (cloud.colors === "ramp") c = rampColor(Math.pow(10, tone * 3 - 3));
+        else if (cloud.colors === "ramp") c = ramp[cloud.look[i * 4 + 2]];
         else if (cloud.colors === "people") c = tone > 0.5 ? LOOK.ramp[4] : LOOK.person;
         else { c = LOOK[cloud.colors]; if (tone < 0.6) c = c.map(function (e) { return mix(e, 1, 0.5); }); }
         if (pale && nearBy[2] > 0.5) { var far = smooth((Math.max(nearBy[0] - X, X - nearBy[1]) - 0.22) / 0.33); if (far > 0.985) continue; c = [mix(c[0], 0.788, far), mix(c[1], 0.79, far), mix(c[2], 0.811, far)]; }
