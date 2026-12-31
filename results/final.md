@@ -112,10 +112,10 @@ Collected by a fixed rule before the code was written. What the app says about e
 Everything above is the script's output, unchanged. These notes were added the same night.
 
 - **Goal 7 was missed: 1 of 20 was "confident and wrong".** It's the Parkinson's headline. "Per 100 mGy of radiation" is a change for each step of a dose, not one group against another, and Baseline counted it anyway. Nine others print the assumption they rest on, and ten say why they can't be counted. The marking rule was written before the app. The marks were made by the AI tool that collected the headlines and wrote the answers.
-- **Goal 8, counted strictly, is 3 of 6.** Six headlines have known rates. Two weren't read, so the 3 of 4 above leaves them out. The one outside its range said 31%, but its two published rates give about 21%.
+- **Goal 8, counted strictly, is 3 of 6.** Six headlines have known rates. One was outside, and it couldn't read the other two, which the 3 of 4 above leaves out. The one outside said 31%, but its two published rates give about 21%.
 - So six of the nine goals were met and three were missed.
 
-The files used, with the SHA-256 fixed before the run:
+The goals and the rules that picked everything are in [rules](rules), as they were written, with their logs. The files used, with the SHA-256 fixed before the run:
 
 | File | SHA-256 |
 |---|---|

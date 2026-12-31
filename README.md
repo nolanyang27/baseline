@@ -31,7 +31,7 @@ There's no trained model. The counting is exact, and it all runs in the browser.
 
 ### One run on trials and headlines it had never seen
 
-The code was frozen first (commit 440c195), then each set was run once, on December 30, 2026. The goals were written on December 27. The full output is in [results/final.md](results/final.md), and the trials, headlines and answers are beside it. Six goals were met and three were missed.
+The code was frozen first (commit 440c195), then each set was run once, on December 30, 2026. The goals were written on December 27. The full output is in [results/final.md](results/final.md), and the trials, headlines, answers and [rules](results/rules) are beside it. Six goals were met and three were missed.
 
 | Goal | Result | |
 |---|---|---|
@@ -42,7 +42,7 @@ The code was frozen first (commit 440c195), then each set was run once, on Decem
 | Every sealed trial without a "less certain" flag is inside | 14 of 14 | Met |
 | At least 15 of 20 real headlines read right | 15 of 20 | Met |
 | No headline "confident and wrong" | 1 of 20 was | **Missed** |
-| Published rates fit the headline's range wherever they're known | 3 of 6 | **Missed** |
+| Published rates fit the headline's range for every headline where they're known | 3 of 6. One was outside, and it couldn't read the other two | **Missed** |
 | True risk inside for at least 16 of 20 extra trials, chosen by a rule fixed in advance | 8 of 20 | **Missed** |
 
 In the extra set, 11 trials print odds ratios. Baseline works from risks, so it refuses those, and a refusal counts as a miss. One more was outside its range, a smoking trial with 42 people.
