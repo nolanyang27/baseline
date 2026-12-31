@@ -283,3 +283,44 @@ test('"did not" about one outcome isn\u2019t taken for the other', () => {
   }
   assert.deepEqual(says('Yoga cuts risk of lower back pain by 30% in 900 adults'), [null, 'lower', 'yes']);
 });
+
+test('"1 in 100 people" is a rate, not the size of the study', () => {
+  const people = text => { const r = B.parse(text); return [r.problem, r.people]; };
+  assert.deepEqual(people('Aspirin cuts heart attacks by 50% for 1 in 100 people, study of 40,000 women'), [null, 40000]);
+  assert.deepEqual(people('One in 200 people has a stroke. New pill cuts strokes by 30% in 5,000 adults'), [null, 5000]);
+  assert.deepEqual(people('Pill cuts risk by 30% for the one in 200 people at risk, trial of 3,000'), [null, 3000]);
+  assert.deepEqual(people('It strikes 3 out of 100 people. Pill cuts risk by 30% in trial of 3,000'), [null, 3000]);
+  assert.deepEqual(people('One in 1,000 women are affected. Pill cuts risk by 30%'), ['no-people', null]);
+  assert.deepEqual(people('Pill cuts deaths from diabetes type 1 in 3,000 adults by 30%'), [null, 3000]);
+  assert.deepEqual(people('New pill cuts strokes by 30%, unlike the old one in 3,000 adults'), [null, 3000]);
+  assert.deepEqual(people('Newer pill cuts strokes by 30% next to an older one in 3,000 adults'), [null, 3000]);
+});
+
+test('"no better than placebo" is not a clear result', () => {
+  const says = text => { const r = B.parse(text); return [r.problem, r.direction, r.significance]; };
+  assert.deepEqual(says('New pill no better than placebo: risk fell 8% in trial of 2,000'), [null, 'lower', 'no']);
+  assert.deepEqual(says('New pill works no better than a dummy pill, with 8% lower risk in 2,000 adults'), [null, 'lower', 'no']);
+  assert.deepEqual(says('Pill cut strokes by 30% in 2,000 adults but was no better than placebo for heart attacks'), [null, 'lower', 'yes']);
+});
+
+test('both group sizes are read, or the page asks', () => {
+  const groups = text => { const r = B.parse('Spray cuts colds by 30%. ' + text); return [r.problem, r.nt, r.nc, r.people]; };
+  assert.deepEqual(groups('In the trial, 310 patients used the cream and 305 were given a placebo'), [null, 310, 305, 615]);
+  for (const text of ['500 adults had the spray; 480 did not', '500 adults had the spray, 480 did not', '500 adults had the spray. Another 480 did not.', '500 adults had the spray while 480 had a dummy']) {
+    assert.deepEqual(groups(text), [null, 500, 480, 980], text);
+  }
+  assert.equal(groups('500 adults were followed closely at home for two whole years, unlike 480 in a control group')[0], 'no-people');
+  // Part of the study, not a second group
+  for (const text of ['3,000 adults, 1,500 on placebo', '3,000 adults took part, 1,500 on placebo', '3,000 adults and 40 had side effects', '3,000 adults took the pill; 900 did not finish', '3,000 adults, 1,600 were women', '3,000 adults had a stroke; 2,800 did not']) {
+    assert.deepEqual(groups(text), [null, null, null, 3000], text);
+  }
+});
+
+test('a spread with one percent sign is still two figures', () => {
+  for (const text of ['Pill cuts risk by 26 to 32% in 3,000 adults', 'Pill cuts risk 26-32% in 3,000 adults', 'Pill cuts risk by between 26 and 32 percent in 3,000 adults', 'Pill cuts risk by 26% to 32% in 3,000 adults']) {
+    assert.equal(B.parse(text).problem, 'two-figures', text);
+  }
+  for (const text of ['Pill cuts risk by 30% in 3,000 adults aged 26 to 32', 'Pill cuts risk by 30% (95% CI 26 to 32%) in 3,000 adults', 'Covid-19 pill cuts risk 30% in 3,000 adults']) {
+    assert.deepEqual([B.parse(text).problem, B.parse(text).change], [null, '30'], text);
+  }
+});

@@ -125,6 +125,10 @@
   const CI = new RegExp('9\\d(?:\\.\\d+)?\\s?(?:%|per\\s?cent)\\s*(?:confidence|credible|CI\\b|C\\.I\\.)[^\\d;)]{0,30}(?:' + NUMBER + ')\\s?%?\\s*(?:to|-|,|and)\\s*(?:' + NUMBER + ')\\s?%?', 'gi');
   const withoutCI = text => text.replace(CI, m => ' '.repeat(m.length));
 
+  // "1 in 100 people" and "3 out of 100" say how common something is, not how many were studied
+  const RATE = new RegExp('(?<![\\w.,-]|\\b(?:type|phase|stage|grade|omega|(?:the|an?|this|that) [a-z-]+|old|new|older|newer) )(?:(?:[1-9]|' + WORDS + ')\\s+in|(?:\\d+|' + WORDS + ')\\s+out\\s+of)\\s+(?:every\\s+|about\\s+)?(?:' + NUMBER + ')(?:\\s?(?:k|thousand|million))?\\b', 'gi');
+  const withoutRates = text => text.replace(RATE, m => ' '.repeat(m.length));
+
   // "dropped to 2%" says where a rate ended up, not how much it changed
   const LEVEL = new RegExp('\\b' + MOVES + '\\s+(?:[a-z]+\\s+){0,2}?(?:to|below|under|above)\\s+(?:about |around |nearly |almost |just )?(?:' + NUMBER + ')\\s?(?:%|per\\s?cent)', 'i');
 
@@ -193,15 +197,41 @@
   function twoCounts(text) {
     const words = "((?:\\s+[a-z'-]+){0,7}?)", one = '(?:^|[^\\d.,-])(' + NUMBER + ')(?:\\s?(k|thousand|million)\\b)?(?!\\s?(?:%|per\\s?cent))';
     const m = new RegExp(one + words + ',?\\s+and\\s+(?:about |another |a further |some )?(' + NUMBER + ")(?:\\s?(k|thousand|million)\\b)?(?!\\s?(?:%|per\\s?cent))((?:\\s+[a-z'-]+){0,4})", 'i').exec(text);
-    if (!m) return null;
+    if (!m) return twoSentences(text, one, words);
     const a = scaled(m[1], m[2]), b = scaled(m[4], m[5]), first = m[3], second = m[6];
     const counted = new RegExp('\\b(?:' + PEOPLE + ')\\b', 'i'), isCase = /^\s+(?:cases|deaths|events|strokes|heart attacks)\b/i;
     if (a < 10 || b < 10 || !(counted.test(first + second) || OTHER.test(first + second)) || isCase.test(first) || isCase.test(second)) return null;
     // The second number says who they were ("on placebo", "who didn't"), so these are the two groups
     if (/^\s+(?:on|in|who|had|got|took|given|receiv\w*|assigned|using|taking|with|without|that|controls?|placebo|non-?\w+)\b/i.test(second) && !/^\s+(?:in|with)\s+\d/i.test(second)) {
+      const guess = !OTHER.test(first + second);
+      if (guess && (a > 4 * b || b > 4 * a)) return null; // "3,000 adults and 40 had side effects"
       return OTHER.test(first) && !OTHER.test(second) ? { nc: a, nt: b } : { nt: a, nc: b, guess: !OTHER.test(second) };
     }
+    const split = twoSentences(text, one, words);
+    if (split) return split;
     return new RegExp('^\\s+(?:[a-z-]+\\s+)?(?:' + PEOPLE + ')\\b', 'i').test(second) && counted.test(first) ? { people: a + b } : null;
+  }
+
+  const ILL = /\b(?:strokes?|attacks?|cancers?|disease|infections?|died|symptoms|falls?|side effects?)\b/i;
+  // "500 adults had the spray; 480 did not", "310 used the cream and 305 were given a placebo"
+  function twoSentences(text, one, words) {
+    const m = new RegExp(one + words + '(?:[,;.]?\\s+(?:and|while|but|whereas)|[,;.])\\s+(?:about |another |the other )?(' + NUMBER + ')(?:\\s?(k|thousand|million)\\b)?(?!\\s?(?:%|per\\s?cent))((?:\\s+[a-z\'-]+){1,6})', 'i').exec(text);
+    if (!m) return null;
+    const a = scaled(m[1], m[2]), b = scaled(m[4], m[5]), first = m[3], second = m[6];
+    const given = /\b(?:had|got|took|used|tried|received|given|assigned|on) (?:to )?(?:the|an?|real|active)\b/i;
+    const not = /^\s+(?:[a-z]+\s+)?(?:did not|didn'?t)(?:\s+(?:get|have|take|use|receive|try)\b|$)/i, dummy = /\b(?:placebos?|dummy|sugar pills?|untreated|usual care|standard care|nothing)\b/i;
+    if (a < 10 || b < 10 || a > 4 * b || b > 4 * a || !given.test(first) || OTHER.test(first) || ILL.test(first)) return null;
+    return not.test(second) || dummy.test(second) ? { nt: a, nc: b } : null;
+  }
+
+  // Is the count that was read only one group, with the other one somewhere else in the story?
+  function otherGroup(text, people) {
+    const each = new RegExp('(?:^|[^\\d.,-])(' + NUMBER + ')(?:\\s?(k|thousand|million)\\b)?(?!\\s?(?:%|per\\s?cent))(?:\\s+[a-z\'-]+){0,4}?\\s+(?:placebos?|dummy|controls?|comparison group|untreated)\\b', 'gi');
+    for (const m of text.matchAll(each)) {
+      const n = scaled(m[1], m[2]);
+      if (n >= 10 && n !== people && n > 0.6 * people && n < people / 0.6) return true;
+    }
+    return false;
   }
 
   function findGroups(text) {
@@ -223,8 +253,9 @@
       if (/^\s?per\s?cent/i.test(m[3]) || /[a-z]-$/i.test(text.slice(0, m.index))) continue; // "7 percent", "Covid-19"
       parts.push({ people: scaled(m[1], m[2]), words: m[3].toLowerCase() });
     }
-    const got = /\b(got|took|receiv\w*|given|assigned|allocated|randomi[sz]ed|treated|treatment|drug|pill|vaccine|vaccinated|on the)\b/;
-    const nc = parts.find(p => OTHER.test(p.words)), nt = parts.find(p => p !== nc && got.test(p.words) && !OTHER.test(p.words));
+    const got = /\b(got|took(?! part)|receiv\w*|given|assigned|allocated|randomi[sz]ed|treated|treatment|drug|pill|vaccine|vaccinated|on the)\b/;
+    const stopped = /\bdid(?: not|n'?t)\s+(?!(?:get|have|take|use|receive|try)\b)[a-z]/; // "900 did not finish"
+    const nc = parts.find(p => OTHER.test(p.words) && !stopped.test(p.words)), nt = parts.find(p => p !== nc && got.test(p.words) && !OTHER.test(p.words));
     return nc && nt && nc.people >= 2 && nt.people >= 2 ? { nc: nc.people, nt: nt.people } : null;
   }
 
@@ -260,6 +291,7 @@
     const tries = [
       /\b(?:fail(?:s|ed|ing)? to|(?:did|does|do|was|were|is|could)(?:\s+not|n['\u2019]t))\s+(?:[a-z]+ly\s+)?(?:cut|lower|reduc|rais|increas|prevent|chang|protect|help|affect|make|better|different)/gi,
       /\bno\s+(?:clear\s+|real\s+|significant\s+|meaningful\s+)?(?:benefit|effect|difference|link|improvement|reduction|increase)\b/gi,
+      /\bno\s+(?:better|more\s+effective)\s+than(?:\s+(?:an?\s+|the\s+)?(?:placebos?|dumm(?:y|ies)|sugar)(?:\s+(?:pills?|drugs?|shots?|treatments?))?)?/gi,
       /\b(?:not|no|without|isn't|wasn't)\s+(?:a\s+)?(?:statistically\s+)?significan\w*|\bnon-?significant/gi
     ];
     const turn = /\b(?:but|yet|however|although|though|while|whereas)\b|\band\s+(?:[a-z]+ly\s+)?(?:cut|lower|reduc|rais|increas)\w*/i;
@@ -310,11 +342,12 @@
     out.assumed.significance = !!sig.assumed;
     out.adjusted = /\badjust/i.test(text) || /\bhazards? ratio\b|\bHR\b/i.test(text.replace(/HR(?=[a-z])/g, ''));
 
-    const groups = findGroups(text);
+    const counts = withoutRates(text), groups = findGroups(counts);
     if (groups && groups.people) { out.people = groups.people; out.assumed.groups = true; } else if (groups) {
       out.nc = groups.nc; out.nt = groups.nt; out.people = groups.nc + groups.nt;
     } else {
-      out.people = findPeople(text);
+      out.people = findPeople(counts);
+      if (out.people != null && otherGroup(counts, out.people)) out.people = null; // one of two groups, so ask for both
       out.assumed.groups = true;
     }
 
@@ -339,6 +372,10 @@
       return out;
     }
     if (pair) { out.problem = 'absolute'; out.pair = [Number(pair[1]), Number(pair[2])]; return out; }
+
+    // "by 26 to 32%" and "26-32%", with one percent sign for both
+    const spread = new RegExp('(?:^|[^\\w.,-])(?:(?:\\d+(?:\\.\\d+)?)\\s?(?:to|-)\\s?|between\\s+(?:\\d+(?:\\.\\d+)?)\\s+and\\s+)' + amount, 'i');
+    if (spread.test(clear)) { out.problem = 'two-figures'; return out; }
 
     if (LEVEL.test(clear)) { out.problem = 'level'; return out; }
     const change = findChange(clear);
