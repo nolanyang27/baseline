@@ -22,7 +22,7 @@ const FINGERPRINTS = {
   trials: '6fe42ba18d0881b9acdd18193ba834c4ebc0fc7b561eded755b252b9d83390b3',
   extra: 'fbc324011e53af8ed3159c9f509b77642b5a4a8315a11f42d7cd3571b12a393a',
   headlines: '9069f88831ab6ad28c6031c738b9b4e199d141a9ff31c757dedc99da40ff96af',
-  key: null // the answers to the headlines, written after the freeze. Its fingerprint goes here first.
+  key: 'bcc3c94ae28f6479c8708ea74a9744277ca3690e43945c5b2e13236fdfab7562' // the answers to the headlines, written after the freeze. Its fingerprint goes here first.
 };
 const GUESS = 0.106; // the best single guess on the open trials, fixed beforehand
 
