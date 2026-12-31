@@ -1,0 +1,280 @@
+[
+ {
+  "id": "A1",
+  "change": [
+   100
+  ],
+  "direction": "higher",
+  "people": [
+   109113
+  ],
+  "two_group_risk": false,
+  "unequal_or_adjusted": true,
+  "rates": null
+ },
+ {
+  "id": "A2",
+  "change": [
+   39
+  ],
+  "direction": "lower",
+  "people": [
+   7738
+  ],
+  "two_group_risk": true,
+  "unequal_or_adjusted": true,
+  "rates": null
+ },
+ {
+  "id": "A3",
+  "change": [
+   25
+  ],
+  "direction": "higher",
+  "people": [
+   614340
+  ],
+  "two_group_risk": true,
+  "unequal_or_adjusted": true,
+  "rates": null
+ },
+ {
+  "id": "A4",
+  "change": [
+   27
+  ],
+  "direction": "lower",
+  "people": [
+   5022
+  ],
+  "two_group_risk": true,
+  "unequal_or_adjusted": true,
+  "rates": {
+   "comparison": "7",
+   "treated": "5",
+   "per": 100
+  }
+ },
+ {
+  "id": "A5",
+  "change": [
+   28
+  ],
+  "direction": "lower",
+  "people": [
+   31733
+  ],
+  "two_group_risk": true,
+  "unequal_or_adjusted": true,
+  "rates": null
+ },
+ {
+  "id": "B1",
+  "change": [
+   21
+  ],
+  "direction": "lower",
+  "people": [
+   4368
+  ],
+  "two_group_risk": true,
+  "unequal_or_adjusted": false,
+  "rates": {
+   "comparison": "13.5",
+   "treated": "10.9",
+   "per": 100
+  }
+ },
+ {
+  "id": "B2",
+  "change": [
+   10
+  ],
+  "direction": "lower",
+  "people": [
+   9476
+  ],
+  "two_group_risk": true,
+  "unequal_or_adjusted": false,
+  "rates": {
+   "comparison": "6.7",
+   "treated": "6.0",
+   "per": 100
+  }
+ },
+ {
+  "id": "B3",
+  "change": [
+   100
+  ],
+  "direction": "higher",
+  "people": [
+   160
+  ],
+  "two_group_risk": true,
+  "unequal_or_adjusted": false,
+  "rates": {
+   "comparison": "30",
+   "treated": "52",
+   "per": 100
+  }
+ },
+ {
+  "id": "B4",
+  "change": [
+   200
+  ],
+  "direction": "higher",
+  "people": [
+   2500000
+  ],
+  "two_group_risk": true,
+  "unequal_or_adjusted": true,
+  "rates": null
+ },
+ {
+  "id": "B5",
+  "change": [
+   30
+  ],
+  "direction": "higher",
+  "people": [
+   44000000
+  ],
+  "two_group_risk": true,
+  "unequal_or_adjusted": true,
+  "rates": null
+ },
+ {
+  "id": "C1",
+  "change": [
+   45
+  ],
+  "direction": "lower",
+  "people": [
+   295
+  ],
+  "two_group_risk": false,
+  "unequal_or_adjusted": null,
+  "rates": null
+ },
+ {
+  "id": "C2",
+  "change": [
+   31
+  ],
+  "direction": "lower",
+  "people": [
+   4746
+  ],
+  "two_group_risk": true,
+  "unequal_or_adjusted": true,
+  "rates": {
+   "comparison": "12",
+   "treated": "9.5",
+   "per": 100
+  }
+ },
+ {
+  "id": "C3",
+  "change": [
+   17
+  ],
+  "direction": "lower",
+  "people": [
+   66223
+  ],
+  "two_group_risk": true,
+  "unequal_or_adjusted": true,
+  "rates": null
+ },
+ {
+  "id": "C4",
+  "change": [
+   42
+  ],
+  "direction": "higher",
+  "people": null,
+  "two_group_risk": true,
+  "unequal_or_adjusted": true,
+  "rates": null
+ },
+ {
+  "id": "C5",
+  "change": [
+   70
+  ],
+  "direction": "lower",
+  "people": [
+   108
+  ],
+  "two_group_risk": true,
+  "unequal_or_adjusted": true,
+  "rates": {
+   "comparison": "50.9",
+   "treated": "23.3",
+   "per": 100
+  }
+ },
+ {
+  "id": "D1",
+  "change": [
+   26
+  ],
+  "direction": "lower",
+  "people": null,
+  "two_group_risk": true,
+  "unequal_or_adjusted": true,
+  "rates": null
+ },
+ {
+  "id": "D2",
+  "change": [
+   28
+  ],
+  "direction": "higher",
+  "people": [
+   1118
+  ],
+  "two_group_risk": false,
+  "unequal_or_adjusted": true,
+  "rates": null
+ },
+ {
+  "id": "D3",
+  "change": [
+   100
+  ],
+  "direction": "higher",
+  "people": null,
+  "two_group_risk": true,
+  "unequal_or_adjusted": true,
+  "rates": null
+ },
+ {
+  "id": "D4",
+  "change": [
+   11
+  ],
+  "direction": "higher",
+  "people": [
+   13247
+  ],
+  "two_group_risk": false,
+  "unequal_or_adjusted": true,
+  "rates": null
+ },
+ {
+  "id": "D5",
+  "change": [
+   22
+  ],
+  "direction": "lower",
+  "people": [
+   2090
+  ],
+  "two_group_risk": true,
+  "unequal_or_adjusted": true,
+  "rates": null
+ }
+]

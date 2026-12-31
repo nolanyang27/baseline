@@ -1,0 +1,771 @@
+{
+ "description": "Chosen by a rule fixed in advance (rule.md). Not blind: the collector had seen notes describing the method.",
+ "list_sha256": "cf4e2d8a29beaaa105cf542ce19376edf315e89c934cef74be96a72b2a23cd08",
+ "count": 20,
+ "fields": {
+  "ratio": "treatment group relative to comparison group, as published",
+  "adjusted": "true, false, or null when the abstract does not say"
+ },
+ "trials": [
+  {
+   "id": "fixed-01",
+   "position": 28,
+   "pmid": "30328294",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/30328294/",
+   "pmcid": "PMC6379634",
+   "title": "Effect of Vitamin D supplementation to reduce respiratory infections in children and adolescents in Vietnam: A randomized controlled trial.",
+   "design": "parallel",
+   "outcome": "laboratory-confirmed influenza",
+   "measure": "HR",
+   "adjusted": false,
+   "ratio": 1.18,
+   "ci_low": 0.79,
+   "ci_high": 1.78,
+   "ratio_as_printed": [
+    "1.18",
+    "0.79",
+    "1.78"
+   ],
+   "treatment": {
+    "name": "vitamin D",
+    "events": 50,
+    "n": 650
+   },
+   "comparison": {
+    "name": "placebo",
+    "events": 43,
+    "n": 650
+   },
+   "read_check": "PubMed abstract, then PMC full text",
+   "quotes_abstract": [
+    "50 children (7.7%) in the vitamin D group and in 43 (6.6%) in the placebo group (hazard ratio [HR]: 1.18, 95% CI: 0.79-1.78)",
+    "650 children and adolescents were randomly assigned to vitamin D and 650 to placebo"
+   ],
+   "quotes_full_text": [
+    "50/650 (7.7%) | 43/650 (6.6%) | 1.18 (0.79-1.77)"
+   ],
+   "note": "Upper limit is 1.78 in the abstract and 1.77 in the full text; the abstract value is kept. First of two coprimary outcomes. Adjustment not stated in the abstract."
+  },
+  {
+   "id": "fixed-02",
+   "position": 30,
+   "pmid": "30392735",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/30392735/",
+   "pmcid": "PMC6390170",
+   "title": "Oral Ondansetron Administration to Nondehydrated Children With Diarrhea and Associated Vomiting in Emergency Departments in Pakistan: A Randomized Controlled Trial.",
+   "design": "parallel",
+   "outcome": "intravenous rehydration of at least 20 mL/kg within 72 hours",
+   "measure": "OR",
+   "adjusted": false,
+   "ratio": 0.95,
+   "ci_low": 0.56,
+   "ci_high": 1.59,
+   "ratio_as_printed": [
+    "0.95",
+    "0.56",
+    "1.59"
+   ],
+   "treatment": {
+    "name": "ondansetron",
+    "events": 32,
+    "n": 312
+   },
+   "comparison": {
+    "name": "placebo",
+    "events": 34,
+    "n": 314
+   },
+   "read_check": "PubMed abstract, then PMC full text",
+   "quotes_abstract": [
+    "Bolus fluid administration occurred within 72 hours of randomization in 10.8% (34/314) and 10.3% (27/312) of children administered placebo and ondansetron, respectively (odds ratio 0.95; 95% CI 0.56 to 1.59)"
+   ],
+   "quotes_full_text": [
+    "10.8% (34/314) in the placebo group and 10.3% (32/312) in the ondansetron group (OR 0.95; 95% CI 0.56 to 1.59)",
+    "20 mL/kg | 32 (10.3) | 34 (10.8)"
+   ],
+   "note": "The abstract prints 27/312 beside 10.3%; the full text and its table give 32/312 (10.3%), used here. The abstract first states a wider result, any intravenous fluids (37/312 vs 38/314, 0.98, 0.60 to 1.61); the full-text table labels the 20 mL/kg result as the primary outcome."
+  },
+  {
+   "id": "fixed-03",
+   "position": 65,
+   "pmid": "30660594",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/30660594/",
+   "pmcid": "PMC6421075",
+   "title": "Financial incentives for achieving and maintaining viral suppression among HIV-positive adults in Uganda: a randomised controlled trial.",
+   "design": "parallel",
+   "outcome": "viral suppression at 24 weeks",
+   "measure": "OR",
+   "adjusted": false,
+   "ratio": 1.14,
+   "ci_low": 0.68,
+   "ci_high": 1.93,
+   "ratio_as_printed": [
+    "1.14",
+    "0.68",
+    "1.93"
+   ],
+   "treatment": {
+    "name": "financial incentives",
+    "events": 168,
+    "n": 201
+   },
+   "comparison": {
+    "name": "control",
+    "events": 156,
+    "n": 191
+   },
+   "read_check": "PubMed abstract, then PMC full text",
+   "quotes_abstract": [
+    "168 participants (84%) in the intervention group and 156 (82%) in the control group were virally suppressed at 24 weeks (odds ratio 1.14, 95% CI 0.68-1.93"
+   ],
+   "quotes_full_text": [
+    "168/201 (84%) | 156/191 (82%)",
+    "odds ratio, OR, 1.14, 95% CI 0.68-1.93"
+   ],
+   "note": "Group sizes come from the full text (8 withdrawals excluded). The full-text table prints the ratio as 1/14, a typographical slip."
+  },
+  {
+   "id": "fixed-04",
+   "position": 67,
+   "pmid": "30664548",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/30664548/",
+   "pmcid": null,
+   "title": "Driving Pressure during Thoracic Surgery: A Randomized Clinical Trial.",
+   "design": "parallel",
+   "outcome": "postoperative pulmonary complications",
+   "measure": "OR",
+   "adjusted": false,
+   "ratio": 0.42,
+   "ci_low": 0.18,
+   "ci_high": 0.99,
+   "ratio_as_printed": [
+    "0.42",
+    "0.18",
+    "0.99"
+   ],
+   "treatment": {
+    "name": "driving pressure ventilation",
+    "events": 8,
+    "n": 145
+   },
+   "comparison": {
+    "name": "protective ventilation",
+    "events": 18,
+    "n": 147
+   },
+   "read_check": "PubMed abstract, fetched twice (XML, then plain text)",
+   "quotes_abstract": [
+    "8 of 145 patients (5.5%) in the driving pressure group, as compared with 18 of 147 (12.2%) in the protective ventilation group (P = 0.047, odds ratio 0.42; 95% CI, 0.18 to 0.99)"
+   ],
+   "quotes_full_text": null,
+   "note": ""
+  },
+  {
+   "id": "fixed-05",
+   "position": 68,
+   "pmid": "30675739",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/30675739/",
+   "pmcid": "PMC6590342",
+   "title": "Relapse prevention with levomilnacipran ER in adults with major depressive disorder: A multicenter, randomized, double-blind, placebo-controlled study.",
+   "design": "parallel, relapse prevention",
+   "outcome": "relapse",
+   "measure": "HR",
+   "adjusted": false,
+   "ratio": 0.56,
+   "ci_low": 0.33,
+   "ci_high": 0.92,
+   "ratio_as_printed": [
+    "0.56",
+    "0.33",
+    "0.92"
+   ],
+   "treatment": {
+    "name": "levomilnacipran ER",
+    "events": 24,
+    "n": 165
+   },
+   "comparison": {
+    "name": "placebo",
+    "events": 39,
+    "n": 159
+   },
+   "read_check": "PubMed abstract, then PMC full text",
+   "quotes_abstract": [
+    "hazard ratio = 0.56; 95% CI, 0.33-0.92",
+    "n = 165) or placebo (n = 159)"
+   ],
+   "quotes_full_text": [
+    "24.5% (39/159) of patients in the placebo group and 14.5% (24/165) of patients in the levomilnacipran ER group",
+    "(HR [95% CI] = 0.56 [0.33-0.92])"
+   ],
+   "note": "Counts from the full text."
+  },
+  {
+   "id": "fixed-06",
+   "position": 95,
+   "pmid": "30802304",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/30802304/",
+   "pmcid": null,
+   "title": "Randomized clinical trial of selective decontamination of the digestive tract in elective colorectal cancer surgery (SELECT trial).",
+   "design": "parallel",
+   "outcome": "anastomotic leakage",
+   "measure": "OR",
+   "adjusted": false,
+   "ratio": 0.61,
+   "ci_low": 0.3,
+   "ci_high": 1.22,
+   "ratio_as_printed": [
+    "0.61",
+    "0.30",
+    "1.22"
+   ],
+   "treatment": {
+    "name": "selective decontamination",
+    "events": 14,
+    "n": 228
+   },
+   "comparison": {
+    "name": "control",
+    "events": 22,
+    "n": 227
+   },
+   "read_check": "PubMed abstract, fetched twice (XML, then plain text)",
+   "quotes_abstract": [
+    "14 patients (6.1 per cent) in the SDD group and in 22 patients (9.7 per cent) in the control group (odds ratio (OR) 0.61, 95 per cent c.i. 0.30 to 1.22)",
+    "228 patients randomized to the SDD group and 227 randomized to the control group were analysed"
+   ],
+   "quotes_full_text": null,
+   "note": "Stopped early after an interim analysis."
+  },
+  {
+   "id": "fixed-07",
+   "position": 116,
+   "pmid": "30832678",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/30832678/",
+   "pmcid": "PMC6398235",
+   "title": "Effect of enhancing audit and feedback on uptake of childhood pneumonia treatment policy in hospitals that are part of a clinical network: a cluster randomized trial.",
+   "design": "cluster-randomized (12 hospitals)",
+   "outcome": "correct classification and treatment in 24 hours",
+   "measure": "OR",
+   "adjusted": null,
+   "ratio": 1.11,
+   "ci_low": 0.37,
+   "ci_high": 3.34,
+   "ratio_as_printed": [
+    "1.11",
+    "0.37",
+    "3.34"
+   ],
+   "treatment": {
+    "name": "enhanced feedback",
+    "events": 393,
+    "n": 1030
+   },
+   "comparison": {
+    "name": "standard feedback",
+    "events": 410,
+    "n": 1068
+   },
+   "read_check": "PubMed abstract, then PMC full text",
+   "quotes_abstract": [
+    "38.2% (393 out of 1030) and 38.4% (410 out of 1068) in the enhanced feedback and standard feedback groups, respectively (odds ratio 1.11; 95% confidence interval [CI] 0.37-3.34"
+   ],
+   "quotes_full_text": [
+    "(393 out of 1030) and 38.4% (410 out of 1068)",
+    "odds ratio 1.11"
+   ],
+   "note": "The ratio is above 1 although the raw percentages are nearly equal and slightly lower with enhanced feedback; reported as published. Second reading is the abstract as printed in the full text."
+  },
+  {
+   "id": "fixed-08",
+   "position": 123,
+   "pmid": "31193656",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/31193656/",
+   "pmcid": "PMC6537529",
+   "title": "Proactive Peer (Mother-to-Mother) Breastfeeding Support by Telephone (Ringing up About Breastfeeding Early [RUBY]): A Multicentre, Unblinded, Randomised Controlled Trial.",
+   "design": "parallel",
+   "outcome": "any breast milk at 6 months",
+   "measure": "RR",
+   "adjusted": true,
+   "ratio": 1.1,
+   "ci_low": 1.02,
+   "ci_high": 1.18,
+   "ratio_as_printed": [
+    "1.10",
+    "1.02",
+    "1.18"
+   ],
+   "treatment": {
+    "name": "telephone peer support",
+    "events": 376,
+    "n": 501
+   },
+   "comparison": {
+    "name": "usual care",
+    "events": 354,
+    "n": 515
+   },
+   "read_check": "PubMed abstract, then PMC full text",
+   "quotes_abstract": [
+    "intervention 75%, usual care 69%; Adj. RR 1.10; 95% CI 1.02, 1.18"
+   ],
+   "quotes_full_text": [
+    "376 [75%] of 501 assigned to peer support vs 354 [69%] of 515 assigned to usual care; Adj. RR 1.10; 95% CI 1.02, 1.18"
+   ],
+   "note": "Counts from the full text. Unadjusted ratio in the full text: 1.09 (1.01 to 1.18)."
+  },
+  {
+   "id": "fixed-09",
+   "position": 132,
+   "pmid": "30707661",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/30707661/",
+   "pmcid": "PMC6494247",
+   "title": "Randomized Phase III Study of Alisertib or Investigator's Choice (Selected Single Agent) in Patients With Relapsed or Refractory Peripheral T-Cell Lymphoma.",
+   "design": "parallel",
+   "outcome": "overall response",
+   "measure": "OR",
+   "adjusted": null,
+   "ratio": 0.6,
+   "ci_low": 0.33,
+   "ci_high": 1.08,
+   "ratio_as_printed": [
+    "0.60",
+    "0.33",
+    "1.08"
+   ],
+   "treatment": {
+    "name": "alisertib",
+    "events": 34,
+    "n": 102
+   },
+   "comparison": {
+    "name": "investigator-chosen drug",
+    "events": 41,
+    "n": 92
+   },
+   "read_check": "PubMed abstract, then PMC full text",
+   "quotes_abstract": [
+    "33% for alisertib and 45% for the comparator arm (odds ratio, 0.60; 95% CI, 0.33 to 1.08)"
+   ],
+   "quotes_full_text": [
+    "ORR was 33% (n = 34 of 102 patients) with alisertib versus 45% (n = 41 of 92 patients) with comparators (odds ratio, 0.60; 95% CI, 0.33 to 1.08"
+   ],
+   "note": "First of two primary outcomes. Group sizes are the response-evaluable patients, not all 138 and 133 randomized. Comparator was one of three drugs."
+  },
+  {
+   "id": "fixed-10",
+   "position": 139,
+   "pmid": "30865795",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/30865795/",
+   "pmcid": null,
+   "title": "A Randomized Trial of Prophylactic Antibiotics for Miscarriage Surgery.",
+   "design": "parallel",
+   "outcome": "pelvic infection within 14 days",
+   "measure": "RR",
+   "adjusted": null,
+   "ratio": 0.77,
+   "ci_low": 0.56,
+   "ci_high": 1.04,
+   "ratio_as_printed": [
+    "0.77",
+    "0.56",
+    "1.04"
+   ],
+   "treatment": {
+    "name": "antibiotics",
+    "events": 68,
+    "n": 1676
+   },
+   "comparison": {
+    "name": "placebo",
+    "events": 90,
+    "n": 1684
+   },
+   "read_check": "PubMed abstract, fetched twice (XML, then plain text)",
+   "quotes_abstract": [
+    "4.1% (68 of 1676 pregnancies) in the antibiotics group and 5.3% (90 of 1684 pregnancies) in the placebo group (risk ratio, 0.77; 95% confidence interval [CI], 0.56 to 1.04"
+   ],
+   "quotes_full_text": null,
+   "note": "Outcome definition was changed before unblinding; the ratio for the stricter original definition is 0.60 (0.37 to 0.96)."
+  },
+  {
+   "id": "fixed-11",
+   "position": 144,
+   "pmid": "30853151",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/30853151/",
+   "pmcid": null,
+   "title": "Efficacy of primary treatment with immunoglobulin plus ciclosporin for prevention of coronary artery abnormalities in patients with Kawasaki disease predicted to be at increased risk of non-response to intravenous immunoglobulin (KAICA): a randomised controlled, open-label, blinded-endpoints, phase 3 trial.",
+   "design": "parallel",
+   "outcome": "coronary artery abnormalities",
+   "measure": "RR",
+   "adjusted": null,
+   "ratio": 0.46,
+   "ci_low": 0.25,
+   "ci_high": 0.86,
+   "ratio_as_printed": [
+    "0.46",
+    "0.25",
+    "0.86"
+   ],
+   "treatment": {
+    "name": "immunoglobulin plus ciclosporin",
+    "events": 12,
+    "n": 86
+   },
+   "comparison": {
+    "name": "immunoglobulin",
+    "events": 27,
+    "n": 87
+   },
+   "read_check": "PubMed abstract, fetched twice (XML, then plain text)",
+   "quotes_abstract": [
+    "12 [14%] of 86 patients vs 27 [31%] of 87 patients; risk ratio 0.46; 95% CI 0.25-0.86"
+   ],
+   "quotes_full_text": null,
+   "note": ""
+  },
+  {
+   "id": "fixed-12",
+   "position": 156,
+   "pmid": "30984388",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/30984388/",
+   "pmcid": "PMC6446499",
+   "title": "Using pens as an incentive for trial recruitment of older adults: An embedded randomised controlled trial.",
+   "design": "parallel, embedded in another trial",
+   "outcome": "recruitment into the host trial",
+   "measure": "OR",
+   "adjusted": null,
+   "ratio": 1.04,
+   "ci_low": 0.65,
+   "ci_high": 1.67,
+   "ratio_as_printed": [
+    "1.04",
+    "0.65",
+    "1.67"
+   ],
+   "treatment": {
+    "name": "pen in invitation pack",
+    "events": 28,
+    "n": 620
+   },
+   "comparison": {
+    "name": "no pen",
+    "events": 54,
+    "n": 1242
+   },
+   "read_check": "PubMed abstract, then PMC full text",
+   "quotes_abstract": [
+    "pen group (4.5%) and no pen group (4.3%; odds ratio 1.04; 95% confidence interval: 0.65 to 1.67"
+   ],
+   "quotes_full_text": [
+    "pen: 28/620 [4.5%]; no pen: 54/1242 [4.3%]",
+    "OR 1.04; 95% CI: 0.65 to 1.67"
+   ],
+   "note": "The abstract gives the randomized group sizes (648 and 1295); the analysed groups in the full text are 620 and 1242, because 81 packs were not sent."
+  },
+  {
+   "id": "fixed-13",
+   "position": 158,
+   "pmid": "30799062",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/30799062/",
+   "pmcid": "PMC6429626",
+   "title": "Smartphone-enabled video-observed versus directly observed treatment for tuberculosis: a multicentre, analyst-blinded, randomised, controlled superiority trial.",
+   "design": "parallel",
+   "outcome": "at least 80% of treatment observations completed",
+   "measure": "OR",
+   "adjusted": true,
+   "ratio": 5.48,
+   "ci_low": 3.1,
+   "ci_high": 9.68,
+   "ratio_as_printed": [
+    "5.48",
+    "3.10",
+    "9.68"
+   ],
+   "treatment": {
+    "name": "video-observed treatment",
+    "events": 78,
+    "n": 112
+   },
+   "comparison": {
+    "name": "directly observed treatment",
+    "events": 35,
+    "n": 114
+   },
+   "read_check": "PubMed abstract, then PMC full text",
+   "quotes_abstract": [
+    "78 (70%) of 112 patients on VOT",
+    "35 (31%) of 114 on DOT (adjusted odds ratio [OR] 5.48, 95% CI 3.10-9.68"
+   ],
+   "quotes_full_text": [
+    "35 (31%) | 78 (70%) | 5.18 (2.94-9.12) | <0.0001 | 5.48 (3.10-9.68)",
+    "114 | 35 (31%) | 112 | 78 (69%)"
+   ],
+   "note": "Unadjusted ratio in the full text: 5.18 (2.94 to 9.12)."
+  },
+  {
+   "id": "fixed-14",
+   "position": 166,
+   "pmid": "30916655",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/30916655/",
+   "pmcid": "PMC6456830",
+   "title": "Exploring Efficacy of a Serious Game (Tobbstop) for Smoking Cessation During Pregnancy: Randomized Controlled Trial.",
+   "design": "parallel",
+   "outcome": "continuous tobacco abstinence until delivery",
+   "measure": "HR",
+   "adjusted": null,
+   "ratio": 4.31,
+   "ci_low": 1.87,
+   "ci_high": 9.97,
+   "ratio_as_printed": [
+    "4.31",
+    "1.87",
+    "9.97"
+   ],
+   "treatment": {
+    "name": "smoking-cessation game",
+    "events": 12,
+    "n": 21
+   },
+   "comparison": {
+    "name": "control",
+    "events": 3,
+    "n": 21
+   },
+   "read_check": "PubMed abstract, then PMC full text",
+   "quotes_abstract": [
+    "57% (12/21) in the intervention group versus 14% (3/21) in the control group (hazard ratio=4.31; 95% CI 1.87-9.97"
+   ],
+   "quotes_full_text": [
+    "(57.1%, 12/21) than that in the control group (14.3%, 3/21; hazard ratio=4.31; 95% CI 1.87-9.97"
+   ],
+   "note": ""
+  },
+  {
+   "id": "fixed-15",
+   "position": 180,
+   "pmid": "30880163",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/30880163/",
+   "pmcid": "PMC6529232",
+   "title": "Slow-release naltrexone implant versus oral naltrexone for improving treatment outcomes in people with HIV who are addicted to opioids: a double-blind, placebo-controlled, randomised trial.",
+   "design": "parallel",
+   "outcome": "viral load under 400 copies/mL at 24 weeks",
+   "measure": "RR",
+   "adjusted": null,
+   "ratio": 1.1,
+   "ci_low": 0.76,
+   "ci_high": 1.56,
+   "ratio_as_printed": [
+    "1.1",
+    "0.76",
+    "1.56"
+   ],
+   "treatment": {
+    "name": "naltrexone implant",
+    "events": 38,
+    "n": 100
+   },
+   "comparison": {
+    "name": "oral naltrexone",
+    "events": 35,
+    "n": 100
+   },
+   "read_check": "PubMed abstract, then PMC full text",
+   "quotes_abstract": [
+    "200 were randomly assigned to treatment (100 to each group)",
+    "38 (38) participants in the implant group and 35 (35%) in the oral group had viral loads less than 400 copies per mL (risk ratio 1.1, 95% CI 0.76-1.56"
+   ],
+   "quotes_full_text": [
+    "(38 [38%] vs 35 [35%] p=0.77)"
+   ],
+   "note": "First of two primary time points. The ratio is printed with one decimal. The ratio and interval were found only in the abstract; the counts were confirmed in the full text."
+  },
+  {
+   "id": "fixed-16",
+   "position": 193,
+   "pmid": "30852132",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/30852132/",
+   "pmcid": null,
+   "title": "Durability of a primary care-led weight-management intervention for remission of type 2 diabetes: 2-year results of the DiRECT open-label, cluster-randomised trial.",
+   "design": "cluster-randomized (primary care practices)",
+   "outcome": "weight loss of at least 15 kg at 24 months",
+   "measure": "OR",
+   "adjusted": true,
+   "ratio": 7.49,
+   "ci_low": 2.05,
+   "ci_high": 27.32,
+   "ratio_as_printed": [
+    "7.49",
+    "2.05",
+    "27.32"
+   ],
+   "treatment": {
+    "name": "weight-management programme",
+    "events": 17,
+    "n": 149
+   },
+   "comparison": {
+    "name": "best-practice care",
+    "events": 3,
+    "n": 149
+   },
+   "read_check": "PubMed abstract, fetched twice (XML, then plain text)",
+   "quotes_abstract": [
+    "149 participants per group. At 24 months, 17 (11%) intervention participants and three (2%) control participants had weight loss of at least 15 kg (adjusted odds ratio [aOR] 7.49, 95% CI 2.05 to 27.32"
+   ],
+   "quotes_full_text": null,
+   "note": "Second-year report of the trial; it reports the coprimary outcomes at 24 months. First coprimary outcome used."
+  },
+  {
+   "id": "fixed-17",
+   "position": 194,
+   "pmid": "30852136",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/30852136/",
+   "pmcid": null,
+   "title": "Reduced-dose combination chemotherapy (S-1 plus oxaliplatin) versus full-dose monotherapy (S-1) in older vulnerable patients with metastatic colorectal cancer (NORDIC9): a randomised, open-label phase 2 trial.",
+   "design": "parallel",
+   "outcome": "progression or death",
+   "measure": "HR",
+   "adjusted": null,
+   "ratio": 0.72,
+   "ci_low": 0.52,
+   "ci_high": 0.99,
+   "ratio_as_printed": [
+    "0.72",
+    "0.52",
+    "0.99"
+   ],
+   "treatment": {
+    "name": "reduced-dose combination",
+    "events": 71,
+    "n": 77
+   },
+   "comparison": {
+    "name": "full-dose monotherapy",
+    "events": 81,
+    "n": 83
+   },
+   "read_check": "PubMed abstract, fetched twice (XML, then plain text)",
+   "quotes_abstract": [
+    "full-dose monotherapy (n=83) or reduced-dose combination chemotherapy (n=77)",
+    "81 (98%) patients in the full-dose monotherapy group and 71 (92%) patients in the reduced-dose combination group had progressed or died",
+    "hazard ratio [HR] 0.72 [95% CI 0.52-0.99]"
+   ],
+   "quotes_full_text": null,
+   "note": ""
+  },
+  {
+   "id": "fixed-18",
+   "position": 199,
+   "pmid": "30910541",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/30910541/",
+   "pmcid": "PMC9446704",
+   "title": "Conditioning with busulfan plus melphalan versus melphalan alone before autologous haemopoietic cell transplantation for multiple myeloma: an open-label, randomised, phase 3 trial.",
+   "design": "parallel",
+   "outcome": "progression-free survival event",
+   "measure": "HR",
+   "adjusted": null,
+   "ratio": 0.53,
+   "ci_low": 0.3,
+   "ci_high": 0.91,
+   "ratio_as_printed": [
+    "0.53",
+    "0.30",
+    "0.91"
+   ],
+   "treatment": {
+    "name": "busulfan plus melphalan",
+    "events": 24,
+    "n": 104
+   },
+   "comparison": {
+    "name": "melphalan alone",
+    "events": 31,
+    "n": 98
+   },
+   "read_check": "PubMed abstract, then PMC full text",
+   "quotes_abstract": [
+    "104 patients in the busulfan plus melphalan group and 98 patients in the melphalan alone group",
+    "hazard ratio 0.53 [95% CI 0.30-0.91]"
+   ],
+   "quotes_full_text": [
+    "24 (23%) of 104 patients in the Bu-Mel arm and 31 (32%) of 98 patients in the Mel arm",
+    "HR = 0.53, 95% CI [0.30, 0.91]"
+   ],
+   "note": "Counts from the full text (author manuscript in PMC)."
+  },
+  {
+   "id": "fixed-19",
+   "position": 200,
+   "pmid": "30916035",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/30916035/",
+   "pmcid": null,
+   "title": "Lung protective ventilation during pulmonary resection in children: a prospective, single-centre, randomised controlled trial.",
+   "design": "parallel",
+   "outcome": "pulmonary complications within 72 hours",
+   "measure": "OR",
+   "adjusted": null,
+   "ratio": 0.29,
+   "ci_low": 0.1,
+   "ci_high": 0.88,
+   "ratio_as_printed": [
+    "0.29",
+    "0.10",
+    "0.88"
+   ],
+   "treatment": {
+    "name": "lung protective ventilation",
+    "events": 5,
+    "n": 55
+   },
+   "comparison": {
+    "name": "control ventilation",
+    "events": 14,
+    "n": 55
+   },
+   "read_check": "PubMed abstract, fetched twice (XML, then plain text)",
+   "quotes_abstract": [
+    "(5/55; 9.1%), compared with 14/55 (25.5%) children sustaining complications in the control group (OR=0.29 [0.10-0.88]"
+   ],
+   "quotes_full_text": null,
+   "note": ""
+  },
+  {
+   "id": "fixed-20",
+   "position": 211,
+   "pmid": "30920878",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/30920878/",
+   "pmcid": null,
+   "title": "Prophylactic Irradiation of Tracts in Patients With Malignant Pleural Mesothelioma: An Open-Label, Multicenter, Phase III Randomized Trial.",
+   "design": "parallel",
+   "outcome": "chest wall metastasis within 6 months",
+   "measure": "OR",
+   "adjusted": null,
+   "ratio": 0.6,
+   "ci_low": 0.17,
+   "ci_high": 1.86,
+   "ratio_as_printed": [
+    "0.60",
+    "0.17",
+    "1.86"
+   ],
+   "treatment": {
+    "name": "prophylactic radiotherapy",
+    "events": 6,
+    "n": 186
+   },
+   "comparison": {
+    "name": "no radiotherapy",
+    "events": 10,
+    "n": 189
+   },
+   "read_check": "PubMed abstract, fetched twice (XML, then plain text)",
+   "quotes_abstract": [
+    "prophylactic radiotherapy (n = 186) or no prophylactic radiotherapy (n = 189)",
+    "6 [3.2] v 10 [5.3], respectively; odds ratio, 0.60; 95% CI, 0.17 to 1.86"
+   ],
+   "quotes_full_text": null,
+   "note": ""
+  }
+ ]
+}

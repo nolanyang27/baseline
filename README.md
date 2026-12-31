@@ -31,7 +31,7 @@ There's no trained model. The counting is exact, and it all runs in the browser.
 
 ### One run on trials and headlines it had never seen
 
-The code was frozen first (commit 440c195), then each set was run once, on December 30, 2026. The goals were written on December 27. The full output is in [results/final.md](results/final.md).
+The code was frozen first (commit 440c195), then each set was run once, on December 30, 2026. The goals were written on December 27. The full output is in [results/final.md](results/final.md), and the trials, headlines and answers are beside it. Six goals were met and three were missed.
 
 | Goal | Result | |
 |---|---|---|
@@ -41,11 +41,13 @@ The code was frozen first (commit 440c195), then each set was run once, on Decem
 | Typically closer than a fixed guess of 10.6% | off by 0.2 points, against 5.3 | Met |
 | Every sealed trial without a "less certain" flag is inside | 14 of 14 | Met |
 | At least 15 of 20 real headlines read right | 15 of 20 | Met |
-| No headline "confident and wrong" | Being marked by hand | |
-| Published rates fit the headline's range wherever they're known | 3 of 4 that it read | **Missed** |
+| No headline "confident and wrong" | 1 of 20 was | **Missed** |
+| Published rates fit the headline's range wherever they're known | 3 of 6 | **Missed** |
 | True risk inside for at least 16 of 20 extra trials, chosen by a rule fixed in advance | 8 of 20 | **Missed** |
 
 In the extra set, 11 trials print odds ratios. Baseline works from risks, so it refuses those, and a refusal counts as a miss. One more was outside its range, a smoking trial with 42 people.
+
+The headline it got wrong gave a risk "per 100 mGy of radiation". That's a change for each step of a dose, not one group against another, and Baseline counted it anyway.
 
 The eighteen were sealed, not blind: whoever collected them knew the method. The two sets of trials are never added together.
 

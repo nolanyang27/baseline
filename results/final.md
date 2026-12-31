@@ -106,3 +106,20 @@ Collected by a fixed rule before the code was written. What the app says about e
 | about 2 times the risk of testicular cancer. not stated | The story doesn’t say how many people. Type the size of each group in the two boxes. If you don’t know, try 10,000 in each. | yes | not known |
 | 11% higher risk of cardiovascular death per 2.5-unit yearly drop in kidney function. 13,247 | This figure is for each step up, such as each extra hour. Baseline compares one group with another, so look for a figure that does too. | yes | not known |
 | about 22% less likely to use alcohol. 2,090 | Read as 22% lower, give or take 5 points, 1,045 and 1,045 people (equal groups assumed). One headline. 53,733 results it could be. 229 to 2,699 fewer of every 10,000 had the outcome. | yes | not known |
+
+## Added after the run
+
+Everything above is the script's output, unchanged. These notes were added the same night.
+
+- **Goal 7 was missed: 1 of 20 was "confident and wrong".** It's the Parkinson's headline. "Per 100 mGy of radiation" is a change for each step of a dose, not one group against another, and Baseline counted it anyway. Nine others print the assumption they rest on, and ten say why they can't be counted. The marking rule was written before the app. The marks were made by the AI tool that collected the headlines and wrote the answers.
+- **Goal 8, counted strictly, is 3 of 6.** Six headlines have known rates. Two weren't read, so the 3 of 4 above leaves them out. The one outside its range said 31%, but its two published rates give about 21%.
+- So six of the nine goals were met and three were missed.
+
+The files used, with the SHA-256 fixed before the run:
+
+| File | SHA-256 |
+|---|---|
+| [trials-18.json](trials-18.json) | `6fe42ba18d0881b9acdd18193ba834c4ebc0fc7b561eded755b252b9d83390b3` |
+| [trials-20.json](trials-20.json) | `fbc324011e53af8ed3159c9f509b77642b5a4a8315a11f42d7cd3571b12a393a` |
+| [headlines.json](headlines.json) | `9069f88831ab6ad28c6031c738b9b4e199d141a9ff31c757dedc99da40ff96af` |
+| [headlines-key.json](headlines-key.json), the answers | `bcc3c94ae28f6479c8708ea74a9744277ca3690e43945c5b2e13236fdfab7562` |
