@@ -1,0 +1,145 @@
+{
+ "fake": false,
+ "trials": [
+  {
+   "id": "fixed-01",
+   "name": "Effect of Vitamin D supplementation to reduce respiratory infections in children and adolescents in Vietnam: A randomized controlled trial.",
+   "first_design": "miss",
+   "final_design": "hit",
+   "less_certain": true
+  },
+  {
+   "id": "fixed-02",
+   "name": "Oral Ondansetron Administration to Nondehydrated Children With Diarrhea and Associated Vomiting in Emergency Departments in Pakistan: A Randomized Controlled Trial.",
+   "first_design": "miss",
+   "final_design": "miss",
+   "less_certain": false
+  },
+  {
+   "id": "fixed-03",
+   "name": "Financial incentives for achieving and maintaining viral suppression among HIV-positive adults in Uganda: a randomised controlled trial.",
+   "first_design": "miss",
+   "final_design": "miss",
+   "less_certain": false
+  },
+  {
+   "id": "fixed-04",
+   "name": "Driving Pressure during Thoracic Surgery: A Randomized Clinical Trial.",
+   "first_design": "miss",
+   "final_design": "miss",
+   "less_certain": false
+  },
+  {
+   "id": "fixed-05",
+   "name": "Relapse prevention with levomilnacipran ER in adults with major depressive disorder: A multicenter, randomized, double-blind, placebo-controlled study.",
+   "first_design": "miss",
+   "final_design": "hit",
+   "less_certain": true
+  },
+  {
+   "id": "fixed-06",
+   "name": "Randomized clinical trial of selective decontamination of the digestive tract in elective colorectal cancer surgery (SELECT trial).",
+   "first_design": "miss",
+   "final_design": "miss",
+   "less_certain": false
+  },
+  {
+   "id": "fixed-07",
+   "name": "Effect of enhancing audit and feedback on uptake of childhood pneumonia treatment policy in hospitals that are part of a clinical network: a cluster randomized trial.",
+   "first_design": "miss",
+   "final_design": "miss",
+   "less_certain": false
+  },
+  {
+   "id": "fixed-08",
+   "name": "Proactive Peer (Mother-to-Mother) Breastfeeding Support by Telephone (Ringing up About Breastfeeding Early [RUBY]): A Multicentre, Unblinded, Randomised Controlled Trial.",
+   "first_design": "hit",
+   "final_design": "hit",
+   "less_certain": true
+  },
+  {
+   "id": "fixed-09",
+   "name": "Randomized Phase III Study of Alisertib or Investigator's Choice (Selected Single Agent) in Patients With Relapsed or Refractory Peripheral T-Cell Lymphoma.",
+   "first_design": "miss",
+   "final_design": "miss",
+   "less_certain": false
+  },
+  {
+   "id": "fixed-10",
+   "name": "A Randomized Trial of Prophylactic Antibiotics for Miscarriage Surgery.",
+   "first_design": "hit",
+   "final_design": "hit",
+   "less_certain": false
+  },
+  {
+   "id": "fixed-11",
+   "name": "Efficacy of primary treatment with immunoglobulin plus ciclosporin for prevention of coronary artery abnormalities in patients with Kawasaki disease predicted to be at increased risk of non-response to intravenous immunoglobulin (KAICA): a randomised controlled, open-label, blinded-endpoints, phase 3 trial.",
+   "first_design": "hit",
+   "final_design": "hit",
+   "less_certain": true
+  },
+  {
+   "id": "fixed-12",
+   "name": "Using pens as an incentive for trial recruitment of older adults: An embedded randomised controlled trial.",
+   "first_design": "miss",
+   "final_design": "miss",
+   "less_certain": false
+  },
+  {
+   "id": "fixed-13",
+   "name": "Smartphone-enabled video-observed versus directly observed treatment for tuberculosis: a multicentre, analyst-blinded, randomised, controlled superiority trial.",
+   "first_design": "miss",
+   "final_design": "miss",
+   "less_certain": false
+  },
+  {
+   "id": "fixed-14",
+   "name": "Exploring Efficacy of a Serious Game (Tobbstop) for Smoking Cessation During Pregnancy: Randomized Controlled Trial.",
+   "first_design": "miss",
+   "final_design": "miss",
+   "less_certain": true
+  },
+  {
+   "id": "fixed-15",
+   "name": "Slow-release naltrexone implant versus oral naltrexone for improving treatment outcomes in people with HIV who are addicted to opioids: a double-blind, placebo-controlled, randomised trial.",
+   "first_design": "hit",
+   "final_design": "hit",
+   "less_certain": true
+  },
+  {
+   "id": "fixed-16",
+   "name": "Durability of a primary care-led weight-management intervention for remission of type 2 diabetes: 2-year results of the DiRECT open-label, cluster-randomised trial.",
+   "first_design": "miss",
+   "final_design": "miss",
+   "less_certain": false
+  },
+  {
+   "id": "fixed-17",
+   "name": "Reduced-dose combination chemotherapy (S-1 plus oxaliplatin) versus full-dose monotherapy (S-1) in older vulnerable patients with metastatic colorectal cancer (NORDIC9): a randomised, open-label phase 2 trial.",
+   "first_design": "miss",
+   "final_design": "hit",
+   "less_certain": true
+  },
+  {
+   "id": "fixed-18",
+   "name": "Conditioning with busulfan plus melphalan versus melphalan alone before autologous haemopoietic cell transplantation for multiple myeloma: an open-label, randomised, phase 3 trial.",
+   "first_design": "miss",
+   "final_design": "hit",
+   "less_certain": true
+  },
+  {
+   "id": "fixed-19",
+   "name": "Lung protective ventilation during pulmonary resection in children: a prospective, single-centre, randomised controlled trial.",
+   "first_design": "miss",
+   "final_design": "miss",
+   "less_certain": false
+  },
+  {
+   "id": "fixed-20",
+   "name": "Prophylactic Irradiation of Tracts in Patients With Malignant Pleural Mesothelioma: An Open-Label, Multicenter, Phase III Randomized Trial.",
+   "first_design": "miss",
+   "final_design": "miss",
+   "less_certain": false
+  }
+ ]
+}

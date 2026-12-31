@@ -1,0 +1,131 @@
+{
+ "fake": false,
+ "trials": [
+  {
+   "id": "start",
+   "name": "START",
+   "first_design": "hit",
+   "final_design": "hit",
+   "less_certain": false
+  },
+  {
+   "id": "ascend",
+   "name": "ASCEND, aspirin",
+   "first_design": "hit",
+   "final_design": "hit",
+   "less_certain": false
+  },
+  {
+   "id": "origin",
+   "name": "ORIGIN, n-3 fatty acids",
+   "first_design": "miss",
+   "final_design": "hit",
+   "less_certain": false
+  },
+  {
+   "id": "moderna",
+   "name": "Moderna vaccine",
+   "first_design": "hit",
+   "final_design": "hit",
+   "less_certain": false
+  },
+  {
+   "id": "crash3",
+   "name": "CRASH-3",
+   "first_design": "hit",
+   "final_design": "hit",
+   "less_certain": false
+  },
+  {
+   "id": "leader",
+   "name": "LEADER",
+   "first_design": "miss",
+   "final_design": "hit",
+   "less_certain": false
+  },
+  {
+   "id": "select",
+   "name": "SELECT",
+   "first_design": "hit",
+   "final_design": "hit",
+   "less_certain": false
+  },
+  {
+   "id": "einsteinpe",
+   "name": "EINSTEIN-PE",
+   "first_design": "hit",
+   "final_design": "hit",
+   "less_certain": true
+  },
+  {
+   "id": "dapahf",
+   "name": "DAPA-HF",
+   "first_design": "miss",
+   "final_design": "hit",
+   "less_certain": false
+  },
+  {
+   "id": "plato",
+   "name": "PLATO",
+   "first_design": "hit",
+   "final_design": "hit",
+   "less_certain": false
+  },
+  {
+   "id": "iprex",
+   "name": "iPrEx",
+   "first_design": "miss",
+   "final_design": "hit",
+   "less_certain": true
+  },
+  {
+   "id": "empareg",
+   "name": "EMPA-REG OUTCOME",
+   "first_design": "miss",
+   "final_design": "hit",
+   "less_certain": false
+  },
+  {
+   "id": "arrive",
+   "name": "ARRIVE",
+   "first_design": "hit",
+   "final_design": "hit",
+   "less_certain": false
+  },
+  {
+   "id": "proseva",
+   "name": "PROSEVA",
+   "first_design": "miss",
+   "final_design": "miss",
+   "less_certain": true
+  },
+  {
+   "id": "novavax",
+   "name": "Novavax vaccine, UK",
+   "first_design": "hit",
+   "final_design": "hit",
+   "less_certain": false
+  },
+  {
+   "id": "colcot",
+   "name": "COLCOT",
+   "first_design": "hit",
+   "final_design": "hit",
+   "less_certain": false
+  },
+  {
+   "id": "solvd",
+   "name": "SOLVD Treatment",
+   "first_design": "miss",
+   "final_design": "hit",
+   "less_certain": false
+  },
+  {
+   "id": "sparcl",
+   "name": "SPARCL",
+   "first_design": "miss",
+   "final_design": "hit",
+   "less_certain": true
+  }
+ ]
+}
