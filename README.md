@@ -27,7 +27,29 @@ If the numbers fit, it works out the people behind each result and puts up to ei
 
 There's no trained model. The counting is exact, and it all runs in the browser.
 
-## Results so far
+## Results
+
+### One run on trials and headlines it had never seen
+
+The code was frozen first (commit 440c195), then each set was run once, on December 30, 2026. The goals were written on December 27. The full output is in [results/final.md](results/final.md).
+
+| Goal | Result | |
+|---|---|---|
+| True risk inside the range for at least 15 of 18 sealed trials | 17 of 18 | Met |
+| At least 4 more than the first design, which had one formula | 7 more | Met |
+| High end typically no more than 1.5 times the low end | 1.30 times | Met |
+| Typically closer than a fixed guess of 10.6% | off by 0.2 points, against 5.3 | Met |
+| Every sealed trial without a "less certain" flag is inside | 14 of 14 | Met |
+| At least 15 of 20 real headlines read right | 15 of 20 | Met |
+| No headline "confident and wrong" | Being marked by hand | |
+| Published rates fit the headline's range wherever they're known | 3 of 4 that it read | **Missed** |
+| True risk inside for at least 16 of 20 extra trials, chosen by a rule fixed in advance | 8 of 20 | **Missed** |
+
+In the extra set, 11 trials print odds ratios. Baseline works from risks, so it refuses those, and a refusal counts as a miss. One more was outside its range, a smoking trial with 42 people.
+
+The eighteen were sealed, not blind: whoever collected them knew the method. The two sets of trials are never added together.
+
+### While building it
 
 | Check | Result | What it covers |
 |---|---|---|
@@ -41,8 +63,6 @@ There's no trained model. The counting is exact, and it all runs in the browser.
 | Made-up misprints noticed | 2,253 of 2,427 | One digit changed, or two swapped, in the 29 trials that agree. P-values were worked out, not printed |
 | Of those, narrowed to a single number | 1,071 of 2,253 | The same misprints. For the rest it says only that something doesn't fit |
 | Reading whole pasted study summaries | 13 right, 23 refused, 24 wrong, 3 missed, of 63 results | 30 trial summaries picked by a rule fixed in advance, run once and marked by a separate AI reviewer. That's too many wrong, so it was removed. Visitors type a study's numbers into boxes instead |
-
-Two more sets of trials and a set of real headlines are kept aside. Each gets one run after the code is frozen, and the results go here whatever they are.
 
 ## Run it
 
