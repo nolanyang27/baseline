@@ -240,7 +240,7 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border: 4px s
 .wall-switch, .adjusted-switch { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
 input[type="checkbox"] { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--ink); }
 .wall-score { margin-top: 28px; min-height: 1em; }
-.wall + .scene-caption { margin-top: 24px; }
+.wall ~ .scene-caption { margin-top: 24px; }
 .wall-axis { position: relative; height: 24px; margin: 0 calc(5.5em + 16px) 0 calc(20em + 16px); color: var(--soft); font-size: 16px; }
 .wall-axis > * { position: absolute; left: calc(var(--at, 0) * 100%); translate: -50% 0; }
 .wall { margin-top: 24px; display: grid; gap: 3px; }
@@ -324,6 +324,7 @@ label.summary-people { display: grid; gap: 6px; }
 .summary-note { border-left: 4px solid var(--ink); background: var(--raised); font-weight: 600; }
 #why-clue { margin-top: 28px; }
 #results-extra { margin-top: 48px; }
+#results > .scene-caption { margin-top: 20px; }
 
 /* Hit or miss: a mark and a word, never color alone */
 .tiles, .results-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 28px; }

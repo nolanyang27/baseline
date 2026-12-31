@@ -19,6 +19,8 @@
 2. **Recover.** Many papers print a 95% confidence interval beside the percentage. The interval gets narrower as more people have the outcome, so its width gives back how common the outcome was. Baseline works that out as a range, covering the rounding of the printed figures and both standard interval formulas.
 3. **Check.** The answer goes on screen first. Then the study's own counts land beside it, inside the range or outside.
 
+![One trial's interval leaves 227 of 109,520 results, so 150 to 196 of every 10,000 were helped](docs/clue.jpg)
+
 ## Check a study's printed numbers
 
 Under **Try your own**, type a ratio, its 95% interval and its p-value as the study prints them. The four numbers rest on only two unknowns, so Baseline leaves each one out in turn. If the other three then fit, that one is the odd one out, and Baseline shows what would fit. It may be a misprint, or a study that used a different test, and the page says both. Either way it stops there, because a wrong number would give a wrong answer.
@@ -48,6 +50,8 @@ The code was frozen first (commit 440c195), then each set was run once, on Decem
 In the extra set, 11 trials print odds ratios. Baseline works from risks, so it refuses those, and a refusal counts as a miss. One more was outside its range, a smoking trial with 42 people.
 
 The headline it got wrong gave a risk "per 100 mGy of radiation". That's a change for each step of a dose, not one group against another, and Baseline counted it anyway.
+
+![Two locked sets, one run each: 17 of 18 inside, and 8 of 20 inside with 11 refused and 1 outside](docs/results.jpg)
 
 The eighteen were sealed, not blind: whoever collected them knew the method. The two sets of trials are never added together.
 
