@@ -8,7 +8,7 @@ const read = s => { const r = B.parse(s); return r.problem === 'no-people' ? r.c
 test('a change in how much of something isn\u2019t a risk', () => {
   for (const s of ['Keto diet cut liver fat by 67% in a clinical trial', 'New pill cuts \u201cbad\u201d cholesterol by 60% in major trial', 'Weight-loss drug helps patients cut knee pain in half', 'Cholesterol Levels Slashed by 60% in Pill Trial',
     'Goodbye CPAP? New sleep apnea pill cuts breathing events by 44%', 'This vegan diet cut insulin use by nearly 30% in type 1 diabetes', 'Scientists cut Alzheimer\u2019s-linked protein in half', 'Breakthrough vaccine shrinks deadly childhood cancer tumors by 70%', 'Supplement Found to Reduce Aggression by Up to 28%',
-    'Food swaps could make your meals up to 34% cheaper', 'A switch could help you absorb 25% more omega-3s', 'One Dietary Change Can Reduce Blood Sugar Spikes by 27%', 'Gauze That Heals Wounds Nearly Twice As Fast', 'Lp(a) fell by 78% in HORIZON trial', 'Common Vitamin Linked to 13% Cognitive Boost in Early Dementia']) assert.match(kind(s), /an amount/, s);
+    'Food swaps could make your meals up to 34% cheaper', 'A switch could help you absorb 25% more omega-3s', 'One Dietary Change Can Reduce Blood Sugar Spikes by 27%', 'Gauze That Heals Wounds Nearly Twice As Fast', 'Lp(a) fell by 78% in HORIZON trial', 'Members had 10% lower medical costs a year', 'Diet Cuts Dementia-Linked Metabolites by 35%', 'Common Vitamin Linked to 13% Cognitive Boost in Early Dementia']) assert.match(kind(s), /an amount/, s);
   for (const s of ['Pill cuts stroke risk in half', 'Doubles risk of chronic pain', 'Statins cut heart attacks by 25%', 'Pill cuts risk of stroke in people with high cholesterol by 30%', 'Inhaler cuts asthma risk by half']) assert.equal(kind(s), 'none', s);
 });
 test('one group\u2019s share, a test, attacks, animals and a lab each get their own question', () => {
@@ -17,7 +17,7 @@ test('one group\u2019s share, a test, attacks, animals and a lab each get their 
   for (const s of ['New blood test identifies pancreatic cancer with 85% accuracy', 'New stool test detects 90% of colorectal cancer cases']) assert.match(kind(s), /how often a test is right/, s);
   for (const s of ['New inhaler halves childhood asthma attacks', 'New drug cuts seizures by up to 91% in children with rare epilepsy']) assert.match(kind(s), /one person can have many/, s);
   assert.equal(kind('Statins cut risk of heart attacks by 25%'), 'none');
-  for (const s of ['Breathing less oxygen tripled lifespan in mice', 'Virus is 100% lethal in ferrets', 'Technique Destroys 99% of Cancer Cells in The Lab']) assert.match(kind(s), /tested in .*, not (?:in )?people/, s);
+  for (const s of ['Breathing less oxygen tripled lifespan in mice', 'Virus is 100% lethal in ferrets', 'Ingredient Extends Mice\u2019s Lifespans 12%', 'Technique Destroys 99% of Cancer Cells in The Lab']) assert.match(kind(s), /tested in .*, not (?:in )?people/, s);
   assert.equal(kind('Drug tested in mice cuts strokes 30% in people'), 'none');
   assert.match(kind('You Have a 3% Risk of Getting a Brain Aneurysm'), /the risk itself, 3 in every 100/);
   assert.equal(kind('Women have a 30% risk reduction'), 'none');
@@ -25,7 +25,7 @@ test('one group\u2019s share, a test, attacks, animals and a lab each get their 
   assert.match(kind('E-Cigarettes Triple Smoking Cessation Odds'), /people who quit/);
 });
 test('a change over time is told from a comparison', () => {
-  for (const s of ['Strokes have nearly doubled among younger adults, and scientists aren\u2019t sure why', 'Cannabis Use Among U.S. Seniors Has Surged 46% in Just Two Years', '71% Explosion in Social Anxiety Disorder']) assert.match(kind(s), /a change over time/, s);
+  for (const s of ['Strokes have nearly doubled among younger adults, and scientists aren\u2019t sure why', 'Cannabis Use Among U.S. Seniors Has Surged 46% in Just Two Years', '71% Explosion in Social Anxiety Disorder', 'Alcohol-related cancer deaths in US have more than doubled over three decades']) assert.match(kind(s), /a change over time/, s);
   for (const s of ['Statin users had 20% fewer strokes in one year', '30% drop in strokes with new drug']) assert.equal(kind(s), 'none', s);
 });
 test('sizes are found in more of the ways papers print them', () => {
