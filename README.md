@@ -40,7 +40,7 @@ These sets are never added together. No person has reviewed the marks in any of 
 
 No class, student or reporter has tried Baseline yet. Every trial in its tests was randomized, so how it does on studies that only observe people is unknown. Its ranges cover rounding and formulas, not chance. At SPRINT's own starting risk, its interval means the true effect could be about 75 to 245 helped of every 10,000, so the page gives a chance range too.
 
-Next test: one health class of about 25 students. It passes if at least 8 in 10 can name the missing number in a headline they haven't seen. The [class activity](class.html), planned for 20 minutes or 30 with the check, and its [answer key](answers.html) are ready.
+Next test: one health class of about 25 students. It passes if at least 8 in 10 can name the missing number in a headline they haven't seen. The [class activity](class.html), planned for 45 minutes or a shorter 30, and its [answer key](answers.html) are ready.
 
 ## Run it
 
