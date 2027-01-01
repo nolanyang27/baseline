@@ -312,6 +312,7 @@
   function other(text) {
     const s = text || '', risky = /\b(?:risks?|odds|chances?|likely|likelihood)\b/i.test(s.replace(/\b(?:high|low)(?:er)?[- ]risk\b|\brisk factors?\b/gi, ' ')), animal = !HUMAN.test(s) && ANIMAL.exec(s), read = B.parse ? B.parse(s) : {};
     if (animal) return ['This was tested in ' + (animal[1] || animal[2]).toLowerCase() + ', not people. So it can\u2019t say how many people it would help or harm.', 'Has it been tested in people yet? How many people, and what happened?', 'Not tested in people'];
+    if (read.problem === 'vaccine-autism') return [B.words.problems['vaccine-autism'], 'Which study does this come from, and how many children were in it? Did larger studies find the same thing?', 'No number for this one'];
     if (read.problem === 'rejected') return [B.words.problems.rejected, 'Who checked the claim, how many people did they study, and what did they find?', 'This claim is in doubt'];
     if (LAB.test(s)) return ['This was tested in a lab, not in people. So it can\u2019t say how many people it would help or harm.', 'Has it been tested in people yet? How many people, and what happened?', 'Not tested in people'];
     if ((TEST.test(s) && RIGHT.test(s) || /\baccuracy\b/i.test(s) && /\d\s?(?:%|percent|per cent)/.test(s)) && !risky) return ['This is about how often a test is right, not about how many people get ill.', 'Out of every 100 people the test says have it, how many really do? And how many people with it does the test miss?', 'This is about a test'];

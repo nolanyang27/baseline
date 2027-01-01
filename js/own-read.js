@@ -72,7 +72,7 @@
 
   // "Read as 9% lower risk, 10,063 people treated and 10,064 not, in a randomized trial."
   // Nothing when there's nothing to read, or when the headline is one Baseline turns down.
-  const TURNED_DOWN = ['points', 'difference', 'absolute', 'two-changes', 'one-rate', 'animals', 'over-time', 'versus', 'blamed', 'zero', 'real', 'plain-count', 'life-time', 'score', 'no-link', 'one-side', 'not-risk', 'per-step', 'share', 'language', 'rejected'];
+  const TURNED_DOWN = ['points', 'difference', 'absolute', 'two-changes', 'one-rate', 'animals', 'over-time', 'versus', 'blamed', 'zero', 'real', 'plain-count', 'life-time', 'score', 'no-link', 'one-side', 'not-risk', 'per-step', 'share', 'language', 'rejected', 'vaccine-autism'];
   // These end in a question of their own, so the page shows it and no other
   const ASKED = ['versus', 'blamed', 'zero', 'real', 'points', 'plain-count', 'life-time', 'score', 'no-link', 'one-side', 'language'];
   const asked = r => ASKED.includes(r.problem);

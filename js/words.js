@@ -91,6 +91,7 @@
     'no-difference': 'No clear difference. The interval in this headline includes no change at all, so there\u2019s nothing to count.',
     'denied': 'This says the change didn\u2019t happen, so there\u2019s nothing to count. If the story gives one that did, type it in the box marked \u201cChange,\u00a0%\u201d.',
     'rejected': 'This headline doubts or rejects the claim, so there\u2019s no change here to count.',
+    'vaccine-autism': 'Baseline gives no number for this one. A 2014 review put together studies of more than 1.2 million children and found no link between vaccines and autism (Taylor and others, in the journal Vaccine).',
     'level': 'This says where the rate ended up, not how much it changed. If the story gives the change, type it in the box marked \u201cChange,\u00a0%\u201d.',
     'cluster': 'Whole groups, such as clinics or schools, were put in each arm here. That widens the interval by an amount the story doesn\u2019t give, so Baseline can\u2019t work back from it. Ask for the count instead.',
     'per-step': 'This figure is for each step up, such as each extra hour. Baseline compares one group with another, so look for a figure that does too.',

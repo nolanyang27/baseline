@@ -28,7 +28,7 @@ That's the SPRINT blood pressure trial. Its interval leaves 150 to 196 people he
 
 ## The proof
 
-**On 20 new trials, the starting risk landed inside Baseline's range for 16.** A rule fixed in advance picked the trials, and the goals were published before the one run. Three trials were outside and one was turned down. Five of the 20 got two ranges, so if those count as misses the score is 12. The number of people helped or harmed is harder to get, and it was inside for 14 of the 20. The standard formulas get 11 of the same 20, or 9 counted the same way, with narrower ranges. Every trial, hit or miss, is in [results/second.md](results/second.md). To work the 16 out again, run `node results/compare/compare.js`.
+**On 20 new trials, the starting risk landed inside Baseline's range for 16.** A rule fixed in advance picked the trials, and the goals were published before the one run. Three trials were outside and one was turned down. Five of the 20 got two ranges, so if those count as misses the score is 12. The number of people helped or harmed is harder to get, and it was inside for 14 of the 20. The standard formulas get 11 of the same 20, or 9 if those five count as misses, with narrower ranges. Every trial, hit or miss, is in [results/second.md](results/second.md). To work the 16 out again, run `node results/compare/compare.js`.
 
 **Summaries that leave the number out.** Baseline's answers for 16 of them were published before any of the papers was opened. 10 could be checked, and 9 of those were inside. Four of the 9 answers are wide, spanning 30 points or more. The other 6 couldn't be checked: 4 papers and one supplement have terms that bar text and data mining, and one paper printed no count. The miss was a krill oil pilot with 40 people. The standard formulas get 4 of the same 10. The set is small because it has only the ones with a free paper. [All 16, with the miss](results/left-out/README.md).
 
@@ -56,8 +56,10 @@ node --test
 
 The math is in [js/count.js](js/count.js), [js/recover.js](js/recover.js) and [js/odds.js](js/odds.js), and uses no outside code. [docs/engine.md](docs/engine.md) shows how to use it in something else.
 
-## Credits
+## Credits and license
 
 The city is drawn with [three.js](https://threejs.org) (MIT License, in `vendor/`). The typeface is [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk) (SIL Open Font License 1.1, in `assets/`). The formulas and trial figures are published, with [their sources](docs/testing.md#sources). The 60 study summaries in `results/reader/` are shared under CC BY licenses, each listed there with its DOI.
+
+Baseline's own code is under the [MIT License](LICENSE).
 
 Baseline is a learning tool, not medical advice.
