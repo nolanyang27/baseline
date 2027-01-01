@@ -1,7 +1,7 @@
 /*
  * The page. It moves through a few steps, one main button at a time:
  *   guess, open the field, use a clue, check it, read a whole study, try your own.
- * Counting lives in count.js, recovery in recover.js, wording in words.js.
+ * Counting lives in count.js, recovery in recover.js and odds.js, wording in words.js.
  * The 3D picture loads last. Everything here works before it starts and without it.
  */
 (function () {
@@ -15,13 +15,13 @@
     example: null, claim: null, names: null, points: null, bytes: null,
     before: null,   // the count before any clue
     after: null,    // the count with the clue in
-    clue: null, guess: null, picked: -1, reading: null
+    clue: null, side: null, parts: null, found: null, guess: null, picked: -1, reading: null
   };
   let turn = 0; // goes up with every new claim, so late animations are ignored
 
   /* ---------- small helpers ---------- */
 
-  const PARTS = ['claim', 'risk', 'claim-line', 'guess', 'ends', 'scene-key', 'picked', 'routes', 'clue', 'ask', 'certainty', 'full-headline',
+  const PARTS = ['claim', 'risk', 'claim-line', 'guess', 'ends', 'scene-key', 'picked', 'routes', 'clue', 'either', 'ask', 'certainty', 'full-headline',
     'study', 'own', 'next-step', 'working', 'message', 'result-line', 'result-note', 'truth-link', 'next-quiet', 'study-detail', 'why-clue'];
   const BELOW = ['full-headline', 'working', 'study-detail', 'why-clue'];
 
@@ -30,20 +30,23 @@
     body.dataset.state = state;
     for (const id of PARTS) $(id).hidden = !parts.includes(id);
     $('scene').hidden = view === 'own';
-    // With no difference to draw, a plain scale takes the picture's place
-    for (const id of ['scene-canvas', 'scene-labels']) $(id).classList.toggle('is-waiting', state === 'no-difference');
+    // With no grains to draw, a plain scale takes the picture's place
+    for (const id of ['scene-canvas', 'scene-labels']) $(id).classList.toggle('is-waiting', ['no-difference', 'interval-only'].includes(state));
     $('takeaway').hidden = !parts.some(p => BELOW.includes(p));
   }
 
   // While the picture moves, the words keep their place but wait to be read.
   function wait(...ids) {
-    if (ids.length && pressed && $('scene').getBoundingClientRect().top < 0) {
-      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      $('scene').scrollIntoView({ behavior: still ? 'instant' : 'smooth', block: 'start' });
-    }
+    if (ids.length) backUp();
     for (const id of ['scene-top', 'scene-bottom']) $(id).classList.toggle('is-waiting', ids.includes(id));
     for (const id of ['scene-top', 'scene-bottom']) $(id).inert = ids.includes(id);
     if (!ids.length && pressed) focusNext();
+  }
+
+  function backUp() {
+    if (!pressed || $('scene').getBoundingClientRect().top >= 0) return;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    $('scene').scrollIntoView({ behavior: still ? 'instant' : 'smooth', block: 'start' });
   }
 
   // The pressed button is gone by now, so the keyboard moves on to the next one,
@@ -54,7 +57,7 @@
     pressed = false;
     const at = document.activeElement;
     if (at !== body && at.getClientRects().length) return;
-    const next = [...$('scene-bottom').querySelectorAll('.btn-primary, .route, .study-choice')].find(b => b.offsetParent);
+    const next = [...$('scene-bottom').querySelectorAll('.either .btn, .btn-primary, .route, .study-choice')].find(b => b.offsetParent);
     (next || $('result-line')).focus({ preventScroll: true });
   }
   const text = (id, s) => { $(id).textContent = s; };
@@ -158,12 +161,12 @@
     turn++;
     now.example = example;
     now.claim = B.makeClaim(Object.assign({
-      change: example.change, direction: example.direction, people: example.people, nc: example.nc, nt: example.nt
+      change: example.change, direction: example.direction, measure: example.measure, people: example.people, nc: example.nc, nt: example.nt
     }, extra));
     now.names = B.groupNames[example.kind === 'own' && !example.randomized ? 'other' : example.kind];
     if (example.kind === 'own' && B.isGood(example.before)) now.names = Object.assign({ neutral: true }, now.names);
     scene.catchUp = null;
-    now.points = null; now.bytes = null; now.clue = null; now.after = null; now.guess = null; now.picked = -1;
+    now.points = null; now.bytes = null; now.clue = null; now.side = null; now.parts = null; now.after = null; now.guess = null; now.picked = -1;
     now.before = B.count(now.claim);
     text('claim-before', example.before);
     text('claim-number', example.change + '%');
@@ -249,21 +252,30 @@
     text('high-note', say.extreme(both(r.most), now.names));
   }
 
+  function fieldNote(r) {
+    const c = now.claim, notes = [now.example.fieldNote || now.example.note || W.changeText(c).replace(/^./, s => s.toUpperCase()) + ', ' + W.whole(c.people) + ' people.'];
+    if (!now.example.fieldNote && !now.example.note && c.significance === 'no') notes.push(W.notClear);
+    if (c.measure === 'odds') notes.push(say.odds);
+    if (now.example.kind === 'own' && Number(c.change) < 2) notes.push(say.smallChange);
+    if (pointsNow().sampled) notes.push(say.each(now.points.n, r.total));
+    return notes.join(' ');
+  }
+
   async function open(guess) {
     const mine = turn, r = now.before, kind = now.example.kind, interval = now.example.interval;
     now.guess = guess;
     fillEnds(r);
     fillWorking();
     text('result-line', say.fits(r.total));
-    text('result-note', guess != null ? say.guess(guess, r, now.claim) : kind === 'example' ? '' : (now.example.fieldNote || now.example.note || W.changeText(now.claim).replace(/^./, s => s.toUpperCase()) + ', ' + W.whole(now.claim.people) + ' people.' + (now.claim.significance === 'no' ? ' ' + W.notClear : '')) + (pointsNow().sampled ? ' ' + say.each(now.points.n, r.total) : ''));
+    text('result-note', guess != null ? say.guess(guess, r, now.claim) : kind === 'example' ? '' : fieldNote(r));
     text('scene-text', 'The grains spread out along a scale, from ' + W.whole(r.least.helped) + ' to ' + W.whole(r.most.helped) + ' ' + say.endLabel(now.claim, now.names) + '.');
     const parts = ['result-line', 'ends', 'scene-key', 'working'];
     if ($('result-note').textContent) parts.push('result-note');
     if (kind !== 'example') parts.push(interval ? 'clue' : 'routes');
     show('field', 'counting', parts);
-    text('clue-hint', say.clueHint(kind === 'own'));
+    text('clue-hint', say.clueHint(kind === 'own', now.claim.measure === 'odds'));
     if (kind === 'example') nextStep('Now try a real one', openReal);
-    else if (interval) { $('clue-input').value = interval.low.toFixed(2) + ' to ' + interval.high.toFixed(2); nextStep(null); }
+    else if (interval) { $('clue-input').value = ['low', 'high'].map(end => interval[end].toFixed(Math.max(2, interval.each ? interval.each[end] : 2))).join(' to '); nextStep(null); }
     else { pressRoute(null); nextStep(null, null, ['Change the headline', openOwn]); }
 
     wait('scene-top', 'scene-bottom');
@@ -289,7 +301,7 @@
   /* ---------- how the count got here ---------- */
 
   function fillWorking() {
-    const list = $('funnel'), clues = now.clue ? [now.clue] : [];
+    const list = $('funnel'), clues = [now.clue, now.side].filter(Boolean);
     list.textContent = '';
     for (const step of B.funnel(now.claim, clues)) {
       const li = document.createElement('li');
@@ -354,35 +366,69 @@
     const k = B.readInterval($('clue-input').value, now.claim);
     if (!k) { message(W.problems['not-an-interval']); $('clue-input').focus(); return; }
     if (k.rough) { message(W.problems['too-coarse']); $('clue-input').focus(); return; }
-    if (now.example.kind === 'own' && now.reading && B.isPooled(now.reading.text || '')) { message(W.problems.pooled); return; }
-    if (now.reading && now.reading.adjusted && now.example.kind === 'own') k.adjusted = true;
-    const r = B.recover(now.claim, k);
-    if (r.problem) { message(W.problems[r.problem]); $('clue-input').focus(); return; }
-    if (r.impossible) { message(W.problems.impossible); $('clue-input').focus(); return; }
+    const own = now.example.kind === 'own', story = own && now.reading ? now.reading.text || '' : '', c = now.claim;
+    if (B.isPooled(story)) { message(W.problems.pooled); return; }
+    if (own && now.reading && now.reading.adjusted) k.adjusted = true;
+    const r = B.workBack(c, k, { measure: c.measure === 'odds' ? 'odds' : null, cluster: B.isCluster(story), assumed: c.equalAssumed });
+    if (r.problem) {
+      message(W.problems[r.problem]);
+      if (!['cluster', 'wrong-method'].includes(r.problem)) $('clue-input').focus();
+      return;
+    }
     if (r.crosses) { noDifference(r); return; }
-    if (r.reasons.includes('few-events') && r.reasons.includes('lopsided')) { message(W.problems['wrong-method']); return; }
     useClue(k, r);
   });
 
-  async function useClue(k, recovered) {
-    const mine = turn;
+  // The interval replaces the assumption that p is below 0.05, so a result
+  // that only just misses that test still counts.
+  const fitting = clues => B.count(Object.assign({}, now.claim, { significance: 'any' }), clues);
+
+  async function useClue(k, found) {
     message('');
-    now.clue = k;
-    // The interval replaces the assumption that p is below 0.05, so a result
-    // that only just misses that test still counts.
-    now.after = B.count(Object.assign({}, now.claim, { significance: 'any' }), [k]);
-    now.span = B.answerSpan(recovered, now.after);
-    if (!now.after.total) { onlyRange(recovered); return; }
+    now.clue = k; now.side = null; now.found = found;
+    now.after = fitting([k]);
+    const answer = B.answerParts(now.claim, k, found, now.after);
+    now.parts = answer.parts;
+    now.span = Object.assign({}, answer.parts[0], { helped: answer.helped });
+    if (!now.after.total) { onlyRange(); return; }
     now.bytes = B.ruledOut(now.claim, [k], pointsNow());
     fillWorking();
-    answerScreen('recovered', recovered);
-    await closeField(now.bytes);
+    answerScreen('recovered');
+    await closeField(now.bytes, now.before.total);
+  }
+
+  // An odds ratio left two risks, and the visitor says which one fits
+  async function pickRisk(part) {
+    const left = now.after.total;
+    now.parts = [part]; now.span = part;
+    now.found = Object.assign({}, now.found, { risks: [now.found.risks[part.at]] });
+    if (!left) { onlyRange(); return; }
+    now.side = part.clue;
+    now.after = fitting([now.clue, part.clue]);
+    now.bytes = B.ruledOut(now.claim, [now.clue, part.clue], pointsNow());
+    fillWorking();
+    answerScreen('recovered');
+    await closeField(now.bytes, left);
+  }
+
+  function askWhich() {
+    const box = $('either-choices'), add = (label, action) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn';
+      b.textContent = label;
+      b.addEventListener('click', action);
+      box.append(b);
+    };
+    text('either-question', say.whichRisk(now.names));
+    box.textContent = '';
+    now.parts.forEach((part, at) => add(W.eitherShare([part.risk]), () => pickRisk(Object.assign({ at }, part))));
   }
 
   // The field closes on what's left. The count falls with it, then the answer shows.
-  async function closeField(bytes) {
+  async function closeField(bytes, from) {
     const mine = turn, s = now.span, line = $('result-line').textContent, note = $('result-note');
-    text('result-line', say.settled(now.before.total));
+    text('result-line', say.settled(from));
     note.classList.add('is-waiting');
     wait('scene-bottom');
     scene.call('setBand', s.helped[0], s.helped[1], (s.risk[0] + s.risk[1]) / 2);
@@ -396,45 +442,76 @@
     wait();
   }
 
-  function answerScreen(state, recovered) {
-    const r = now.after, s = now.span, trial = now.example.trial;
-    text('result-line', W.risk(s.risk[0], s.risk[1], now.names));
-    const from = now.clue.kind === 'interval' ? (trial ? say.recovered : 'Worked out from the interval.') : '';
-    text('result-note', say.left(r.total, now.before.total) + ' ' + say.band(s, now.claim, now.names) + '. ' + from);
-    const parts = ['result-line', 'result-note', 'full-headline', 'working', 'scene-key'];
-    const doubts = [recovered && recovered.reasons.length ? W.lessCertain(recovered.reasons) : '', now.names.trial ? '' : say.notTrial].filter(Boolean);
-    if (doubts.length) { text('certainty', doubts.join(' ')); parts.push('certainty'); }
-    text('full-headline-text', say.fullHeadline({
-      people: now.claim.people, outcome: now.example.outcome, risk: s.risk, treated: s.treated, names: now.names
-    }));
+  // What to doubt, below the answer. The worked example says it when it's checked.
+  function doubts() {
+    const own = now.example.kind === 'own';
+    return [now.found.reasons.length ? W.lessCertain(now.found.reasons) : '', now.found.reasons.includes('no-pair') ? say.noPair : '', own ? say.chance(now.found, now.clue, now.claim) : '',
+      now.names.trial ? '' : say.notTrial].filter(Boolean).join(' ');
+  }
+  const fullHeadline = () => say.fullHeadline({
+    people: now.claim.people, outcome: now.example.outcome, risk: now.span.risk, treated: now.span.treated, names: now.names,
+    parts: now.parts, helped: now.span.helped, claim: now.claim
+  });
+
+  function answerScreen(state) {
+    const r = now.after, s = now.span, trial = now.example.trial, two = now.parts.length > 1;
+    text('result-line', W.risks(now.parts, now.names));
+    text('result-note', say.left(r.total, now.before.total) + ' ' + say.band(s, now.claim, now.names) + '. ' +
+      (trial ? say.recovered : two ? say.twoRisks(now.claim) : now.side ? say.picked : 'Worked out from the interval.'));
+    const parts = ['result-line', 'result-note', 'full-headline', 'working', 'scene-key'], note = doubts();
+    if (note) { text('certainty', note); parts.push('certainty'); }
+    if (two) { askWhich(); parts.push('either'); }
+    text('full-headline-text', fullHeadline());
     text('scene-text', W.whole(now.before.total - r.total) + ' grains fade. ' + W.whole(r.total) + ' keep their color.');
     show('field', state, parts);
     if (trial) nextStep('Check it against the study', check, ['Put the results back', clearClue]);
+    else if (two) nextStep(null, null, ['Put the results back', clearClue]);
     else nextStep('Try another headline', openOwn, ['Put the results back', clearClue]);
   }
 
   // The interval alone still gives a range when no whole-number pair fits both.
-  function onlyRange(r) {
-    text('result-line', W.risk(r.risk[0], r.risk[1], now.names));
-    text('result-note', 'Worked out from the interval alone. No pair of counts fits both the headline and the interval exactly, which often means the study adjusted its figure.');
-    text('certainty', W.lessCertain(r.reasons.length ? r.reasons : ['adjusted']));
-    text('full-headline-text', say.fullHeadline({ people: now.claim.people, outcome: now.example.outcome, risk: r.risk, treated: r.treated, names: now.names }));
-    show('field', 'recovered', ['result-line', 'result-note', 'certainty', 'full-headline']);
-    nextStep('Try another headline', openOwn, ['Put the results back', clearClue]);
+  function onlyRange() {
+    const two = now.parts.length > 1, reasons = now.found.reasons;
+    if (!reasons.length) now.found = Object.assign({}, now.found, { reasons: ['no-pair'] });
+    text('result-line', W.risks(now.parts, now.names));
+    text('result-note', say.band(now.span, now.claim, now.names) + '. ' + say.onlyRange + (two ? ' ' + say.twoRisks(now.claim) : ''));
+    text('certainty', doubts());
+    text('full-headline-text', fullHeadline());
+    if (two) askWhich();
+    riskBar(now.parts);
+    show('field', 'interval-only', ['result-line', 'result-note', 'risk', 'certainty', 'full-headline'].concat(two ? 'either' : []));
+    text('scene-text', $('result-line').textContent);
+    if (two) nextStep(null, null, ['Put the results back', clearClue]);
+    else nextStep('Try another headline', openOwn, ['Put the results back', clearClue]);
+    backUp();
+    wait();
+  }
+
+  // One or two ranges on a scale from no one to everyone
+  function riskBar(parts) {
+    [$('risk-bar'), $('risk-bar-too')].forEach((bar, i) => {
+      if (i) bar.hidden = parts.length < 2;
+      if (!parts[i]) return;
+      bar.style.setProperty('--low', parts[i].risk[0]);
+      bar.style.setProperty('--high', parts[i].risk[1]);
+    });
   }
 
   function noDifference(r) {
     turn++;
+    const parts = r.risks.map(risk => ({ risk }));
     text('result-line', say.noDifference);
-    text('result-note', W.risk(r.risk[0], r.risk[1], now.names) + ' Its interval includes no change at all, so there’s no number helped to show.');
-    $('risk-bar').style.setProperty('--low', r.risk[0]);
-    $('risk-bar').style.setProperty('--high', r.risk[1]);
+    text('result-note', W.risks(parts, now.names) + ' Its interval includes no change at all, so there’s no number helped to show.');
+    riskBar(parts);
     show('field', 'no-difference', ['result-line', 'result-note', 'risk']);
-    nextStep('Try another headline', openOwn);
+    text('scene-text', $('result-line').textContent);
+    nextStep('Try another headline', openOwn, ['Put the results back', clearClue]);
+    backUp();
+    wait();
   }
 
   async function clearClue() {
-    now.clue = null; now.after = null; now.bytes = null;
+    now.clue = null; now.side = null; now.parts = null; now.after = null; now.bytes = null;
     scene.call('setBand', null);
     scene.call('setPublished', null);
     scene.call('setRuledOut', null);
@@ -738,7 +815,7 @@
     text('full-headline-text', say.fullHeadline({ people: c.people, outcome: now.example.outcome, risk: r.risk, treated: r.treated, names: now.names, exact: one }));
     show('ask', 'answered', ['result-line', 'result-note', 'full-headline', 'working']);
     nextStep(now.example.kind === 'own' ? 'Try another headline' : 'Try your own headline', openOwn, ['Put the results back', clearAnswer]);
-    await closeField(B.ruledOut(c, [clue], pointsNow()));
+    await closeField(B.ruledOut(c, [clue], pointsNow()), now.before.total);
   }
 
   function clearAnswer() {
@@ -785,7 +862,7 @@
     now.reading = r;
     const equal = r.people != null && r.nc == null;
     $('field-change').value = r.change || '';
-    $('field-direction').value = r.direction || 'lower';
+    $('field-direction').value = (r.direction || 'lower') + (r.measure === 'odds' ? ' odds' : '');
     $('field-comparison').value = r.nc != null ? W.whole(r.nc) : equal ? W.whole(Math.ceil(r.people / 2)) : '';
     $('field-treated').value = r.nt != null ? W.whole(r.nt) : equal ? W.whole(Math.floor(r.people / 2)) : '';
     $('randomized').checked = B.isTrial(r.text);
@@ -843,6 +920,7 @@
       $('numbers-comparison').value = s.nc;
       $('numbers-treated').value = s.nt;
       $('numbers-randomized').checked = s.trial;
+      $('numbers-kind').value = s.measure || '';
       checkNumbers();
     });
     $('numbers-examples').append(b);
@@ -876,11 +954,11 @@
       if (n !== null && !(Number.isInteger(n) && n >= 2 && n <= 1000000)) { numbersMessage(L.problems.size, $(id)); return; }
     }
     if (nc && nt && nc + nt > 1000000) { numbersMessage(W.problems['too-many'], $('numbers-comparison')); return; }
-    showResults(results, trial && nc && nt ? { nc, nt } : null, trial);
+    showResults(results, trial && nc && nt ? { nc, nt } : null, trial, $('numbers-kind').value || null);
   }
 
-  function showResults(results, groups, trial) {
-    const L = W.printed, rows = B.workOut(results, groups), list = $('summary-rows');
+  function showResults(results, groups, trial, measure) {
+    const L = W.printed, rows = B.workOut(results, groups, { measure }), list = $('summary-rows');
     const wrong = rows.filter(r => r.state === 'misprint').length, scaled = rows.some(r => r.exact);
     list.textContent = '';
     $('summary').hidden = false;
@@ -903,9 +981,9 @@
       go.className = opens ? 'summary-name' : 'summary-name is-still';
       const name = document.createElement('strong'), headline = document.createElement('span');
       name.textContent = r.name;
-      headline.textContent = L.headline(r);
+      headline.textContent = L.headline(r, measure);
       go.append(name, ' ', headline);
-      if (opens) go.addEventListener('click', () => openResult(r, groups, groups.nc + groups.nt));
+      if (opens) go.addEventListener('click', () => openResult(r, groups, measure));
       bar.className = 'summary-bar';
       bar.setAttribute('aria-hidden', 'true');
       if (r.state === 'extra' || r.state === 'fewer') {
@@ -929,14 +1007,14 @@
     $('summary').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }
 
-  function openResult(r, groups, people) {
+  function openResult(r, groups, measure) {
     now.reading = null;
     openClaim({
       randomized: true,
-      before: r.name + ', ' + W.printed.headline(r), change: r.change, direction: r.direction, nc: groups.nc, nt: groups.nt,
+      before: r.name + ', ' + W.printed.headline(r, measure), change: r.change, direction: r.direction, measure, nc: groups.nc, nt: groups.nt,
       interval: r.interval, outcome: r.name.split(' ').length <= 5 ? r.name.toLowerCase() : null,
-      note: r.name + ': ' + W.printed.headline(r) + ', ' + W.whole(people) + ' people.'
-    }, { significance: 'any' }, groups.nc !== groups.nt ? false : true);
+      note: r.name + ': ' + W.printed.headline(r, measure) + ', ' + W.whole(groups.nc + groups.nt) + ' people.'
+    }, { significance: 'any' }, false);
   }
 
   function showOwn() {
@@ -952,17 +1030,18 @@
     const r = now.reading;
     const typed = $('field-change').value, change = plain(typed) >= 0 ? typed.replace(/[^\d.]/g, '') : '';
     const nc = Math.round(plain($('field-comparison').value)), nt = Math.round(plain($('field-treated').value));
-    const given = v => v > 0, edited = change && given(nc) && given(nt) && !['points', 'absolute', 'odds'].includes(r.problem);
+    const given = v => v > 0, edited = change && given(nc) && given(nt) && !['points', 'absolute'].includes(r.problem);
+    const [direction, odds] = $('field-direction').value.split(' ');
     let problem = r.problem;
     if (edited) {
       const people = nc + nt;
-      problem = Number(change) <= 0 ? 'no-change' : Number(change) > 100 && $('field-direction').value === 'lower' ? 'over-100'
+      problem = Number(change) <= 0 ? 'no-change' : Number(change) > 100 && direction === 'lower' ? 'over-100'
         : people < 4 || nc < 2 || nt < 2 ? 'too-few' : people > 1000000 ? 'too-many' : null;
     } else if (change && ['no-people', 'two-figures', 'direction', 'level', null].includes(problem)) problem = given(nc) || given(nt) ? 'one-group' : 'no-people';
     else if (!problem) problem = 'no-change';
     if (problem) {
       body.dataset.state = 'cannot-count';
-      $('reading-fields').hidden = ['points', 'absolute', 'odds', 'empty'].includes(problem);
+      $('reading-fields').hidden = ['points', 'absolute', 'empty'].includes(problem);
       const box = typed && !change || ['two-figures', 'direction', 'level'].includes(problem) ? 'field-change'
         : problem === 'no-people' ? 'field-treated' : problem === 'one-group' ? (given(nt) ? 'field-comparison' : 'field-treated') : null;
       ownMessage(typed && !change ? W.problems['not-a-number'] : W.problem(Object.assign({}, r, { problem })), box && $(box));
@@ -971,12 +1050,12 @@
     }
     openClaim({
       randomized: $('randomized').checked,
-      before: r.text || change + '% ' + $('field-direction').value + ' risk',
-      change: change.replace(/^0+(?=\d)/, '').replace(/^\./, '0.'), direction: $('field-direction').value, nc, nt,
+      before: r.text || change + '% ' + direction + (odds ? ' odds' : ' risk'),
+      change: change.replace(/^0+(?=\d)/, '').replace(/^\./, '0.'), direction, measure: odds || null, nc, nt,
       note: r.upTo ? '“Up to” is the best case.' : ''
     }, {
       loose: $('adjusted').checked, within: change === r.change ? r.within : null, significance: r.significance
-    }, !!r.assumed.groups);
+    }, r.assumed.groups && nc + nt === r.people);
   }
 
   function openClaim(example, extra, equal) {

@@ -34,7 +34,7 @@
         <p class="result-line" id="result-line" tabindex="-1" aria-live="polite" hidden></p>
         <p class="result-note" id="result-note" hidden></p>
         <div class="risk" id="risk" hidden>
-          <div class="risk-bar" id="risk-bar" aria-hidden="true"></div>
+          <div class="risk-bar" id="risk-bar" aria-hidden="true"><span class="risk-bar-too" id="risk-bar-too" hidden></span></div>
           <div class="risk-ends" aria-hidden="true"><span>no one</span><span>everyone</span></div>
         </div>
       </div>
@@ -99,6 +99,12 @@
           </div>
         </form>
 
+        <!-- An odds ratio can fit two risks, so one more question settles which -->
+        <div class="either" id="either" hidden>
+          <p class="either-question" id="either-question"></p>
+          <div class="either-choices" id="either-choices"></div>
+        </div>
+
         <!-- 6. The question to ask -->
         <div class="ask" id="ask" hidden>
           <p class="ask-question" id="ask-question"></p>
@@ -146,10 +152,10 @@
         <fieldset class="reading-fields" id="reading-fields" hidden>
           <legend class="reading-line">How it was read. Change anything that’s wrong.</legend>
           <label class="field field-change"><span class="field-label">Change, %</span><input class="field-input" id="field-change" inputmode="decimal"></label>
-          <label class="field field-direction"><span class="field-label">Direction</span><select class="field-input" id="field-direction"><option value="lower">lower risk</option><option value="higher">higher risk</option></select></label>
+          <label class="field field-direction"><span class="field-label">Direction</span><select class="field-input" id="field-direction"><option value="lower">lower risk</option><option value="higher">higher risk</option><option value="lower odds">lower odds</option><option value="higher odds">higher odds</option></select></label>
           <label class="field field-treated"><span class="field-label">People treated</span><input class="field-input" id="field-treated" inputmode="numeric"></label>
           <label class="field field-comparison"><span class="field-label">Comparison group</span><input class="field-input" id="field-comparison" inputmode="numeric"></label>
-          <label class="adjusted-switch"><input type="checkbox" id="randomized"> A randomized trial (people were put in groups by chance)</label>
+          <label class="adjusted-switch"><input type="checkbox" id="randomized"> A randomized trial (each person was put in a group by chance)</label>
           <label class="adjusted-switch"><input type="checkbox" id="adjusted"> Rough or adjusted figure (allow 5 points either way)</label>
         </fieldset>
         <p class="message" id="own-message" role="alert" hidden></p>
@@ -163,10 +169,11 @@
         <div class="numbers-rows" id="numbers-rows"></div>
         <button class="btn-quiet" id="numbers-add" type="button">Add another result</button>
         <div class="summary-groups" id="summary-groups">
+          <label class="field summary-people"><span class="field-label">Kind of ratio</span><select class="field-input" id="numbers-kind"><option value="">Risk or hazard ratio</option><option value="odds">Odds ratio</option></select></label>
           <label class="field summary-people"><span class="field-label">People in the comparison group</span><input class="field-input" id="numbers-comparison" inputmode="numeric" autocomplete="off"></label>
           <label class="field summary-people"><span class="field-label">People in the treated group</span><input class="field-input" id="numbers-treated" inputmode="numeric" autocomplete="off"></label>
         </div>
-        <label class="adjusted-switch"><input type="checkbox" id="numbers-randomized"> A randomized trial (people were put in these two groups by chance)</label>
+        <label class="adjusted-switch"><input type="checkbox" id="numbers-randomized"> A randomized trial (each person was put in one of these two groups by chance)</label>
         <p class="message" id="numbers-message" role="alert" hidden></p>
         <button class="btn btn-primary" id="numbers-go" type="submit">Check the numbers</button>
       </form>
@@ -258,13 +265,35 @@
         <li class="method-step"><div class="method-picture" data-picture="width" aria-hidden="true"></div><h3>Read the interval’s width</h3><p>A 95% confidence interval gets narrower as more people have the outcome. So its width gives back a number the headline left out: how common the outcome was.</p></li>
         <li class="method-step"><div class="method-picture" data-picture="check" aria-hidden="true"></div><h3>Check it on real trials</h3><p>The answer goes on screen first. Then the study’s own counts land beside it, inside the range or outside.</p></li>
       </ol>
+      <figure class="width" id="width" aria-labelledby="width-title" hidden>
+        <h3 id="width-title">Why the width gives the number back</h3>
+        <p class="section-lead">A study of 1,000 people in each group, with a ratio of 0.60. Each bead is one possible starting risk. Drag the starting risk and watch the interval change.</p>
+        <div class="width-kinds" role="group" aria-label="What the study prints">
+          <button class="btn" type="button" data-kind="risk" aria-pressed="true">Risk ratio</button>
+          <button class="btn" type="button" data-kind="odds" aria-pressed="false">Odds ratio</button>
+        </div>
+        <canvas class="width-plot" id="width-plot" aria-hidden="true"></canvas>
+        <input class="width-risk" id="width-risk" type="range" min="0" max="1000" step="5" value="60" aria-label="Starting risk, without the treatment">
+        <div class="width-try">
+          <p class="width-words"><span id="width-says"></span><strong id="width-verdict"></strong></p>
+          <div class="width-rows" aria-hidden="true">
+            <div class="width-row is-printed"><span class="width-name"></span><span class="width-bar"></span><span class="width-ends"></span></div>
+            <div class="width-row"><span class="width-name"></span><span class="width-bar"></span><span class="width-ends"></span></div>
+            <div class="width-row"><span class="width-name"></span><span class="width-bar"></span><span class="width-ends"></span></div>
+          </div>
+        </div>
+        <figcaption class="width-answer" id="width-answer" aria-live="polite"></figcaption>
+      </figure>
       <details class="method-assumptions">
         <summary>The exact rules</summary>
         <ul>
           <li>50% means anything from 49.5% up to 50.5%. “About half” means 45% to 55%.</li>
           <li>The test is the two-sided two-proportion z-test at p below 0.05. With Fisher’s exact test the example would run from 2 to 715 treated for each one helped, instead of 2 to 834.</li>
-          <li>Groups are taken as equal unless the story says otherwise. Studies often adjust their figures for age or other differences, which plain counts can’t show.</li>
-          <li>Intervals are worked back with two standard formulas, one for <a href="https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/technical-supplement-chapter-10-statistical-algorithms" rel="noopener">risk ratios</a> and one for <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1920534" rel="noopener">hazard ratios</a>. The range covers both, and the rounding of the printed figures. A similar idea is <a href="https://doi.org/10.1002/sim.2287" rel="noopener">known for odds ratios</a>.</li>
+          <li>Groups are taken as equal unless the story says otherwise. If a study gave the treatment to twice as many people on purpose, type both sizes. Studies often adjust their figures for age or other differences, which plain counts can’t show.</li>
+          <li>Intervals are worked back with two standard formulas, one for <a href="https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/technical-supplement-chapter-10-statistical-algorithms" rel="noopener">risk ratios</a> and one for <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1920534" rel="noopener">hazard ratios</a>. The range covers both, and the rounding of the printed figures.</li>
+          <li>Odds ratios, <a href="https://doi.org/10.1002/sim.2287" rel="noopener">a known idea</a>, get two formulas of their own: the usual one and the exact one, which is worked out in full when any count is under 40. Their interval is narrowest when about half the people had the outcome, so one width can fit two risks. Baseline shows both and asks which fits.</li>
+          <li>A percentage alone doesn’t say if it’s a risk ratio or a hazard ratio. They part ways when the outcome is common, so there the range covers both.</li>
+          <li>If whole clinics or schools were put in groups, Baseline stops. Their intervals are wider by an amount the story doesn’t give.</li>
           <li>Baseline’s range covers rounding and the two formulas, not chance. SPRINT’s own interval, 0.64 to 0.89, means the true effect could be about 75 to 245 helped of every 10,000.</li>
           <li><a href="https://realrisk.wintoncentre.uk/" rel="noopener">RealRisk</a> explains a result well once you have the baseline risk. Baseline starts when you don’t.</li>
         </ul>
@@ -286,6 +315,7 @@
   <script src="js/parse.js"></script>
   <script src="js/count.js"></script>
   <script src="js/recover.js"></script>
+  <script src="js/odds.js"></script>
   <script src="js/agree.js"></script>
   <script src="js/printed.js"></script>
   <script src="js/trials.js"></script>
@@ -296,5 +326,6 @@
   <script src="js/wall.js"></script>
   <script src="js/results.js"></script>
   <script src="js/tiles.js"></script>
+  <script src="js/width.js"></script>
 </body>
 </html>

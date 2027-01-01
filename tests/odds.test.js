@@ -65,11 +65,12 @@ test('refusals: no such interval, too rough, or narrower than these groups allow
   assert.equal(B.recoverOdds(g, { ratio: 0.8, low: 0.75, high: 0.85 }).impossible, true);
 });
 
-test('across 1, touching 1, adjusted and few people are all marked', () => {
+test('across 1, touching 1, adjusted and lopsided are all marked', () => {
   const g = { nc: 500, nt: 500 };
   assert.equal(B.recoverOdds(g, { ratio: 0.95, low: 0.6, high: 1.5 }).crosses, true);
   assert.equal(B.recoverOdds(g, { ratio: 0.7, low: 0.49, high: 1.0 }).touches, true);
-  assert.deepEqual(B.recoverOdds(g, { ratio: 0.6, low: 0.4, high: 0.9, adjusted: true }).reasons, ['adjusted']);
+  assert.deepEqual(B.recoverOdds(g, { ratio: 0.6, low: 0.45, high: 0.8, adjusted: true }).reasons, ['adjusted']);
+  assert.deepEqual(B.recoverOdds(g, { ratio: 0.5, low: 0.25, high: 0.9 }).reasons, ['lopsided']);
 });
 
 test('workBack: one answer for every kind of ratio, and the reasons it turns one down', () => {
@@ -95,4 +96,33 @@ test('a hazard ratio for a common outcome: the number helped allows for how it g
   // With a rare outcome the two agree, so nothing changes
   const sprint = { ratio: 0.75, low: 0.64, high: 0.89 };
   assert.deepEqual(B.workBack({ nc: 4681, nt: 4680 }, sprint).change, B.recover({ nc: 4681, nt: 4680 }, sprint).change);
+});
+
+// A hazard ratio above 1 for a common outcome: fewer treated people have it than ratio x risk,
+// so taking it as a risk ratio gives a starting risk that's too low. Found by the fact checker.
+test('hazard ratios, up or down: a study with known rates is always inside the range', () => {
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (const [low, high] of [[0.005, 0.05], [0.05, 0.1], [0.1, 0.2], [0.2, 0.5], [0.5, 0.9]]) {
+    let made = 0, risk = 0, helped = 0;
+    while (made < 150) {
+      const n = Math.round(500 + rnd() * 4000), p = low + rnd() * (high - low), ratio = Math.exp((rnd() - 0.5) * 2), q = 1 - Math.pow(1 - p, ratio);
+      const s = Math.sqrt(1 / (n * p) + 1 / (n * q)), print = v => Number(v.toFixed(2));
+      if (Math.abs(Math.log(ratio)) < 1.97 * s || n * Math.min(p, q) < 50) continue;
+      const r = B.workBack({ nc: n, nt: n }, { ratio: print(ratio), low: print(ratio * Math.exp(-1.96 * s)), high: print(ratio * Math.exp(1.96 * s)), decimals: 2 });
+      made++;
+      assert.equal(r.problem, undefined);
+      risk += p >= r.risk[0] - 1e-9 && p <= r.risk[1] + 1e-9;
+      helped += (q - p) * 10000 >= r.change[0] - 1e-6 && (q - p) * 10000 <= r.change[1] + 1e-6;
+    }
+    assert.ok(risk === made && helped === made, [low, high, risk, helped, made].join(' '));
+  }
+});
+
+test('nobody can be harmed twice: the change never goes past everyone, and a peak inside the range counts', () => {
+  const found = B.workBack({ nc: 21, nt: 21 }, { ratio: 4.31, low: 1.87, high: 9.97, decimals: 2 });
+  assert.ok(!found.problem && found.change[1] <= 10000, String(found.change));
+  // For a hazard ratio of 2 the gap is widest at 50%, inside a range from 40% to 70%
+  const wide = B.workBack({ nc: 150, nt: 150 }, { ratio: 2, low: 1.5, high: 2.7, decimals: 1 });
+  assert.ok(wide.risk[0] < 0.5 && wide.risk[1] > 0.5, String(wide.risk));
+  for (let p = wide.risk[0]; p <= wide.risk[1]; p += 0.01) assert.ok(within(wide.change, ((1 - p) - Math.pow(1 - p, 2)) * 10000));
 });

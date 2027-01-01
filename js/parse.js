@@ -123,13 +123,25 @@
   // Several studies put together. Their interval mixes in how much the studies differ.
   const isPooled = text => /meta-?\s?analy|systematic review|pooled (?:analysis|data|results?|estimates?)|\b(?:\d+|two|three|four|five|six|seven|eight|nine|ten) (?:[a-z-]+ ){0,3}(?:trials|studies)\b/i.test(text);
 
+  // Whole clinics, schools or villages put in groups together, not single people
+  const PLACES = '(?:villages?|schools?|clinics?|hospitals?|practices|wards?|communities|classrooms?|classes|households|families|towns|districts|cent(?:er|re)s|clusters|nursing homes|health facilities)';
+  const CLUSTER = new RegExp('\\bcluster(?:ed)?[- ]+(?:randomi[sz]\\w*|(?:controlled )?trial|assigned)|\\brandom(?:ly (?:assigned|allocated)|i[sz]ed) (?:the |(?:\\d[\\d,]*|' + WORDS + ') )?(?:(?!patients|people|in\\b|at\\b|of\\b|trials?|stud)[a-z-]+ )?' + PLACES + '\\b', 'i');
+  const PLACED = new RegExp('(\\b(?:in|at|from|across|of) )?((?:\\d[\\d,]*|[a-z]+) )?(?:[a-z-]+ )?\\b' + PLACES + ' (?:were|was) (?:randomly|randomi[sz]ed|(?:assigned|allocated) (?:at random|by chance))', 'i');
+  function isCluster(text) {
+    if (CLUSTER.test(text)) return true;
+    const m = PLACED.exec(text);
+    return !!m && !/\b(?:in|at|from|across|of)\s+(?:[\w,-]+\s+){0,3}$/i.test(text.slice(0, m.index + m[0].search(new RegExp(PLACES, 'i'))));
+  }
+
   // "95% CI, 11% to 36%" is about the same change, so its percentages aren't read as others
   const CI = new RegExp('9\\d(?:\\.\\d+)?\\s?(?:%|per\\s?cent)\\s*(?:confidence|credible|CI\\b|C\\.I\\.)[^\\d;)]{0,30}(?:' + NUMBER + ')\\s?%?\\s*(?:to|-|,|and)\\s*(?:' + NUMBER + ')\\s?%?', 'gi');
   const withoutCI = text => text.replace(CI, m => ' '.repeat(m.length));
 
   // "1 in 100 people" and "3 out of 100" say how common something is, not how many were studied
   const RATE = new RegExp('(?<![\\w.,-]|\\b(?:type|phase|stage|grade|omega|(?:the|an?|this|that) [a-z-]+|old|new|older|newer) )(?:(?:[1-9]|' + WORDS + ')\\s+in|(?:\\d+|' + WORDS + ')\\s+out\\s+of)\\s+(?:every\\s+|about\\s+)?(?:' + NUMBER + ')(?:\\s?(?:k|thousand|million))?\\b', 'gi');
-  const withoutRates = text => text.replace(RATE, m => ' '.repeat(m.length));
+  // "5 per 1,000 people a year", "3 fewer for every 1,000 treated"
+  const PER_RATE = new RegExp('\\b(?:per|(?:for|of|in|among) every)\\s+(?:' + NUMBER + ')(?:\\s?(?:k|thousand|million))?\\b', 'gi');
+  const withoutRates = text => text.replace(RATE, m => ' '.repeat(m.length)).replace(PER_RATE, m => ' '.repeat(m.length));
 
   // "dropped to 2%" says where a rate ended up, not how much it changed
   const LEVEL = new RegExp('\\b' + MOVES + '\\s+(?:[a-z]+\\s+){0,2}?(?:to|below|under|above)\\s+(?:about |around |nearly |almost |just )?(?:' + NUMBER + ')\\s?(?:%|per\\s?cent)', 'i');
@@ -415,5 +427,6 @@
   B.isGood = isGood;
   B.isTrial = isTrial;
   B.isPooled = isPooled;
+  B.isCluster = isCluster;
   B.tidy = tidy;
 })(typeof window !== 'undefined' ? window : globalThis);

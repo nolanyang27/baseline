@@ -278,7 +278,7 @@
       if (k.kind === 'interval') {
         const w = B.widthRange(k);
         rules.push({ kind: k.kind, run: claim.measure === 'odds' ? B.oddsWidthRun(claim, w[0], w[1], changeRun(claim)) : widthRun(claim, w[0], w[1]) });
-      } else if (k.kind === 'comparison') {
+      } else if (k.kind === 'comparison' || k.kind === 'side') {
         rules.push({ kind: k.kind, run: comparisonCountRun(claim, k.low, k.high) });
       } else if (k.kind === 'treated') {
         rules.push({ kind: k.kind, run: treatedCountRun(claim, k.low, k.high) });

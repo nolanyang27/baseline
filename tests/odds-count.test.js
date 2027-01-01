@@ -75,3 +75,26 @@ test('a million people: an odds headline and its interval count in under three s
   assert.ok(B.count(claim, [{ kind: 'interval', ratio: 0.7, low: 0.66, high: 0.74, decimals: 2 }]).total > 0);
   assert.ok(performance.now() - start < 3000);
 });
+
+test('two possible risks: each keeps its own results, and the number helped is one range', () => {
+  const k = { kind: 'interval', ratio: 0.55, low: 0.43, high: 0.69, decimals: 2 };
+  const claim = B.makeClaim({ measure: 'odds', change: '45', direction: 'lower', people: 2000, significance: 'any' });
+  const found = B.workBack(claim, k, { measure: 'odds', assumed: true }), left = B.count(claim, [k]), a = B.answerParts(claim, k, found, left);
+  assert.equal(a.parts.length, 2);
+  const [low, high] = a.parts;
+  assert.ok(low.risk[1] < high.risk[0]);
+  assert.equal(B.count(claim, [k, low.clue]).total + B.count(claim, [k, high.clue]).total, left.total);
+  for (const p of a.parts) {
+    const r = B.count(claim, [k, p.clue]);
+    assert.ok(r.risk[0] >= p.risk[0] && r.risk[1] <= p.risk[1] && r.treated[0] >= p.treated[0] && r.treated[1] <= p.treated[1]);
+    assert.ok(r.least.helped >= a.helped[0] && r.most.helped <= a.helped[1]);
+    assert.deepEqual(p.helped, a.helped);
+  }
+});
+
+test('one possible risk gives the same answer as before', () => {
+  const sprint = { kind: 'interval', ratio: 0.75, low: 0.64, high: 0.89 }, claim = B.makeClaim({ change: 25, direction: 'lower', people: 9361 });
+  const left = B.count(Object.assign({}, claim, { significance: 'any' }), [sprint]), a = B.answerParts(claim, sprint, B.workBack(claim, sprint), left);
+  const was = B.answerSpan(B.recover(claim, sprint), left);
+  assert.deepEqual([a.helped, a.parts.length, a.parts[0].risk, a.parts[0].treated], [was.helped, 1, was.risk, was.treated]);
+});

@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-for (const f of ['parse', 'count', 'recover', 'agree', 'printed', 'trials', 'examples']) require('../js/' + f + '.js');
+for (const f of ['parse', 'count', 'recover', 'odds', 'agree', 'printed', 'trials', 'examples']) require('../js/' + f + '.js');
 const B = globalThis.Baseline;
 
 test('the numbers of 29 of the 31 published trials agree', () => {
@@ -120,7 +120,9 @@ test('typed in by hand, the open trials give the same answers as the recovery ru
     const d = Math.max(2, ...['ratio', 'low', 'high'].map(k => (String(t[k]).split('.')[1] || '').length));
     const [r] = B.workOut([typed(t.ratio.toFixed(d), t.low.toFixed(d), t.high.toFixed(d), '')], { nc: t.nc, nt: t.nt });
     if (r.state === 'misprint') continue;
-    assert.deepEqual(r.risk || null, r.state === 'unusable' ? null : B.recover(t, { ratio: t.ratio, low: t.low, high: t.high, decimals: d }).risk, t.id);
+    const k = { ratio: t.ratio, low: t.low, high: t.high, decimals: d };
+    assert.deepEqual(r.risk || null, r.state === 'unusable' ? null : B.workBack(t, k).risk, t.id);
+    if (r.risk) assert.ok(r.risk[0] <= B.recover(t, k).risk[0] && r.risk[1] >= B.recover(t, k).risk[1], t.id); // never narrower than the first version
   }
 });
 
@@ -135,4 +137,11 @@ test('groups too small for the interval get no answer', () => {
   const r = B.readRow({ name: '', ratio: '0.75', low: '0.64', high: '0.89', p: '' });
   const out = B.workOut([r], { nc: 3, nt: 3 })[0];
   assert.deepEqual([out.state, out.problem], ['unusable', 'impossible']);
+});
+
+test('a typed odds ratio is worked back as odds', () => {
+  const row = B.readRow({ name: 'Lung trouble', ratio: '0.42', low: '0.18', high: '0.99', p: '0.047' });
+  const [r] = B.workOut([row], { nc: 147, nt: 145 }, { measure: 'odds' }), truth = (18 / 147 - 8 / 145) * 10000;
+  assert.equal(r.state, 'fewer');
+  assert.ok(r.low <= truth && r.high >= truth, JSON.stringify(r));
 });

@@ -177,6 +177,7 @@
       crosses, touches: !crosses && (Math.abs(k.low - 1) < 1e-9 || Math.abs(k.high - 1) < 1e-9), reasons: []
     };
     if (k.adjusted) out.reasons.push('adjusted');
+    // No flag for few people with the outcome: small counts get the full exact interval, not an approximation
     if (!B.middleAgrees(k)) out.reasons.push('lopsided');
     return out;
   }
@@ -243,9 +244,13 @@
     }
     const r = B.recover(groups, k);
     if (r.problem) return r;
-    if (r.impossible) return { problem: 'impossible' };
+    // A hazard ratio of 2 still works when 70% had the outcome, so for those the groups only need to be big enough
+    if (r.impossible && (o.measure === 'risk' || 1 / groups.nc + 1 / groups.nt > B.widthRange(k)[1])) return { problem: 'impossible' };
     if (!r.crosses && r.reasons.includes('few-events') && r.reasons.includes('lopsided')) return { problem: 'wrong-method' };
-    return Object.assign(r, { risks: [r.risk], treateds: [r.treated] }, o.measure === 'risk' ? null : overTime(r, k));
+    // recover.js takes ratio x risk as it comes, which can pass everyone in the group. The gap is widest when it just gets there.
+    const u = B.halfStep(k), most = k.ratio + u > 1 ? (1 - 1 / (k.ratio + u)) * 10000 : 0;
+    r.change = r.change.map(v => Math.min(v, most));
+    return Object.assign(r, { risks: [r.risk], treateds: [r.treated] }, o.measure === 'risk' ? null : overTime(r, k, groups));
   }
 
   /*
@@ -254,19 +259,57 @@
    * group's share is 1 - (1 - p)^ratio. For a rare outcome that's the same thing.
    * For a common one it isn't: if everyone has the outcome in the end, a hazard
    * ratio of 0.6 leaves no difference at all. A percentage alone doesn't say which
-   * kind it is, so for common outcomes the range covers both.
+   * kind it is, so the range covers both.
+   *   Ratio above 1: fewer treated people had it than ratio x p, so the same width
+   *     means a higher p. That p is solved for, at both ends of the width.
+   *   Ratio below 1: the p that solves it is already between the two formulas in
+   *     recover.js. Only the change needs widening, once the outcome is common.
+   * When under 2% had it, the two kinds differ by less than the rounding does.
    */
-  const COMMON = 0.2;
-  function overTime(r, k) {
-    if (r.risk[1] <= COMMON) return null;
-    const u = B.halfStep(k), change = r.change.slice(), treated = r.treated.slice();
-    for (const p of r.risk) for (const ratio of [k.ratio - u, k.ratio + u]) {
-      const q = 1 - Math.pow(1 - p, ratio), d = (q - p) * 10000;
-      change[0] = Math.min(change[0], d); change[1] = Math.max(change[1], d);
-      treated[0] = Math.min(treated[0], q); treated[1] = Math.max(treated[1], q);
+  const RARE = 0.02, COMMON = 0.2;
+  function overTime(r, k, groups) {
+    const u = B.halfStep(k), up = k.ratio > 1, risk = r.risk.slice(), change = r.change.slice(), treated = r.treated.slice();
+    if (risk[1] <= (up ? RARE : COMMON)) return null;
+    const ratios = [k.ratio - u, k.ratio, k.ratio + u], widen = (range, v) => { range[0] = Math.min(range[0], v); range[1] = Math.max(range[1], v); };
+    const at = (p, ratio) => {
+      const q = 1 - Math.pow(1 - p, ratio);
+      widen(treated, q); widen(change, (q - p) * 10000);
+    };
+    if (up) for (const w of B.widthRange(k)) for (const ratio of ratios) { const p = hazardRisk(groups, ratio, w); widen(risk, p); at(p, ratio); }
+    for (const ratio of ratios) {
+      for (const p of risk) at(p, ratio);
+      const peak = ratio === 1 ? 0 : 1 - Math.pow(ratio, -1 / (ratio - 1)); // where the two groups are furthest apart
+      if (peak > risk[0] && peak < risk[1]) at(peak, ratio);
     }
-    return { change, treated, treateds: [treated] };
+    return { risk, change, treated, risks: [risk], treateds: [treated] };
+  }
+  // The p where 1 / (nc p) + 1 / (nt q) is the width. It only falls as p grows, so halving finds it.
+  function hazardRisk({ nc, nt }, ratio, w) {
+    const width = p => 1 / (nc * p) + 1 / (nt * (1 - Math.pow(1 - p, ratio)));
+    if (width(1) >= w) return 1;
+    let low = 0, high = 1;
+    for (let i = 0; i < 60; i++) { const p = (low + high) / 2; if (width(p) > w) low = p; else high = p; }
+    return high;
   }
 
-  Object.assign(B, { workBack, oddsWidthRun, recoverOdds, oddsSpread: spread, exactSpread, treatedRisk });
+  /*
+   * The answer the page shows: one or two possible risks, and one range for the
+   * number helped. Each also takes in the whole-number results still standing on
+   * its side, which matter only when the headline's own figure was loose.
+   */
+  function answerParts(claim, k, found, left) {
+    const helped = B.answerSpan(found, left).helped;
+    if (found.risks.length === 1) { const s = B.answerSpan(found, left); return { helped, parts: [{ risk: s.risk, treated: s.treated, helped }] }; }
+    const cut = Math.floor((found.risks[0][1] + found.risks[1][0]) / 2 * claim.nc);
+    return {
+      helped,
+      parts: found.risks.map((risk, i) => {
+        const clue = { kind: 'side', low: i ? cut + 1 : 0, high: i ? claim.nc : cut };
+        const mine = B.count(Object.assign({}, claim, { significance: 'any' }), [k, clue]), join = (a, b) => b ? [Math.min(a[0], b[0]), Math.max(a[1], b[1])] : a;
+        return { risk: join(risk, mine.risk), treated: join(found.treateds[i], mine.treated), helped, clue };
+      })
+    };
+  }
+
+  Object.assign(B, { workBack, answerParts, oddsWidthRun, recoverOdds, oddsSpread: spread, exactSpread, treatedRisk });
 })(typeof window !== 'undefined' ? window : globalThis);

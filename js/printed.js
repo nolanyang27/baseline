@@ -3,7 +3,7 @@
  * and, if there is one, a p-value.
  *
  * First, do they fit together (js/agree.js)? Only then are they worked back to
- * people (js/recover.js). Nothing is read out of a paragraph: an earlier version
+ * people (js/odds.js, js/recover.js). Nothing is read out of a paragraph: an earlier version
  * did that and got too much wrong, so the visitor types each number instead.
  */
 (function (root) {
@@ -47,21 +47,21 @@
 
   /*
    * One answer per result, all in the same unit: people per 10,000 treated.
-   * groups is { nc, nt }, or null when they aren't known.
+   * groups is { nc, nt }, or null when they aren't known. kind is { measure: 'odds' } for odds ratios.
    *   state   'misprint'  the numbers don't fit together, so nothing is worked out
    *           'waiting'   they fit, but the group sizes aren't known
    *           'none'      they fit, and the interval includes no change
    *           'extra', 'fewer' or 'unusable'
    *   agree   whether the printed numbers fit together (js/agree.js)
    */
-  function workOut(results, groups) {
+  function workOut(results, groups, kind) {
     return results.map(r => {
       const agree = B.agree(Object.assign({ p: r.p }, r.interval));
       if (!agree.ok) return Object.assign({}, r, { state: 'misprint', agree });
       if (!groups) return Object.assign({}, r, { state: 'waiting', agree });
-      const found = B.recover(groups, r.interval);
+      const found = B.workBack(groups, r.interval, kind);
       const refused = r.interval.each.low < 2 && r.interval.each.high < 2 ? 'too-coarse'
-        : found.problem || (found.impossible ? 'impossible' : null) || (found.reasons.includes('few-events') && found.reasons.includes('lopsided') ? 'wrong-method' : null);
+        : found.problem;
       if (refused) return Object.assign({}, r, { state: 'unusable', problem: refused, agree });
       const ends = found.change.map(Math.abs).sort((a, b) => a - b);
       return Object.assign({}, r, {

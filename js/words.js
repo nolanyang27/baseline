@@ -8,6 +8,12 @@
   const whole = n => Math.round(n).toLocaleString('en-US');
   const outer = (low, high) => people(low < 1 ? low : Math.floor(low + 1e-9)) + ' to ' + whole(Math.ceil(high - 1e-9)); // never narrower than worked out
   const up = n => Math.ceil(n - 1e-9).toLocaleString('en-US'); // "treated for each one" rounds up
+  // Two digits are enough for a rough range
+  function near(n) {
+    if (n < 1) return 'under 1';
+    const by = Math.pow(10, Math.max(0, Math.floor(Math.log10(n)) - 1));
+    return whole(Math.round(n / by) * by);
+  }
   const people = n => n < 0.95 ? 'Under 1' : whole(n);
 
   // "6 to 8 in every 100", with a base that keeps small risks readable.
@@ -31,6 +37,14 @@
     return inGroup(name) ? s + name + ' ' + names.had + '.' : s + names.had + ' ' + name + '.';
   }
 
+  // An odds ratio can leave two: "Either 6 to 8 or 89 to 91 in every 100 people had the outcome."
+  const risks = (parts, names) => parts.length === 1 ? risk(parts[0].risk[0], parts[0].risk[1], names)
+    : 'Either ' + eitherShare(parts.map(p => p.risk)) + ' people ' + (inGroup(names.comparison) ? names.comparison + ' ' + names.had : names.had + ' ' + names.comparison) + '.';
+  function eitherShare(list) {
+    const base = baseFor(list[0][0]);
+    return list.map(r => outOf(r[0], r[1], base).range).join(' or ') + ' in every ' + whole(base);
+  }
+
   // "24 of 10,000 got sick without the treatment, 12 of 10,000 with the treatment"
   function counts(r, claim, names) {
     const one = (n, of, name) => whole(n) + ' of ' + whole(of) + ' ' + name;
@@ -47,7 +61,7 @@
   function changeText(claim) {
     const points = (claim.hi - claim.lo) / 2 / claim.scale * 100;
     const wide = points > 0.5 ? ', give or take ' + (+points.toFixed(2)) + ' points' : '';
-    return claim.change + '% ' + claim.direction + wide;
+    return claim.change + '% ' + claim.direction + (claim.measure === 'odds' ? ' odds' : '') + wide;
   }
 
   const notClear = 'The story says there was no clear difference, so these are only the results that could be chance.';
@@ -60,7 +74,7 @@
     'two-figures': 'This gives more than one percentage. Type the change you want to check in the box marked \u201cChange, %\u201d.',
     'direction': 'It isn\u2019t clear if the risk went up or down. Type the change in the box marked \u201cChange, %\u201d and pick the direction beside it.',
     'level': 'This says where the rate ended up, not how much it changed. If the story gives the change, type it in the box marked \u201cChange, %\u201d.',
-    'odds': 'Odds and risk aren\u2019t the same number. Baseline counts risk, so look for a relative risk or a percentage.',
+    'cluster': 'Whole groups, such as clinics or schools, were put in each arm here. That widens the interval by an amount the story doesn\u2019t give, so Baseline can\u2019t work back from it. Ask for the count instead.',
     'per-step': 'This figure is for each step up, such as each extra hour. Baseline compares one group with another, so look for a figure that does too.',
     'not-risk': 'This looks like a change in a measurement, such as weight or a score. Baseline works with how many people something happened to.',
     'share': 'This gives a share of one group, with no other group to compare it with. So there\u2019s nothing hidden here to count.',
@@ -74,7 +88,7 @@
     'pooled': 'This puts several studies together, and its interval also carries how much they differ. Baseline works back from one study at a time.',
     'too-coarse': 'This interval is printed too roughly to work back from. Ask for the count instead.',
     'wrong-method': 'Baseline can\u2019t work back from this interval. Too few people had the outcome, and the interval was made with a different method. Ask for the count instead.',
-    'impossible': 'These groups are too small for this interval, even if everyone had the outcome. Check the group sizes and the interval.',
+    'impossible': 'These groups are too small for an interval this narrow. Check the group sizes and the interval.',
     'none-left': 'No result fits both the headline and this clue. It may belong to a different result, or the study may have adjusted its figure.'
   };
 
@@ -92,7 +106,8 @@
   const reasons = {
     'adjusted': 'the study adjusted its figure for age or other differences',
     'few-events': 'fewer than 100 people in the study had the outcome',
-    'lopsided': 'the interval was made with a different method'
+    'lopsided': 'the interval was made with a different method',
+    'no-pair': 'no pair of counts fits both the headline and the interval exactly'
   };
   const lessCertain = list => 'Less certain, because ' + list.map(r => reasons[r]).join(', and ') + '.';
 
@@ -122,7 +137,7 @@
     result: r => r.state === 'waiting' ? 'Fits' : r.state === 'none' ? 'No clear difference' : r.state === 'misprint' ? 'Doesn\u2019t fit'
       : r.state === 'unusable' ? 'Can\u2019t be worked out'
       : (r.low < 1 ? 'Under 1' : whole(r.low)) + ' to ' + whole(r.high) + (r.state === 'extra' ? ' more' : ' fewer') + (r.borderline ? ', borderline' : ''),
-    headline: r => Number(r.change) === 0 ? 'The same' : r.change + '% ' + (r.direction === 'higher' ? 'more' : 'less'),
+    headline: (r, odds) => Number(r.change) === 0 ? 'The same' : r.change + '% ' + (odds ? r.direction + ' odds' : r.direction === 'higher' ? 'more' : 'less'),
     problems: {
       'missing': 'Each result needs a ratio and both ends of its 95% interval.',
       'percent': 'Type the ratio, not a percentage. \u201c25% lower\u201d is 0.75.',
@@ -182,13 +197,33 @@
       ? outer(s.helped[0], s.helped[1]) + (claim.direction === 'higher' ? ' more of every 10,000 treated had the outcome'
         : names.neutral ? ' fewer of every 10,000 treated had the outcome' : ' of every 10,000 treated were helped')
       : outer(s.helped[0], s.helped[1]) + (claim.direction === 'higher' ? ' more' : ' fewer') + ' of every 10,000 ' + names.had,
+    odds: 'This is about odds, not risk. A risk of 20 in 100 is odds of 20 to 80.',
+    smallChange: 'A change this small may be in percentage points. Check the study.',
+    // In equal groups the two risks mirror each other, so the change is the same. In uneven ones it's only close.
+    twoRisks: c => 'Both fit this odds ratio, and the ' + (c.direction === 'higher' ? 'change' : 'number helped') +
+      (Math.abs(c.nc - c.nt) <= 0.02 * (c.nc + c.nt) ? ' is the same either way.' : ' covers both.'),
+    whichRisk: names => 'Which is closer to how common it was ' + names.comparison + '?',
+    onlyRange: 'Worked out from the interval alone.',
+    noPair: 'The groups may not be equal in size, or the study adjusted its figure.',
+    picked: 'You picked how common it was.',
+    // Chance is the bigger doubt, so a visitor's own answer always says how far it reaches
+    chance(found, k, claim) {
+      const odds = claim.measure === 'odds', reach = [];
+      for (const range of found.risks) for (const p of range) for (const r of [k.low, k.high]) {
+        reach.push((odds ? r * p / (1 - p + r * p) : Math.min(1, r * p)) - p);
+        if (!odds && p > 0.2) reach.push(1 - Math.pow(1 - p, r) - p); // a hazard ratio, when the outcome is common
+      }
+      const ends = reach.map(d => Math.abs(d) * 10000);
+      return 'This range covers rounding and the formulas, not chance. By the study\u2019s own interval, the true effect could be about ' +
+        near(Math.min(...ends)) + ' to ' + near(Math.max(...ends)) + ' in every 10,000.';
+    },
     notTrial: 'Baseline was tested on randomized trials, and this story doesn\u2019t say it was one. So the difference may have another cause.',
     recovered: 'Worked out from the interval. The study\u2019s own numbers stay hidden until you check.',
     left: (now, before) => whole(now) + ' of ' + whole(before) + (now === 1 ? ' results still fits.' : ' results still fit.'),
     settled: total => total === 1 ? 'Only one result fits now.' : whole(total) + ' results still fit.',
     funnel: {
-      all: 'possible tables', change: c => 'give ' + c.change + '% ' + c.direction, significance: 'pass the significance test',
-      interval: 'have this interval', comparison: 'match the count', treated: 'match both counts', total: 'match the total'
+      all: 'possible tables', change: c => 'give ' + c.change + '% ' + c.direction + (c.measure === 'odds' ? ' odds' : ''), significance: 'pass the significance test',
+      interval: 'have this interval', comparison: 'match the count', side: 'are on the side you picked', treated: 'match both counts', total: 'match the total'
     },
     published: (helped, inside) => 'The study\u2019s own counts say ' + whole(helped) + ' helped. ' + (inside ? 'Inside Baseline\u2019s range.' : 'Outside Baseline\u2019s range.'),
     publishedNote: (trial, s, names) => 'Baseline said ' + outer(s.helped[0], s.helped[1]) +
@@ -201,7 +236,8 @@
         ' helped. Its plain counts give ' + cut + '% ' + claim.direction + '. The ' + claim.change + '% also takes timing into account.';
     },
     // What the clue is, said before it's used
-    clueHint: own => (own ? 'Look for this range in the study\u2019s summary.' : 'The study\u2019s summary prints this range around its result.') + ' The more people had the problem, the narrower it gets.',
+    clueHint: (own, odds) => (own ? 'Look for this range in the study\u2019s summary.' : 'The study\u2019s summary prints this range around its result.') +
+      (odds ? ' For odds, it\u2019s narrowest when about half the people had the problem.' : ' The more people had the problem, the narrower it gets.'),
     people: (r, names) => (r && r.each > 1 ? 'Each mark is ' + r.each + ' people. ' : '') + 'Orange marks the people who ' + names.had + '. Where each person stands is random. The counts are exact.',
     badGuess: 'Type your guess as a number from 0 to 10,000, or press \u201cJust show me\u201d.',
     noDifference: 'This study found no clear difference.',
@@ -217,6 +253,10 @@
     questionMore: 'And the same for the other group, if you have it.',
     fullHeadline(o) {
       const outcome = o.outcome || 'the outcome';
+      if (o.parts && o.parts.length > 1) {
+        return 'In a study of ' + whole(o.people) + ' people, ' + outcome + ' happened to either ' + eitherShare(o.parts.map(p => p.risk)) + ' ' + o.names.comparison +
+          '. Whichever it was, ' + say.band({ helped: o.helped }, o.claim, o.names) + '.';
+      }
       const base = baseFor(Math.min(o.risk[0], o.treated[0])); // one base for both, so they compare
       const a = share(o.risk[0], o.risk[1], base), b = share(o.treated[0], o.treated[1], base);
       return 'In a study of ' + whole(o.people) + ' people, ' + outcome + ' happened to ' + (o.exact ? '' : 'about ') + a + ' ' + o.names.comparison +
@@ -226,7 +266,7 @@
 
   B.words = {
     say,
-    whole, up, people, outOf, share, risk, counts, treatedPer, changeText, notClear,
+    whole, up, people, outOf, share, risk, risks, eitherShare, counts, treatedPer, changeText, notClear,
     problem, problems, lessCertain, agreeNote, printed, mine, soft
   };
 

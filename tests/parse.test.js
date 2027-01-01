@@ -367,3 +367,15 @@ test('a bare number at the end is the number of people', () => {
   assert.equal(B.parse('Pill cuts strokes by 30%, 42').people, 42);
   assert.equal(B.parse('Pill cuts strokes by 30').people, null);
 });
+
+test('rates per 1,000 people are not the size of the study', () => {
+  assert.equal(B.parse('Deaths fell 30% to 5 per 1,000 people a year in 9,000 adults').people, 9000);
+  assert.equal(B.parse('Drug cuts strokes by 20%, or 3 fewer for every 1,000 people, in 12,000 adults').people, 12000);
+});
+
+test('whole places put in groups together are told apart from people', () => {
+  for (const s of ['A cluster-randomised trial of 40 villages', 'Thirty schools were randomly assigned', 'We randomly assigned 30 rural clinics', 'cluster randomized trial', 'a clustered trial'])
+    assert.equal(B.isCluster(s), true, s);
+  for (const s of ['4,000 patients at 30 hospitals were randomly assigned', 'A randomized trial in 12 schools of 900 teens', 'Trial of a drug for cluster headache', 'Randomly assigned patients in 40 clinics'])
+    assert.equal(B.isCluster(s), false, s);
+});
