@@ -147,6 +147,7 @@
   $('own-edit').addEventListener('click', () => { message(''); openFields($('own-edit').getAttribute('aria-expanded') === 'false'); });
   $('own-fields').addEventListener('input', () => { how(); message(''); });
 
+  const NARROW = $('own-narrow').textContent;
   $('own-read').addEventListener('submit', e => {
     e.preventDefault();
     const r = O.check(reading, typed());
@@ -174,7 +175,13 @@
     $('own-clue').value = ''; $('own-count-in').value = ''; $('own-count-of').value = W.whole(read.claim.nc); used = {};
     fromStudy(false);
     city('go', 'own');
-    range(true);
+    // A headline that brings its interval gets its answer at once. The range is one press back.
+    const clue = O.carried(reading), got = clue && O.interval(clue, read);
+    text('own-narrow', clue ? 'Your headline gives the 95% interval, and that narrows this.' : NARROW);
+    if (!got || got.problem) { range(true); return; }
+    $('own-clue').value = clue;
+    used = { interval: clue };
+    if (got.none) noDifference(got); else answer(got, [got.k]);
   });
 
   // The answer leads back to where its numbers came from
@@ -320,8 +327,8 @@
     paper(Object.assign({}, got, { parts }));
     $('own-either').hidden = got.parts.length < 2;
     $('own-left').hidden = $('own-result-key').hidden = false;
-    text('own-left', left.total ? say.left(left.total, all.total) : say.onlyRange);
-    const doubt = got.found ? O.doubts(read, Object.assign({}, got, { left, parts })) : got.sample ? 'This used an example number, not one from a study.' : read.names.trial ? '' : say.notTrial;
+    text('own-left', (used.interval && used.interval === O.carried(reading) ? 'Worked out from the interval in your headline, ' + used.interval + '. ' : '') + (left.total ? say.left(left.total, all.total) : say.onlyRange));
+    const doubt = got.found ? O.doubts(read, Object.assign({}, got, { left, parts }), !two) : got.sample ? 'This used an example number, not one from a study.' : read.names.trial ? '' : say.notTrial;
     $('own-doubts').hidden = !doubt;
     text('own-doubts', doubt);
     $('own-full').hidden = two;
@@ -329,7 +336,7 @@
     $('own-either-label').hidden = !two;
     $('own-end').hidden = two;
     $('own-copy').hidden = false;
-    text('own-full-text', O.sentence(read, { parts, helped: got.helped }, exact));
+    text('own-full-text', O.sentence(read, Object.assign({}, got, { parts }), exact));
 
     const look = O.people(read, { risk: parts[0].risk, treated: parts[0].treated, helped: got.helped });
     key('own-result-key', two ? Object.assign({}, look, { still: null }) : look, parts[0]);
@@ -459,7 +466,7 @@
     linked(!!v.headline && !example()); // the page's own trials are real
     if (!v.headline && !v.change) { $('own-text').focus({ preventScroll: true }); return; }
     $('own-read').requestSubmit();
-    if (box.dataset.step !== 'range') return;
+    if (!['range', 'answer'].includes(box.dataset.step) || v.interval && v.interval === used.interval) return;
     if (v.interval) { $('own-yes').click(); $('own-clue').value = v.interval; $('own-interval').requestSubmit(); }
     else if (v.count) { ask(); $('own-count-in').value = v.count; if (v.of) $('own-count-of').value = v.of; useCount(false); }
   }
