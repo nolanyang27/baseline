@@ -8,7 +8,7 @@
  *
  * inputs.json holds only what each summary prints. counts.csv has the columns
  *   pmid,c,nc,t,nt,note    c of nc had the outcome in the comparison group, t of nt in the other
- * and c is empty when the paper gives no usable count, or wouldn't open, which the note then starts with.
+ * and c is empty when the paper gives no usable count, or wasn't read or used, which the note then starts with.
  * The rules are in README.md.
  */
 const fs = require('node:fs'), path = require('node:path'), here = f => path.join(__dirname, f);
@@ -85,10 +85,10 @@ function score(file) {
   const of = l => count(l, x => x.inside) + ' of ' + l.length;
   const factor = middle(rows.filter(x => x.r.risks).flatMap(x => x.r.risks.map(s => s[1] / s[0])));
   const best = Math.max(...known.map(a => count(known, b => b.risk >= a.risk && b.risk <= a.risk * factor)));
-  const goal = (words, value, met) => '| ' + words + ' | ' + value + ' | ' + (n < 10 ? 'Too few to say' : met ? 'Met' : '**Missed**') + ' |', shut = x => /^couldn.t open/i.test(x.n.note);
+  const goal = (words, value, met) => '| ' + words + ' | ' + value + ' | ' + (n < 10 ? 'Too few to say' : met ? 'Met' : '**Missed**') + ' |', why = x => /^not read/i.test(x.n.note) ? 'not read' : /^count not used/i.test(x.n.note) ? 'count not used' : 'no usable count', not = s => names(marked.filter(x => !x.has && why(x) === s));
   return ['# What the 16 papers counted, against Baseline\u2019s answers', '',
     'Made by `node results/left-out/run.js score results/left-out/counts.csv`. The rules and goals are in [README.md](README.md), and the answers were published first, in [answers.md](answers.md). No person has reviewed the marks.', '',
-    n + ' of the 16 papers give a usable count. No usable count: ' + names(marked.filter(x => !x.has && !shut(x))) + '. Couldn\u2019t open: ' + names(marked.filter(x => !x.has && shut(x))) + '.', '', '| Goal | Result | |', '|---|---|---|',
+    n + ' of the 16 papers could be checked. No usable count: ' + not('no usable count') + '. Count not used, because of its license: ' + not('count not used') + '. Not read, because the publisher reserves text and data mining: ' + not('not read') + '.', '', '| Goal | Result | |', '|---|---|---|',
     goal('1. The counted share is inside for at least three in four papers with a count (' + need + ' of ' + n + ')', inside + ' of ' + n, inside >= need),
     goal('2. The counted difference is inside for at least seven in ten, where the interval shows a clear difference (' + needDiff + ' of ' + diff.length + ')', helped + ' of ' + diff.length, helped >= needDiff), '',
     '- Counting two-range answers as misses: ' + count(known, x => x.inside && !x.two) + ' of ' + n + '.',
@@ -100,7 +100,7 @@ function score(file) {
     '- The best single range, as wide as Baseline\u2019s typical one and picked with hindsight, for every trial: ' + best + ' of ' + n + '.',
     '- Outside: ' + names(known.filter(x => x.r.risks && !x.inside)) + '. Turned down: ' + names(known.filter(x => !x.r.risks)) + '.', '',
     '| Place | Trial | Baseline\u2019s answer | The paper\u2019s count | | More or fewer per 10,000 | The paper\u2019s | | Standard formula | Where the count is |', '|---|---|---|---|---|---|---|---|---|---|',
-    ...marked.map(x => '| ' + [x.t.place, name(x.t), answer(x.r), x.has ? x.n.c + ' of ' + x.n.nc + ', ' + percent(x.risk) : shut(x) ? 'couldn\u2019t open' : 'no usable count', !x.has ? '' : x.inside ? 'inside' : x.r.risks ? '**outside**' : '**turned down**',
+    ...marked.map(x => '| ' + [x.t.place, name(x.t), answer(x.r), x.has ? x.n.c + ' of ' + x.n.nc + ', ' + percent(x.risk) : why(x), !x.has ? '' : x.inside ? 'inside' : x.r.risks ? '**outside**' : '**turned down**',
       change(x.r), x.real == null ? '' : people(x.real), !x.clear || x.real == null ? '' : x.helped ? 'inside' : '**outside**', !x.has ? '' : x.simpleIn ? 'inside' : 'outside', x.n.note].join(' | ') + ' |'), ''].join('\n');
 }
 

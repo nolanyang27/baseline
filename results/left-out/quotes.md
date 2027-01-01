@@ -21,7 +21,7 @@ Table 3, row 'Reported RTI, n/N (%)', usual care and behavioural website columns
 Link tried: https://doi.org/10.1016/j.euo.2025.10.001
 
 
-Couldn't open. PubMed lists no PubMed Central copy, and the publisher's page reserves text and data mining, so it wasn't read.
+Not read. PubMed lists no PubMed Central copy, and the publisher reserves text and data mining.
 
 ## 41369677: cancer growing or death (progression-free survival)
 
@@ -56,14 +56,14 @@ Results text on overall survival: 17 of 27 on chemotherapy and 31 of 43 on atezo
 Link tried: https://doi.org/10.1016/j.annonc.2026.01.006
 
 
-Couldn't open. PubMed lists no PubMed Central copy, and the publisher's page reserves text and data mining, so it wasn't read.
+Not read. PubMed lists no PubMed Central copy, and the publisher reserves text and data mining.
 
 ## 41621752: arm or shoulder pain getting worse
 
 Link tried: https://doi.org/10.1016/j.jtho.2026.103564
 
 
-Couldn't open. PubMed lists no PubMed Central copy, and the publisher's page reserves text and data mining, so it wasn't read.
+Not read. PubMed lists no PubMed Central copy, and the publisher reserves text and data mining.
 
 ## 41896648: death
 
@@ -103,7 +103,7 @@ Link: https://pmc.ncbi.nlm.nih.gov/articles/PMC13249115/
 
 Reading 1: 8 of 20 (placebo), 13.34 of 20 (krill oil). Reading 2: the same. Ratio and interval match questions.csv.
 
-Results text on the Patient Global Impression of Change: 40.0% on placebo and 66.7% on krill oil reported overall improvement. The paper prints no counts, so c and t are those percentages times 20, and 13.34 isn't a whole number. Everyone randomized was analyzed (20 per group), though only 18 on krill oil finished.
+Results text on the Patient Global Impression of Change: 40.0% on placebo and 66.7% on krill oil reported overall improvement. The paper prints no counts, so c and t are those percentages times 20, and 13.34 isn't a whole number. Everyone randomized was analyzed (20 per group), though only 18 on krill oil finished. 66.7% is exactly 12 of 18, so that group was probably counted out of 18. The placebo group's 40.0% doesn't depend on it.
 
 ## 42008258: another ischemic stroke or a clot elsewhere, in patients without high-risk hypertension
 
@@ -129,14 +129,14 @@ Link: https://pmc.ncbi.nlm.nih.gov/articles/PMC13133723/
 
 Reading 1 and reading 2 agree. Ratio and interval match questions.csv.
 
-No usable count: the paper prints no event counts, and its supplement's license doesn't allow text and data mining.
+Count not used: the paper prints no event counts. Its supplement does, but its license doesn't allow text and data mining.
 
 ## 42105785: death within 12 months
 
 Link tried: https://doi.org/10.1016/S1474-4422(26)00169-9
 
 
-Couldn't open. PubMed lists no PubMed Central copy, and the publisher's page reserves text and data mining, so it wasn't read.
+Not read. PubMed lists no PubMed Central copy, and the publisher reserves text and data mining.
 
 ## 42223137: cancer growing or death (progression-free survival)
 
