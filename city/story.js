@@ -183,6 +183,7 @@
     const floor = () => City.skyPoint(lo, 0)[1] + .115, x = v => City.skyPoint(v, 0)[0];
     const scale = () => {
       mark('range', '', (m, w, h) => { m.style.cssText = `left:${x(lo) * w}px;width:${(x(hi) - x(lo)) * w}px;top:${floor() * h}px`; }, 'range');
+      mark('whose', '<span>Baseline’s range</span>', pinTo(() => [x((162 + hi) / 2), floor()], .5, 0, 0, 54), 'mark');
       mark('lo', `<b>${whole(lo)}</b>`, pinTo(() => [x(lo), floor()], .5, 0, 0, 52));
       mark('hi', `<b>${whole(hi)}</b>`, pinTo(() => [x(hi), floor()], .5, 0, 0, 52));
     };
@@ -192,7 +193,7 @@
     if (!to) {
       text('left-head', `One clue puts out ${whole(r.all.total - r.left.total)} stars.`);
       text('left-body', `${whole(r.left.total)} are left, and each has an interval as wide as the study’s.`);
-      text('left-note', 'That’s what the study could have counted. The study had luck in it too, so the true number could be about 75 to 245.');
+      text('left-note', 'This is what the study could have counted. Counts have luck in them too, so the true number could be about 75 to 245.');
       later(700, () => { City.keep(r.gone); roll('left-n', r.left.total, 2400); });
       later(3200, () => { City.unroll(135, 211); City.go('line', 1.8); });
       later(4900, () => { $('left-n').rolling = null; text('left-n', `${whole(lo)} to ${whole(hi)}`); text('left-of', 'people helped in every 10,000, over about 3 years'); City.people({ changed: lo, maybe: hi - lo, still }); scale(); });
@@ -204,7 +205,7 @@
       $('left-n').rolling = null; text('left-n', whole(own)); text('left-of', 'people helped in every 10,000, by the study’s own counts');
       text('left-head', 'The study’s own counts land inside.');
       text('left-body', '319 of 4,683 had a problem on standard treatment, 243 of 4,678 on stronger treatment.');
-      text('left-note', 'The line falls between stars, because the study’s 25% also counts time. The raw counts alone give 23.7%.');
+      text('left-note', 'The line sits between stars because the study’s 25% also counts how soon problems came. Its plain counts alone give 23.7%.');
     }
   }
   $('left-go').addEventListener('click', () => showLeft(1));
@@ -296,7 +297,7 @@
     const [a, b] = middle(list, .025, .975);
     const fmt = x => v === 'found' ? whole(x) : x ? x.toFixed(1) + '%' : '0%';
     text('luck-n', v === 'found' ? `${whole(a)} to ${whole(b)}` : `${a.toFixed(1)} to ${b.toFixed(1)}%`);
-    text('luck-head', v === 'found' ? 'Luck moves the result.' : 'The width moves far less.');
+    text('luck-head', v === 'found' ? 'Luck moves the result.' : 'The starting risk moves far less.');
     text('luck-body', v === 'found' ? 'Each window is now a simulated trial with SPRINT’s size and starting risk, and a true 25% cut.' : 'Same 10,000 simulated trials. This is the starting risk that each one’s interval gives away.');
     text('luck-of', v === 'found' ? 'people helped in every 10,000, in 19 of 20 trials' : 'the middle of each trial’s range, in 19 of 20 trials');
     // the truth as a line from above, and a bracket under the middle 19 of 20
