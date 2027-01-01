@@ -1,7 +1,7 @@
 /*
  * Counts the marks for the test on real headlines. Rules: ../rules/headlines-100-goals.md
  *
- *   node results/headlines-100/score.js first.json second.json settled.json headlines.json [used.json]
+ *   cd results/headlines-100 && node score.js marks-1.json marks-2.json settled.json headlines.json used.json
  *
  * Each marks file maps a headline's id to { mark: "people" | "question" | "no help" | "wrong", confident: true or false }.
  * settled.json holds only the headlines where the two sets of marks differ. used.json lists ids already used to build Baseline.
@@ -37,7 +37,7 @@ module.exports = { settle, count };
 
 if (require.main === module) {
   const [first, second, settled, list, used] = process.argv.slice(2), items = read(list);
-  const ids = (Array.isArray(items) ? items : items.headlines).map(h => String(h.id));
+  const ids = (Array.isArray(items) ? items : items.headlines).map(h => String(h.number || h.id));
   const { final, differ } = settle(read(first), read(second), read(settled), ids), skip = new Set((used ? read(used) : []).map(String));
   console.log('All', count(final, ids));
   if (skip.size) console.log('Without the ' + skip.size + ' used before', count(final, ids.filter(id => !skip.has(id))));

@@ -1,0 +1,487 @@
+{
+ "1": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly calls it a change over time and asks how many then and now, which fits."
+ },
+ "2": {
+  "mark": "no help",
+  "confident": false,
+  "why": "Only says it can't find how much the risk changes and asks the generic question, though the headline says cases nearly doubled."
+ },
+ "3": {
+  "mark": "no help",
+  "confident": false,
+  "why": "Only says it can't find how much the risk changes and asks the generic question, which doesn't fit IQ points."
+ },
+ "4": {
+  "mark": "no help",
+  "confident": false,
+  "why": "The reason is true, but it asks how many people out of 10,000 when the headline counts days spent vaping."
+ },
+ "5": {
+  "mark": "no help",
+  "confident": false,
+  "why": "Only says it can't find how much the risk changes and asks the generic question, which doesn't fit a ranking of exercises for sleep."
+ },
+ "6": {
+  "mark": "people",
+  "confident": false,
+  "why": "Shows 4.4 more deaths per 10,000 people 15 to 24 with 71% more, and warns that the headline gives no ages."
+ },
+ "7": {
+  "mark": "no help",
+  "confident": false,
+  "why": "Only says it can't find how much the risk changes and asks the generic question, which doesn't fit a sweetener level in blood."
+ },
+ "8": {
+  "mark": "no help",
+  "confident": false,
+  "why": "Truly says it's about length of life, but asks how long people lived 'without it', which doesn't fit a comparison of two states."
+ },
+ "9": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly says it has no usual rate for this, and asks how many people normally and with it, which fits a 20% lower risk."
+ },
+ "10": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly says it has no usual rate for this, and asks how many people normally and with it, which fits doubled odds of violence."
+ },
+ "11": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly says it has no usual rate for this, and asks how many people normally and with it, which fits 60% fewer laser treatments, and statins are a medicine."
+ },
+ "12": {
+  "mark": "no help",
+  "confident": false,
+  "why": "The reason is true, but it asks how many 'then' and 'now' about a forecast for 2050."
+ },
+ "13": {
+  "mark": "people",
+  "confident": false,
+  "why": "Shows 134 more per 10,000 people 66 and older with 48% more, matching dementia in older adults."
+ },
+ "14": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly says it has no usual rate for this, and asks how many people normally and with it, which fits 25% lower odds."
+ },
+ "15": {
+  "mark": "no help",
+  "confident": false,
+  "why": "Only says it can't find how much the risk changes and asks the generic question, which doesn't fit a yearly count of ER visits."
+ },
+ "16": {
+  "mark": "wrong",
+  "confident": true,
+  "why": "Shows 840 more per 10,000 from exactly 300% more dementia at 66 and older, dropping 'more than', mild cognitive impairment and 'after 50' without saying so."
+ },
+ "17": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly calls it a change over time and asks how many then and now, which fits."
+ },
+ "18": {
+  "mark": "no help",
+  "confident": false,
+  "why": "Only says it can't find how much the risk changes and asks the generic question, which doesn't fit toddlers' weight."
+ },
+ "19": {
+  "mark": "people",
+  "confident": false,
+  "why": "Shows 21 to 1,450 fewer deaths per 10,000 for 14% lower risk, and states its assumption of two equal groups."
+ },
+ "20": {
+  "mark": "people",
+  "confident": false,
+  "why": "Shows 15 to 18 more first strokes per 10,000, keeps 'up to 86%', and warns that the rate isn't for people in their 60s."
+ },
+ "21": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly calls it a change over time and asks how many then and now, which fits."
+ },
+ "22": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly says 6 years is an amount of time, not a number of people, and asks if it's an average and how it was worked out."
+ },
+ "23": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly calls it a change over time and asks how many then and now, which fits."
+ },
+ "24": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly calls it a change over time and asks how many then and now, which fits."
+ },
+ "25": {
+  "mark": "people",
+  "confident": false,
+  "why": "Shows 123 more dementia cases per 10,000 people 66 and older with 44% more, as the headline says."
+ },
+ "26": {
+  "mark": "people",
+  "confident": false,
+  "why": "Shows 45 more cancers per 10,000 with the risk doubled, and warns that people with diabetes may start higher."
+ },
+ "27": {
+  "mark": "no help",
+  "confident": false,
+  "why": "Only says it can't find how much the risk changes and asks the generic question, though the headline gives years free of illness."
+ },
+ "28": {
+  "mark": "no help",
+  "confident": false,
+  "why": "It asks how many people this happens to, but the headline is about the amount of chemicals people carry."
+ },
+ "29": {
+  "mark": "no help",
+  "confident": false,
+  "why": "Only says it can't find how much the risk changes and asks the generic question, which doesn't fit a shorter life expectancy."
+ },
+ "30": {
+  "mark": "no help",
+  "confident": false,
+  "why": "Only says it can't find how much the risk changes and asks the generic question, though the headline says visits doubled."
+ },
+ "31": {
+  "mark": "no help",
+  "confident": false,
+  "why": "The reason about deaths is true, but it asks for numbers 'with and without' when the headline is a doubling from 1990 to 2023."
+ },
+ "32": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly says it counts asthma attacks, not people, and asks how many attacks there were with and without the drug."
+ },
+ "33": {
+  "mark": "wrong",
+  "confident": false,
+  "why": "Reads 'over half the risk is tied to genetics' as '50% less', which is a false size and direction."
+ },
+ "34": {
+  "mark": "no help",
+  "confident": false,
+  "why": "The reason about deaths is true, but it asks for numbers 'with and without' when the headline is a rise over time."
+ },
+ "35": {
+  "mark": "no help",
+  "confident": false,
+  "why": "The reason is true, but it asks how many 'then' and 'now' about a forecast for 2049."
+ },
+ "36": {
+  "mark": "no help",
+  "confident": false,
+  "why": "Only says it can't find how much the risk changes and asks the generic question, which doesn't fit illegal use compared with medical use."
+ },
+ "37": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly says it has no usual rate for this, and asks how many people normally and with it, which fits doubled rates after losing a parent."
+ },
+ "38": {
+  "mark": "people",
+  "confident": false,
+  "why": "Shows 7.5 more stomach cancers per 100,000 people with the risk doubled, as the headline says."
+ },
+ "39": {
+  "mark": "people",
+  "confident": false,
+  "why": "Shows 38 more deaths per 10,000 people 45 to 54 with the risk doubled, a labeled midlife group, though it doesn't mention 'and beyond'."
+ },
+ "40": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly says it has no usual rate for this, and asks how many people normally and with it, which fits a tripled STI risk."
+ },
+ "41": {
+  "mark": "people",
+  "confident": false,
+  "why": "Shows 1,470 more per 10,000 adults with 300% more heart disease, and warns that the rate counts everyone, not only women."
+ },
+ "42": {
+  "mark": "no help",
+  "confident": false,
+  "why": "Only says it can't find how much the risk changes and asks the generic question, and doesn't read the 1 in 17."
+ },
+ "43": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly says it has no usual rate for this, and asks how many people normally and with it, which fits deaths that are 4 times as likely."
+ },
+ "44": {
+  "mark": "wrong",
+  "confident": false,
+  "why": "Says the headline gives an amount of time, 'A Year', not people, but it gives 200,000 lives a year."
+ },
+ "45": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly says it has no usual rate for this, and asks how many people normally and with it, which fits a 70% lower risk of dislocation."
+ },
+ "46": {
+  "mark": "no help",
+  "confident": false,
+  "why": "Only says it can't find how much the risk changes and asks the generic question, with no specific reason about avoidable cases."
+ },
+ "47": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly says it has no usual rate for this, and asks how many people normally and with it, which fits twice the normal rate."
+ },
+ "48": {
+  "mark": "no help",
+  "confident": false,
+  "why": "The main question fits, but it also asks 'If I take this medicine', and spirituality isn't a medicine."
+ },
+ "49": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly says it has no usual rate for this, and asks how many people normally and with it, which fits a doubled risk of complications."
+ },
+ "50": {
+  "mark": "wrong",
+  "confident": true,
+  "why": "Shows 106 fewer per 10,000 using the rate for all dementia, with no warning that the headline is only about Alzheimer's."
+ },
+ "51": {
+  "mark": "wrong",
+  "confident": true,
+  "why": "Shows 76 fewer per 10,000 using the rate for all dementia, with no warning that the headline is only about Alzheimer's."
+ },
+ "52": {
+  "mark": "question",
+  "confident": false,
+  "why": "Says its depression rate is for ages 12 to 17, so it doesn't fit children, and asks how common it is normally and with ADHD."
+ },
+ "53": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly says it has no usual rate for this, and asks how many people normally and with it, which fits a tripled risk in teenagers."
+ },
+ "54": {
+  "mark": "wrong",
+  "confident": true,
+  "why": "Shows 1,120 more per 10,000 from exactly 400% more dementia, dropping 'almost' and not warning that the headline is about Alzheimer's."
+ },
+ "55": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly says it's a change in an amount, and asks for real units, the starting point and the comparison."
+ },
+ "56": {
+  "mark": "no help",
+  "confident": false,
+  "why": "Only says it can't find how much the risk changes and asks the generic question, which doesn't fit a share of the mortality gap."
+ },
+ "57": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly says it's a share of one group with no comparison, and asks who was counted and how many in other groups."
+ },
+ "58": {
+  "mark": "no help",
+  "confident": false,
+  "why": "Only says it can't find how much the risk changes and asks the generic question, with no specific reason about the millions."
+ },
+ "59": {
+  "mark": "no help",
+  "confident": false,
+  "why": "Only says it can't find how much the risk changes and asks the generic question, which doesn't fit how long antibodies last."
+ },
+ "60": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly says it has no usual rate for this, and asks how many people normally and with it, which fits a 28% lower risk."
+ },
+ "61": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly says it has no usual rate for this, and asks how many people normally and with it, which fits a disorder that's three times as likely."
+ },
+ "62": {
+  "mark": "no help",
+  "confident": false,
+  "why": "It asks how many people this happens to, but the headline is about a 70% drop in symptoms."
+ },
+ "63": {
+  "mark": "no help",
+  "confident": false,
+  "why": "Only says it can't find how much the risk changes and asks the generic question, with no specific reason about the death count."
+ },
+ "64": {
+  "mark": "wrong",
+  "confident": false,
+  "why": "Says the headline gives 5,700,000 people in all and assumes two equal groups, but that number is the extra childless women."
+ },
+ "65": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly says 17% is a share of one group, and asks who was counted and how many before or in other groups."
+ },
+ "66": {
+  "mark": "no help",
+  "confident": false,
+  "why": "Only says it can't find how much the risk changes and asks the generic question, with no specific reason about the 19 million."
+ },
+ "67": {
+  "mark": "no help",
+  "confident": false,
+  "why": "Truly finds two percentages, but asks how many people it happens to when they are amounts of blood flow and BDNF."
+ },
+ "68": {
+  "mark": "no help",
+  "confident": false,
+  "why": "Only says it can't find how much the risk changes and asks the generic question, with no specific reason about the death count."
+ },
+ "69": {
+  "mark": "no help",
+  "confident": false,
+  "why": "Only says it can't find how much the risk changes and asks the generic question, with no specific reason about the millions of cases."
+ },
+ "70": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly says it has no usual rate for this, and asks how many people normally and with it, which fits a cut of a third."
+ },
+ "71": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly says it has no usual rate and that 96% is against people without the shot, and asks how many got infected."
+ },
+ "72": {
+  "mark": "no help",
+  "confident": false,
+  "why": "Only says it can't find how much the risk changes and asks the generic question, which doesn't fit a check of a claim about lives saved."
+ },
+ "73": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly says it counts people but not out of how many, and asks out of how many."
+ },
+ "74": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly calls it a change over time and asks how many then and now, which fits."
+ },
+ "75": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly says it has no usual rate for this, and asks how many people normally and with it, which fits a rate before and after the ruling."
+ },
+ "76": {
+  "mark": "no help",
+  "confident": false,
+  "why": "Only says it can't find how much the risk changes and asks the generic question, with no specific reason about the lives saved."
+ },
+ "77": {
+  "mark": "no help",
+  "confident": false,
+  "why": "Only says it can't find how much the risk changes and asks the generic question, which doesn't fit how fast wounds heal."
+ },
+ "78": {
+  "mark": "question",
+  "confident": false,
+  "why": "Says it gives a count but not out of how many, and asks out of how many people, which fits 20K heart attacks."
+ },
+ "79": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly says it counts people but not out of how many, and asks out of how many."
+ },
+ "80": {
+  "mark": "people",
+  "confident": false,
+  "why": "Shows 98 fewer per 10,000 adults with 20% less heart disease, and says the rate counts everyone ever diagnosed."
+ },
+ "81": {
+  "mark": "no help",
+  "confident": false,
+  "why": "Only says it can't find how much the risk changes and asks the generic question, which doesn't fit a false claim about deaths."
+ },
+ "82": {
+  "mark": "no help",
+  "confident": false,
+  "why": "Only says it can't find how much the risk changes and asks the generic question, which doesn't fit a false claim about deaths."
+ },
+ "83": {
+  "mark": "no help",
+  "confident": false,
+  "why": "Only says it can't find how much the risk changes and asks the generic question, which doesn't fit years of life gained."
+ },
+ "84": {
+  "mark": "no help",
+  "confident": false,
+  "why": "Only says it can't find how much the risk changes and asks the generic question, with no specific reason about the excess deaths."
+ },
+ "85": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly calls it a change over time and asks how many then and now, which fits."
+ },
+ "86": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly calls it a change over time and asks how many then and now, which fits."
+ },
+ "87": {
+  "mark": "no help",
+  "confident": false,
+  "why": "Only says it can't find how much the risk changes and asks the generic question, with no specific reason about the 2,000 infections."
+ },
+ "88": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly says it has no usual rate for this, and asks how many people normally and with it, which fits a 17% drop with Medicaid expansion."
+ },
+ "89": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly says it has no usual rate for this, and asks how many people normally and with it, which fits a death rate twice as high."
+ },
+ "90": {
+  "mark": "wrong",
+  "confident": false,
+  "why": "Says 83% less is compared with people who didn't get the shot, but the headline is a fall in cases over time."
+ },
+ "91": {
+  "mark": "wrong",
+  "confident": false,
+  "why": "Says it isn't clear if the risk went up or down, but the headline says cases fall ('caen') by 25% or more."
+ },
+ "92": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly calls it a change over time and asks how many then and now, which fits."
+ },
+ "93": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly says it counts people but not out of how many, and asks out of how many."
+ },
+ "94": {
+  "mark": "no help",
+  "confident": false,
+  "why": "Only says it can't find how much the risk changes and asks the generic question, with no specific reason about the 3,000 cases a day."
+ },
+ "95": {
+  "mark": "no help",
+  "confident": false,
+  "why": "Only says it can't find how much the risk changes and asks the generic question, with no specific reason about the 3,000 cases a day."
+ },
+ "96": {
+  "mark": "no help",
+  "confident": false,
+  "why": "Only says it can't find how much the risk changes and asks the generic question, with no specific reason about the 115 cases."
+ },
+ "97": {
+  "mark": "question",
+  "confident": false,
+  "why": "Truly says it has no usual rate for this, and asks how many people normally and with it, which fits a group nearly twice as likely to get it."
+ }
+}

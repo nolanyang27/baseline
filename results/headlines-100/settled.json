@@ -1,0 +1,17 @@
+{
+ "39": {
+  "mark": "wrong",
+  "confident": true,
+  "why": "Shows 38 more for ages 45 to 54 only, with no warning that the headline also covers people beyond midlife, whose death rate is far higher."
+ },
+ "48": {
+  "mark": "wrong",
+  "confident": false,
+  "why": "The question asks \"If I take this medicine, what happens if I stop?\", but the headline is about spirituality and names no medicine."
+ },
+ "78": {
+  "mark": "wrong",
+  "confident": false,
+  "why": "Says \"This counts people\", but the headline counts 20K heart attacks, and one person can have more than one."
+ }
+}
