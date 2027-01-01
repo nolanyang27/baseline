@@ -19,6 +19,8 @@ Run once, January 1, 2027, 2:59 am Pacific, on 10 published reviews. This is the
 
 The heart surgery review is the one outside both the first and the second goal. Baseline got 0.78 (0.62 to 0.98), and the review printed 0.81 (0.70 to 0.94). The review measured how much its trials differ with a method called REML. Baseline uses another common one, DerSimonian-Laird, which found a bigger difference and so gave the largest trial less weight. Separate code working from the real counts gives the review's numbers with REML and Baseline's numbers with DerSimonian-Laird. Baseline can't tell from a summary which one a review used.
 
+The early labor review also measured its trials' differences another way, called Paule-Mandel, and still matched.
+
 ## Every result
 
 People are more (+) or fewer (-) in every 10,000 with the outcome.
