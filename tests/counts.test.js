@@ -163,3 +163,30 @@ test('a change in something else isn\u2019t set against the two numbers', () => 
   for (const s of ['12% dropped out on drug vs 8% on placebo, and strokes fell 20%', 'Drug cuts strokes by 20%, but 12% dropped out vs 8% on placebo']) { const a = C.answer(s); assert.ok(a, s); assert.equal(a.clash, '', s); }
   assert.match(C.answer('18 of 167 got flu vs 31 of 167 on placebo, a 50% drop').clash, /50% lower, but its own counts give 42% lower/);
 });
+
+test('two counts of sick people and one total: a trial is split in half, and says so', () => {
+  for (const [s, t, c, all] of [['COVID vaccine 95% effective: 8 cases vs 162 in trial of 43,448', 8, 162, 43448], ['Statin cuts heart attacks by 37% in trial of 17,802 people; 142 on the drug and 227 on placebo had one', 142, 227, 17802], ['Trial of 9,000 people: 40 deaths on the drug compared with 90 on placebo', 40, 90, 9000], ['Placebo-controlled trial of 3,000 adults found 15 strokes with aspirin and 40 with placebo', 15, 40, 3000], ['Trial of 9,000 people: 90 on placebo died and 40 on the drug did', 40, 90, 9000]]) {
+    const a = C.answer(s); assert.ok(a, s);
+    assert.equal(a.number, Math.round((c - t) / (all / 2) * 10000), s); assert.equal(a.read.kind, 'helped', s); assert.equal(a.read.claim.direction, 'lower');
+    assert.match(a.doubts, /assumes two equal groups/, s); assert.equal(check(s).problem, 'both', s);
+  }
+  assert.equal(C.answer('COVID vaccine 95% effective: 8 cases vs 162 in trial of 43,448').number, 71);
+  assert.equal(C.answer('Statin cuts heart attacks by 37% in trial of 17,802 people; 142 on the drug and 227 on placebo had one').read.names.had, 'had a heart attack');
+  for (const s of ['COVID vaccine 95% effective: 8 cases vs 162 in study of 43,448', 'Statin cuts heart attacks by 50% in trial of 17,802 people; 142 on the drug and 227 on placebo had one', 'Pill cuts strokes by 20% in trial of 9,000 people, 4,400 on the pill and 4,600 on placebo', 'Trial of 9,000 people in three groups: 40 deaths on the drug vs 90 on placebo', 'Trial of 9,000 people: 50 mg vs 100 mg cut strokes by 20%', 'Trial of 9,000 people at 40 clinics vs 50 clinics cut strokes', 'Pill cuts strokes by 20% in trial of 9,000 people over 5 years vs 2 years']) assert.equal(C.read(s), null, s);
+});
+
+test('\u201cup from\u201d is a change over time, and a treatment after \u201cwith\u201d isn\u2019t', () => {
+  for (const [s, x, y] of [['1 in 5 teens now has anxiety, up from 1 in 9', '1,111', '2,000'], ['20% of teens have anxiety, up from 11%', '1,100', '2,000'], ['Autism now affects 1 in 31 kids, up from 1 in 36', '278', '323'], ['Smoking now at 1 in 10 adults, down from 1 in 5', '2,000', '1,000'], ['Teen vaping rate rose to 20% from 11%', '1,100', '2,000']]) {
+    const a = C.answer(s); assert.ok(a, s); assert.match(a.text, new RegExp('^Of every 10,000 people, ' + x + ' .+ before and ' + y + ' after'), s); assert.match(a.doubts, /over that time/);
+  }
+  assert.equal(C.answer('1 in 5 teens now has anxiety, up from 1 in 9').read.names.had, 'had anxiety');
+  for (const s of ['Stroke risk jumps from 1% to 2% with this painkiller', 'Stroke risk rises from 1% to 2% with daily ibuprofen', 'Clot risk doubles from 1 in 7,000 to 2 in 7,000 on newer pills', 'Heart drug cut deaths to 8% from 12%']) assert.match(C.answer(s).text, / without it .+ with it /, s);
+  for (const s of ['Stroke risk rises from 1% to 2% with age', 'Deaths fell from 12% to 8% with time']) assert.doesNotMatch(C.answer(s).text, / with it /, s);
+});
+
+test('round counts are tested as they stand, and the page says what that assumes', () => {
+  const a = C.answer('Trial: 30 of 100 on the drug got sick vs 40 of 100 on placebo');
+  assert.equal(a.read.kind, 'neutral'); assert.match(a.text, /If that\u2019s 100 people in each group, this gap could be luck alone\.$/); assert.match(a.luckSays, /^If that\u2019s 100 people/);
+  assert.equal(C.answer('Trial: 20 of 100 on the drug got sick vs 40 of 100 on placebo').read.kind, 'helped'); // chi-squared 9.5
+  assert.doesNotMatch(C.answer('3 in 100 vaccinated kids got flu, versus 7 in 100 unvaccinated').text, /luck/); // "in 100" is a rate
+});

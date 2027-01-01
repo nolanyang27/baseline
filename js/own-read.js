@@ -14,9 +14,15 @@
 
   /* ---------- the headline and its boxes ---------- */
 
+  /*
+   * One total in a study that isn't a trial: of 472,377 people, 8,685 were vegetarians. With an interval the
+   * answer hangs on that, so it's asked. Without one, halves already give the widest range of any split.
+   */
+  const uneven = r => r.people != null && !!(r.assumed && r.assumed.groups) && !B.isTrial(r.text || '') && !!carried(r);
+
   // What a headline puts in the boxes
   function fields(reading) {
-    const r = reading, equal = r.people != null && r.nc == null && !r.arm, [nt, nc] = r.sizes || [r.nt, r.nc];
+    const r = reading, equal = r.people != null && r.nc == null && !r.arm && !uneven(r), [nt, nc] = r.sizes || [r.nt, r.nc];
     return {
       change: r.change || '',
       direction: (r.direction || 'lower') + (r.measure === 'odds' ? ' odds' : ''),
@@ -28,14 +34,14 @@
 
   // "Read as 9% lower risk, 10,063 people treated and 10,064 not, in a randomized trial."
   // Nothing when there's nothing to read, or when the headline is one Baseline turns down.
-  const TURNED_DOWN = ['points', 'difference', 'absolute', 'two-changes', 'not-risk', 'per-step', 'share'];
+  const TURNED_DOWN = ['points', 'difference', 'absolute', 'two-changes', 'one-rate', 'not-risk', 'per-step', 'share'];
   function how(typed, reading) {
     const { change, nt, nc } = typed;
     if (!change && (!nt && !nc || reading && TURNED_DOWN.includes(reading.problem))) return '';
     const within = reading && reading.change === change ? reading.within : null, reach = typed.rough || within ? reaches(change, within) : '';
     const start = change ? 'Read as ' + (reach && 'about ') + change + '% ' + typed.direction + (typed.direction.includes('odds') ? '' : reading && good(reading.text) ? ' chance' : ' risk') + reach
       : reading && reading.figures ? 'This gives ' + W.figures(reading.figures) : 'No size for the change yet';
-    if (!nt && !nc) return start + (reading && reading.spare ? '. It gives more than one number of people.' : '. It doesn\u2019t say how many people were in the study.');
+    if (!nt && !nc) return start + (reading && uneven(reading) ? '. It gives ' + W.whole(reading.people) + ' people in all, not the size of each group.' : reading && reading.spare ? '. It gives more than one number of people.' : '. It doesn\u2019t say how many people were in the study.');
     if (!nt || !nc) return start + ', ' + (nt || nc) + ' people in one group. It doesn\u2019t say how many were in the other.';
     if (typed.trial) return start + ', ' + nt + ' people treated and ' + nc + ' not, in a randomized trial.';
     return start + (nt === nc ? ', in two groups of ' + nt : ', in groups of ' + nt + ' and ' + nc) + ' people. It doesn\u2019t say it was a randomized trial.';
@@ -193,9 +199,10 @@
     else if (!problem) problem = 'no-change';
     const clue = carried(r) && B.readInterval(carried(r), { sign: direction === 'higher' ? 1 : -1, change: Number(change), direction }), level = !!clue && clue.low < 1 && clue.high > 1;
     if (problem === 'no-people' && level) problem = 'no-difference';
+    if (problem === 'no-people' && uneven(r)) problem = 'uneven';
     if (problem === 'no-people' && good(about(r, { change, direction }))) problem = 'good';
     if (problem) {
-      const box = ['two-figures', 'direction', 'level', 'denied'].includes(problem) ? 'change' : ['no-people', 'which-sizes', 'good'].includes(problem) ? 'nt' : problem === 'one-group' ? (given(nt) ? 'nc' : 'nt') : undefined;
+      const box = ['two-figures', 'direction', 'level', 'denied'].includes(problem) ? 'change' : ['no-people', 'which-sizes', 'good', 'uneven'].includes(problem) ? 'nt' : problem === 'one-group' ? (given(nt) ? 'nc' : 'nt') : undefined;
       const words = problem === 'one-group' && r.arm && (nt || nc) === r.people ? W.everyone(r.people) : problem === 'direction' && good(story) ? W.problems.direction.replace('the risk', 'this') : W.problem(Object.assign({}, r, { problem }));
       return { problem, words, box, opens: box === 'change' ? CHANGE : box ? ['nt', 'nc'] : [] };
     }
@@ -205,7 +212,7 @@
       loose: typed.rough, within: change === r.change ? r.within : null, significance: level ? 'no' : r.significance
     });
     claim.passAssumed = !!(r.assumed && r.assumed.significance);
-    claim.equalAssumed = !!(r.assumed && r.assumed.groups) && nc + nt === r.people && Math.abs(nc - nt) <= 1;
+    claim.equalAssumed = !!(r.assumed && r.assumed.groups) && !uneven(r) && nc + nt === r.people && Math.abs(nc - nt) <= 1;
     if (!B.count(claim).total) return { problem: 'no-fit', words: W.problems['no-fit'] };
     const nice = B.isGood(story) || good(story) || direction === 'higher' && welcome(story), names = Object.assign({}, B.groupNames[typed.trial ? 'own' : 'other'], nice ? { neutral: true } : {});
     names.had = happened(about(r, { change, direction })) || names.had;
@@ -321,6 +328,7 @@
     if (k.rough && (k.ratio < k.low - spare || k.ratio > k.high + spare)) return no('ratio-outside');
     if (k.rough) return no('too-coarse', true);
     if (B.isPooled(read.text)) return no('pooled');
+    if (claim.equalAssumed && !read.names.trial) return no('uneven', true);
     if (read.adjusted) k.adjusted = true;
     return solve(k, read);
   }

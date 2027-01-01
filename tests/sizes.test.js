@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict'), path = require('path');
 for (const f of ['parse', 'count', 'recover', 'odds', 'agree', 'printed', 'words', 'own-read']) require(path.join(__dirname, '../js', f + '.js'));
-const B = globalThis.Baseline, O = B.own, START = 'Drug cuts heart problems by 25% (95% CI 0.64 to 0.89)';
+const B = globalThis.Baseline, O = B.own, START = 'Trial: Drug cuts heart problems by 25% (95% CI 0.64 to 0.89)';
 const sizes = end => { const r = B.parse(START + end); return [r.nt, r.nc, r.people]; };
 const answer = end => { const r = B.parse(START + end), c = O.check(r, O.fields(r)); return c.problem || O.ends(O.interval(O.carried(r), c).helped).join(' to '); };
 
@@ -66,7 +66,7 @@ test('an interval with no study size asks for the sizes', () => {
 });
 
 // What the page does with a headline when the boxes are still closed: a range, or a question and what it puts in the boxes
-const RISK = '25% lower risk of stroke (95% CI 0.64 to 0.89) ';
+const RISK = 'Trial: 25% lower risk of stroke (95% CI 0.64 to 0.89) ';
 const first = text => {
   const r = B.parse(text), f = O.fields(r), c = O.check(r, f);
   return c.problem ? [c.problem, f.nt, f.nc] : O.unsure(r, c) ? ['ask', f.nt, f.nc] : O.ends(O.interval(O.carried(r), c).helped).join(' to ');
@@ -97,7 +97,7 @@ test('groups aren\u2019t swapped', () => {
 test('strokes are never taken for group sizes', () => {
   for (const s of ['243 strokes on the drug, 319 on placebo', 'in 9,361 people: 243 had strokes on the drug and 319 on placebo', '243 versus 319 strokes, in 9,361 people', '243 people on the drug had a stroke and 319 on placebo did', '243 in the drug group and 319 in the placebo group had strokes', '319 strokes on placebo and 243 on the drug', '243 on the drug died against 319 on placebo', 'of 9,361 people, 243 on the drug and 319 on placebo']) assert.deepEqual(first(RISK + '(' + s + ')'), ['which-sizes', '', ''], s);
   // and when the word for it is one the page doesn\u2019t know, the interval says the groups are too small
-  assert.equal(first('25% lower risk of migraine (95% CI 0.64 to 0.89), 243 on the drug, 319 on placebo')[0], 'ask');
+  assert.equal(first('Trial: 25% lower risk of migraine (95% CI 0.64 to 0.89), 243 on the drug, 319 on placebo')[0], 'ask');
 });
 test('plain sizes still answer at once', () => {
   for (const s of ['in 9,361 people', 'in a trial of 9,361 adults aged 50 to 75', 'in 9,361 people given the drug or a placebo', 'in 9,361 people, 562 strokes', '. The drug was tested in 9,361 people', 'in 9,361 people randomized to the drug or usual care', ', 4,678 stroke patients on the drug and 4,683 on placebo', ', 4,678 on the drug and 4,683 on placebo, 562 strokes in all']) assert.equal(first(RISK + s), '150 to 196', s);
@@ -111,10 +111,10 @@ test('a line about sizes never says there were none when there were several', ()
 test('one number that counts sick people is never the whole study', () => {
   for (const s of ['based on 562 cases', 'in 562 patients who had strokes', 'in 1,319 people with a stroke', 'in 1,319 people who had a stroke', ', strokes: 243 on the drug, 319 on placebo', ', stroke: 243 on the drug vs 319 on placebo']) assert.deepEqual(first(RISK + s), ['which-sizes', '', ''], s);
   // people who already have another illness are still the whole study
-  assert.equal(first('Drug gives 25% lower risk of death (95% CI 0.64 to 0.89) in 9,361 people with cancer'), '150 to 196');
+  assert.equal(first('Trial: Drug gives 25% lower risk of death (95% CI 0.64 to 0.89) in 9,361 people with cancer'), '150 to 196');
   assert.equal(first(RISK + 'in 9,361 people with diabetes'), '150 to 196');
   // a word the page doesn\u2019t know: the interval is too narrow for so few people
-  assert.equal(first('25% lower risk of migraine (95% CI 0.64 to 0.89) in 562 people')[0], 'ask');
+  assert.equal(first('Trial: 25% lower risk of migraine (95% CI 0.64 to 0.89) in 562 people')[0], 'ask');
 });
 test('people who finished aren\u2019t a second group', () => {
   for (const s of ['in 9,361 people, with 8,500 completing it', 'in 9,361 people, 8,500 finished', 'in 9,361 people; 8,500 finishing', 'in 9,361 people, of whom 8,500 completed it', 'in 9,361 people, and 8,500 stayed to the end', 'in 9,361 people, 8,500 analyzed', 'in 9,361 people, 8,900 after exclusions', 'in 9,361 people, 8,900 available for follow-up']) assert.notEqual(typeof first(RISK + s), 'string', s);
