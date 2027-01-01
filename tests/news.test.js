@@ -81,6 +81,13 @@ test('people and groups a rate can\u2019t stand for', () => {
   for (const s of ['Naltrexone reduced mortality risk by 17% in decompensated alcohol-associated cirrhosis', 'Diabetes: Weekend warrior activity may reduce death risk by 33%', 'Contralateral breast cancer doubles mortality risk among women with BRCA1 mutations']) assert.ok(U.ill(U.named(s)[0], s), s);
   assert.equal(first('Mediterranean diet linked to 23% reduction in mortality'), 'death-15-24 changed');
   assert.equal(first('People twice as likely to be killed in accidents'), 'none');
+  const flu = B.usual.find(r => r.id === 'flu-hospital'), attack = B.usual.find(r => r.id === 'heart-attack'), heart = B.usual.find(r => r.id === 'heart-disease-death');
+  assert.equal(U.dies(flu, 'Older adults hospitalized with flu have 20% higher risk of death'), true);
+  assert.equal(U.dies(attack, 'Stopping treatment could double risk of heart attack, stroke, or death'), false);
+  assert.equal(U.dies(heart, 'Pill cuts risk of death from heart disease'), false);
+  assert.equal(first('Girls twice as likely as boys to have depression'), 'depression-teens changed');
+  assert.equal(first('Girls 50% more likely than boys to be obese').split(' ')[0], 'obesity-teens');
+  assert.deepEqual(U.about('Hearing loss in your 40s doubles dementia risk'), [[40, 49], 'people in their 40s']);
   assert.equal(first('Twice as likely to be killed in car accidents'), 'car-crash-death changed');
   assert.equal(first('Midlife exercise cuts dementia risk by 45%'), 'dementia changed');
   for (const s of ['Losing a Spouse Makes Men 70% More Likely to Die Within a Year', 'Dementia risk may be twice as high as Americans live longer', 'Black women were murdered six times more often than white women between 1999 and 2020']) assert.equal(kind(s), 'none', s);

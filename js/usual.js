@@ -158,7 +158,7 @@
   function apart(rate, text) {
     const who = about(text);
     // Dementia comes decades after what people did in midlife, so its rate still helps, with a caution
-    if (/^dementia/.test(rate.id) && who && who[1] === 'middle-aged people') return false;
+    if (/^dementia/.test(rate.id) && who && who[0][0] >= 30 && who[0][1] <= 69) return false;
     const vaccine = /\b(?:vaccin\w*|shots?|jabs?)\b/i.test(text);
     if (rate.only) return false;
     if (!who) return rate.ages[1] <= 19 && /\badults?\b/i.test(text);
@@ -202,10 +202,10 @@
 
   // Who was counted, as ages, and who the headline is about. A usual rate for everyone can be far off for one age group.
   const AGES = [[/\bmiddle[- ]aged?\b|\bmidlife\b/i, [45, 64], 'middle-aged people'], [/\byoung(?:er)? (?:adults?|people|men|women)\b|\bcollege students?\b/i, [18, 39], 'young adults'], [/\b(?:teen\w*|adolescen\w+|high school\w*|youth)\b/i, [13, 19], 'teenagers'], [/\b(?:babies|baby|infants?|newborns?|toddlers?)\b/i, [0, 2], 'babies'],
-    [/\b(?:(?:school)?(?:child(?:ren|hood)?|kids?)|pa?ediatric|young (?:boys|girls))\b/i, [3, 12], 'children'], [/\b(?:seniors|elderly|older (?:adults?|people|men|women))\b/i, [65, 120], 'older adults'], [/\b(?<!(?:medical|nursing|graduate|law) )students?\b/i, [14, 20], 'students']];
+    [/\b(?:(?:school)?(?:child(?:ren|hood)?|kids?)|pa?ediatric|young (?:boys|girls))\b/i, [3, 12], 'children'], [/\b(?:seniors|elderly|older (?:adults?|people|men|women))\b/i, [65, 120], 'older adults'], [/\b(?<!(?:medical|nursing|graduate|law) )students?\b/i, [14, 20], 'students'], [/\b(?:girls|boys)\b/i, [8, 17], 'girls or boys']];
   function about(text) {
     // "Who ate meat as kids" and "mothers of young kids" are about adults
-    const s = (text || '').replace(/\bas (?:kids|children|teens|teenagers|babies)\b|\b(?:mothers|moms|fathers|dads|parents|women|men) (?:of|with) (?:young |small )?(?:kids|children|teens|babies|toddlers)\b|\byouth (?:football|soccer|hockey|sports?) players?\b/gi, ' '), over = /\b(?<!\b(?:under|before|until|by|younger than) (?:the )?)(?:over|aged?|older than|above|after|past)[- ](?:the age of )?(\d\d)s?\b(?! ?(?:%|percent|to\b|years of follow|weeks|days|months))(?: (?:and|or) (?:older|over|up))?/i.exec(s), under = /\b(?:under|younger than|before)[- ]?(?:(?:the )?age (?:of )?)?(\d\d)s?\b(?! ?(?:%|percent|[ap]\.?m|o'clock|years of follow|minutes|hours|weeks|days|months|calories))/i.exec(s), run = /\b(?:aged?|ages) (\d\d?) ?(?:to|-|\u2013|and) ?(\d\d?)\b/i.exec(s), decade = /\bin their (\d)0s\b/i.exec(s);
+    const s = (text || '').replace(/\bas (?:kids|children|teens|teenagers|babies)\b|\b(?:mothers|moms|fathers|dads|parents|women|men) (?:of|with) (?:young |small )?(?:kids|children|teens|babies|toddlers)\b|\byouth (?:football|soccer|hockey|sports?) players?\b/gi, ' '), over = /\b(?<!\b(?:under|before|until|by|younger than) (?:the )?)(?:over|aged?|older than|above|after|past)[- ](?:the age of )?(\d\d)s?\b(?! ?(?:%|percent|to\b|years of follow|weeks|days|months))(?: (?:and|or) (?:older|over|up))?/i.exec(s), under = /\b(?:under|younger than|before)[- ]?(?:(?:the )?age (?:of )?)?(\d\d)s?\b(?! ?(?:%|percent|[ap]\.?m|o'clock|years of follow|minutes|hours|weeks|days|months|calories))/i.exec(s), run = /\b(?:aged?|ages) (\d\d?) ?(?:to|-|\u2013|and) ?(\d\d?)\b/i.exec(s), decade = /\bin (?:their|your) (\d)0s\b/i.exec(s);
     if (run && +run[1] < +run[2]) return [[+run[1], +run[2]], 'people ' + run[1] + ' to ' + run[2]];
     if (decade) return [[decade[1] * 10, decade[1] * 10 + 9], 'people in their ' + decade[1] + '0s'];
     if (over && over[1] >= 40 && over[1] < 100) return [[+over[1], 120], 'people ' + over[1] + ' and older'];
@@ -360,7 +360,7 @@
   const belted = (rate, text) => /^car-crash/.test(rate.id) && SAFETY.test(text || '');
   const unlike = text => (text || '').replace(/\b(?:as (?:\w+ )?(?:as|much as)|equal to|equivalent (?:to|of)|like|same as|worse than|on par with|comparable to|similar to) (?:smoking |having )?(?:\w+ |\d+ )?(?:cigarettes?|smoking)\b.*$/i, '');
   const smoked = (rate, text) => (rate.id === 'lung-cancer' || rate.kind === DEATH) && /\b(?:smok\w*|non-?smok\w*|cigarettes?|vap(?:es?|ing|ers?)|tobacco)\b/i.test(unlike(text));
-  const api = B.usually = { work: usually, named, offered, question, plainly, cautions, ill, windows, span, shown, about, otherAge, clear, role, other, sides, against, twin, pair, split, brief, mixed, alike, apart, STORY };
+  const api = B.usually = { work: usually, named, offered, question, plainly, cautions, ill, windows, span, shown, about, otherAge, clear, role, other, sides, against, twin, pair, split, brief, mixed, alike, dies, apart, STORY };
   if (typeof document === 'undefined') return;
 
   /* ---------- the step on the page ---------- */
@@ -440,12 +440,16 @@
   const much = higher => (/^up to /.test(now.size || '') ? 'up to ' : '') + (higher && now.change >= 900 ? whole(Math.round(now.change / 10) / 10 + 1) + ' times as many' : now.change + '% ' + (higher ? 'more' : 'less'));
   const by = got => got.higher && now.change === '100' ? 'the risk doubled' : got.higher && now.change === '200' ? 'the risk tripled' : much(got.higher);
   // "Women who smoke have a higher risk than men who smoke"
+  // "Hospitalized with flu have 20% higher risk of death": a rate for getting ill can't stand for dying
+  function dies(rate, s) { return rate.kind !== DEATH && !/\bdeaths?\b/.test(rate.illness) && /\b(?:(?:risks?|odds|chances?|likelihood) of (?:early |premature )?(?:death|dying|mortality)|(?:death|mortality) risks?|likely to die)\b(?!,|\s+(?:and|or)\b)/i.test(s || ''); }
   function alike(s) { return !!(against(s) || {}).both && /\bthan (?:women|men|girls|boys) (?:who|with|on|in|from)\b/i.test(s || ''); }
   function pick(rate, button) {
     only(button);
-    const dead = role(rate, now.text) === 'dead';
+    const dead = role(rate, now.text) === 'dead' || dies(rate, now.text);
     rate = !dead && (split(rate, now.text, now.change, now.direction) || brief(rate, now.text)) || rate;
     let got = dead ? { problem: 'deaths' } : mixed(rate, now.text) ? { problem: 'mixed' } : usually(rate, now.change, now.direction);
+    // Half of a rate this common isn't a count of girls or boys, so it can't be shown as one
+    if (rate.sexes && got.problem) got = { problem: 'mixed' };
     const own = !got.problem && pair(rate, got, now.text); // both groups' own rates, far from what the headline says
     if (own && !(own.has[0] / got.after[0] < 1.5 && got.after[0] / own.has[0] < 1.5)) got = { problem: 'own-rates', own, got };
     // With the study's size, the headline has a lowest possible answer. A usual rate that gives less is unlikely to have been this study's.
