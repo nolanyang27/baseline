@@ -103,7 +103,7 @@ The eighteen were sealed, not blind: whoever collected them knew the method. The
 | Printed p-value agrees too | 27 of 27 | The trials whose paper prints one, when the test statistic may be off by up to a tenth. With no margin it's 24 |
 | Made-up misprints noticed | 2,253 of 2,427 | One digit changed, or two swapped, in the 29 trials that agree. P-values were worked out, not printed |
 | Of those, narrowed to a single number | 1,071 of 2,253 | The same misprints. For the rest it says only that something doesn't fit |
-| Reading whole pasted study summaries | 13 right, 23 refused, 24 wrong, 3 missed, of 63 results | 30 trial summaries picked by a rule fixed in advance, run once and marked in a separate automated check. That's too many wrong, so it was removed. Visitors type a study's numbers into boxes instead |
+| Reading whole pasted study summaries | 13 right, 23 refused, 24 wrong, 3 missed, of 63 results | 30 trial summaries picked by a rule fixed in advance, run once and marked by comparing each answer with the summary itself. No person has reviewed the marks. That's too many wrong, so it was removed. Visitors type a study's numbers into boxes instead |
 
 ## Run it
 
