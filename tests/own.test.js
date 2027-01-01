@@ -261,3 +261,13 @@ test('more harm is red in the city and the key, also when it wasn\u2019t a rando
   assert.equal(look('Coffee lowers risk of death by 20%, study of 90,000 adults'), 'neutral');
   assert.equal(look('Therapy raises survival by 20% in trial of 900 patients'), 'neutral'); // more of a good thing
 });
+test('a frightening top end says what it would take to be true', () => {
+  const top = s => { const r = ready(s); return O.topEnd(r, B.count(r.claim)); };
+  const s = top('Birth control shot raises brain tumor risk by 50%, study of 20,000 women'), n = Number(/about (\d+) in every 100/.exec(s)[1]);
+  assert.match(s, /^The top end is what the arithmetic allows, not a sign that it\u2019s likely\. It would mean about \d+ in every 100 people in the comparison group got a brain tumor\.$/);
+  assert.equal(O.happened('New pill doubles risk of blood clots, 9,000 women'), 'had a blood clot');
+  const c = ready('Birth control shot raises brain tumor risk by 50%, study of 20,000 women').claim, most = B.count(c).most;
+  assert.equal(n, Math.round(most.c / c.nc * 100));
+  assert.match(top('Pill cuts risk of stroke by 50% in trial of 20,000 people'), /nearly everyone in the comparison group had a stroke\.$/);
+  assert.equal(top(DRUG), ''); // 949 at most
+});

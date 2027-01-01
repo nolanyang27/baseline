@@ -8,7 +8,7 @@
  */
 (function () {
   'use strict';
-  const B = window.Baseline, W = B.words, O = B.own, say = W.say;
+  const B = window.Baseline, W = B.words, O = B.own, L = B.link, say = W.say;
   const $ = id => document.getElementById(id), box = $('own');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const STOPS = 301;
@@ -115,7 +115,7 @@
     how();
     message('');
   }
-  const load = e => { $('own-text').value = e.text; readIt(); openFields(false); };
+  const load = e => { linked(false); $('own-text').value = e.text; readIt(); openFields(false); };
   for (const e of EXAMPLES.slice(0, BUTTONS)) {
     const b = document.createElement('button');
     b.type = 'button';
@@ -130,7 +130,7 @@
   another.textContent = 'Another trial';
   another.addEventListener('click', () => { load(EXAMPLES[next]); next = next + 1 < EXAMPLES.length ? next + 1 : BUTTONS; });
   $('own-examples').append(another);
-  $('own-text').addEventListener('input', () => { readIt(); openFields(false); });
+  $('own-text').addEventListener('input', () => { linked(false); readIt(); openFields(false); });
   $('own-text').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('own-read').requestSubmit(); } });
   $('own-edit').addEventListener('click', () => { message(''); openFields($('own-edit').getAttribute('aria-expanded') === 'false'); });
   $('own-fields').addEventListener('input', () => { how(); message(''); });
@@ -152,7 +152,7 @@
     sky(B.points(read.claim) || B.sample(read.claim, B.EACH_LIMIT));
     stops = O.stops(points, all, STOPS);
     for (const q of box.querySelectorAll('[data-quote]')) q.textContent = reading.text || read.claim.change + '% ' + typed().direction;
-    $('own-clue').value = ''; $('own-count-in').value = ''; $('own-count-of').value = W.whole(read.claim.nc);
+    $('own-clue').value = ''; $('own-count-in').value = ''; $('own-count-of').value = W.whole(read.claim.nc); used = {};
     fromStudy(false);
     city('go', 'own');
     range(true);
@@ -163,6 +163,7 @@
   function fromStudy(yes) {
     study = yes;
     box.classList.toggle('is-study', yes); // more to say, so a wider card
+    $('own-link').hidden = yes; // a link holds a headline, not a pasted study
     text('own-undo', yes ? 'Back to the study' : 'Put the stars back');
     text('own-again', yes ? 'Paste another study' : 'Try another headline');
     $('own-printed').hidden = true;
@@ -205,6 +206,9 @@
     text('own-low', list[0]); text('own-high', list[1]);
     fit($('own-ends'), list);
     text('own-unit', unit() + '.');
+    const top = O.topEnd(read, all);
+    $('own-top').hidden = !top;
+    text('own-top', top);
     text('own-count', W.whole(all.total) + (all.total === 1 ? ' result fits' : ' results fit') + ' this headline' +
       (points.sampled ? '. The sky shows ' + W.whole(points.n) + ' of them.' : ', one star each. Drag to walk through them.') + (c.significance === 'no' ? ' ' + W.notClear : '') + (c.measure === 'odds' ? ' ' + say.odds : ''));
     if (fresh && !still.matches && here) { sweepFrom(0, 150); return; }
@@ -254,6 +258,7 @@
     const got = O.interval($('own-clue').value, read);
     $('own-instead').classList.toggle('is-next', !!got.ask);
     if (got.problem) { message(got.words, $('own-clue')); return; }
+    used = { interval: $('own-clue').value };
     if (got.none) { noDifference(got); return; }
     answer(got, [got.k]);
   });
@@ -368,6 +373,7 @@
   function useCount(sample) {
     const got = O.answer($('own-count-in').value, $('own-count-of').value, read);
     if (got.problem) { message(got.words, $('own-count-in')); return; }
+    used = sample ? {} : { count: $('own-count-in').value, of: $('own-count-of').value };
     answer(Object.assign(got, { sample }), [got.clue]);
   }
 
@@ -384,6 +390,46 @@
       setTimeout(() => { b.textContent = label; }, 1800);
     });
   }
+
+  /* ---------- links in and out ---------- */
+
+  let used = {}; // the clue behind the answer on screen
+  function linked(yes) { for (const p of box.querySelectorAll('[data-linked]')) p.hidden = !yes; }
+  $('own-link').addEventListener('click', async () => {
+    const url = L.make(location.href, Object.assign({ headline: $('own-text').value }, L.changed(typed(), reading), used));
+    try { await navigator.clipboard.writeText(url); } catch (e) { prompt('Copy this link', url); return; }
+    text('own-link', 'Link copied');
+    setTimeout(() => text('own-link', 'Copy link'), 1800);
+  });
+
+  // index.html#headline=... opens here with the headline read, and its clue used if it brought one
+  function openLink() {
+    const v = L.read(location.hash);
+    if (!v) return;
+    if (box.dataset.step !== 'read') { clear(); go('read'); }
+    box.scrollIntoView({ behavior: 'instant', block: 'start' });
+    $('own-text').value = v.headline;
+    readIt();
+    openFields(false);
+    for (const [k, id] of Object.entries(BOXES)) if (k in v) { if (typeof v[k] === 'boolean') $(id).checked = v[k]; else $(id).value = v[k]; }
+    how();
+    linked(!!v.headline && !example()); // the page's own trials are real
+    if (!v.headline && !v.change) { $('own-text').focus({ preventScroll: true }); return; }
+    $('own-read').requestSubmit();
+    if (box.dataset.step !== 'range') return;
+    if (v.interval) { $('own-yes').click(); $('own-clue').value = v.interval; $('own-interval').requestSubmit(); }
+    else if (v.count) { ask(); $('own-count-in').value = v.count; if (v.of) $('own-count-of').value = v.of; useCount(false); }
+  }
+  addEventListener('hashchange', openLink);
+  (function wait() { if (window.ready || performance.now() > 8000) openLink(); else setTimeout(wait, 60); })();
+
+  // The bookmark is for dragging. Pressed here, it says so instead of opening the page again.
+  $('own-mark').href = L.bookmark(location.href);
+  $('own-mark').addEventListener('click', e => {
+    e.preventDefault();
+    text('own-mark', 'Drag me up there');
+    setTimeout(() => text('own-mark', 'Check with Baseline'), 1800);
+  });
 
   $('own-text').value = EXAMPLES[0].text;
   readIt();

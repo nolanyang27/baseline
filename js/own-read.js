@@ -64,6 +64,8 @@
     [/asthma/, () => 'got asthma'],
     [/depression/, () => 'got depression'],
     [/malaria/, () => 'got malaria'],
+    [/blood clots?/, () => 'had a blood clot'],
+    [/brain tumou?rs?/, () => 'got a brain tumor'],
     [/heart disease/, () => 'got heart disease'],
     [/heart failure/, () => 'got heart failure']
   ];
@@ -182,6 +184,14 @@
     const [low, high] = r.helped && r.helped.length ? r.helped : Array(2).fill(B.per10k(r.c, nc, r.t, nt));
     const [changed, top = changed] = ends([low, high]), maybe = top - changed;
     return { still: Math.max(0, Math.min(Math.round(even * 10000), 10000 - changed - maybe)), changed, maybe, kind: look(read) };
+  }
+
+  // Past 1,000 in 10,000 the top of the range can frighten, so say what would have to be true for it
+  function topEnd(read, all) {
+    if (!(all.most.helped > 1000)) return '';
+    const risk = all.most.c / read.claim.nc;
+    return 'The top end is what the arithmetic allows, not a sign that it\u2019s likely. It would mean ' + (risk > 0.95 ? 'nearly everyone' : 'about ' + Math.round(risk * 100) + ' in every 100 people') +
+      ' in the comparison group ' + read.names.had + '.';
   }
 
   /* ---------- the interval ---------- */
@@ -308,5 +318,5 @@
     };
   }
 
-  B.own = { counted, plain, fields, how, happened, happenedTo, unit, isStudy, check, look, stops, ends, people, interval, solve, fitting, doubts, chance, key, last, sentence, answer, sampleAnswer };
+  B.own = { counted, plain, fields, how, happened, happenedTo, unit, isStudy, check, look, topEnd, stops, ends, people, interval, solve, fitting, doubts, chance, key, last, sentence, answer, sampleAnswer };
 })(typeof window !== 'undefined' ? window : globalThis);

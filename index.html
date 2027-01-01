@@ -224,15 +224,18 @@
           </fieldset>
           <button class="own-go" type="submit">See what could fit</button>
           <a class="own-link own-aside" id="own-check-link" href="check.html">Check a study’s printed numbers</a>
+          <p class="own-aside own-keep" id="own-keep"><span>Keep it in your browser: drag</span> <a class="own-mark" id="own-mark" href="#own" draggable="true">Check with Baseline</a> <span>to your bookmarks bar. Then select a headline on any page and press it.</span></p>
         </form>
 
         <div class="own-step" data-step="range" hidden>
           <button class="own-link own-back" type="button" data-back="read">Change the headline</button>
           <p class="own-quote" data-quote></p>
+          <p class="own-note" data-linked hidden>This headline came from a link. Check that the story is real.</p>
           <h3 class="own-ends" id="own-ends" tabindex="-1"><span class="own-big" id="own-low"></span><span class="own-to"> to </span><span class="own-big" id="own-high"></span></h3>
           <p class="own-unit" id="own-unit"></p>
           <input class="own-slider" id="own-slider" type="range" min="0" max="300" step="1" value="150" aria-label="Move through the results that fit">
           <ul class="own-key" id="own-key"></ul>
+          <p class="own-care" id="own-top" hidden></p>
           <p class="own-note" id="own-count"></p>
           <div class="own-next">
             <p class="own-ask" id="own-narrow">The headline alone can’t narrow this. The study’s 95% interval can.</p>
@@ -252,6 +255,7 @@
         <div class="own-step" data-step="answer" hidden>
           <button class="own-link own-back" type="button" id="own-undo">Put the stars back</button>
           <p class="own-quote" data-quote></p>
+          <p class="own-note" data-linked hidden>This headline came from a link. Check that the story is real.</p>
           <h3 class="own-ends" id="own-result" tabindex="-1"></h3>
           <p class="own-unit" id="own-result-unit"></p>
           <ul class="own-key" id="own-result-key"></ul>
@@ -270,7 +274,7 @@
           <p class="own-note" id="own-left"></p>
           <p class="own-note" id="own-printed" hidden></p>
           <p class="own-note" id="own-doubts"></p>
-          <div class="own-row" id="own-end"><button class="own-go" id="own-again" type="button">Try another headline</button><button class="own-btn" id="own-copy" type="button" data-copy="own-full-text">Copy sentence</button></div>
+          <div class="own-row" id="own-end"><button class="own-go" id="own-again" type="button">Try another headline</button><button class="own-btn" id="own-copy" type="button" data-copy="own-full-text">Copy sentence</button><button class="own-btn" id="own-link" type="button">Copy link</button></div>
         </div>
 
         <form class="own-step" data-step="ask" id="own-ask" novalidate hidden>
@@ -478,6 +482,7 @@
   <script defer src="city/life.js"></script>
   <script defer src="city/city.js"></script>
   <script defer src="city/flat.js"></script>
+  <script defer src="js/own-link.js"></script>
   <script defer src="js/own.js"></script>
   <script defer src="js/study.js"></script>
   <script defer src="city/story.js"></script>
