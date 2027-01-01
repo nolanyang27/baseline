@@ -9,7 +9,7 @@
   const $ = id => document.getElementById(id);
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const MOST_ROWS = 8, COLUMNS = 50, ROWS = 200;
-  const FIELDS = [['name', 'Outcome'], ['ratio', 'Ratio'], ['low', '95% low'], ['high', '95% high'], ['p', 'P-value']];
+  const FIELDS = [['name', 'Outcome'], ['ratio', 'Ratio'], ['low', 'Low end'], ['high', 'High end'], ['p', 'P-value']];
   const text = (id, s) => { $(id).textContent = s; };
 
   /* ---------- the boxes ---------- */

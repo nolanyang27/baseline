@@ -16,7 +16,7 @@
   const N = 1000, RATIO = 0.6, groups = { nc: N, nt: N }, TOP = 0.3, Z = 1.96, K = 0.5 / Z;
   const KINDS = {
     risk: {
-      low: 0.49, high: 0.74, names: ['Counting people', 'Counting time'],
+      low: 0.49, high: 0.74, names: ['By how many', 'By how soon'],
       widths: p => { const both = 1 / (p * N) + 1 / (RATIO * p * N); return [Math.sqrt(both - 2 / N), Math.sqrt(both)]; },
       solve: k => { const r = B.recover(groups, k); return { risks: [r.risk], change: r.change }; },
       wide: 'Too wide. More people must have had the problem.', narrow: 'Too narrow. Fewer people must have had the problem.'

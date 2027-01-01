@@ -309,7 +309,7 @@
     const fmt = x => v === 'found' ? whole(x) : x ? x.toFixed(1) + '%' : '0%';
     text('luck-n', v === 'found' ? `${whole(a)} to ${whole(b)}` : `${a.toFixed(1)} to ${b.toFixed(1)}%`);
     text('luck-head', v === 'found' ? 'Luck moves the result.' : 'The starting risk moves far less.');
-    text('luck-body', v === 'found' ? 'Each window is now a simulated trial with SPRINT’s size and starting risk, and a true 25% cut. The printed interval’s 75 to 245 is close to what this finds.' : 'These are the same 10,000 simulated trials, showing the starting risk that each one’s interval gives away.');
+    text('luck-body', v === 'found' ? 'Each window is now one simulated trial, as big as SPRINT and with the same starting risk, where treatment truly cuts the risk by 25%. Luck alone spreads the results about as far as SPRINT’s own interval does, which is 75 to 245.' : 'These are the same 10,000 simulated trials, now showing the starting risk that each one’s interval gives away. That’s how many people had a problem on standard treatment.');
     text('luck-of', v === 'found' ? 'people helped in every 10,000, in 19 of 20 trials' : 'the middle of each trial’s range, in 19 of 20 trials');
     // the truth as a line from above, and a bracket under the middle 19 of 20
     later(1400, () => {

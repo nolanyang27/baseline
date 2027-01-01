@@ -45,14 +45,14 @@
   <details class="rules"><summary>The exact rules</summary>
     <ul>
           <li>50% means anything from 49.5% up to 50.5%. “About half” means 45% to 55%.</li>
-          <li>The test is the two-sided two-proportion z-test at p below 0.05. With Fisher’s exact test the example would run from 2 to 715 treated for each one helped, instead of 2 to 834.</li>
+          <li>A result counts only if luck alone would rarely give a difference that big, less than 1 time in 20. The test for that is the two-sided two-proportion z-test at p below 0.05. With Fisher’s exact test the example would run from 2 to 715 treated for each one helped, instead of 2 to 834.</li>
           <li>Groups are taken as equal unless the story says otherwise. If a study gave the treatment to twice as many people on purpose, type both sizes. Studies often adjust their figures for age or other differences, which plain counts can’t show.</li>
           <li>Intervals are worked back with two standard formulas, one for <a href="https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/technical-supplement-chapter-10-statistical-algorithms" rel="noopener">risk ratios</a> and one for <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1920534" rel="noopener">hazard ratios</a>. The range covers both, and the rounding of the printed figures.</li>
           <li>Odds ratios, <a href="https://doi.org/10.1002/sim.2287" rel="noopener">a known idea</a>, get two formulas of their own: the usual one and the exact one, which is worked out in full when any count is under 40. Their interval is narrowest when about half the people had the outcome, so one width can fit two risks. Baseline shows both and asks which fits.</li>
-          <li>A percentage alone doesn’t say if it’s a risk ratio or a hazard ratio. They part ways when the outcome is common, so there the range covers both.</li>
+          <li>A percentage alone doesn’t say if it’s a risk ratio, which counts how many people had the outcome, or a hazard ratio, which also counts how soon. They part ways when the outcome is common, so there the range covers both.</li>
           <li>Baseline stops if whole clinics or schools were put in groups, because their intervals are wider by an amount the story doesn’t give.</li>
           <li>Baseline’s range covers rounding and the two formulas, not chance. At the starting risk SPRINT counted, its interval, 0.64 to 0.89, means the true effect could be about 75 to 245 helped of every 10,000. Across every starting risk Baseline finds, it’s 68 to 280.</li>
-          <li><a href="https://realrisk.wintoncentre.uk/" rel="noopener">RealRisk</a> explains a result well once you have the baseline risk. Baseline starts when you don’t.</li>
+          <li><a href="https://realrisk.wintoncentre.uk/" rel="noopener">RealRisk</a> explains a result well once you have the starting risk. Baseline starts when you don’t.</li>
         </ul>
   </details>
 </section>
