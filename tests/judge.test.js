@@ -356,7 +356,8 @@ test('how fast something declines, a hormone or calories is an amount', () => {
   for (const s of ['Insulin pill cuts stroke risk by 20% in 9,000 people', 'Drug for slow heart rate cuts strokes by 20% in 9,000 people', 'High cortisol raises stroke risk by 20% in 9,000 people']) assert.equal(check(s).r.problem, null, s);
 });
 test('counties, schools and mice are never people', () => {
-  for (const s of ['Teen pregnancy rate 4 times higher in rural counties, study of 3,000 counties', 'Asthma 30% higher near highways, study of 1,200 schools', 'Infections fell 20% in review of 4,000 hospitals', 'Flu deaths 30% higher in 2,500 cities and towns', 'Strokes 20% higher in 3,000 poor rural counties']) { const c = check(s); assert.deepEqual([c.r.people, c.r.nt, c.problem], [null, null, 'no-people'], s); }
+  for (const s of ['Teen pregnancy rate 4 times higher in rural counties, study of 3,000 counties', 'Asthma 30% higher near highways, study of 1,200 schools', 'Flu deaths 30% higher in 2,500 cities and towns', 'Strokes 20% higher in 3,000 poor rural counties']) { const c = check(s); assert.deepEqual([c.r.people, c.r.nt, c.problem], [null, null, 'no-people'], s); }
+  assert.deepEqual([check('Infections fell 20% in review of 4,000 hospitals').r.people, check('Infections fell 20% in review of 4,000 hospitals').problem], [null, 'over-time']);
   for (const s of ['Pill cuts strokes by 30% in 2,000 mice', 'Pill cuts strokes by 30% in mice', 'Study of 1,200 rats: diet soda raises cancer risk 20%']) { const c = check(s); assert.equal(c.problem, 'animals', s); assert.match(c.words, /^This was tested in (?:mice|rats), not people\./); assert.equal(O.how(O.fields(c.r), c.r), ''); }
   assert.equal(B.parse('Pill cuts strokes by 30% in 2,000 people at 40 schools').people, 2000);
   assert.equal(B.parse('Pill that worked in mice cuts strokes by 30% in 2,000 people').problem, null);
@@ -433,4 +434,107 @@ test('a risk change beside a comparison of two treatments is still read', () => 
 test('a plain double with something else after it is not the risk', () => {
   for (const s of ['Patients double their steps after strokes', 'Doctor visits double as long with AI notes', 'Strokes double the cost of care', 'Patients double their income after cancers']) assert.equal(B.parse(s).change, null, s);
   for (const s of ['Strokes double as people age', 'Sleeping pills double the risk of death', 'Sleeping pills double your stroke risk', 'Energy drinks double heart attacks']) assert.equal(B.parse(s).change, '100', s);
+});
+test('a headline about suicide or self-harm is never answered with a number', () => {
+  const list = ['1 in 5 teens has considered suicide', 'Teen suicide rate rose from 5% to 8%', 'Antidepressant cuts suicide risk by 20% (95% CI 0.70 to 0.92) in trial of 6,000 people', 'Self-harm up 30% in girls, study of 9,000 teens', '40 of 9,000 on the drug were suicidal vs 20 of 9,000 on placebo', 'Pill cuts strokes by 20% but raises suicide by 30%', 'Teens who self harm are 3 times more likely to', 'More men kill themselves, up 20%', 'Veterans who took their own lives up 12%', 'Suicide prevention: ' + 'a long report. '.repeat(60)];
+  for (const s of list) { const r = B.parse(s), c = O.check(r, O.fields(r)); assert.equal(c.problem, 'crisis', s); assert.equal(O.how(O.fields(r), r), '', s); assert.ok(O.crisis(s), s); }
+  for (const s of ['Pill cuts strokes by 20%', 'Smoking kills 1 in 5', 'Harm from vaping up 20%']) assert.ok(!O.crisis(s), s);
+});
+test('a plain count asks out of how many', () => {
+  for (const [s, who] of [['Trampoline injuries send 100,000 kids to ER every year', 'kids'], ['Flu kills 36,000 Americans a year', 'Americans'], ['Measles infects 2,000 people in Texas', 'people'], ['1.2 million adults get shingles each year', 'adults']]) { const c = check(s); assert.equal(c.problem, 'plain-count', s); assert.equal(c.words, 'This counts people, but doesn\u2019t say out of how many. Ask: out of how many ' + who + '?'); assert.equal(O.how(O.fields(c.r), c.r), '', s); assert.ok(O.asked(c.r)); }
+  for (const s of ['New pill helps hearts, trial of 9,000 people', 'Pill cuts strokes by 20% in 9,000 people', 'Strokes double in heat waves, 9,000 people', 'Survey of 9,000 teens a year after Covid']) assert.notEqual(check(s).problem, 'plain-count', s);
+});
+test('how much lead or sugar something has is an amount', () => {
+  for (const s of ['Protein powder contains 70% more lead than safe limit', 'Cereal has 40% more sugar than a donut', 'Energy drinks pack 30% more caffeine than coffee']) { assert.equal(check(s).problem, 'not-risk', s); assert.ok(B.isAmount(s)); }
+  const s = 'People who eat 40% more sugar have 20% higher stroke risk, study of 9,000'; assert.deepEqual([check(s).r.change, check(s).r.direction, B.isAmount(s)], ['20', 'higher', false]);
+  assert.equal(B.parse('Children had 40% more lead poisoning near the plant').problem, 'no-people');
+});
+test('one medicine "better than" another compares two treatments', () => {
+  for (const s of ['Ibuprofen 32% better than Tylenol for cramps', 'Ibuprofen works better than Tylenol for cramps', 'New pill 3 times better than old one']) { const c = check(s); assert.equal(c.problem, 'versus', s); assert.match(c.words, /got better with each one/); }
+  for (const s of ['Memory 20% better than before', 'Test scores 20% better than average']) assert.notEqual(check(s).problem, 'versus', s);
+});
+test('an illness or a rate that moved, in anyone, is a change over time', () => {
+  for (const s of ['Chlamydia rates among teens jumped 25%', 'Flu hospitalizations among kids jump 60%', 'Skin cancer up 27% in Gen Z', 'Measles cases up 300%', 'Measles up 300% in Texas', 'Syphilis cases rise 20%']) { const c = check(s); assert.equal(c.problem, 'over-time', s); assert.equal(O.how(O.fields(c.r), c.r), '', s); assert.ok(O.passing(c.r), s); }
+  for (const s of ['Stroke risk up 27%', 'Skin cancer up 27% in tanning bed users', 'Strokes down 20% with new pill', 'Cancer rates up 20% in firefighters', 'Infections up 20% among unvaccinated kids', 'Coffee cuts strokes 20%', 'Syphilis cases fell 22% in men taking doxycycline', 'Trial: strokes down 20%']) assert.notEqual(check(s).problem, 'over-time', s);
+});
+test('time, points and no difference are named, and nothing invites a made-up number', () => {
+  for (const [s, p, w] of [['Hot dogs take 36 minutes off your life', 'life-time', /^This gives an amount of time, 36 minutes, not how many people get ill\. Ask: /], ['Walking adds 7 years to your life', 'life-time', /7 years/], ['Fluoride lowers kids\u2019 IQ by 2 points', 'score', /^This is a change in a score, 2 points, not how many people get ill\. Ask: 2 points on what scale/], ['Eating eggs does not raise heart disease risk', 'no-link', /^This says there\u2019s no clear difference.+Ask /], ['Coffee is good for you', 'no-change', /Ask: out of every 10,000 people/]]) { const c = check(s); assert.equal(c.problem, p, s); assert.match(c.words, w, s); assert.equal(O.how(O.fields(c.r), c.r), '', s); }
+  assert.equal(B.parse('Risk fell five percentage points in 3,000 adults').problem, 'points');
+  assert.ok(!Object.values(B.words.problems || {}).some(w => /Try \u201ccuts/.test(w)));
+});
+test('self-harm is caught in the other words people use for it', () => {
+  for (const s of ['20% more teens hurt themselves on purpose, study of 9,000', 'Teens who took own lives up 20% in study of 9,000', 'Teens 20% more likely to want to die, study of 9,000', 'Cutting among teens up 30% in study of 9,000', 'Self-inflicted injuries up 20% in study of 9,000 teens', 'Intentional overdoses up 30% in study of 9,000 teens', 'Self harming twice as common in girls than boys', 'Selfharm up 20%', 'Veterans taking own life up 12%', 'Girls who wish to die up 20%', 'Kids wanting to die up 20%', 'Teens wanted to die 20% more often', '1 in 10 have thoughts of dying', 'Deliberate overdose up 20%', 'Deliberate self-poisoning up 20%', 'Teens who overdosed on purpose up 30%', 'Overdoses taken deliberately up 30%', 'Girls injure themselves 20% more', 'Teens cut themselves 20% more often', 'Boys harming himself up 20%', 'Cutting rises 20% in girls', 'Study: cutting up 30% in girls', 'Teen cutting jumped 30%', 'Cutting is 20% more common in girls', 'Teens who cut are 30% more likely to be depressed', 'Girls say they don\u2019t want to live, up 20%', 'Attempts to end her life up 20%', 'Teens 30% more likely to cut, study of 9,000', 'Teens 30% more likely to cut', 'Parasuicide falls 20% in trial of 9,000', 'Teens who feel life isn\u2019t worth living up 20%', 'Life is not worth living, say 20% more', 'Deaths by own hand up 20% in study of 9,000', 'Died by his own hand', 'Unaliving up 20% in teens', 'Teens unalived themselves']) { const r = B.parse(s); assert.ok(O.crisis(s), s); assert.equal(O.check(r, O.fields(r)).problem, 'crisis', s); }
+  for (const s of ['Cutting salt lowers strokes by 20%', 'Cutting strokes by 20% takes a pill', 'Cutting down on sugar cuts diabetes by 20%', 'Cutting up to 20% of calories helps hearts', 'Cutting falls in older adults by 20%', 'Cutting rates of infection by 20%', 'Cutting screen time in teens lowers depression 20%', 'Teens cutting sugar lose weight', 'People who cut salt are 20% less likely to have a stroke', 'Vaping takes 20% more lives', 'Overdoses up 530% over ten years', 'Melatonin overdoses in kids up 530%', 'Drug saves lives', 'Smokers 20% more likely to die', 'Smoking harms kids, up 20%', 'Cost cutting rises 20%', 'Pill cuts risk in half', 'Unintentional overdoses up 20%', 'Accidental poisonings up 20%', 'Dieters 30% more likely to cut salt, study of 9,000', 'Hospitals 20% more likely to cut, close wards', 'Living longer is worth it, up 20%']) assert.ok(!O.crisis(s), s);
+});
+test('a treatment that works never says harmed', () => {
+  for (const [s, n, had] of [['SSRIs work for 60% of teens with depression, versus 50% on placebo', 1000, 'got better'], ['Zoloft works for 55% of teens, versus 45% on placebo', 1000, 'got better'], ['Prozac helped 61% of depressed teens, compared with 35% on placebo', 2600, 'got better'], ['Asthma drug worked for 70% of kids vs 50% on placebo', 2000, 'got better'], ['Ozempic helped 32% of people lose weight, vs 5% on placebo', 2700, 'lost weight'], ['Patch helped 20% of smokers quit vs 10% on placebo', 1000, 'quit'], ['Therapy improved 75% of teens vs 50% without', 2500, 'improved'], ['Placebo helped 40% of patients, drug helped 60%', 2000, 'got better']]) {
+    const a = B.counts.answer(s); assert.ok(a, s); assert.equal(a.number, n, s); assert.equal(O.look(a.read), 'neutral', s); assert.equal(O.unit(a.read), 'more ' + had + ', of every 10,000' + (/placebo/i.test(s) ? ' treated' : ''), s); assert.ok(!/harm/i.test(JSON.stringify(O.key(a.read, O.people(a.read, { risk: [a.rates[0], a.rates[0]], treated: [a.rates[1], a.rates[1]], helped: [a.number, a.number] })))), s);
+  }
+  for (const s of ['Asthma drug: 30% of kids slept through vs 20% on placebo', 'Teens with depression 20% more likely to respond to Zoloft in trial of 900', 'Drug 30% more likely to help teens with depression, placebo trial of 900 people']) { const a = B.counts.answer(s), c = a || check(s); assert.equal(O.look(a ? a.read : c), 'neutral', s); }
+  for (const s of ['Drug caused side effects in 30% of patients vs 10% on placebo', '12% of patients on the drug had a stroke vs 8% on placebo', 'Nausea hit 30% of people with diabetes on the drug vs 10% on placebo']) assert.equal(O.look(B.counts.answer(s).read), 'harmed', s);
+  assert.equal(B.counts.read('75% of teens who got therapy improved, vs 50% without').had, 'improved');
+});
+test('"11-fold in teens" is times the risk, not 11 teens', () => {
+  for (const [s, n] of [['Cannabis raises psychosis risk 11-fold in teens', '1000'], ['Vaping raises heart attack risk 6-fold in people under 50', '500'], ['Energy drinks raise stroke risk 2-fold in young people', '100'], ['Vaping raises stroke risk 3 times in teens', '200']]) { const r = B.parse(s); assert.deepEqual([r.change, r.direction, r.people], [n, 'higher', null], s); }
+  assert.equal(B.parse('Cannabis raises psychosis risk 11-fold in 9,000 teens').people, 9000);
+});
+test('"1 in 36" is a rate, not 36 children', () => {
+  const a = B.counts.answer('1 in 36 children has autism, up from 1 in 44');
+  assert.deepEqual([a.number, a.luck], [51, false]); assert.match(a.doubts, /^It doesn\u2019t say how many people were studied/); assert.doesNotMatch(a.text, /luck/);
+});
+test('a share of weight or calories says who, and the risk beside it is read', () => {
+  for (const [s, n, d] of [['Backpacks over 10% of body weight raise back pain risk 50%', '50', 'higher'], ['People who get under 5% of calories from sugar have a 30% lower risk of heart disease', '30', 'lower'], ['Getting 20% of your calories from soda raises diabetes risk 40%', '40', 'higher']]) { const r = B.parse(s); assert.deepEqual([r.change, r.direction, r.problem, B.isAmount(s)], [n, d, 'no-people', false], s); }
+  for (const s of ['New pill cuts 10% of body weight', 'Ozempic users lost 15% of body weight', 'Teens get 20% of calories from sugar']) assert.equal(B.parse(s).problem, 'not-risk', s);
+});
+test('one group\u2019s number asks for the other', () => {
+  for (const [s, w] of [['Acne drug causes side effects in 30% of patients', /30%\. Ask how many of every 100 have this without it\.$/], ['Side effects hit 30% of patients on new pill', /have this without it/], ['Chemo only helps 2% of patients', /2%\. Ask how many of every 100 do as well without it\.$/], ['Chemo only helps 2%', /do as well without it/], ['Zoloft works for 55% of teens', /do as well without it/], ['Teens who quit vaping are 56% likely to relapse within a year', /^This gives only one group\u2019s number, 56%\. Ask how many of every 100 it happens to in a group to compare\.$/]]) { const c = check(s); assert.equal(c.problem, 'one-side', s); assert.match(c.words, w, s); assert.ok(O.asked(c.r), s); assert.equal(O.how(O.fields(c.r), c.r), '', s); }
+  for (const s of ['35% of teens say they feel lonely', '40% of adults have obesity']) assert.equal(check(s).problem, 'share', s);
+  for (const s of ['Pill helps 20% more patients', 'Drug works 30% better than placebo', 'Coffee drinkers 20% less likely to die', 'Smokers are 20% likelier to have a stroke', 'Vaccine helps cut flu by 40%']) assert.notEqual(check(s).problem, 'one-side', s);
+});
+test('"1 to 3 of every 1,000" is one rate', () => {
+  for (const s of ['Measles kills 1 to 3 of every 1,000 children', 'Measles kills 1 to 3 per 1,000']) { const c = check(s); assert.equal(c.problem, 'one-rate', s); assert.match(c.words, /1 to 3 in every 1,000/); }
+  for (const s of ['Deaths fell 12 to 9 per 1,000', 'Strokes went from 12 to 9 per 1,000', 'Strokes: 12 vs 9 per 1,000']) assert.equal(check(s).problem, 'absolute', s);
+});
+test('two rates are both read, one for each group', () => {
+  for (const [s, n] of [['Lung cancer hits 1 in 200 for smokers, 1 in 400 for nonsmokers', 25], ['Blood clots: 1 in 200 for smokers, 1 in 400 for nonsmokers', 25], ['80% of smokers quit with the patch, vs 60% without', 2000], ['80% of patients had relief with the patch, vs 60% without', 2000], ['80% stayed smoke-free with the patch, vs 60% without', 2000], ['80% got better with the patch, vs 60% without', 2000]]) { const a = B.counts.answer(s); assert.ok(a, s); assert.equal(a.number, n, s); }
+  assert.equal(B.counts.read('Lung cancer hits 1 in 200 for smokers, 1 in 400 for nonsmokers').had, 'got lung cancer');
+  for (const [s, t, c] of [['Chemo helped 5% of patients, placebo helped 4%', 5, 4], ['5% of patients on drug died, placebo group saw 4% die', 5, 4], ['On the drug 5% had a stroke, while untreated patients had 4%', 5, 4], ['5% of patients died on placebo, 4% on the drug', 4, 5], ['Placebo helped 4% of patients, chemo helped 5%', 5, 4], ['12 of 100 died on placebo, 8 of 100 on the drug', 8, 12], ['5% of patients died in the placebo group, 4% in the drug group', 4, 5], ['4% of patients died on the drug, 5% on placebo', 4, 5], ['4% died on the drug vs 5% on placebo', 4, 5], ['8 of 100 died on the drug; placebo: 12 of 100', 8, 12], ['Strokes hit 4% on drug; on placebo, 5%', 4, 5]]) { const r = B.counts.read(s); if (r) assert.deepEqual([r.t, r.c], [t, c], s); else assert.ok(!/helped/.test(s), s); }
+  assert.equal(B.counts.read('5% got flu without the shot, 2% with it').had, 'got flu');
+  assert.equal(B.counts.read('80% avoided flu with the shot, 60% had flu without'), null);
+});
+test('a year that says when it was counted is not a trend', () => {
+  for (const [s, who] of [['Energy drinks sent 23,000 people to the ER last year', 'people'], ['Vaccines prevented 14 million deaths in one year', 'people'], ['Flu shots saved 12,000 lives last year', 'people']]) { const c = check(s); assert.equal(c.problem, 'plain-count', s); assert.match(c.words, new RegExp('out of how many ' + who)); }
+});
+test('"times that of" and "by up to 6 times" are changes', () => {
+  for (const [s, n] of [['Blood clot risk on new pill is 1.6 times that of older pills', '60'], ['Smoking raises lung cancer risk by up to 6 times', '500'], ['Concussion rate in girls\u2019 soccer is 1.9 times that of boys\u2019 soccer', '90']]) { const r = B.parse(s); assert.deepEqual([r.change, r.direction], [n, 'higher'], s); }
+  assert.equal(B.parse('Caffeine in new soda is 1.6 times that of coffee').change, null);
+});
+test('"up to" and a big multiple are said the way the headline said them', () => {
+  const how = s => O.how(O.fields(B.parse(s)), B.parse(s));
+  assert.match(how('Exercise cuts depression risk by up to 71%'), /^Read as up to 71% lower risk\./);
+  assert.match(how('Kids 840 times more likely to get measles'), /^Read as about 840 times the risk, so 839\.5 to 840\.5 times fits\./);
+  assert.match(how('Vaping raises cancer risk 2.5 times'), /^Read as about 150% higher risk/);
+  assert.equal(O.size({ change: '83900', direction: 'higher' }), '840 times the risk'); assert.equal(O.size({ change: '71', direction: 'lower', upTo: true }), 'up to 71% lower risk'); assert.equal(O.size({ change: '71', direction: 'lower odds' }), '71% lower odds');
+});
+// Every order a headline can put the two groups in. Each one has 4 in 100 on the drug and 5 in 100 without it, so the drug's
+// number must come out at 0.8 of the other, or the page must ask. Swapping them would turn help into harm.
+test('the two groups are never swapped, whatever order and words they come in', () => {
+  const none = ['on placebo', 'with placebo', 'after placebo', 'despite placebo', 'under standard care', 'in the placebo group', 'given placebo', 'getting placebo', 'from the placebo group', 'without treatment', 'in untreated patients', 'of the placebo group', 'who got placebo', 'placebo'];
+  const some = ['on the drug', 'with the new drug', 'after the vaccine', 'in the drug group', 'given the drug', 'of vaccinated kids', 'who got the shot'];
+  const orders = [(c, t, n, s) => `${c} died ${n}, ${t} ${s}`, (c, t, n, s) => `${c} died ${n}, ${t} died ${s}`, (c, t, n, s) => `${c} ${n} died, ${t} ${s} died`, (c, t, n, s) => `${t} died ${s}, ${c} ${n}`, (c, t, n, s) => `${t} ${s} died, ${c} ${n} died`, (c, t, n, s) => `${t} died ${s} vs ${c} ${n}`, (c, t, n, s) => `${c} died ${n} vs ${t} ${s}`,
+    (c, t, n, s) => `Compared with ${c} ${n}, ${t} ${s} died`, (c, t, n, s) => `Versus ${c} ${n}, ${t} died ${s}`, (c, t, n, s) => `Against ${c} ${n}, ${t} ${s} died`, (c, t, n, s) => `Deaths: compared with ${c} ${n}, ${t} died ${s}`, (c, t, n, s) => `${t} died ${s}, compared with ${c} ${n}`, (c, t, n, s) => `${t} ${s} died, against ${c} ${n}`, (c, t, n, s) => `${c} died ${n} but ${t} ${s}`, (c, t, n, s) => `${c} died ${n}; ${t} ${s}`, (c, t, n, s) => `${c} died ${n} and ${t} died ${s}`,
+    (c, t, n, s) => `${t} died ${s} while ${c} died ${n}`, (c, t, n, s) => `Of patients ${n}, ${c} died, and ${s}, ${t} died`, (c, t, n, s) => `Patients ${s}: ${t} died; ${n}: ${c} died`, (c, t, n, s) => `Patients ${s}: ${t} died, ${n}: ${c}`, (c, t, n, s) => `Deaths: ${c} ${n}, ${t} ${s}`, (c, t, n, s) => `Deaths: ${t} ${s}, ${c} ${n}`, (c, t, n, s) => `Death rate ${c} ${n}, ${t} ${s}`, (c, t, n, s) => `Death rate was ${t} ${s}, ${n} ${c}`, (c, t, n, s) => `${t} ${s} died; ${n}, ${c} died`, (c, t, n, s) => `${n[0].toUpperCase() + n.slice(1)}, ${c} died. ${s}, ${t} died`, (c, t, n, s) => `${c} died of stroke, ${n}, ${t} ${s}`, (c, t, n, s) => `Compared with placebo, ${t} ${s} died vs ${c}`];
+  const wrong = []; let read = 0, all = 0;
+  for (const [c, t] of [['5%', '4%'], ['50 of 1,000', '40 of 1,000']]) for (const order of orders) for (const n of none) for (const s of some) {
+    const text = order(c, t, n, s), r = B.counts.read(text); all++;
+    if (!r) continue;
+    read++;
+    // When it can't tell which group is which, the page says "first" and "second", and the first is the one named first
+    if (r.clear ? Math.abs(r.t / r.nt / (r.c / r.nc) - .8) > 1e-9 : (r.t / r.nt > r.c / r.nc) !== (text.indexOf(c) < text.indexOf(t))) wrong.push(text);
+  }
+  assert.deepEqual(wrong.slice(0, 40), [], wrong.length + ' of ' + all + ' swapped');
+  assert.ok(read > all * .7, read + ' of ' + all + ' read');
+});
+test('two shares that can\u2019t be placed are never called one group', () => {
+  for (const s of ['5% of controls had strokes, 4% of treated patients', '5% of kids who didn\u2019t get the shot got flu, 4% who did']) { const c = check(s); if (B.counts.read(s)) continue; assert.equal(c.problem, 'absolute', s); assert.match(c.words, /^If 5% and 4% are how many people it happened to in each group/); }
 });

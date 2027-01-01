@@ -75,7 +75,9 @@
 
   const problems = {
     'empty': 'Type or paste a headline that gives a percentage and a number of people.',
-    'no-change': 'I can\u2019t find how big the change is. Try \u201ccuts risk by 50%, 20,000 people\u201d.',
+    'crisis': 'Baseline doesn\u2019t put a number on this one. If you or someone you know is struggling, talk to someone you trust. In the US, you can call or text 988 at any time.',
+    'no-change': 'I can\u2019t find how much the risk changes here. Ask: out of every 10,000 people, how many does this happen to, with it and without it?',
+    'no-link': 'This says there\u2019s no clear difference, so there\u2019s nothing to count. Ask how big a difference the study could have missed.',
     'no-people': 'The story doesn\u2019t say how many people. Type the size of each group, or use the usual rate for that illness.',
     'over-time': 'This looks like a change over time, not a comparison of two groups. Ask how many of every 10,000 it was before, and how many it is now.',
     'zero': 'This headline says there was no difference, so there\u2019s nothing to count. Ask how many people were studied, because a small study can miss a real difference.',
@@ -128,6 +130,13 @@
       return 'Nothing is missing. This story gives both numbers: ' + reading.pair[0] + '% and ' + reading.pair[1] + '%. Ask how long the study ran.';
     }
     if (reading.problem === 'real') return 'It isn\u2019t clear what this ' + reading.real + '% is a share of. Ask how many of every 10,000 people it happened to, with and without this. If it\u2019s a share of the risk, type it in the box marked \u201cChange,\u00a0%\u201d.';
+    if (reading.problem === 'one-side') {
+      return reading.side === 'group' ? 'This gives only one group\u2019s number, ' + reading.share + '%. Ask how many of every 100 it happens to in a group to compare.'
+        : 'This gives the number for only one group, ' + reading.share + '%. Ask how many of every 100 ' + (reading.side === 'helped' ? 'do as well' : 'have this') + ' without it.';
+    }
+    if (reading.problem === 'plain-count') return 'This counts people, but doesn\u2019t say out of how many. Ask: out of how many ' + reading.who + '?';
+    if (reading.problem === 'life-time') return 'This gives an amount of time, ' + reading.amount + ', not how many people get ill. Ask: is that an average, and how was it worked out?';
+    if (reading.problem === 'score') return 'This is a change in a score, ' + reading.amount + ', not how many people get ill. Ask: ' + reading.amount + ' on what scale, and would anyone notice?';
     if (reading.problem === 'versus') {
       const stops = /\b(?:vaccin\w*|shots?|jabs?|boosters?|prevent\w*|protect\w*)\b/i.test(reading.text);
       return 'This compares how well two things work, and that isn\u2019t a risk. Ask how many of every ' + (stops ? '10,000 people got ill' : '100 people got better') + ' with each one.';
