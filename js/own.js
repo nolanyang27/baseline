@@ -159,6 +159,7 @@
       return;
     }
     if (r.problem === 'two-figures' && reading.figures) { message(r.words); $('own-figures-row').firstChild.focus(); return; }
+    if (r.problem === 'no-people' && $('own-fields').hidden) { usual(false); return; } // most headlines: nothing to count, so the usual rate
     if (r.problem) {
       if (r.box) openFields(true, r.opens);
       message(r.words, r.box ? $(BOXES[r.box]) : $('own-text'));

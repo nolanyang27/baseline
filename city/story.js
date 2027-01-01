@@ -231,7 +231,7 @@
     el.classList.toggle('is-same', same);
     el.children[0].textContent = lo; el.children[1].textContent = hi;
     if (keep) { const k = document.createElement('i'); k.style.cssText = `left:${a}%;width:${b - a}%`; $('axis-tries').prepend(k); while ($('axis-tries').children.length > 9) $('axis-tries').lastChild.remove(); }
-    text('back-n', whole(c)); text('back-of', `of ${whole(NC)} people on standard treatment had a problem?`);
+    text('back-n', whole(c)); text('back-of', `of ${whole(NC)} on standard treatment got sick?`);
     text('back-body', same ? 'Same width. This could be it.' : w.width < printed ? 'Too narrow. Fewer people must have gotten sick.' : 'Too wide. More people must have gotten sick.');
     $('back-sum').innerHTML = `width <b>${w.width.toFixed(3)}</b> = 3.92 × √( 1/<b>${whole(c)}</b> + 1/<b>${whole(w.t)}</b>${whole4 ? ` − 1/${whole(NC)} − 1/${whole(NT)}` : ''} )<span>printed width ${printed.toFixed(3)}</span>`;
     $('back-range').value = sliderAt(c); fill($('back-range'));
@@ -388,7 +388,7 @@
   }
   // The right and left arrows walk through every step, like slides
   const STEPS = [['her', () => herTo(0)], ['her', () => herTo(1)], ['her', () => herTo(2)], ['guess'], ['same', () => rest(0)], ['same', () => rest(1)], ['sky'], ['trial'], ['back'], ['left'], ['left', () => showLeft(1)], ['luck'], ['luck', () => showLuck('width')],
-    ['four'], ['four', () => $('four-go').click()], ['own'], ['tests'], ['left-out'], ['end']].filter(s => $(s[0]));
+    ['four'], ['four', () => $('four-go').click()], ['own'], ['why'], ['tests'], ['left-out'], ['lesson'], ['end']].filter(s => $(s[0]));
   let stepAt = 0;
   const topOf = (el, p) => el.offsetTop + (el.offsetHeight - innerHeight) * p;
   function rest(end) { scrollTo({ top: topOf($('same'), end ? .9 : .05), behavior: calm.matches ? 'auto' : 'smooth' }); }
