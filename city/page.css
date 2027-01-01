@@ -151,8 +151,8 @@
 .low .studies{position:relative;display:flex;flex-direction:column;height:clamp(680px,calc(100svh - 72px),1060px);margin:clamp(56px,8vh,104px) calc(50% - 50vw) 0;padding:clamp(72px,10vh,116px) max(var(--side),calc((100vw - 1600px)/2)) 0}
 .low .studies canvas{position:absolute;inset:0;height:100%}
 .low .studies h3{position:relative;max-width:20.5em;font-weight:800;font-size:clamp(28px,min(3.3vw,5.4vh),56px);line-height:1.06;letter-spacing:-.032em;text-wrap:pretty;text-shadow:0 0 18px rgba(7,11,24,.8)}.low .studies h3 b{font-weight:inherit;color:#ffc861}
-.low .studies p{position:absolute;left:max(var(--side),calc((100vw - 1600px)/2));right:var(--side);bottom:30px;color:var(--muted);text-shadow:0 0 10px var(--night,#070b18)}
-@media(max-width:999px){.low .studies{height:clamp(820px,92svh,1000px);padding-top:40px}.low .studies p{position:relative;left:0;right:0;bottom:auto;margin-top:14px}}
+.low .studies p{position:absolute;left:max(var(--side),calc((100vw - 1600px)/2));right:var(--side);bottom:20px;max-width:50em;color:var(--muted);text-shadow:0 0 10px var(--night,#070b18)}
+@media(max-width:999px){.low .studies{height:max(940px,min(92svh,1000px));padding-top:40px}.low .studies p{position:relative;left:0;right:0;bottom:auto;margin-top:14px}}
 .low .why-drugs{margin-top:clamp(64px,8vw,128px)}.low .why-drugs>p:last-child{color:var(--muted);margin-top:18px}
 .low .pair{margin-top:26px;display:grid;gap:10px}
 .low .strip{height:clamp(84px,10.2vw,150px);display:flex;align-items:center;gap:clamp(12px,1.8vw,28px);padding:0 clamp(12px,1.4vw,22px)}
