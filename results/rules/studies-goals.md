@@ -31,3 +31,7 @@ Only what a trial's own summary would print: its ratio, its interval, its group 
 3. **It beats a simple average.** Baseline's combined ratio is nearer the published one than a plain average of the trials' ratios, for at least 8 of 10.
 
 If it misses goal 1 or goal 2, it stays off the site. It runs once, and every review is published, hit or miss. No person has reviewed the picks or the numbers read from the plots.
+
+## Frozen before any June review was opened
+
+`js/combine.js`, SHA-256 `88a5150d31bf7bf9f40cb04f169f3e27595898ca7412cede908ed8cdc3693e3d`. On 11 practice results from March it matched 10, and the real number of people was inside all 11 ranges. That is practice, not a result.
