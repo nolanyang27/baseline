@@ -75,6 +75,21 @@ test('deaths, heart attacks and miscarriage find the right people', () => {
   const r = rate('miscarriage'), q = U.question(r, U.work(r, '20', 'higher'), 'x');
   assert.match(q, /1,280 in every 10,000 pregnancies, so/);
 });
+test('the illness that changed is told from who took part and what a drug treats', () => {
+  const at = s => { const n = U.named(s)[0]; return n ? [n.id, U.role(n, s), U.clear(n, s)].join(' ') : 'none'; };
+  for (const [s, want] of [
+    ['Diabetes drug cuts stroke risk 17%', 'stroke-women changed true'], ['Flu shot cuts dementia risk 40%', 'dementia changed true'],
+    ['Breast cancer drug raises risk of blood clots 50%', 'clot-no-pill changed true'], ['Diabetes drug cuts risk of kidney failure by 24% in 3,500 patients', 'none'],
+    ['Stroke survivors: exercise cuts falls 20%', 'none'], ['People with diabetes have double the risk of dementia', 'dementia changed true'],
+    ['Breast cancer deaths down 44% since 1989', 'breast-cancer dead false'], ['Coffee drinkers have a 20% lower risk of dying from stroke', 'stroke-women dead false'],
+    ['Weight loss drug cuts heart attacks and strokes by 20%', 'heart-attack changed false'], ['Kidney stones double in teens who drink soda', 'kidney-stones-girls changed true'],
+    ['Concussions up 40% among high school athletes', 'concussion-teens changed true'], ['A stroke doubles the risk of dementia', 'dementia changed true'],
+    ['Asthma inhaler halves risk of severe attacks', 'none'], ['The pill doubles the risk of blood clots', 'clot-older-pill-now changed true']
+  ]) assert.equal(at(s), want, s);
+  assert.match(U.cautions(rate('death-65-74'), 'Heart failure drug cuts risk of death by 20%', true), /already ill.*likely higher/);
+  assert.match(U.cautions(rate('lung-cancer'), 'Lung cancer risk 20 times higher in smokers', true), /already counts people who smoke/);
+  assert.doesNotMatch(U.cautions(rate('breast-cancer'), 'Breast cancer up 20% in young women', true), /teens/);
+});
 test('the three numbers shown always add up', () => {
   const n = s => s.split(' to ').map(x => Number(x.replace(/,/g, '')));
   for (const r of B.usual) for (const c of ['7', '13', '28', '44', '50', '100', '300']) for (const d of ['higher', 'lower']) {
@@ -106,7 +121,7 @@ test('what to be careful about, for each headline and rate', () => {
   const mood = 'Phones double depression in teens, randomized trial';
   assert.match(c('depression-teens', mood, true), /measured odds/); assert.equal(U.cautions(rate('depression-teens'), mood, true, true), '');
   const o = U.work(rate('depression-teens'), '40', 'higher odds').gap[0], k = U.work(rate('depression-teens'), '40', 'higher').gap[0]; assert.ok(o < k && o > 0); // smaller, as it says
-  assert.match(c('dementia', 'Allergy pill raises dementia death risk by 54%', true), /about deaths/);
+  assert.match(c('dementia', 'Allergy pill raises dementia death risk by 54%', true), /mentions deaths/);
 });
 test('with no percentage, or no rate, there is still a question to ask', () => {
   assert.match(U.plainly('Patients warned over deadly heart danger.'), /^I read \u201cPatients warned over deadly heart danger\.\u201d Out of every 10,000 people like me/);
