@@ -330,7 +330,7 @@
   function visit(i) {
     if (who(i) === 'fine') aim[i * 4 + 3] = 1;                 // leave a light on
     const p = panes[i], back = shapeOf(p[5])[1] / (wide < .9 ? .22 : .40) / 2 / Math.tan(plan.fov * Math.PI / 360);
-    go({ x: p[0] / plan.width, y: p[1] / plan.tall, z: (p[2] + back) / plan.distance, shift: 0, side: 0, sway: .012 }, 2.6);
+    go({ x: p[0] / plan.width, y: p[1] / plan.tall, z: (p[2] + back) / plan.distance, shift: wide < .9 ? -.25 : -.10, side: 0, sway: .012 }, 2.6);
   }
   // Who lives there: 'changed', 'still' or 'fine'
   function who(i) { const a = i * 4; return aim[a] > .2 || aim[a] < 0 || state.kind === 'harmed' && aim[a + 1] > .5 ? 'changed' : aim[a + 1] > 0 ? 'still' : 'fine'; }
@@ -667,6 +667,7 @@
     onframe: [], onrebuild: null, held: false, fixed: false,
     dim: v => { wantDim = v; }, day: v => { wantDay = v; }, glow: v => { wantGlow = v; },
     now: () => state, plan, cam, step, draw,
+    starsInfo: () => ({ count: stars.geometry.attributes.position.count, range: stars.geometry.drawRange.count, pos: field.pos, lum: su.uLum.value }),
     info: () => ({ quality, ratio, panes: panes && panes.length, signed: signMask ? signMask.on.reduce((a, b) => a + b, 0) : 0, calls: renderer && renderer.info.render.calls })
   };
 })(window);

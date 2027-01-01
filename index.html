@@ -21,7 +21,7 @@
   <header class="bar">
     <a class="brand" href="#top"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 25V9h7v16M12 25V3h7v22M21 25V13h4v12" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 7h3v3h-3zM14 13h3v3h-3zM5.5 13h2v3h-2z" fill="#FFC861"/></svg>Baseline</a>
     <span class="tagline">The number the headline left out</span>
-    <nav aria-label="Page"><a href="#trial">A real trial</a><a href="#luck">Why it works</a><a href="#locked">Results</a><a class="try" href="#own">Try it</a></nav>
+    <nav aria-label="Page"><a href="#trial">A real trial</a><a href="#back">Why it works</a><a href="#locked">Results</a><a class="try" href="#own">Try it</a></nav>
   </header>
 
   <canvas id="city" role="img" aria-label="A city at night with 10,000 windows, one for each person"></canvas>
@@ -98,6 +98,31 @@
       </div>
     </section>
 
+    <section class="scene" id="back" data-scene="back">
+      <div class="pin">
+        <div class="tell">
+          <h2>The width gives the count away.</h2>
+          <p class="body" id="back-body" role="status"></p>
+        </div>
+        <div class="count">
+          <p class="count-n" id="back-n"></p>
+          <p class="count-of" id="back-of"></p>
+        </div>
+        <div class="axis" id="axis" aria-hidden="true">
+          <div class="axis-tries" id="axis-tries"></div>
+          <div class="axis-try" id="axis-try"><b></b><b></b></div>
+          <div class="axis-printed" id="axis-printed"><span>printed in the study</span><b>0.64</b><b>0.89</b></div>
+          <div class="axis-line" id="axis-line"></div>
+        </div>
+        <div class="strip back-strip">
+          <label for="back-range">People with a problem, on standard treatment</label>
+          <input type="range" id="back-range" min="0" max="1000" value="1000">
+          <button class="quiet" type="button" id="back-go">Solve it again</button>
+          <p class="sum" id="back-sum" aria-hidden="true"></p>
+        </div>
+      </div>
+    </section>
+
     <section class="scene" id="luck" data-scene="luck">
       <div class="pin">
         <div class="tell">
@@ -113,7 +138,7 @@
           </div>
           <button class="quiet" id="luck-again" type="button">Run 10,000 more</button>
         </div>
-        <p class="small luck-note" id="luck-note">Simulated. Chance is separate from the 150 to 196 above.</p>
+        <p class="small luck-note"><span id="luck-note"></span> Chance is separate from the 150 to 196 above.</p>
       </div>
     </section>
 

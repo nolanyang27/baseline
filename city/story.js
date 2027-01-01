@@ -181,10 +181,67 @@
   $('trial-go').addEventListener('click', () => showTrial(step + 1));
   $('trial-back').addEventListener('click', () => showTrial(0));
 
+  /* ---------- the math, run backwards ---------- */
+  // Guess how many had a problem, work out the interval that guess would print, and compare.
+  const NC = 4683, NT = 4678, MID = Math.sqrt(clue.low * clue.high), FAR = NC;
+  const countAt = v => Math.max(12, Math.round(12 * Math.pow(FAR / 12, v / 1000))), sliderAt = c => Math.log(c / 12) / Math.log(FAR / 12) * 1000;
+  function wouldPrint(c) {
+    const t = clue.ratio * c * NT / NC, half = 1.96 * Math.sqrt(1 / c + 1 / t - 1 / NC - 1 / NT);
+    return { c, t, low: MID * Math.exp(-half), high: MID * Math.exp(half), width: 2 * half };
+  }
+  const printed = Math.log(clue.high / clue.low), axisX = v => (Math.log(v) - Math.log(.45)) / (Math.log(1.3) - Math.log(.45)) * 100;
+  const fit = (() => { const f = B.recover({ nc: NC, nt: NT }, clue); return { low: f.risk[0], high: f.risk[1] }; })();
+  const two = v => v.toFixed(2);
+  function tryCount(c, keep) {
+    const w = wouldPrint(c), lo = two(w.low), hi = two(w.high), same = Math.abs(w.width - printed) < .018;
+    const el = $('axis-try'), a = Math.max(-4, axisX(w.low)), b = Math.min(104, axisX(w.high));
+    el.style.left = a + '%'; el.style.width = b - a + '%';
+    el.classList.toggle('is-same', same);
+    el.children[0].textContent = lo; el.children[1].textContent = hi;
+    if (keep) { const k = document.createElement('i'); k.style.cssText = `left:${a}%;width:${b - a}%`; $('axis-tries').prepend(k); while ($('axis-tries').children.length > 9) $('axis-tries').lastChild.remove(); }
+    text('back-n', whole(c)); text('back-of', `of ${whole(NC)} people had a problem?`);
+    text('back-body', same ? `With ${whole(c)}, the interval would be ${lo} to ${hi}. That matches what the study printed.` : `With ${whole(c)}, the interval would be ${lo} to ${hi}. Too ${w.width < printed ? 'narrow, so it must be fewer' : 'wide, so it must be more'}.`);
+    $('back-sum').innerHTML = `width <b>${w.width.toFixed(3)}</b> = 3.92 × √( 1/<b>${whole(c)}</b> + 1/<b>${whole(w.t)}</b> − 1/${whole(NC)} − 1/${whole(NT)} )<span>printed width ${printed.toFixed(3)}</span>`;
+    $('back-range').value = sliderAt(c); fill($('back-range'));
+    $('back-range').setAttribute('aria-valuetext', `${whole(c)} of ${whole(NC)} people`);
+    City.people({ still: Math.round(c / NC * 10000), changed: 0 });
+    return w;
+  }
+  let solving = 0;
+  function solve() {
+    const mine = ++solving, went = turn;
+    $('axis-tries').replaceChildren();
+    let lo = 12, hi = FAR, c = FAR, n = 0;
+    const go = () => {
+      if (mine !== solving || went !== turn) return;
+      const w = tryCount(c, true);
+      if (Math.abs(w.width - printed) < .002 || n++ > 14) { setTimeout(done, calm.matches ? 0 : 1500); return; }
+      w.width < printed ? hi = c : lo = c;
+      c = Math.round(n === 1 ? Math.sqrt(lo * hi) : (lo + hi) / 2);
+      setTimeout(go, calm.matches ? 0 : Math.max(420, 1250 - n * 130));
+    };
+    const done = () => {
+      if (mine !== solving || went !== turn) return;
+      const a = fit.low, b = fit.high;
+      text('back-n', `${(a * 100).toFixed(1)} to ${(b * 100).toFixed(1)}%`); text('back-of', 'of people had a problem on standard treatment');
+      text('back-body', 'The study rounds its numbers, and there are two common formulas. Carrying both through leaves this range, and the headline never gave it.');
+      City.people({ kind: 'harmed', still: 0, changed: Math.round(a * 10000), maybe: Math.round((b - a) * 10000) });
+    };
+    go();
+  }
+  $('back-go').addEventListener('click', solve);
+  $('back-range').addEventListener('input', () => { solving++; tryCount(countAt($('back-range').value)); });
+  for (const v of [.5, .6, .7, .8, .9, 1, 1.2]) { const i = document.createElement('i'); i.style.left = axisX(v) + '%'; i.textContent = v === 1 ? '1, no change' : v; $('axis-line').append(i); }
+  $('axis-printed').style.left = axisX(clue.low) + '%'; $('axis-printed').style.width = axisX(clue.high) - axisX(clue.low) + '%';
+
   /* ---------- 5. ten thousand trials ---------- */
   const SPRINT_RISK = 319 / 4683;
   let set = null, seed = 1, view = 'found';
-  function runTrials() { set = B.simulate({ nc: 4683, nt: 4678, risk: SPRINT_RISK, ratio: 0.75, seed: seed++ }).run(10000); }
+  function runTrials() {
+    const t0 = performance.now();
+    set = B.simulate({ nc: 4683, nt: 4678, risk: SPRINT_RISK, ratio: 0.75, seed: seed++ }).run(10000);
+    text('luck-note', `10,000 trials of 9,361 people, simulated in ${Math.max(1, Math.round(performance.now() - t0))} milliseconds on your device.`);
+  }
   const middle = (list, a, b) => { const s = Float64Array.from(list).sort(); return [s[Math.round(a * (s.length - 1))], s[Math.round(b * (s.length - 1))]]; };
   function showLuck(v) {
     if (!set) runTrials();
@@ -245,6 +302,7 @@
       later(1700, () => arcEnds(all.least.helped, all.most.helped, 'helped'));
     },
     trial() { City.day(1); City.home(); showTrial(0); },
+    back() { City.day(1); City.hideSky(); City.home(); City.go('line'); solve(); },
     luck() { City.day(1); City.hideSky(); City.go('chart'); showLuck('found'); later(6500, () => { if (view === 'found') showLuck('width'); }); },
     four() { City.day(1); City.hideSky(); City.home(); City.go('wide'); worked = false; ill = 0; showFour(); },
     own() { City.day(1); City.hideSky(); City.home(); City.go('own'); City.arch('own'); if (window.Own) window.Own.enter(); },
@@ -274,6 +332,25 @@
       showSame(Math.min(1, Math.max(0, (p - .14) / .66)));
     }
   }
+  // The right and left arrows walk through every step, like slides
+  const STEPS = [['guess'], ['same', () => rest(0)], ['same', () => rest(1)], ['sky'], ['trial', () => showTrial(0)], ['trial', () => showTrial(1)], ['trial', () => showTrial(2)], ['back'], ['luck'], ['luck', () => showLuck('width')],
+    ['four'], ['four', () => $('four-go').click()], ['own'], ['locked'], ['end']].filter(s => $(s[0]));
+  let stepAt = 0;
+  const topOf = (el, p) => el.offsetTop + (el.offsetHeight - innerHeight) * p;
+  function rest(end) { scrollTo({ top: topOf($('same'), end ? .9 : .05), behavior: calm.matches ? 'auto' : 'smooth' }); }
+  function walk(by) {
+    const now = STEPS[stepAt][0];
+    if (now !== at && !(now === 'locked')) stepAt = Math.max(0, STEPS.findIndex(s => s[0] === at));
+    const to = STEPS[stepAt = Math.min(STEPS.length - 1, Math.max(0, stepAt + by))], moved = to[0] !== at;
+    if (moved && to[0] !== 'same') { const el = $(to[0]); scrollTo({ top: el.classList.contains('scene') ? topOf(el, .5) : el.offsetTop, behavior: calm.matches ? 'auto' : 'smooth' }); }
+    if (to[1]) moved && to[0] !== 'same' ? whenThere(to[0], to[1]) : to[1]();
+  }
+  function whenThere(name, f) { const t0 = performance.now(); (function look() { if (at === name) f(); else if (performance.now() - t0 < 3000) requestAnimationFrame(look); })(); }
+  addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') walk(1); else if (e.key === 'ArrowLeft') walk(-1); else return;
+    e.preventDefault();
+  });
   function jump(id) { $(id).scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); }
 
   /* ---------- start ---------- */
@@ -290,5 +367,5 @@
     document.body.classList.add('ready');
     window.ready = true;
   });
-  window.Story = { enter, jump, meet, get at() { return at; } };
+  window.Story = { enter, jump, meet, walk, get at() { return at; } };
 })();
