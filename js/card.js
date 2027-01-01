@@ -120,7 +120,7 @@
     if (!s) return Object.assign(base, { title: 'What its interval says', color: COLOR.paper, lit: [], key: [], small: said('own-risk') });
     const color = s.kind === 'helped' ? COLOR.gold : s.kind === 'harmed' ? COLOR.red : COLOR.paper, dim = s.kind === 'helped' ? '#8F7440' : s.kind === 'harmed' ? '#93392F' : '#7C7F8A', still = /helped|fewer/.test(base.unit) ? COLOR.red : COLOR.amber;
     const items = [...$('own-result-key').children].filter(li => !li.hidden).map(li => li.textContent.trim()), colors = [color].concat(s.maybe ? dim : [], still);
-    return Object.assign(base, { title: 'What it left out, worked out from ' + s.from, color, lit: [[s.changed, color], [s.maybe, dim], [s.still || 0, still]], key: items.map((t, i) => [t, colors[i] || still]),
+    return Object.assign(base, { title: s.title || 'What it left out, worked out from ' + s.from, color, lit: [[s.changed, color], [s.maybe, dim], [s.still || 0, still]], key: items.map((t, i) => [t, colors[i] || still]),
       small: [s.trial ? '' : 'This may be a link, not a cause.', sentence[0]].concat(sentence.filter(t => /^(?:Counting chance|Chance)/.test(t))).filter(Boolean).join(' ') });
   }
   const quoted = () => document.querySelector('.own-step:not([hidden]) [data-quote]').textContent;
