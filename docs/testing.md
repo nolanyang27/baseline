@@ -38,18 +38,18 @@ How often is the interval there when the starting risk isn't? In [100 trial summ
 
 Is Baseline right on summaries like those? 16 of the 28 have a free full paper. [Its answers for all 16](../results/left-out/README.md) were published, with the rule and the goals, in commit bf77b01, before any of those papers was opened. 10 could then be checked, and the paper's count was inside the answer for 9 of the 10. Four of those 9 answers span 30 points or more, so they say less. The other 6 papers couldn't be used: 4 publishers and one license reserve text and data mining, and one paper gives no usable count. On the same 10, the standard formulas get 4, and the best single range for every trial, picked with hindsight, gets 5. It's a small set, and it isn't added to the others.
 
-### 97 real headlines: useful on about half, and every goal missed
+### 97 real headlines: useful on under half, and every goal missed
 
 Most health stories print no interval, so what does Baseline do with an ordinary headline? 97 of them, from five health and research news sites, went through the front page once, on January 1, 2027. The [picking rule](../results/rules/headlines-100.md) and the [goals](../results/rules/headlines-100-goals.md) were published first, and the code was frozen at commit 1073d37. [The full test](../results/headlines-100/README.md) has every headline, answer and mark.
 
 | Goal | Result | |
 |---|---|---|
-| Useful on at least 78 of 97: a number of people, or a question that fits | 46 of 97 | **Missed** |
+| Useful on at least 78 of 97: a number of people, or a question that fits | 42 of 97 | **Missed** |
 | A number of people on at least 25 | 9 | **Missed** |
-| Wrong on 9 at most | 12 | **Missed** |
+| Wrong on 9 at most | 16 | **Missed** |
 | Wrong with a number of people on 2 at most | 5 | **Missed** |
 
-It had no useful answer for the other 39, mostly headlines about an amount or a count, such as IQ points or lives saved. On the 35 about a risk, which is what Baseline is for, it was useful on 28 and wrong on 6. One headline had been used while building the reader. Without it, it's 45 of 96 useful and 12 wrong. The 12 wrong answers were fixed after the test, and it hasn't been rescored. The list isn't blind, and it isn't added to any other test.
+It had no useful answer for the other 39, mostly headlines about an amount or a count, such as IQ points or lives saved. On the 35 about a risk, which is what Baseline is for, it was useful on 24 and wrong on 10. One headline had been used while building the reader. Without it, it's 41 of 96 useful and 16 wrong. The first count was kinder, 46 useful and 12 wrong, and a recount the same day made four marks worse. The 16 wrong answers were fixed after the test, and it hasn't been rescored. The list isn't blind, and it isn't added to any other test.
 
 ### A neural network that reads studies: tested once, and left out
 
