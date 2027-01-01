@@ -677,6 +677,18 @@
   // "Does not cut risk by 20%": the 20% didn't happen. "Did not cut strokes, 12% lower" is a real figure that isn't clear
   // "Experts reject claim that the jab triples autism risk", "no evidence aspirin cuts risk by 40%", with the change after it
   const REJECTED = /\b(?:(?:reject|debunk|dismiss|refut|disprov|disput|retract|withdraw|disown)(?:s|es|ed|ing)?|withdr[ae]wn?|(?:casts?|casting|rais(?:es|ing|ed)) (?:serious |fresh |new )?doubts? (?:on|about|over)|(?:no|little|scant|insufficient) (?:good |strong |clear |real )?(?:evidence|proof|sign)|(?:fail(?:s|ed)?|unable) to (?:find|show|prove|confirm|replicate)|(?:false|misleading|bogus|debunked|baseless|unproven) (?:viral )?(?:claims?|posts?|rumou?rs?|stud(?:y|ies)|reports?)|(?:a |the )?myth(?: that)?)\b(?:(?!\b(?:but|however|yet|although|though|while|whereas|instead|finds|found|shows)\b)[^;:.]|\.(?=\d)){0,110}$/i;
+  // Withdrawing a drug or turning one down isn't doubting a claim
+  const ABOUT_PRODUCT = /\b(?:withdr[ae]wn?|withdraw(?:s|ing|al)?|reject(?:s|ed|ing)?|dismiss(?:es|ed|ing)?|retract(?:s|ed|ing)?)\b(?! that\b)(?=(?:(?!\b(?:claims?|stud(?:y|ies)|papers?|theor(?:y|ies)|reports?|research|link|articles?|ideas?)\b)[^;:.])*$)/i;
+  /*
+   * A headline about a false claim: "Vaccines doubling autism risk is a myth", "Hoax says 5G doubles cancer risk",
+   * "Viral post says garlic halves stroke risk. It doesn't". The doubt can come before the figure or after it, so this
+   * reads the whole headline. A doubt about something else is taken out first ("debunking an old myth", "easing doubts").
+   */
+  const NOT_THIS = /\bfalse[- ](?:positives?|negatives?|alarms?|teeth|starts?|memor(?:y|ies))\b|\b(?:no|without (?:a )?|beyond|self-?|little|leaves? no|despite|eas\w+|end\w*|eras\w+|clear\w*|settl\w+|quell\w*|defy\w*|amid) ?(?:\w+ )?(?:doubts?|sk?c?eptic(?:s|ism))\b|(?:,|\band|\bwhile|\bby) (?:debunk|dispel|bust|overturn|disprov|upend|refut|challeng)\w* (?:an?|the|some)? ?(?:[\w-]+ ){0,2}?(?:myths?|beliefs?|ideas?|claims?|assumptions?|wisdom)\b(?! (?:that|of)\b)|\bfake (?:tan\w*|nails?|meat|sugar|eggs?|pills?|drugs?|medicines?)\b|\bwrong(?:ly)? (?:dose|shoes?|kind|type|diagnos\w+|prescri\w+|blood|drug|way|time|glasses|size)\b|\bwrongly (?:diagnos|prescri|treat)\w+|\bhoax (?:calls?|callers?)\b|\bconspiracy (?:beliefs?|believers?|thinking)\b|\bdoubt(?:s|ed|ing)? (?:themsel|their|your|her|his)\w*|\b(?:sk?c?eptics|doubters|critics) (?:\w+ ){0,2}wrong\b/gi;
+  const DOUBT_WORD = /\b(?:myths?|hoax(?:es)?|debunk(?:s|ed|ing)?|misinformation|disinformation|conspirac(?:y|ies)|falsely|wrongly|baseless(?:ly)?|unfounded|groundless|discredited|disproven?|disproved|refut(?:e|es|ed|ing)|untrue|bogus|pseudoscience|misleading(?:ly)?|misled|fact[- ]?check(?:s|ed|ers?|ing)?|fraudulent|fabricated|doubts?|doubted|doubtful|dubious|disputed?|disputes|disputing|sk?c?eptic(?:s|al|ism)?|unconvinced|disagree(?:s|d)?|(?:stud(?:y|ies)|papers?|research|reports?|articles?|claims?|findings?) (?:(?:\S+ ){0,14})?(?:retracted|withdrawn)|retract(?:s|ed|ing)? (?:[\w-]+ ){0,4}(?:stud(?:y|ies)|papers?|research|reports?|articles?|claims?|findings?)|fake (?:news|claims?|stud(?:y|ies)|posts?|videos?|stor(?:y|ies)|reports?|ads?|cures?|experts?)|false(?:hoods?)?|nonsense|lies?(?= (?:that|about)\b)|not (?:actually |really |quite )?true|quack(?:s|ery)?)\b|\b(?:is|are|was|were|isn['\u2019]t|aren['\u2019]t|wasn['\u2019]t|weren['\u2019]t|['\u2019]s)(?: not)? (?:(?:just|all|simply|completely|totally|flat|plain|probably|almost|likely|certainly|an?|the|so|very) ){0,3}(?:wrong|incorrect|inaccurate|a lie|lies|fake|flawed|exaggerated|overblown|overstated|unproven|unsupported|implausible|impossible|made[- ]up)\b|\b(?:isn['\u2019]t|aren['\u2019]t|is not|are not|wasn['\u2019]t|was not) (?:true|real|right|correct|so|supported|backed|proven|what the (?:study|evidence|research))\b|[.!?\u2014-] ?(?:no,? |but |actually,? |in fact,? )?(?:it|they|that|this|he|she) (?:doesn['\u2019]t|does not|don['\u2019]t|do not|didn['\u2019]t|did not|isn['\u2019]t|aren['\u2019]t|won['\u2019]t|can['\u2019]t)\b(?=\s*(?:[.!?]|$))|\bno,? (?:it|they) (?:doesn|don|won|isn|aren|didn)['\u2019]t\b|\b(?:there(?:['\u2019]s| is)|with|has|have|had|offers?|cit(?:es|ing)) (?:no|little|scant) (?:good |real |solid |strong |scientific )?(?:evidence|proof|data)(?= (?:for|behind|to (?:back|support))\b|\s*(?:[.,;!?]|$))|\bwithout (?:any )?(?:evidence|proof)\b(?! of\b)|\b(?:question(?:s|ed|ing)?|challeng(?:es?|ed|ing)|criticiz(?:es?|ed|ing)|warn(?:s|ed)? against) (?:the |a |an |this |new |viral )*(?:claims?|stud(?:y|ies)|findings?|link|research|report|post)\b|\bdon['\u2019]t (?:believe|trust|fall for)\b|\bnot so fast\b/i;
+  const doubted = s => DOUBT_WORD.test(s.replace(NOT_THIS, ' '));
+  // Large studies have answered this one, and a number here would only repeat the claim
+  const VACCINES = /\b(?:vaccin\w*|immuni[sz]ation\w*|inoculat\w*|jabs?|shots?|mmr|thimerosal|thiomersal)\b/i, AUTISM = /\b(?:autis(?:m|tic)|asd|asperger\w*)\b/i;
   const NOT_CAUSE = /^(?!.*\b(?:but|unless|if|however|yet)\b).*\b(?:(?:do|does|did)(?:n['\u2019]t| not)|(?:is|are)(?:n['\u2019]t| not) (?:linked|tied|associated))\b (?:(?:cause|raise|increase|lower|cut|reduce|trigger|lead to|to|with)\b)/i;
   const DENIED = new RegExp('(?:\\b(?:not|never|no longer|cannot|fail(?:s|ed|ing)? to)|n[\'\\u2019]t)\\s+(?:(?:actually|really|even|ever)\\s+)?' + MOVES + '\\s+(?:(?!(?:but|yet|however|although|though|while|whereas|and ' + MOVES + ')\\b)[a-z\'\\u2019-]+\\s+){0,8}?(?:by|in)\\s+(?:[a-z]+\\s+){0,3}$', 'i');
   function saysNoChange(text, figure) {
@@ -750,6 +762,12 @@
   // Spanish, mostly: several of its small words and none of the English ones
   const foreign = s => !/\b(?:the|of|and|with|to|in|for|by|risk|study)\b/i.test(s) && (s.match(/(?<![\p{L}])(?:de|del|los|las|el|la|un|una|que|por|para|con|según|más|en|y|al|se|su)(?![\p{L}])/giu) || []).length >= 3;
   function parse(input) {
+    const out = reading(input);
+    if (VACCINES.test(out.text) && AUTISM.test(out.text) && !['rejected', 'denied', 'zero', 'no-link'].includes(out.problem))
+      Object.assign(out, { problem: 'vaccine-autism', change: null, direction: null, people: null, nc: null, nt: null });
+    return out;
+  }
+  function reading(input) {
     const whole = tidy(input);
     // "Up to", "as much as": the best case, not the usual one
     const best = new RegExp('\\b(?:up to|as (?:much|many|high) as|at most|no more than|a maximum of)(?=\\s+(?:(?:about |around |nearly )?(?:' + NUMBER + '|' + WORDS + ')\\s?(?:%|per\\s?cent|pc\\b|times\\b|fold\\b)|an?\\b|one\\b|half\\b|two[- ]thirds|three[- ]quarters))', 'gi');
@@ -763,6 +781,7 @@
     };
     if (!whole) { out.problem = 'empty'; return out; }
     if (foreign(whole)) { out.problem = 'language'; return out; }
+    if (doubted(whole) && (findChange(withoutCI(text)) || /\d\s?%|\b(?:doubl|tripl|quadrupl|halv)(?:e|es|ed|ing)\b/i.test(whole))) { out.problem = 'rejected'; return out; }
 
     const sig = findSignificance(text);
     out.significance = sig.value;
@@ -882,7 +901,7 @@
       if (out.problem) { if (out.problem !== 'no-link') out.people = out.nt = out.nc = null; return out; }
     }
     if (!change) { out.problem = /\d\s?(?:%|per\s?cent)(?!\s*(?:confidence|credible|CI\b))/i.test(clear) ? 'direction' : 'no-change'; return out; }
-    if (REJECTED.test(clear.slice(0, change.at + change.length)) || /\? (?:no|nope|not really)\b/i.test(clear)) { out.problem = 'rejected'; return out; }
+    if (REJECTED.test(clear.slice(0, change.at + change.length)) && !ABOUT_PRODUCT.test(clear.slice(0, change.at + change.length)) || /\? (?:no|nope|not really)\b/i.test(clear)) { out.problem = 'rejected'; return out; }
     if (change.several) { out.problem = 'two-figures'; if (change.figures) out.figures = change.figures; if (change.span) out.span = change.span; return out; }
     if (DENIED.test(clear.slice(0, change.at))) { out.problem = 'denied'; return out; }
     if (change.direction === 'unsure') { out.problem = 'direction'; return out; }
