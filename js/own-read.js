@@ -98,6 +98,18 @@
     }
     return null;
   }
+  // With two percentages, only the words that go with the one picked
+  function about(reading, picked) {
+    const f = (reading.figures || []).find(f => f.change === picked.change && f.direction === picked.direction.split(' ')[0]);
+    return f ? f.about : reading.text || '';
+  }
+  // "47% lower, early death"
+  function label(f) {
+    const s = B.tidy(f.about).toLowerCase(), kind = /\b(?:all|heart|cancer|cardiovascular|infant|covid) deaths?\b/.exec(s); // not all deaths are the same
+    if (kind) return f.change + '% ' + f.direction + ', ' + kind[0];
+    const found = [...new Set([...s.matchAll(ANY)].filter(m => !TESTED_ON.test(s.slice(m.index + m[0].length))).map(m => m[0]))];
+    return f.change + '% ' + f.direction + (found.length === 1 ? ', ' + found[0] : '');
+  }
   // The same for an outcome given as a name, such as "Breast cancer"
   function happenedTo(name) {
     const s = String(name || '').trim().toLowerCase().replace(/^(?:death from any cause|all-cause (?:mortality|death)|any death)$/, 'death');
@@ -171,7 +183,7 @@
     claim.equalAssumed = !!(r.assumed && r.assumed.groups) && nc + nt === r.people && Math.abs(nc - nt) <= 1;
     if (!B.count(claim).total) return { problem: 'no-fit', words: W.problems['no-fit'] };
     const good = B.isGood(story), names = Object.assign({}, B.groupNames[typed.trial ? 'own' : 'other'], good ? { neutral: true } : {});
-    names.had = happened(story) || names.had;
+    names.had = happened(about(r, { change, direction })) || names.had;
     return { claim, names, text: story, adjusted: !!r.adjusted, rough: !!typed.rough, kind: !typed.trial || good ? 'neutral' : direction === 'higher' ? 'harmed' : 'helped' };
   }
 
@@ -394,5 +406,5 @@
     };
   }
 
-  B.own = { counted, plain, fields, how, happened, happenedTo, unit, isStudy, carried, check, unsure, eventsNote, eventsMean, look, topEnd, stops, ends, people, interval, solve, fitting, doubts, chance, key, last, sentence, answer, sampleAnswer };
+  B.own = { counted, plain, fields, how, happened, happenedTo, unit, isStudy, carried, about, label, check, unsure, eventsNote, eventsMean, look, topEnd, stops, ends, people, interval, solve, fitting, doubts, chance, key, last, sentence, answer, sampleAnswer };
 })(typeof window !== 'undefined' ? window : globalThis);

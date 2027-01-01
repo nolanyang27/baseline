@@ -59,3 +59,50 @@ test('the headline\u2019s own word for the outcome is kept', () => {
   assert.equal(had('Pill cuts depression relapse risk in cancer by 30% in 3,000 people'), 'had the outcome');
   assert.equal(had('Pill cuts early death from cancer by 30% in 3,000 people'), 'had the outcome');
 });
+
+// A third round of headlines, from another careful stranger
+test('a number counts as people only beside a word for people', () => {
+  for (const s of ['Cutting 2,300 mg of sodium lowers heart attack risk by 20%', 'Cutting 2,300 mg sodium in adults lowers heart attack risk by 20%', 'Walking 7,000 steps a day cuts risk of dementia by 38%', 'Walking 7,000 to 10,000 steps cuts dementia by 38%', 'Walking 7,000 vs 3,000 steps cuts dementia by 38%', 'People who walked 7,000 a day cut dementia by 38%', 'Cutting 1,500 calories lowers stroke risk by 20%',
+    'Running 1,200 minutes a month cuts deaths by 20%', 'A $4,000 drug cuts deaths by 20%', 'Drug cuts deaths by 20% and costs 2,500 dollars', 'Drug cuts deaths by 20% for \u00a31,200', 'After 10,000 hours of sun, skin cancer risk rises 20%', 'Drinking 1,000 cups a year cuts stroke risk by 20%', '10,000 IU of vitamin D cuts flu by 20%', 'In 2,015 years, strokes fell 20%', 'Living 1,500 meters up cuts strokes by 20%', 'Earning $75k cuts stroke risk by 20%', 'Cutting strokes by 20% saves $2 million', 'Diet cuts strokes by 20% with calories of 1,738', 'Cutting strokes by 20% needs steps 7,738']) {
+    const c = check(s);
+    assert.deepEqual([c.problem, c.r.people, c.r.nt], ['no-people', null, null], s);
+  }
+  for (const s of ['Walking 7,000 steps cuts dementia by 38% in 5,000 adults', 'Pill cuts risk by 50%, 5,000', 'Trial of 5,000 finds pill cuts strokes by 20%', 'Pill cuts strokes by 20% after 5,000 were randomized', 'Pill cuts strokes by 20% (n=5,000)', 'Pill cuts strokes by 20% in 5,000', 'Pill cuts strokes by 20% in 5,000 Swedes', 'Diet cuts strokes by 20% in 5,000 healthy older adults', 'A $4,000 drug cuts deaths by 20% in 5,000 people']) {
+    const c = check(s);
+    assert.deepEqual([c.problem, c.r.people], [undefined, 5000], s);
+  }
+});
+test('"1.5 in 1,000 extra risk" is the difference already', () => {
+  for (const s of ['1.5 in 1,000 extra risk of breast cancer', 'Pill carries an extra risk of 1.5 in 1,000', 'Pill means an extra 1.5 cases per 1,000 women', 'Pill raises breast cancer risk by 20%, or 1.5 more in every 1,000 women', '1.5 per 1,000 more women got breast cancer']) {
+    const c = check(s);
+    assert.equal(c.problem, 'difference', s);
+    assert.match(c.words, /^This headline already gives the difference: 1\.5 more in every 1,000\./, s);
+  }
+  assert.match(check('Jab means 2 in 1,000 fewer deaths').words, /2 fewer in every 1,000/);
+  assert.notEqual(check('Pill cuts strokes by 20%, which hit 1 in 100 people').problem, 'difference');
+});
+test('a multiple means the same in a word as in a number', () => {
+  const fits = s => { const c = check(s).claim; return [c.lo, c.hi].map(v => Math.round(v / c.scale * 100)); };
+  for (const list of [['triples', 'trebles'], ['quadruples']]) for (const w of list) {
+    const n = w === 'quadruples' ? ['four', '4'] : ['three', '3'];
+    const want = fits('Smoking makes cancer ' + n[0] + ' times as likely in 2,000 people');
+    assert.deepEqual(fits('Smoking ' + w + ' cancer risk in 2,000 people'), want, w);
+    assert.deepEqual(fits('Smoking brings ' + n[1] + ' times the risk of cancer in 2,000 people'), want, w);
+  }
+  const twice = fits('Smoking doubles cancer risk in 2,000 people');
+  for (const s of ['Smoking brings twice the risk of cancer in 2,000 people', 'Smoking brings two times the risk of cancer in 2,000 people', 'Smoking brings 2 times the risk of cancer in 2,000 people', 'Smoking brings a twofold risk of cancer in 2,000 people']) assert.deepEqual(fits(s), twice, s);
+});
+test('two outcomes with two percentages: pick one, and only its words go on', () => {
+  const pick = (s, i) => { const r = B.parse(s), f = r.figures[i]; return [f.change, f.direction, O.about(r, f), O.label(f)]; };
+  const walk = 'Walking 7,000 steps a day cuts risk of dementia by 38% and early death by 47%';
+  assert.equal(check(walk).problem, 'two-figures');
+  assert.deepEqual(pick(walk, 0), ['38', 'lower', 'Walking 7,000 steps a day cuts risk of dementia by 38%', '38% lower, dementia']);
+  assert.deepEqual(pick(walk, 1), ['47', 'lower', 'early death by 47%', '47% lower, early death']);
+  const after = 'Coffee linked to 20% lower risk of stroke and 30% higher risk of heart failure';
+  assert.deepEqual(pick(after, 0).slice(2), ['Coffee linked to 20% lower risk of stroke', '20% lower, stroke']);
+  assert.deepEqual(pick(after, 1).slice(2), ['30% higher risk of heart failure', '30% higher, heart failure']);
+  assert.deepEqual(B.parse('Nuts cut heart deaths by 29% and all deaths by 20% in 119,000 health workers').figures.map(O.label), ['29% lower, heart deaths', '20% lower, all deaths']);
+  const r = B.parse(walk + ' in 5,000 adults'), c = O.check(r, Object.assign(O.fields(r), { change: '47', direction: 'lower' }));
+  assert.equal(c.names.had, 'died early');
+  assert.equal(O.about(B.parse('Pill cuts strokes by 30%'), { change: '30', direction: 'lower' }), 'Pill cuts strokes by 30%');
+});

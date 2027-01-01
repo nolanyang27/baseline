@@ -9,7 +9,7 @@
   const LOWER = /\b(cut|cuts|cutting|reduc\w*|lower(?! (?:back|legs?|limbs?|body|respiratory))\w*|less|fewer|decreas\w*|drop\w*|fall|falls|fell|prevent\w*|protect\w*|slash\w*|halv\w*|effective|efficacy|down|shrink\w*|curb\w*|declin\w*|trim\w*|smaller|avoid\w*|plung\w*|plummet\w*|tumbl\w*|dipped|knock(?:s|ed)|shav(?:es|ed)|chopped)\b/gi;
   const HIGHER = /\b(rais\w*|increas\w*|higher|more|greater|(?<!-)up(?!-)|jump\w*|doubl\w*|tripl\w*|trebl\w*|quadrupl\w*|quintupl\w*|hikes?|hiked|ups|upped|bump(?:s|ed)|heighten\w*|soar\w*|skyrocket\w*|balloon(?:s|ed)|boost\w*|elevat\w*|climb\w*|surg(?:e|es|ed|ing)|spik\w*|grow\w*|rise|rises|risen|rose|extra|worse)\b/gi;
   const LOOSE = /\b(about|around|nearly|almost|roughly|approximately|approx\.?|some|over|more than|at least|close to|as much as)\s+(a\s+|an\s+)?$/i;
-  const PEOPLE = 'people|persons?|adults|women|woman|men|man|patients?|participants?|volunteers?|subjects|students|children|kids|babies|infants|teens|teenagers|adolescents|nurses|workers|americans|britons|individuals|users|smokers|cases|girls|boys|mothers|veterans|residents|seniors|pensioners|toddlers|youngsters|newborns|pupils|schoolchildren|mums|moms|dads|males|females|employees|athletes|twins|volunteers|(?:health|medical|patient|hospital) records|drivers|runners|doctors|health\\s?workers';
+  const PEOPLE = 'people|persons?|adults|women|woman|men|man|patients?|participants?|volunteers?|subjects|students|children|kids|babies|infants|teens|teenagers|adolescents|nurses|workers|americans|britons|individuals|users|smokers|cases|girls|boys|mothers|veterans|residents|seniors|pensioners|toddlers|youngsters|newborns|pupils|schoolchildren|mums|moms|dads|males|females|employees|athletes|twins|volunteers|(?:health|medical|patient|hospital) records|drivers|runners|doctors|health\\s?workers|births|pregnancies|nuns|soldiers|firefighters|pilots|cyclists|teachers|retirees|vegetarians|vegans|diabetics|members|recruits|respondents|survivors|sufferers|swedes|danes|finns|norwegians|germans|canadians|australians|koreans|europeans|asians';
 
   const SMALL = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
   const WORDS = Object.keys(SMALL).join('|');
@@ -155,7 +155,12 @@
   const TIME_OR_DOSE = '(?:-?\\s?(?:years?|months?|weeks?|days?|hours?|minutes?|mins?|times|doses|mg|mcg|\\u00b5g|g|kg|ml|iu|units?|percent)\\b)', MONTH = '(?:jan|feb|mar|apr|may|june?|july?|aug|sept?|oct|nov|dec)[a-z]*';
   const TWO_OTHERS = new RegExp('(?<![\\d.,])(?:\\d{1,3}\\s+or\\s+\\d{1,3}(?![\\d,]|\\.\\d)' + TIME_OR_DOSE + '?|\\d{1,3}-?\\s*(?:and|to|-)\\s*\\d{1,3}' + TIME_OR_DOSE + '|(?:19|20)\\d\\d\\s*(?:and|to|or|-)\\s*(?:19|20)\\d\\d(?![\\d,]|\\s+(?:' + PEOPLE + ')\\b))' +
     '|\\b(?:aged?|ages|at|between|' + MONTH + ')\\s+(?:ages?\\s+)?\\d{1,2}\\s*(?:and|or|to|-)\\s*(?:\\d{1,2})(?![\\d,]|\\.\\d|\\s+(?:' + PEOPLE + ')\\b)', 'gi');
-  const withoutRates = text => text.replace(RATE, m => ' '.repeat(m.length)).replace(PER_RATE, m => ' '.repeat(m.length)).replace(TWO_OTHERS, m => ' '.repeat(m.length));
+  // "7,000 steps", "2,300 mg", "$4,000", "7,000 a day": an amount of something else
+  const MONEY = /[$\u00a3\u20ac]\s?\d[\d,.]*(?:\s?(?:k|m|bn|thousand|million|billion)\b)?/gi;
+  const OTHER_UNITS = new RegExp('(?<![\\d.,])(?:\\d[\\d,.]*(?:\\s?(?:k|thousand|million))?\\s*(?:to|-|or|and|vs\\.?|versus)\\s*)?\\d(?:[\\d,.]*\\d)?(?:\\s?(?:k|thousand|million))?(?:\\s+or\\s+(?:more|fewer|less)|\\s+(?:extra|daily|weekly|more|fewer|less|additional|brisk|whole))*' +
+    '(?:[\\s-]?(?:steps?|k?cal(?:orie)?s?|minutes?|mins?|hours?|hrs?|days?|weeks?|months?|(?:person-)?years?|cups?|glasses|drinks|servings?|portions?|grams?|g|m[cg]?g|\\u00b5g|kg|milligrams?|micrograms?|ml|lit(?:er|re)s?|iu|units?|pounds?|lbs?|ounces?|oz|dollars?|euros?|cents?|met(?:er|re)s?|feet|miles?|km|kilomet(?:er|re)s?|degrees?|words|hospitals|countries|genes?)\\b(?!-)|\\s+(?:a|an|per|each|every)\\s+(?:day|week|month|year|night|hour)\\b)', 'gi');
+  const withoutAmounts = text => text.replace(MONEY, m => ' '.repeat(m.length)).replace(OTHER_UNITS, m => ' '.repeat(m.length));
+  const withoutRates = text => withoutAmounts(text).replace(RATE, m => ' '.repeat(m.length)).replace(PER_RATE, m => ' '.repeat(m.length)).replace(TWO_OTHERS, m => ' '.repeat(m.length));
   // "From 309 to 247 per 100,000 person-years", "12 vs 9 per 1,000"
   const EACH_OF = '(?:per|(?:for|of|in|among|out of)(?:\\s+every)?)\\s+', ROUND = '(100|1,?000|10,?000|100,?000)(?![\\d,]*\\d)';
   const TWO_RATES = new RegExp('(?:\\bfrom\\s+)?(?<![\\d.,])(\\d+(?:\\.\\d+)?)(?:\\s+[a-z]+){0,2}?(?:\\s+' + EACH_OF + ROUND + ')?\\s+(?:(?:down\\s+|up\\s+)?to|vs\\.?|versus|against|compared (?:with|to))\\s+(\\d+(?:\\.\\d+)?)(?:\\s+[a-z]+){0,2}?\\s+' + EACH_OF + ROUND + '(\\s+person-years)?', 'i');
@@ -167,8 +172,15 @@
     return { pair: [m[1], m[3]], per: m[4] + (m[5] ? ' person-years' : '') };
   }
   // "15 fewer heart attacks per 1,000": the difference itself
-  const FEWER = new RegExp('(?<![\\d.,])(\\d+(?:\\.\\d+)?)\\s+(fewer|less|more|extra|additional)\\s+(?!(?:cups?|servings?|drinks?|grams?|minutes?|hours?|days?|weeks?|months?|years?|steps?|pounds?|dollars?|visits?|percent)\\b)(?:[a-z-]+\\s+){0,5}?(?:per|(?:for|in|of|out of)\\s+every)\\s+' + ROUND, 'i');
-  const AVOIDED = new RegExp('\\b(?:prevent|avert|avoid|sav)(?:s|es|ed|ing|e)?\\s+(?:about\\s+)?(\\d+(?:\\.\\d+)?)\\s+()(?:[a-z-]+\\s+){1,4}?(?:per|(?:for|in|of|out of)\\s+every)\\s+' + ROUND, 'i');
+  const SOME = '(\\d+(?:\\.\\d+)?|\\b(?:' + WORDS + '))', FEWER = new RegExp('(?<![\\d.,])' + SOME + '\\s+(fewer|less|more|extra|additional)\\s+(?!(?:cups?|servings?|drinks?|grams?|minutes?|hours?|days?|weeks?|months?|years?|steps?|pounds?|dollars?|visits?|percent)\\b)(?:[a-z-]+\\s+){0,5}?(?:per|(?:for|in|of|out of)\\s+every)\\s+' + ROUND, 'i');
+  const AVOIDED = new RegExp('\\b(?:prevent|avert|avoid|sav)(?:s|es|ed|ing|e)?\\s+(?:about\\s+)?' + SOME + '\\s+()(?:[a-z-]+\\s+){1,4}?(?:per|(?:for|in|of|out of)\\s+every)\\s+' + ROUND, 'i');
+  const LABELLED = new RegExp('(?<![\\d.,])' + SOME + '\\s+(?:in|per|out of|for)(?:\\s+every)?\\s+' + ROUND + '(?:\\s+(?:' + PEOPLE + '))?\\s+(fewer|less|lower|reduced|more|extra|additional|added|higher|increased)\\b(?!\\s+than)', 'i');
+  const EXTRA = new RegExp('\\b(?:extra|additional|added|excess)\\s+(?:[a-z]+\\s+){0,3}?' + SOME + '(?:\\s+[a-z]+){0,3}?\\s+(?:in|per|for|out of)(?:\\s+every)?\\s+' + ROUND, 'i');
+  function difference(text) {
+    const a = FEWER.exec(text) || AVOIDED.exec(text), b = !a && LABELLED.exec(text), c = !a && !b && EXTRA.exec(text);
+    const [n, of, word] = a ? [a[1], a[3], a[2]] : b ? [b[1], b[2], b[3]] : c ? [c[1], c[2], 'extra'] : [];
+    return n ? (SMALL[n.toLowerCase()] || n) + (/more|extra|addition|added|higher|increas/i.test(word) ? ' more' : ' fewer') + ' in every ' + of : null;
+  }
 
   // "dropped to 2%" says where a rate ended up, not how much it changed
   const LEVEL = new RegExp('\\b' + MOVES + '\\s+(?:[a-z]+\\s+){0,2}?(?:to|below|under|above)\\s+(?:about |around |nearly |almost |just )?(?:' + NUMBER + ')\\s?(?:%|per\\s?cent)', 'i');
@@ -222,7 +234,13 @@
         const from = i ? tied[i - 1].at + tied[i - 1].length : 0;
         if (p.direction === 'unsure') p.direction = directionNear(text.slice(from), p.at - from, p.length) || 'unsure';
       });
-      const figures = tied.filter((p, i) => p.direction !== 'unsure' && tied.findIndex(q => q.change === p.change) === i).map(({ change, direction }) => ({ change, direction }));
+      const figures = tied.filter((p, i) => p.direction !== 'unsure' && tied.findIndex(q => q.change === p.change) === i).map(({ change, direction, at, length }) => {
+        // The words that go with this one: what comes after "20% lower", or what led up to "by 38%"
+        const i = tied.findIndex(q => q.at === at), last = i ? tied[i - 1] : null, next = tied[i + 1], start = last ? last.at + last.length : 0;
+        const after = TIED_AFTER.test(text.slice(at + length)), lead = i ? at : 0;
+        const about = after ? text.slice(lead, next ? next.at : text.length).replace(next ? /\s*(?:,|\b(?:and|but|while)\b)[^,]*$/i : /$^/, '') : text.slice(start, at + length).replace(/^\s*(?:[,;.]\s*)?(?:(?:and|but|while)\s+)?/i, '');
+        return { change, direction, about };
+      });
       return { several: true, figures: figures.length === values.size ? figures : undefined };
     }
     if (percents.length) return percents[0];
@@ -241,12 +259,13 @@
     if (m) {
       const raw = m[1].toLowerCase(), times = SMALL[raw] || Number(raw);
       const decimals = (String(times).split('.')[1] || '').length;
+      if (times === 2 && !decimals) return { change: '100', direction: 'higher', loose: true, at: m.index, length: m[0].length }; // the same as "twice"
       if (times > 1) return { change: String(Math.round((times - 1) * 1000) / 10), direction: 'higher', loose: false, within: 50 / Math.pow(10, decimals), at: m.index, length: m[0].length };
     }
     // Words
     const phrases = [
       [/\b(doubl\w*|twice)\b/i, '100', 'higher'],
-      [/\b(?:tripl|trebl)\w*\b/i, '200', 'higher'], [/\bquadrupl\w*\b/i, '300', 'higher'], [/\bquintupl\w*\b/i, '400', 'higher'],
+      [/\b(?:tripl|trebl)\w*\b/i, '200', 'higher', 50], [/\bquadrupl\w*\b/i, '300', 'higher', 50], [/\bquintupl\w*\b/i, '400', 'higher', 50], // as wide as "three times"
       [/\bhalv\w*\b/i, '50', 'lower'],
       [/\btwo[- ]thirds\b/i, '67'], [/\bthree[- ]quarters\b/i, '75'],
       [/\btwo[- ]fifths\b/i, '40'], [/\bthree[- ]fifths\b/i, '60'], [/\bfour[- ]fifths\b/i, '80'],
@@ -254,11 +273,11 @@
       [/\b(?:a|one)[- ]fifth\b/i, '20'], [/\b(?:a|one)[- ]sixth\b/i, '17'], [/\b(?:a|one)[- ]tenth\b/i, '10'],
       [/\bhalf\b/i, '50']
     ];
-    for (const [pattern2, change, fixed] of phrases) {
+    for (const [pattern2, change, fixed, within] of phrases) {
       m = pattern2.exec(text);
       if (!m) continue;
       const direction = fixed || directionNear(text, m.index, m[0].length);
-      if (direction) return { change, direction, loose: true, at: m.index, length: m[0].length };
+      if (direction) return { change, direction, loose: !within, within, at: m.index, length: m[0].length };
     }
     return null;
   }
@@ -370,7 +389,7 @@
    * about the same size, when they add up to a third, or when one is plainly the comparison group.
    */
   // The words that go with one number, up to the next pause
-  const clause = f => f.after.split(/[,.;:()]|\b(?:cut|lower|reduc|rais|prevent|against|for)/i)[0];
+  const clause = f => f.after.split(/[,.;:()]|\b(?:cut|lower|reduc|rais|prevent|against|for|finds?|found|shows?|says?|suggest)/i)[0];
   const GOT_SICK = /\b(?:strokes?|attacks?|cancers?|infections?|died|deaths?|events?|falls?|fractures?|problems?)\b(?!\s+(?:patients?|survivors?))/i;
   const ALL = new RegExp('^\\s*(?:[a-z-]+\\s+)?(?:(?:' + PEOPLE + ')\\s*)?(?:took part|enrol\\w*|in all|in total|randomi[sz]ed|and|with|\\s)*$', 'i'); // "9,361 people", "3,000 adults took part"
   // Two sizes with no labels have to stand side by side: "4,678 and 4,683 people", not "9,361 people, 8,900 after exclusions"
@@ -434,6 +453,10 @@
   // "4,678 people treated" is one group, unless it's "a trial of 4,678 people treated with ..."
   const ONE_GROUP = new RegExp('(?<!\\b(?:of|in|with|involving|among)\\s+)(?<![\\d.,])(' + NUMBER + ')\\s+(?:(?:' + PEOPLE + ')\\s+)?(?:(?:were|was)\\s+)?treated(?=\\s*(?:$|[,.;]))', 'i');
 
+  // A number with no word for people after it has to stand by itself, or sit where only people can: "in 5,000", "5,000 were randomized"
+  const ALONE = new RegExp('(?:(?:^|[,.;:(%]|\\b(?:in|among|(?:study|trial|survey|analysis|review|samples?|total|groups?|cohort) of|after|involving|enrolled|recruited|followed|tested))\\s*(?:about |some |nearly |more than |over |around )?)(\\d{1,3}(?:,\\d{3})+|\\d+(?:\\.\\d+)?(?=\\s?(?:k|thousand|million)\\b))(?:\\s?(k|thousand|million)\\b)?(?=\\s*(?:$|[,.;:)(]|\\b(?:and|but|finds?|found|shows?|says?|suggests?)\\b))', 'i');
+  const JOINED = new RegExp('(?<![\\d.,])(\\d{1,3}(?:,\\d{3})+|\\d+(?:\\.\\d+)?(?=\\s?(?:k|thousand|million)\\b))(?:\\s?(k|thousand|million)\\b)?\\s+(?:were|was|who|had|got|given|took|on|in|enrol\\w*|follow\\w*|randomi[sz]ed|joined|volunteer\\w*|recruited|treated|vaccinated|assigned|completed|studied|tested)\\b', 'i');
+  const PEOPLE_OF = /\b(?:in|among|of)\s+(\d{1,3}(?:,\d{3})+)()\s+[A-Z][a-z]+(?:s|ese|ish)\b/; // "in 5,000 Icelanders"
   function findPeople(text) {
     const n = '(' + NUMBER + ')\\s?(k|m|thousand|million)?';
     const tries = [
@@ -452,10 +475,10 @@
       if (/^\d+-year/i.test(text.slice(m.index).replace(/^\D+/, ''))) continue;
       return people;
     }
-    // Otherwise any large number with a comma or a k, but not a year
-    const m = /(?:^|[^\d.,])(\d{1,3}(?:,\d{3})+)\b/.exec(text) || new RegExp('\\b(\\d+(?:\\.\\d+)?)(k|\\s?thousand|\\s?million)\\b', 'i').exec(text);
+    // Otherwise a large number with a comma or a k, standing by itself
+    const m = ALONE.exec(text) || JOINED.exec(text) || PEOPLE_OF.exec(text);
     if (m) return scaled(m[1], (m[2] || '').trim());
-    const last = /[.;:,]\s*(\d{2,7})\s*$/.exec(text); // "... by 30%. 160", but not a year
+    const last = /(?:(?<!\d)[.;:,]\s*|[.;:,]\s+)(\d{2,7})\s*$/.exec(text); // "... by 30%. 160", but not a year
     return last && !/^(?:19|20)\d\d$/.test(last[1]) ? Number(last[1]) : null;
   }
 
@@ -557,8 +580,8 @@
     }
 
     const points = new RegExp('(' + NUMBER + '|\\b(?:' + WORDS + '))[ -]?(?:percentage|percent|%)[- ]points?', 'i').exec(text);
-    const given = FEWER.exec(text) || AVOIDED.exec(text), rates = twoRates(text);
-    if (given) { out.problem = 'difference'; out.difference = given[1] + (/more|extra|additional/i.test(given[2]) ? ' more' : ' fewer') + ' in every ' + given[3]; return out; }
+    const given = difference(text), rates = twoRates(text);
+    if (given) { out.problem = 'difference'; out.difference = given; return out; }
     if (rates) { out.problem = 'absolute'; Object.assign(out, rates); return out; }
     if (points) { out.problem = 'points'; out.points = SMALL[points[1].toLowerCase()] || Number(points[1]); return out; }
     if (/\bodds\b/i.test(text.replace(IDIOM, ' ')) || ODDS.test(text)) out.measure = 'odds';
