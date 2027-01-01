@@ -129,7 +129,7 @@ test('the three numbers shown always add up', () => {
 test('every rate has a source, a link, a group, a time and how serious it is', () => {
   assert.equal(new Set(B.usual.map(r => r.id)).size, B.usual.length); assert.equal(B.usual.length, 57);
   for (const r of B.usual) {
-    for (const k of ['name', 'who', 'source'].concat(/^(?:death|having a|trouble)/.test(r.illness) && !r.serious ? [] : 'serious', /^(?:autism|adhd|trouble)/.test(r.id) ? [] : 'over')) assert.ok(r[k], r.id + ' ' + k);
+    for (const k of ['name', 'who', 'source'].concat(/^(?:death|having a|trouble|vaping)/.test(r.illness) && !r.serious ? [] : 'serious', /^(?:autism|adhd|trouble|anxiety|obesity-teens|vaping)/.test(r.id) ? [] : 'over')) assert.ok(r[k], r.id + ' ' + k);
     assert.ok(r.group && r.illness, r.id + ' needs its group and illness for the question');
     assert.match(r.url, /^https:\/\//); assert.ok(r.count.length === 2 && r.count[0] > 0 && r.count[0] <= r.count[1] && r.count[1] < r.per, r.id);
     assert.ok(r.only || r.words, r.id);
