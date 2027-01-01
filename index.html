@@ -267,6 +267,7 @@
       <small>Collected for this project, November 2 to December 25, 2026. No person has reviewed the marks. <a href="https://github.com/nolanyang27/baseline/blob/main/results/missing-risk.md" rel="noopener">How they were picked</a></small></p>
     </div>
   </div>
+  <p class="stories-say">Here are all 20, with their claims shortened. The holes are where the number should be.</p>
   <ol id="stories" aria-label="The 20 stories"></ol>
   <div class="why-drugs">
     <p class="big">In one trial, plain numbers changed the choice.</p>
@@ -276,26 +277,30 @@
 </section>
 
 <section class="low tests" id="tests" aria-labelledby="tests-title">
-  <h2 id="tests-title">20 new trials. One run. 16 landed inside.</h2>
-  <div class="street street-main">
-    <figure class="house house-big" data-set="second"><p class="sign"><span id="sign-second"></span></p><ul class="wall"></ul>
-      <figcaption>Version 2, run once on December 31, 2026, 10:07 pm Pacific. Three landed outside and one was turned down.</figcaption></figure>
-    <div class="tests-say">
-      <p>Baseline worked out each trial’s starting risk from what a news story can print: the change, the number of people and the interval. In 16, the risk the study published fell inside its range.</p>
-      <div class="then"><b>Version 1: 12 of the same 20</b><p class="mini" id="mini" aria-hidden="true"></p></div>
-      <p>Five of the 20 print odds ratios, which can fit two different risks, so Baseline gave two ranges. Four of the 16 are right in one of those two. Count all five as misses and version 2 also has 12.</p>
-      <p>A rule fixed in advance picked the trials, and the goals were written down before the run. No person has reviewed the marks.</p>
-      <p class="tests-hint">Every window is a trial. Press one to open&nbsp;it.</p>
+  <div class="facade facade-big" data-set="second">
+    <canvas aria-hidden="true"></canvas>
+    <div class="tests-top">
+      <h2 class="sign" id="tests-title"><span class="vh">20 new trials. One run. 16 landed inside.</span><span class="sign-text" id="sign-second" aria-hidden="true">16 of 20</span><span class="sign-rest" aria-hidden="true">new trials landed inside</span></h2>
+      <div class="tests-say">
+        <p class="inside"><b>Inside</b> means the starting risk the study published was within the range Baseline worked out.</p>
+        <p>How far can you trust it? Three landed outside and one was turned down. So use it to see what a headline leaves out, then look for the study.</p>
+        <div class="then"><p><b>Version 1: 12 of the same 20</b></p><p class="mini" id="mini" aria-hidden="true"></p></div>
+        <p class="ranges">Five of the 20 print odds ratios, which can fit two different risks, so each got two ranges. Four of the 16 are right in one of those two. Count all five as misses and version 2 also has 12.</p>
+      </div>
     </div>
+    <ul class="wall"></ul>
   </div>
-  <p class="legend"><span><i class="lit"></i>Published risk was inside</span><span><i class="half"></i>Inside one of two ranges</span><span><i class="out"></i>Outside</span><span><i class="shut"></i>Turned down</span></p>
+  <div class="tests-foot">
+    <p class="legend"><span><i class="lit"></i>Inside</span><span><i class="half"></i>Inside one of two ranges</span><span><i class="out"></i>Outside</span><span><i class="shut"></i>Turned down</span></p>
+    <p>Every window is a trial. Press one to open it. A rule fixed in advance picked the trials, and the goals were written down before the one run, on December 31, 2026, 10:07 pm Pacific. No person has reviewed the marks.</p>
+  </div>
   <details class="earlier"><summary>See the earlier tests</summary>
-    <p>Version 1 had two tests in one night. Read them together: it did well on 18 well-known trials and badly on the next 20.</p>
-    <div class="street street-old">
-    <figure class="house" data-set="trials"><p class="sign"><span id="sign-trials"></span></p><ul class="wall"></ul>
-      <figcaption><b>18 well-known trials.</b> December 30, 2026, 11:57 pm Pacific. With only one formula it was 10.</figcaption></figure>
-    <figure class="house" data-set="extra"><p class="sign"><span id="sign-extra"></span></p><ul class="wall"></ul>
-      <figcaption><b>20 more trials, the same night.</b> The goal was 16. It turned down 11 that print odds ratios, and that’s why version 2 reads them.</figcaption></figure>
+    <p>Version 1 had two tests in one night, December 30, 2026. Read them together: it did well on 18 well-known trials and badly on the next 20.</p>
+    <div class="earlier-pair">
+      <figure><div class="facade" data-set="trials"><canvas aria-hidden="true"></canvas><p class="sign"><span class="sign-text"></span></p><ul class="wall"></ul></div>
+        <figcaption><b>18 well-known trials.</b> With only one formula it was 10.</figcaption></figure>
+      <figure><div class="facade" data-set="extra"><canvas aria-hidden="true"></canvas><p class="sign"><span class="sign-text"></span></p><ul class="wall"></ul></div>
+        <figcaption><b>20 more trials, the same night.</b> The goal was 16. It turned down 11 that print odds ratios, and that’s why version 2 reads them.</figcaption></figure>
     </div>
   </details>
 </section>
@@ -322,7 +327,8 @@
     <button class="quiet" id="run-again" type="button">Run them again</button>
     <p>Each tower is one trial, wider for more people. Its height on the scale is the risk without the treatment. The method was chosen on these 31, so they aren’t its score. The 20 above are.</p>
   </div>
-  <details class="run-table"><summary>Read all 31 as a table</summary><div class="scroll"><table><thead><tr><th scope="col">Trial</th><th scope="col">People</th><th scope="col">Printed</th><th scope="col">Worked out</th><th scope="col">Published</th><th scope="col">Result</th></tr></thead><tbody id="run-rows"></tbody></table></div></details>
+  <p class="run-miss"><b>Why two miss with both formulas.</b> RECOVERY’s published risk was 25.69%, just over the top of its range, 25.66%. Twice as many people got usual care as got the drug, and Baseline was told only the total. With the real group sizes it lands inside. In Uganda the published risk was 1.85% and the range stopped at 1.69%.</p>
+  <details class="run-table"><summary>Read all 31 as a table</summary><p class="run-note">Worked out with <b id="run-with">both interval formulas</b>.</p><div class="scroll"><table><thead><tr><th scope="col">Trial</th><th scope="col">People</th><th scope="col">Printed</th><th scope="col">Worked out starting risk</th><th scope="col">Published starting risk</th><th scope="col">Result</th></tr></thead><tbody id="run-rows"></tbody></table></div></details>
 </section>
 
 <section class="low how" id="how" aria-labelledby="width-title">
