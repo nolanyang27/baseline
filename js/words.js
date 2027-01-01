@@ -84,6 +84,8 @@
     'no-fit': 'No pair of counts gives this change with this many people. The study may have adjusted its result, or split its groups differently.',
     'not-a-number': 'Type one number for the change, such as 50 or 7.5.',
     'not-an-interval': 'That needs a low end and a high end, such as 0.64 to 0.89.',
+    'below-1': 'An interval below 1 means lower risk, and the headline says higher. It may belong to a different result.',
+    'above-1': 'An interval above 1 means higher risk, and the headline says lower. It may belong to a different result.',
     'ratio-outside': 'The headline\u2019s figure falls outside this interval. It may belong to a different result, or one of them may be a misprint.',
     'pooled': 'This puts several studies together, and its interval also carries how much they differ. Baseline works back from one study at a time.',
     'too-coarse': 'This interval is printed too roughly to work back from. Ask for the count instead.',

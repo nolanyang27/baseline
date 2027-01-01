@@ -141,6 +141,11 @@ test('the hormone trial: four percentages, each about 37 to 46 extra women, each
   const shown = p.ids['four-list'].children.map(b => b.innerHTML.match(/(\d+)–(\d+)/).slice(1).map(Number)), up = p.ids['four-list'].children.map(b => Number(b.innerHTML.match(/up (\d+)%/)[1]));
   assert.deepEqual(up, [113, 41, 29, 26]);
   const all = shown.flat(); assert.match(page, new RegExp(`about ${Math.min(...all)} to ${Math.max(...all)} extra women`));
+  // and the same from "Try your own headline", so no one sees two answers
+  for (const [i, s, k] of [[3, 'Hormone pills raise breast cancer risk 26%, trial of 16,608 women', '1.00 to 1.59'], [2, 'Hormone pills raise heart disease risk 29%, trial of 16,608 women', '1.02 to 1.63'], [0, 'Hormone pills raise lung clot risk 113%, trial of 16,608 women', '1.39 to 3.25']]) {
+    const read = B.parse(s), own = B.own.interval(k, B.own.check(read, B.own.fields(read)));
+    assert.deepEqual(shown[i], [Math.floor(own.helped[0]), Math.ceil(own.helped[1])], s);
+  }
   // the paper's counts: 8,506 women on hormones, 8,102 on placebo
   [[70, 31], [127, 85], [164, 122], [166, 124]].forEach(([t, c], i) => { const extra = (t / 8506 - c / 8102) * 10000; assert.ok(Math.abs(extra - (shown[i][0] + shown[i][1]) / 2) < 8, `${shown[i]} against ${extra}`); });
   p.ids['four-go'].press(); p.settle();

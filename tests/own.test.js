@@ -42,8 +42,8 @@ test('what the headline leaves out is said in words, and only the boxes that fix
   const how = (s, more) => O.how(typed(s, more));
   assert.equal(how(DRUG), 'Read as 9% lower risk, 10,063 people treated and 10,064 not, in a randomized trial.');
   assert.equal(how('Pill cuts risk by 50%'), 'Read as 50% lower risk. It doesn\u2019t say how many people were in the study.');
-  assert.equal(how('Pill cuts risk by 50%', { nt: '500' }), 'Read as 50% lower risk, 500 people treated. It doesn\u2019t say how many were in the other group.');
-  assert.equal(how('Pill cuts risk by 50%', { nc: '500' }), 'Read as 50% lower risk, 500 people not treated. It doesn\u2019t say how many were treated.');
+  assert.equal(how('Pill cuts risk by 50%', { nt: '500' }), 'Read as 50% lower risk, 500 people in one group. It doesn\u2019t say how many were in the other.');
+  assert.equal(how('Pill cuts risk by 50%', { nc: '500' }), 'Read as 50% lower risk, 500 people in one group. It doesn\u2019t say how many were in the other.');
   assert.equal(how('Coffee is good for you'), '');
   const opens = (s, more) => { const r = O.check(B.parse(s), typed(s, more)); return r.opens; };
   assert.deepEqual(opens('Pill cuts risk by 50%'), ['nt', 'nc']);
@@ -109,8 +109,8 @@ test('intervals Baseline can’t use are refused in words, with the count as the
   const r = ready(DRUG);
   const words = (s, claim = r) => { const got = O.interval(s, claim); assert.ok(got.problem && got.words.length > 20, s + ' ' + got.problem); return got; };
   assert.equal(words('about one').problem, 'not-an-interval');
-  assert.equal(words('1.1 to 1.7').problem, 'too-coarse');
-  assert.equal(words('1.1 to 1.7').ask, true);
+  assert.equal(words('0.8 to 1.0').problem, 'too-coarse');
+  assert.equal(words('0.8 to 1.0').ask, true);
   assert.equal(words('0.20 to 0.30').problem, 'ratio-outside');
   const villages = ready('Nets cut malaria risk by 30% in cluster randomized trial of 9,000 people');
   assert.equal(words('0.60 to 0.82', villages).problem, 'cluster');
@@ -139,8 +139,7 @@ test('a count answers the question, typed any way', () => {
 test('the sentence a headline could have said names what happened when it’s known', () => {
   const r = ready(DRUG);
   assert.equal(O.sentence(r, { parts: [{ risk: [0.14, 0.22], treated: [0.12, 0.2] }], helped: [107, 209] }),
-    'In a study of 20,127 people, about 14 to 22 in every 100 in the comparison group had the outcome, and about 12 to 20 in every 100 in the treated group did. So 107 to 209 of every 10,000 treated were helped.');
-  r.names.had = 'died';
+    'In a study of 20,127 people, about 14 to 22 in every 100 in the comparison group died, and about 12 to 20 in every 100 in the treated group did. So 107 to 209 of every 10,000 treated were helped.');
   assert.equal(O.sentence(r, { parts: [{ risk: [0.16, 0.16], treated: [0.15, 0.15] }], helped: [1, 1] }, true).includes('comparison group died, and 15 in every 100'), true);
   assert.equal(O.sentence(r, { parts: [{ risk: [0.16, 0.24], treated: [0, 0] }, { risk: [0.8, 0.88], treated: [0, 0] }], helped: [900, 1500] }),
     'In a study of 20,127 people, either 16 to 24 or 80 to 88 in every 100 in the comparison group died. Whichever it was, 900 to 1,500 of every 10,000 treated were helped.');
@@ -148,12 +147,11 @@ test('the sentence a headline could have said names what happened when it’s kn
 
 test('the key to the city says who each window is', () => {
   const r = ready(DRUG), text = (read, p) => O.key(read, p).map(row => row.part + ': ' + row.text);
-  r.names.had = 'died';
   assert.deepEqual(text(r, { still: 1454, changed: 149, maybe: 0, kind: 'helped' }), ['changed: 149 helped', 'still: 1,454 died even so']);
   assert.deepEqual(text(r, { still: 1632, changed: 108, maybe: 100, kind: 'helped' }), ['changed: 108 helped', 'maybe: Up to 100 more helped', 'still: 1,632 died even so']);
   assert.deepEqual(text(r, { still: null, changed: 0, maybe: 0, kind: 'helped' }), ['changed: Under 1 helped']);
   const other = ready(DRUG, { trial: false });
-  assert.deepEqual(text(other, { still: 1454, changed: 149, maybe: 0, kind: 'neutral' }), ['changed: 149 fewer', 'still: 1,454 had the outcome either way']);
+  assert.deepEqual(text(other, { still: 1454, changed: 149, maybe: 0, kind: 'neutral' }), ['changed: 149 fewer', 'still: 1,454 died either way']);
 });
 
 test('the answer always says how far chance reaches', () => {
@@ -163,7 +161,7 @@ test('the answer always says how far chance reaches', () => {
 
 test('the people who had it anyway are given as a range, because the windows can only show its middle', () => {
   const r = ready(DRUG), got = O.interval('0.85 to 0.97', r), part = got.parts[0], p = O.people(r, { treated: part.treated, risk: part.risk, helped: got.helped });
-  const still = O.key(r, p, part).find(row => row.part === 'still').text, [, a, b] = /^About ([\d,]+) to ([\d,]+) had/.exec(still);
+  const still = O.key(r, p, part).find(row => row.part === 'still').text, [, a, b] = /^About ([\d,]+) to ([\d,]+) died/.exec(still);
   assert.ok(O.plain(a) <= 1454 && 1454 <= O.plain(b), still); // the trial's own count
 });
 
@@ -179,4 +177,31 @@ test('two ends that round to one number are shown as that number everywhere', ()
 test('what chance allows is wider than the answer for the vaccine too', () => {
   const r = ready('Vaccine 95% effective in trial of 36,523 people'), got = O.interval('90.3% to 97.6%', r), [, low, high] = /allows (\d+) to (\d+) helped/.exec(O.doubts(r, got));
   assert.ok(Number(low) < got.helped[0] && Number(high) > got.helped[1], low + ' to ' + high + ' against ' + got.helped);
+});
+
+test('an interval that points the other way from the headline says so, however roughly it’s printed', () => {
+  const up = ready('Hormone pills raise breast cancer risk 26%, trial of 16,608 women'), down = ready(DRUG);
+  for (const s of ['0.5 to 0.6', '0.52 to 0.61']) { const g = O.interval(s, up); assert.equal(g.problem, 'other-way'); assert.match(g.words, /lower risk.+headline says higher/); }
+  const g = O.interval('1.05 to 1.31', down); assert.equal(g.problem, 'other-way'); assert.match(g.words, /higher risk.+headline says lower/);
+  assert.equal(O.interval('1.5 to 1.9', up).problem, 'ratio-outside'); // rough, but 1.26 can't be in it
+  assert.equal(O.interval('1.0 to 1.6', up).problem, 'too-coarse');
+});
+
+test('what happened to people is said in the headline’s own terms, when it’s plain which outcome is meant', () => {
+  const had = { 'Coffee drinkers 20% less likely to die, study of 12,000 people finds': 'died', 'Drug cuts deaths by 9% in trial of 20,127 patients': 'died', 'Hormone pills raise breast cancer risk 26%, trial of 16,608 women': 'got breast cancer',
+    'New drug cuts heart attacks by 20% in 9,000 people': 'had a heart attack', 'Risk of stroke falls 30% with new pill, 9,000 people': 'had a stroke', 'Statins cut deaths by 20% in 9,000 heart attack survivors': 'died', 'Walking lowers dementia risk by 25%, 9,000 adults': 'got dementia' };
+  for (const [s, words] of Object.entries(had)) assert.equal(O.happened(s), words, s);
+  for (const s of ['Depression raises risk of falling by 30%, 9,000 adults', 'Diabetes drug cuts risk by 20% in 9,000 people', 'Pill cuts heart attacks and strokes by 20%, 9,000 people', 'New pill cuts risk by 50%', 'Diet cuts cancer deaths by 20% in 9,000 people', 'Pill cuts risk of dying from heart disease by 20%', 'Flu vaccine cuts hospital stays by 40%', 'Exercise cuts risk of death or stroke by 20%'])
+    assert.equal(O.happened(s), null, s);
+  const coffee = ready('Coffee drinkers 20% less likely to die, study of 12,000 people finds');
+  assert.equal(coffee.names.had, 'died');
+  const p = O.people(coffee, { c: 600, t: 480 }); assert.match(O.key(coffee, p).map(r => r.text).join(), /died either way/);
+  assert.equal(O.unit(coffee), 'fewer died, of every 10,000');
+  assert.equal(O.unit(ready('Hormone pills raise breast cancer risk 26%, trial of 16,608 women')), 'more got breast cancer, of every 10,000 treated');
+  assert.equal(O.unit(ready(DRUG)), 'people helped, of every 10,000 treated');
+});
+
+test('no one is called treated unless it was a trial', () => {
+  assert.equal(O.how(typed('Coffee drinkers 20% less likely to die, study of 12,000 people finds')), 'Read as 20% lower risk, in two groups of 6,000 people. It doesn\u2019t say it was a randomized trial.');
+  assert.equal(O.how(typed('Coffee drinkers 20% less likely to die, study of 12,000 people finds', { nt: '7,000', nc: '5,000' })), 'Read as 20% lower risk, in groups of 7,000 and 5,000 people. It doesn\u2019t say it was a randomized trial.');
 });

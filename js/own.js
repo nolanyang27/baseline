@@ -90,6 +90,7 @@
   function how() {
     const s = O.how(typed());
     $('own-how').hidden = !s;
+    text('own-nt-name', $('own-trial').checked ? 'People treated' : 'Group it\u2019s about'); // no one is "treated" with coffee
     text('own-how-text', s);
   }
   function readIt() {
@@ -155,7 +156,14 @@
     text('own-printed', r.printed);
   }
 
+  // A new headline starts with an empty sky and a dark city, so nothing old stands beside it
+  function clear() {
+    all = points = kept = null;
+    people({ still: 0, changed: 0, maybe: 0, kind: 'neutral' });
+    city('hideSky');
+  }
   function home() {
+    clear();
     go('read', $('own-text'));
   }
 
@@ -164,7 +172,7 @@
   const ends = (low, high) => [W.people(low), W.people(high)];
   const fit = (el, list) => el.style.setProperty('--n', list.join('').length + 1.6);
   // "people helped, of every 10,000 treated"
-  const unit = () => say.endLabel(read.claim, read.names);
+  const unit = () => O.unit(read);
 
   function range(fresh) {
     go('range');
@@ -338,5 +346,5 @@
 
   $('own-text').value = EXAMPLES[0].text;
   readIt();
-  window.Own = { enter, leave, go, study: showStudy };
+  window.Own = { enter, leave, go, clear, study: showStudy };
 })();

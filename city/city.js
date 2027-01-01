@@ -273,7 +273,7 @@
     stars.frustumCulled = false; stars.renderOrder = .5; stars.visible = false;
     main.add(stars);
 
-    const wg = new T.BufferGeometry(), R = plan.width * 3, near = plan.distance * .97;
+    const wg = new T.BufferGeometry(), R = plan.width * 3, near = plan.distance * 2.4;
     wg.setAttribute('position', new T.Float32BufferAttribute([-R, 0, near, R, 0, near, R, 0, -900, -R, 0, near, R, 0, -900, -R, 0, -900], 3));
     water = add(wg, raw(S.water, u), 4);
     living = root.CityLife.make(T, plan, u, raw, S, masts, randomFrom(11));
@@ -291,7 +291,7 @@
     sky: { x: 0, y: .10, z: 2.05, shift: .84 },
     line: { x: 0, y: .10, z: 1.62, shift: .78 },
     chart: { x: 0, y: .12, z: 1.02, shift: .58 },
-    water: { x: 0, y: .05, z: 1.42, shift: .36 },
+    water: { x: 0, y: .05, z: 1.6, shift: .46 },
     wide: { x: 0, y: .12, z: 1.34, shift: .62 },
     own: { x: 0, y: .12, z: 1.62, shift: .74, side: .36 }
   };
@@ -501,7 +501,7 @@
     const B_ = chart.bins, count = new Int32Array(B_), slot = new Int32Array(N), bin = new Int16Array(N);
     for (let i = 0; i < N; i++) { const v = value(i); bin[i] = v == null || !isFinite(v) ? -1 : clamp(Math.floor((v - chart.low) / (chart.high - chart.low) * B_), 0, B_ - 1); if (bin[i] >= 0) slot[i] = count[bin[i]]++; }
     const most = Math.max(...count), width = plan.width * .80, each = width / B_;
-    const high = plan.tall * (wide < .9 ? .27 : .42), across = Math.max(1, Math.min(8, Math.ceil(Math.sqrt(most * each / high / 1.3))));
+    const high = plan.tall * (wide < .9 ? .24 : .42), across = Math.max(1, Math.min(8, Math.ceil(Math.sqrt(most * each / high / 1.3))));
     const sx = each / (across + .6), sy = Math.min(high / Math.ceil(most / across), sx * 1.4);
     const to = toAttr.array;
     // start the next flight from wherever each window is now

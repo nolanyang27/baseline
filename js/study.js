@@ -169,11 +169,12 @@
   function write() { asked++; $('study-go').disabled = false; phase('write'); say(''); $('study-text').focus({ preventScroll: true }); }
   function open(text) {
     phase('write');
+    window.Own.clear();
     window.Own.go('study');
     say('');
     if (text) { $('study-text').value = text; read(); }
   }
-  step.querySelector('[data-study=home]').addEventListener('click', () => { asked++; window.Own.go('read', $('own-text')); });
+  step.querySelector('[data-study=home]').addEventListener('click', () => { asked++; window.Own.clear(); window.Own.go('read', $('own-text')); });
   step.querySelector('[data-study=edit]').addEventListener('click', write);
   $('study-text').addEventListener('paste', () => setTimeout(read));
   for (const e of EXAMPLES) {

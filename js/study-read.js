@@ -87,8 +87,8 @@
     const claim = B.makeClaim({ change: r.change, direction: r.direction, measure: odds ? 'odds' : null, nc, nt, within: r.interval.each.ratio < 2 ? 5 : null, significance: 'any' });
     const good = !r.name || B.isGood(r.name); // with no name, no one can say which way is better
     const read = {
-      claim, outcome: r.name, text: '', adjusted: false,
-      names: Object.assign({}, B.groupNames[v.trial ? 'own' : 'other'], good ? { neutral: true } : {}),
+      claim, outcome: O.happenedTo(r.name) ? '' : r.name, text: '', adjusted: false,
+      names: Object.assign({}, B.groupNames[v.trial ? 'own' : 'other'], good ? { neutral: true } : {}, O.happenedTo(r.name) ? { had: O.happenedTo(r.name) } : {}),
       kind: !v.trial || good ? 'neutral' : r.direction === 'higher' ? 'harmed' : 'helped'
     };
     const got = O.solve(r.interval, read);

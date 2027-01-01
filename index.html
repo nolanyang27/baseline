@@ -187,7 +187,7 @@
             <legend class="own-hidden">How Baseline read it</legend>
             <label><span>Change, %</span><input id="own-change" inputmode="decimal" autocomplete="off"></label>
             <label><span>Direction</span><select id="own-direction"><option value="lower">lower risk</option><option value="higher">higher risk</option><option value="lower odds">lower odds</option><option value="higher odds">higher odds</option></select></label>
-            <label><span>People treated</span><input id="own-nt" inputmode="numeric" autocomplete="off"></label>
+            <label><span id="own-nt-name">People treated</span><input id="own-nt" inputmode="numeric" autocomplete="off"></label>
             <label><span>Comparison group</span><input id="own-nc" inputmode="numeric" autocomplete="off"></label>
             <label class="own-check"><input type="checkbox" id="own-trial"><span>A randomized trial: each person was put in a group by chance</span></label>
             <label class="own-check"><input type="checkbox" id="own-rough"><span>A rough or adjusted figure: allow 5 points either way</span></label>
@@ -241,6 +241,7 @@
           <button class="own-link own-back" type="button" data-back="range">Back to the range</button>
           <h3 class="own-title" tabindex="-1">Ask for the count</h3>
           <blockquote class="own-question" id="own-question"></blockquote>
+          <p class="own-note">Send it to the reporter, or to the contact author named on the study’s first page. Some papers answer it in their results table.</p>
           <button class="own-btn" type="button" data-copy="own-question">Copy the question</button>
           <div class="own-reply">
             <label class="own-label" for="own-count-in">The answer you got</label>

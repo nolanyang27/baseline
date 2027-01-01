@@ -32,9 +32,50 @@
     if (!change && !nt && !nc) return '';
     const start = 'Read as ' + (change ? change + '% ' + typed.direction + (typed.direction.includes('odds') ? '' : ' risk') : 'no clear change');
     if (!nt && !nc) return start + '. It doesn\u2019t say how many people were in the study.';
-    if (!nt) return start + ', ' + nc + ' people not treated. It doesn\u2019t say how many were treated.';
-    if (!nc) return start + ', ' + nt + ' people treated. It doesn\u2019t say how many were in the other group.';
-    return start + ', ' + nt + ' people treated and ' + nc + ' not' + (typed.trial ? ', in a randomized trial.' : '. It doesn\u2019t say it was a randomized trial.');
+    if (!nt || !nc) return start + ', ' + (nt || nc) + ' people in one group. It doesn\u2019t say how many were in the other.';
+    if (typed.trial) return start + ', ' + nt + ' people treated and ' + nc + ' not, in a randomized trial.';
+    return start + (nt === nc ? ', in two groups of ' + nt : ', in groups of ' + nt + ' and ' + nc) + ' people. It doesn\u2019t say it was a randomized trial.';
+  }
+
+  /*
+   * What happened to people, such as "died", when a headline makes that plain: one outcome, and it's
+   * what the risk or the verb is about. "Stroke patients" and "diabetes drug" say who or what it was
+   * tested on, so they don't count. Anything less clear is null, and the page says "had the outcome".
+   */
+  const OUTCOMES = [
+    [/deaths?|die|dies|dying|mortality/, () => 'died'],
+    [/heart attacks?/, () => 'had a heart attack'],
+    [/strokes?/, () => 'had a stroke'],
+    [/(?:breast|lung|bowel|colon|colorectal|prostate|skin|ovarian|cervical|liver|stomach|pancreatic|bladder|kidney) cancer/, m => 'got ' + m],
+    [/cancers?/, () => 'got cancer'],
+    [/dementia/, () => 'got dementia'],
+    [/(?:type[- ]2 )?diabetes/, m => 'got ' + m.replace('-', ' ')],
+    [/asthma/, () => 'got asthma'],
+    [/depression/, () => 'got depression'],
+    [/malaria/, () => 'got malaria'],
+    [/heart disease/, () => 'got heart disease'],
+    [/heart failure/, () => 'got heart failure']
+  ];
+  const ANY = new RegExp('\\b(?:' + OUTCOMES.map(o => o[0].source).join('|') + ')\\b', 'g');
+  const TESTED_ON = /^(?:[- ]\w+)?[- ](?:patients?|survivors?|drugs?|pills?|medicines?|medications?|treatments?|jabs?|vaccines?|shots?|screening|tests?|sufferers?|care)\b/;
+  const ABOUT = /(?:\b(?:risks?|chances?|odds|likelihood|rates?|cases) of(?: an?| having an?| getting| developing)?|\blikely to(?: (?:have|get|develop|suffer)(?: an?)?)?|\b(?:cut|reduc|lower|slash|halv|prevent|rais|increas|doubl|tripl)(?:e|es|s|ed|d|ing)?|\b(?:fewer|more)) $/;
+  const THEN = /^ (?:(?:risks?|rates?|cases|chances?|odds)\b|by \d|fall|fell|drop|down|up \d|rise|rose)/;
+  function happened(text) {
+    const s = B.tidy(text).toLowerCase(), found = [...s.matchAll(ANY)].filter(m => !TESTED_ON.test(s.slice(m.index + m[0].length)));
+    const words = m => { const o = OUTCOMES.find(([p]) => new RegExp('^(?:' + p.source + ')$').test(m[0])); return o[1](m[0]); };
+    if (!found.length || new Set(found.map(words)).size > 1) return null;
+    for (const m of found) {
+      const before = s.slice(0, m.index), after = s.slice(m.index + m[0].length);
+      if (/^ (?:from|of|due to) (?!any cause)|^ risks?,? (?:and|or) |^ (?:and|or|&) /.test(after)) return null;
+      if (ABOUT.test(before) || !before && THEN.test(after)) return words(m);
+    }
+    return null;
+  }
+  // The same for an outcome given as a name, such as "Breast cancer"
+  function happenedTo(name) {
+    const s = String(name || '').trim().toLowerCase().replace(/^(?:death from any cause|all-cause (?:mortality|death)|any death)$/, 'death');
+    const o = OUTCOMES.find(([p]) => new RegExp('^(?:' + p.source + ')$').test(s));
+    return o ? o[1](s) : null;
   }
 
   const STUDY = /9\d(?:\.\d+)?\s?(?:%|per\s?cent)\s*(?:CI\b|confidence|credible)/i;
@@ -75,6 +116,7 @@
     claim.equalAssumed = !!(r.assumed && r.assumed.groups) && nc + nt === r.people && Math.abs(nc - nt) <= 1;
     if (!B.count(claim).total) return { problem: 'no-fit', words: W.problems['no-fit'] };
     const good = B.isGood(story), names = Object.assign({}, B.groupNames[typed.trial ? 'own' : 'other'], good ? { neutral: true } : {});
+    names.had = happened(story) || names.had;
     return { claim, names, text: story, adjusted: !!r.adjusted, kind: !typed.trial || good ? 'neutral' : direction === 'higher' ? 'harmed' : 'helped' };
   }
 
@@ -137,6 +179,9 @@
   function interval(text, read) {
     const { claim } = read, k = B.readInterval(text, claim);
     if (!k) return no('not-an-interval');
+    const higher = claim.direction === 'higher', spare = k.rough ? 0.05 : 0; // "0.6" could be 0.65
+    if (higher ? k.high < 1 : k.low > 1) return { problem: 'other-way', words: W.problems[higher ? 'below-1' : 'above-1'], ask: false };
+    if (k.rough && (k.ratio < k.low - spare || k.ratio > k.high + spare)) return no('ratio-outside');
     if (k.rough) return no('too-coarse', true);
     if (B.isPooled(read.text)) return no('pooled');
     if (read.adjusted) k.adjusted = true;
@@ -164,6 +209,9 @@
   }
   const word = read => ({ helped: 'helped', harmed: 'harmed' })[read.kind] || (read.claim.direction === 'higher' ? 'more' : 'fewer');
 
+  // "people helped, of every 10,000 treated", with what happened when it's known
+  const unit = read => W.say.endLabel(read.claim, read.names).replace('with the outcome', read.names.had === 'had the outcome' ? 'with the outcome' : read.names.had);
+
   /*
    * The key to the city, for what people() gave. r is the same range it was given, if it was one,
    * because the windows can only show its middle. Returns [{ part, text }].
@@ -181,7 +229,7 @@
   function sentence(read, got, exact) {
     const { claim, names } = read, had = names.had + (read.outcome ? ' (' + W.soft(read.outcome) + ')' : ''), about = exact ? '' : 'about ', list = ends(got.helped);
     // "107 to 209 of every 10,000 treated were helped"
-    const band = list.map(v => few(v)).join(' to ') + W.say.band({ helped: got.helped }, claim, names).replace(/^.+? to [\d,]+/, '');
+    const band = list.map(v => few(v)).join(' to ') + W.say.band({ helped: got.helped }, claim, names).replace(/^.+? to [\d,]+/, '').replace('had the outcome', names.had);
     const start = 'In a study of ' + W.whole(claim.people) + ' people, ', [one] = got.parts;
     if (got.parts.length > 1) {
       return start + 'either ' + W.eitherShare(got.parts.map(p => p.risk)) + ' ' + names.comparison + ' ' + had + '. Whichever it was, ' + band + '.';
@@ -219,5 +267,5 @@
     return B.count(claim, [{ kind: 'comparison', low: aim, high: aim }]).total ? aim : B.nearest(claim, Math.sqrt(all.least.helped * all.most.helped)).c;
   }
 
-  B.own = { plain, fields, how, isStudy, check, stops, ends, people, interval, solve, fitting, doubts, chance, key, sentence, answer, sampleAnswer };
+  B.own = { plain, fields, how, happened, happenedTo, unit, isStudy, check, stops, ends, people, interval, solve, fitting, doubts, chance, key, sentence, answer, sampleAnswer };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -288,7 +288,7 @@
     const found = B.workBack({ nc: 8304, nt: 8304 }, { kind: 'interval', ratio: o.ratio, low: o.low, high: o.high, decimals: 2 }, { measure: null });
     o.extra = found.change; o.risk = found.risks[0];
     const b = document.createElement('button'); b.type = 'button';
-    b.innerHTML = `<span>${o.name}</span><b>up ${o.more}%</b><i>${whole(o.extra[0])}–${whole(o.extra[1])}<small>extra women</small></i>`;
+    b.innerHTML = `<span>${o.name}</span><b>up ${o.more}%</b><i>${whole(Math.floor(o.extra[0]))}–${whole(Math.ceil(o.extra[1]))}<small>extra women</small></i>`;
     b.addEventListener('click', () => { turn++; ill = i; showFour(true); }); // and it stops moving on by itself
     $('four-list').append(b);
   });
@@ -316,7 +316,7 @@
     left() { City.day(1); City.home(); step = 0; showLeft(0); },
     back() { City.day(1); City.hideSky(); City.home(); City.go('line'); City.dim(.6); solve(); },
     luck() { City.day(1); City.hideSky(); City.go('chart'); showLuck('found'); },
-    four() { City.day(1.3); City.hideSky(); City.home(); City.go('water'); worked = false; ill = 0; showFour(); },
+    four() { City.day(1.22); City.hideSky(); City.home(); City.go('water'); worked = false; ill = 0; showFour(); },
     own() { City.day(1); City.hideSky(); City.home(); City.go('own'); City.arch('own'); if (window.Own) window.Own.enter(); },
     end() { City.day(2); City.hideSky(); City.home(); City.go('front'); City.sign('50%'); }
   };
@@ -381,6 +381,8 @@
       if (at === 'own' && r) { turn++; unmark(); later(1200, () => arcEnds(r.low, r.high, 'of 10,000')); }
       return r;
     };
+    const hide = City.hideSky;
+    City.hideSky = () => { if (at === 'own') { turn++; unmark(); } hide(); };
     // tabbing to something in another scene brings that scene up
     addEventListener('focusin', e => { const s = e.target.closest('.scene'); if (s && s.dataset.scene !== at) scrollTo({ top: s.offsetTop + (s.offsetHeight - innerHeight) * .5, behavior: 'auto' }); });
     City.onrebuild = () => { const n = at; at = ''; enter(n); };
