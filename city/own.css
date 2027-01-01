@@ -102,6 +102,7 @@
 .own-key .is-maybe { --c: var(--own-maybe, #8f7542); }
 .own-key .is-still { --c: var(--own-still, var(--red)); }
 .own[data-kind=harmed] .own-key { --own-changed: var(--own-harmed, var(--red)); --own-maybe: var(--own-harmed-maybe, #a8463e); --own-still: var(--own-harmed-still, #6b3532); }
+.own[data-kind=have] .own-key { --own-still: #B4602C; }
 .own:is([data-kind=neutral], [data-kind=have]) .own-key { --own-changed: var(--own-neutral, var(--paper)); --own-maybe: var(--own-neutral-maybe, #7d8494); }
 .own-next, .own-full, .own-reply { border-top: 1px solid var(--line); padding-top: 16px; }
 .own-full p + p { margin-top: 6px; }
