@@ -101,10 +101,10 @@
     const lost = !f.change && !pickable() && (reading.text || '').length > 12;
     const nice = O.good(reading.text); // "50% more smokers quit" isn't a risk, and no usual rate fits it
     for (const o of $('own-direction').options) if (!o.value.includes('odds')) o.textContent = o.value + (nice ? ' chance' : ' risk');
-    $('own-usual').hidden = nice || f.change === reading.change && O.lapse(reading) || !(f.change && !f.nt && !f.nc && !reading.spare || lost); // no number of people, or no percentage, so nothing to count
+    $('own-usual').hidden = nice || O.crisis(reading.text) || !f.change && O.asked(reading) || f.change === reading.change && O.passing(reading) || !(f.change && !f.nt && !f.nc && !reading.spare || lost); // no number of people, or no percentage, so nothing to count
     text('own-usual', lost ? 'What to ask instead' : 'Use the usual rate');
     // Two percentages in one headline: a button for each
-    const pick = !typed().change && reading.figures || [];
+    const pick = !typed().change && !O.crisis(reading.text) && reading.figures || [];
     $('own-figures').hidden = !pick.length;
     $('own-figures-row').replaceChildren(...pick.map(f => {
       const b = document.createElement('button');
@@ -162,6 +162,7 @@
     // Enter pressed while the page is still scrolling here would stop it on another scene
     if (box.getBoundingClientRect().top > innerHeight * .2) box.scrollIntoView({ behavior: 'instant', block: 'start' });
     const r = O.check(reading, typed());
+    if (r.problem === 'crisis') { usual(false); return; } // before anything else: no number, and who to call
     if (r.problem === 'study') { // its text goes along, and each number is picked there by hand
       message(r.words);
       $('own-study').href = L.make(new URL('check.html', location.href).href, { headline: $('own-text').value });
@@ -172,6 +173,7 @@
     if (r.problem === 'both') { bothCounts(B.counts.answer($('own-text').value)); return; }
     if (r.problem === 'two-figures' && reading.figures) { message(r.words); $('own-figures-row').firstChild.focus(); return; }
     if (r.problem === 'no-people' && $('own-fields').hidden && !O.carried(reading)) { usual(false); return; } // most headlines: no interval and nothing to count, so the usual rate
+    if (O.asked(reading) && r.problem === reading.problem) { if (r.box) openFields(true, r.opens); message(r.words, r.box ? $(BOXES[r.box]) : $('own-text')); return; }
     if (r.problem && B.usually.other($('own-text').value)) { usual(false); return; } // a change over time, or an amount: what to ask
     if (r.problem === 'too-many') { usual(false); return; } // too many to count here, and the usual rate doesn't need the number
     if (r.problem) {
@@ -459,7 +461,7 @@
     city('hideSky');
     go('usual');
     B.usually.open({
-      change: f.change, direction: f.direction, text: O.about(reading, f), trial: f.trial, people: rare, least: ranged && all && all.least ? all.least.helped : 0, // the study's size says it can't be fewer
+      change: f.change, direction: f.direction, text: O.crisis(reading.text) ? reading.text : O.about(reading, f), trial: f.trial, people: rare, least: ranged && all && all.least ? all.least.helped : 0, // the study's size says it can't be fewer
       back: () => { if (!ranged) { home(); return; } city('sky', points); range(); },
       ask: ranged && (() => { city('sky', points); ask(); })
     });
