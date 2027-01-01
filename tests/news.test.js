@@ -51,3 +51,23 @@ test('a headline that names neither sex gets both, and one that names an age get
   }
   assert.match(U.cautions(B.usual.find(r => r.id === 'dementia'), 'Gene doubles dementia risk, but only in men', false), /about men or boys, and this rate counts everyone/);
 });
+test('a test that finds more, certain days and short times never get a whole year\u2019s rate', () => {
+  for (const s of ['AI spots 20% more breast cancers', '3D mammograms detect 40% more breast cancers', 'Blood test catches 30% more colon cancers', '20% more breast cancers found with AI']) assert.match(kind(s), /a test finding more/, s);
+  for (const s of ['Study finds 20% more strokes in smokers', 'Blood pressure drug cuts strokes 20%, study of AI records finds']) assert.equal(kind(s), 'none', s);
+  for (const s of ['Heart attack risk jumps 24% on the Monday after clocks change', 'Stroke risk up 30% on hot days', 'Stroke Risk Jumps 72% During These 3 Hours of the Day']) assert.match(kind(s), /certain days or hours/, s);
+  for (const s of ['Coffee in the morning cuts stroke risk 20%', 'Exercising on weekends cuts stroke risk by 30%', 'Walking on weekends lowers risk of stroke 30%']) assert.equal(kind(s), 'none', s);
+  const r = B.usual.find(x => x.id === 'stroke-adults'), over = s => (U.brief(r, s) || {}).over;
+  assert.deepEqual(['Risk of stroke 42% higher within a week of Covid', 'Stroke risk doubles within 3 months of surgery', 'Stroke risk 3 times higher in the week after Covid', 'Stroke risk up 30% in the week of the trial'].map(over), ['1 week', '3 months', '1 week', undefined]);
+});
+test('people and groups a rate can\u2019t stand for', () => {
+  assert.equal(read('Teens who sleep less are twice as likely to be obese'), '100 higher');
+  assert.equal(read('Disabled people face triple the risk of early death, but some of it is avoidable'), '200 higher');
+  assert.equal(read('Drug may lower stroke risk but doubles the risk of bleeding'), 'two-figures');
+  assert.deepEqual(['Stroke risk in adults younger than 55', 'Stroke before age 60', 'Students who vape'].map(s => U.about(s)), [[[18, 54], 'adults under 55'], [[18, 59], 'adults under 60'], [[14, 20], 'students']]);
+  for (const s of ['Drug cuts risk of death by 58% in first-line SCLC', 'Galinpepimut-S Cuts Risk of Death by 41% in Phase 3 REGAL Trial']) assert.ok(U.ill(U.named(s)[0], s), s);
+  assert.equal(first('Risk of death from pregnancy is 44 times higher than that from abortion'), 'none');
+  assert.deepEqual(U.against('Women develop Alzheimer\u2019s at twice the rate of men'), { from: 'm', both: true });
+  assert.equal(U.against('Doubles the risk of women developing breast cancer'), null);
+  for (const s of ['Nearly 30% of U.S. adolescents and young adults spend nine or more hours a day on screens', 'Fewer than half of U.S. children received flu vaccine last season']) assert.match(kind(s), /a share of one group/, s);
+  assert.equal(kind('Nearly half of dementia cases may be linked to risks you can change'), 'none');
+});

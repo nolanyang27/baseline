@@ -208,7 +208,9 @@
   // "Type 2 diabetes", "stage 3 or 4", "phase 3", "HPV 16" and "omega 3": the number is part of a name
   const KIND_OF = /\b(?:(?:types?|stages?|grades?|phases?|levels?|class|category|tier|group|step|HPV)[- ]?\d{1,2}(?:(?:\s*(?:,|\/|&|-|and|or|to)\s*)\d{1,2}(?![\d.,]*\d|\s?(?:%|per\s?cent)))*|omega[- ]?[369]|GLP ?- ?1|covid[- ]?19|vitamin [a-z][- ]?\d{1,2})(?![\d.,]*\d|\s?(?:%|per\s?cent))\b/gi;
   const TIMES = /(?<![\d.,])\d[\d,.]*[- ]?(?:fold|times|x)\b/gi; // "11-fold in teens" isn't 11 teens
-  const withoutAmounts = text => text.replace(KIND_OF, m => m.replace(/\d/g, ' ')).replace(TIMES, m => ' '.repeat(m.length)).replace(MONEY, m => ' '.repeat(m.length)).replace(OTHER_UNITS, m => ' '.repeat(m.length)).replace(NOT_PERSONS, m => PERSON.test(m) ? m : ' '.repeat(m.length));
+  // "1 million Americans affected" counts everyone who has it, not the people in a study
+  const AFFECTED = new RegExp('(?<![\\d.,])\\d[\\d,.]*(?:\\s?(?:k|thousand|million))?\\s+(?:[a-z.]+\\s+)?(?:' + PEOPLE + ')\\s+(?:affected|at risk|living with|who (?:have|suffer)|suffer)\\b', 'gi');
+  const withoutAmounts = text => text.replace(AFFECTED, m => ' '.repeat(m.length)).replace(KIND_OF, m => m.replace(/\d/g, ' ')).replace(TIMES, m => ' '.repeat(m.length)).replace(MONEY, m => ' '.repeat(m.length)).replace(OTHER_UNITS, m => ' '.repeat(m.length)).replace(NOT_PERSONS, m => PERSON.test(m) ? m : ' '.repeat(m.length));
   // "3,000 counties", "2,000 mice"
   const ANIMALS = '(?:mice|mouse|rats|monkeys|macaques|dogs|cats|pigs|rabbits|hamsters|zebrafish|worms|flies|ferrets|primates|guinea pigs|sheep)';
   const NOT_PERSONS = new RegExp('(?<![\\d.,])\\d[\\d,]*(?:\\s?(?:k|thousand|million))?\\s+(?:(?!(?:and|or|in|at|of|from|with)\\b)[a-z-]+\\s+){0,2}?(?:count(?:y|ies)|schools|hospitals|clinics|cities|towns|villages|states|districts|neighbou?rhoods|zip codes|countries|regions|cells|' + ANIMALS + ')\\b(?:\\s+and\\s+(?:towns|cities|villages|clinics|hospitals|schools))?(?!\\s+(?:' + PEOPLE + ')\\b)', 'gi');
@@ -352,7 +354,7 @@
     if (!found.length) return null;
     if (new Set(found.map(f => f.change + f.direction)).size > 1) return { several: true };
     // "Lowers" in the same story as "twice": one of them is about something else
-    if (found[0].direction === 'higher' && found[0].change >= 100 && directionWords(text).some(w => w.name === 'lower' && !/ing$/i.test(w.word))) return { several: true };
+    if (found[0].direction === 'higher' && found[0].change >= 100 && directionWords(text).some(w => w.name === 'lower' && !/ing$|^(?:down|avoidable|preventable)$/i.test(w.word) && (!DESCRIBES.test(w.word) || /\b(?:may|can|could|might|will|to)\s+$/i.test(text.slice(0, w.start))))) return { several: true };
     return found[0];
   }
   const RATED = new RegExp('\\b(?:risks?|rates?|prevalence|mortality|' + PEOPLE + ')\\b', 'i');
