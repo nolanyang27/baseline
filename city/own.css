@@ -45,6 +45,10 @@
 .own-link:hover { text-decoration-color: currentColor; }
 .own-back { font-size: 15px !important; margin-top: -8px; min-height: 32px; }
 .own-aside { display: block; width: fit-content; font-size: 15px; }
+.own p.own-keep { width: auto; color: var(--muted); line-height: 1.5; }
+.own-mark { display: inline-block; padding: 0 10px; border: 1px dashed rgba(255, 255, 255, .55); border-radius: 6px; color: var(--paper); font-weight: 600; text-decoration: none; cursor: grab; white-space: nowrap; }
+.own-mark:hover { background: rgba(255, 255, 255, .1); }
+@media (hover: none), (pointer: coarse), (max-width: 760px) { .own .own-keep { display: none; } } /* nothing to drag to */
 .own :focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }
 .own [tabindex="-1"]:focus-visible { outline: none; } /* focus lands here between steps, but it isn't a control */
 .own-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; align-items: center; }
@@ -157,5 +161,12 @@
   .own[data-step=answer] .own-card { width: 600px; max-width: 52vw; }
   .own[data-step=answer] #own-result-key { display: flex; flex-wrap: wrap; gap: 4px 20px; }
   .own[data-step=answer] :is(.own-note, .own-full) { font-size: 15px; line-height: 1.4; } .own-full { padding-top: 12px; } .own[data-step=answer] .own-note + .own-note { margin-top: 6px; }
+}
+@media (min-width: 761px) and (max-height: 740px) {
+  .own .own-card { padding: 16px 24px; }
+  .own .own-step > * + * { margin-top: 9px; }
+  .own .own-go { min-height: 46px; padding: 8px 20px; }
+  .own .own-full { padding-top: 9px; }
+  .own .own-row { margin-top: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .own-step:not([hidden]) { animation: none; } .own * { transition: none !important; } .study mark.is-new { animation: none; } }
