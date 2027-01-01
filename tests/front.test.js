@@ -144,8 +144,14 @@ test('the hormone trial: four percentages, each about 37 to 46 extra women, each
   // and the same from "Try your own headline", so no one sees two answers
   for (const [i, s, k] of [[3, 'Hormone pills raise breast cancer risk 26%, trial of 16,608 women', '1.00 to 1.59'], [2, 'Hormone pills raise heart disease risk 29%, trial of 16,608 women', '1.02 to 1.63'], [0, 'Hormone pills raise lung clot risk 113%, trial of 16,608 women', '1.39 to 3.25']]) {
     const read = B.parse(s), own = B.own.interval(k, B.own.check(read, B.own.fields(read)));
-    assert.deepEqual(shown[i], [Math.floor(own.helped[0]), Math.ceil(own.helped[1])], s);
+    // a headline gives only the total, so its range can sit one lower
+    assert.ok([0, 1].every(e => Math.abs(shown[i][e] - [Math.floor(own.helped[0]), Math.ceil(own.helped[1])][e]) <= 1), s);
   }
+  // check.html has the same trial, and shows the same numbers
+  require(at('js/printed-examples.js'));
+  const e = B.printedExamples.find(x => x.label.startsWith('Hormone')), n = s => Number(s.replace(',', ''));
+  const rows = B.workOut(e.rows.slice(0, 4).map(([name, ratio, low, high, q]) => Object.assign(B.readRow({ name, ratio, low, high, p: q }), { name })), { nc: n(e.nc), nt: n(e.nt) }, { measure: null });
+  assert.deepEqual(shown, rows.map(r => [r.low, r.high]));
   // the paper's counts: 8,506 women on hormones, 8,102 on placebo
   [[70, 31], [127, 85], [164, 122], [166, 124]].forEach(([t, c], i) => { const extra = (t / 8506 - c / 8102) * 10000; assert.ok(Math.abs(extra - (shown[i][0] + shown[i][1]) / 2) < 8, `${shown[i]} against ${extra}`); });
   p.ids['four-go'].press(); p.settle();

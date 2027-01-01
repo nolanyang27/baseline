@@ -16,9 +16,9 @@
 
 - **10,000 windows, one for each person.** They spell the headline's number. Then gold marks only the people it helped, and red the ones who got sick anyway.
 - **500,039 stars, one for each result that fits.** Your browser finds them all, out of 100 million, while you watch.
-- **A real trial.** SPRINT's headline fits 109,520 results. The interval printed in its paper leaves 227, or 150 to 196 people helped in every 10,000. The study's own counts give 162.
+- **A real trial.** SPRINT's headline fits 109,520 results. The interval printed in its paper leaves 227, or 150 to 196 people helped in every 10,000. The study's own counts give 162. Those counts are a 23.7% cut, because the printed 25% also takes timing into account. So the real result isn't one of the 227 stars, or of the 109,520, but it lands inside their range.
 - **10,000 simulated trials.** Every window becomes a trial, so you can see how far luck alone moves a result.
-- **One trial, four scary percentages.** 113%, 41%, 29% and 26% more, and each is about 37 to 46 extra women in every 10,000.
+- **One trial, four scary percentages.** 113%, 41%, 29% and 26% more, and each is about 37 to 46 extra women in every 10,000, over about 5 years.
 
 ![One interval leaves 227 of 109,520 stars, so 150 to 196 of every 10,000 were helped](docs/clue.jpg)
 
@@ -72,7 +72,9 @@ Version 1 had two tests in one night. Read them together: 17 of 18 well-known tr
 
 ### The second version: one run on twenty new trials
 
-The first version turned odds ratios down, which cost it 11 of 20 extra trials (below). The second works them back. Its method and [goals](results/rules/goals-2.md) were pushed first, in commit e1fb782. Then it ran once, on December 31, 2026, at 10:07 pm Pacific, on 20 trials chosen by a [rule fixed in advance](results/rules/trials-second.md). The full output is in [results/second.md](results/second.md).
+The first version turned odds ratios down, which cost it 11 of 20 extra trials (below). The second works them back. Its method and [goals](results/rules/goals-2.md) were pushed first, in commit e1fb782. Then it ran once, on December 31, 2026, at 10:07 pm Pacific, on 20 trials chosen by a [rule fixed in advance](results/rules/trials-second.md). The results were committed about a minute and a half after the goals. The full output is in [results/second.md](results/second.md).
+
+The goals of 16 and 14 came from a rehearsal on the 20 extra trials below, where this version gets 17 and 14. Those had already been seen, so that isn't a fair test.
 
 | Goal | Result | |
 |---|---|---|
@@ -88,7 +90,7 @@ The first version gets 12 of the same 20. All five odds ratios got two ranges, a
 
 ### The first version: one run on trials and headlines it had never seen
 
-The code was frozen first (commit 440c195), then each set was run once, on December 30, 2026, at 11:57 pm Pacific. The goals were written on December 27. The full output is in [results/final.md](results/final.md), and the trials, headlines, answers and [rules](results/rules) are beside it. Six goals were met and three were missed.
+The code was frozen first (commit 440c195), then each set was run once, on December 30, 2026, at 11:57 pm Pacific. The [goals](results/rules/goals.md) are dated December 27, but they were published with the results, in commit 1d24d89, so the commits can't show they came first. The full output is in [results/final.md](results/final.md), and the trials, headlines, answers and [rules](results/rules) are beside it. Six goals were met and three were missed.
 
 | Goal | Result | |
 |---|---|---|
@@ -129,7 +131,7 @@ The eighteen were sealed, not blind: whoever collected them knew the method. The
 
 Open `index.html`. To serve it instead, run `python3 -m http.server` in this folder and go to `http://localhost:8000`.
 
-The tests need Node 20 or later and nothing else. They work out every number in the story a second way:
+The tests need Node 20 or later and nothing else. They work out every number in the story a second way, and run by themselves on each push:
 
 ```
 node --test

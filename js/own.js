@@ -70,7 +70,9 @@
     if (at) at.focus({ preventScroll: true });
     // When the top of the card is out of sight, a new step starts where it can be seen
     const top = box.querySelector('.own-card').getBoundingClientRect().top;
-    if (top < 0) scrollBy({ top: top - (innerWidth > 760 ? 88 : innerHeight * 0.3), behavior: still.matches ? 'instant' : 'smooth' });
+    // On a phone the sky is above the card, so the steps about the stars start with the sky in view.
+    const phone = innerWidth <= 760, stars = phone && (name === 'range' || name === 'answer');
+    if (top < (stars ? innerHeight * .4 : 0)) scrollBy({ top: top - (stars ? innerHeight * .42 : phone ? innerHeight * .3 : 88), behavior: still.matches ? 'instant' : 'smooth' });
   }
   function message(s, input) {
     for (const f of box.querySelectorAll('[aria-invalid]')) f.removeAttribute('aria-invalid');
@@ -94,7 +96,7 @@
     text('own-edit', open && !only ? 'Done' : 'Change');
   }
   function how() {
-    const s = O.how(typed());
+    const s = O.how(typed(), reading);
     $('own-how').hidden = !s;
     text('own-nt-name', $('own-trial').checked ? 'People treated' : 'Group it\u2019s about'); // no one is "treated" with coffee
     text('own-how-text', s);
@@ -322,6 +324,7 @@
   let from = '';
   function ask() {
     text('own-question', say.question(read.claim).replace('had the outcome', read.names.had) + ' ' + say.questionMore);
+    text('own-last', O.last(read, all));
     go('ask');
   }
   for (const id of ['own-count-in', 'own-count-of']) $(id).addEventListener('input', () => { from = ''; message(''); });

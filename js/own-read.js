@@ -27,14 +27,23 @@
   }
 
   // "Read as 9% lower risk, 10,063 people treated and 10,064 not, in a randomized trial."
-  function how(typed) {
+  // Nothing when there's nothing to read, or when the headline is one Baseline turns down.
+  const TURNED_DOWN = ['points', 'absolute', 'not-risk', 'per-step', 'share'];
+  function how(typed, reading) {
     const { change, nt, nc } = typed;
-    if (!change && !nt && !nc) return '';
-    const start = 'Read as ' + (change ? change + '% ' + typed.direction + (typed.direction.includes('odds') ? '' : ' risk') : 'no clear change');
+    if (!change && (!nt && !nc || reading && TURNED_DOWN.includes(reading.problem))) return '';
+    const within = reading && reading.change === change ? reading.within : null, reach = typed.rough || within ? reaches(change, within) : '';
+    const start = 'Read as ' + (change ? (reach && 'about ') + change + '% ' + typed.direction + (typed.direction.includes('odds') ? '' : ' risk') + reach : 'no clear change');
     if (!nt && !nc) return start + '. It doesn\u2019t say how many people were in the study.';
     if (!nt || !nc) return start + ', ' + (nt || nc) + ' people in one group. It doesn\u2019t say how many were in the other.';
     if (typed.trial) return start + ', ' + nt + ' people treated and ' + nc + ' not, in a randomized trial.';
     return start + (nt === nc ? ', in two groups of ' + nt : ', in groups of ' + nt + ' and ' + nc) + ' people. It doesn\u2019t say it was a randomized trial.';
+  }
+
+  // "Halves" isn't exactly 50%, so say what counts
+  function reaches(change, within) {
+    const n = plain(change), c = n > 0 && B.makeClaim({ change: String(n), direction: 'lower', nc: 100, nt: 100, loose: true, within });
+    return c ? ', so ' + [Math.max(0, c.lo), c.hi].map(v => +(v / c.scale * 100).toFixed(2)).join(' to ') + '% fits' : '';
   }
 
   /*
@@ -50,6 +59,7 @@
     [/cancers?/, () => 'got cancer'],
     [/dementia/, () => 'got dementia'],
     [/(?:type[- ]2 )?diabetes/, m => 'got ' + m.replace('-', ' ')],
+    [/asthma attacks?/, () => 'had an asthma attack'],
     [/asthma/, () => 'got asthma'],
     [/depression/, () => 'got depression'],
     [/malaria/, () => 'got malaria'],
@@ -59,6 +69,8 @@
   const ANY = new RegExp('\\b(?:' + OUTCOMES.map(o => o[0].source).join('|') + ')\\b', 'g');
   const TESTED_ON = /^(?:[- ]\w+)?[- ](?:patients?|survivors?|drugs?|pills?|medicines?|medications?|treatments?|jabs?|vaccines?|shots?|screening|tests?|sufferers?|care)\b/;
   const ABOUT = /(?:\b(?:risks?|chances?|odds|likelihood|rates?|cases) of(?: an?| having an?| getting| developing)?|\blikely to(?: (?:have|get|develop|suffer)(?: an?)?)?|\b(?:cut|reduc|lower|slash|halv|prevent|rais|increas|doubl|tripl)(?:e|es|s|ed|d|ing)?|\b(?:fewer|more)) $/;
+  // After the outcome's name, anything but these could change what it means: "cancer spreading", "depression relapse"
+  const ENDS = /^(?:$|[^\w\s-]| [^\w\s]| (?:risks?|rates?|cases|chances?|odds|in|by|among|amongst|for|from|of|due|with|within|after|over|during|when|than|at|per|vs|versus|compared|on|to|while|but|if|and|or|stud(?:y|ies)|trials?|fall|falls|fell|falling|drop\w*|cut|halved|down|up|rise|rises|rose|rising|early|earlier|sooner|young|prematurely|\d)\b)/;
   const THEN = /^ (?:(?:risks?|rates?|cases|chances?|odds)\b|by \d|fall|fell|drop|down|up \d|rise|rose)/;
   function happened(text) {
     const s = B.tidy(text).toLowerCase(), found = [...s.matchAll(ANY)].filter(m => !TESTED_ON.test(s.slice(m.index + m[0].length)));
@@ -66,6 +78,7 @@
     if (!found.length || new Set(found.map(words)).size > 1) return null;
     for (const m of found) {
       const before = s.slice(0, m.index), after = s.slice(m.index + m[0].length);
+      if (!ENDS.test(after)) return null;
       if (/^ (?:from|of|due to) (?!any cause)|^ risks?,? (?:and|or) |^ (?:and|or|&) /.test(after)) return null;
       if (ABOUT.test(before) || !before && THEN.test(after)) return words(m);
     }
@@ -225,6 +238,13 @@
     return rows;
   }
 
+  // When no one sends the count: the same headline at both ends of what fits
+  function last(read, all) {
+    const { change, direction, measure } = read.claim, end = r => W.people(r.helped);
+    return 'No answer? Then \u201c' + change + '% ' + direction + (measure === 'odds' ? ' odds' : '') + '\u201d is half a fact. It fits ' + end(all.least).replace('Under', 'under') + ' ' +
+      (read.kind === 'helped' ? 'people helped' : word(read)) + ' in every 10,000, and it fits ' + end(all.most) + '.';
+  }
+
   // What the headline could have said
   function sentence(read, got, exact) {
     const { claim, names } = read, had = names.had + (read.outcome ? ' (' + W.soft(read.outcome) + ')' : ''), about = exact ? '' : 'about ', list = ends(got.helped);
@@ -267,5 +287,5 @@
     return B.count(claim, [{ kind: 'comparison', low: aim, high: aim }]).total ? aim : B.nearest(claim, Math.sqrt(all.least.helped * all.most.helped)).c;
   }
 
-  B.own = { plain, fields, how, happened, happenedTo, unit, isStudy, check, stops, ends, people, interval, solve, fitting, doubts, chance, key, sentence, answer, sampleAnswer };
+  B.own = { plain, fields, how, happened, happenedTo, unit, isStudy, check, stops, ends, people, interval, solve, fitting, doubts, chance, key, last, sentence, answer, sampleAnswer };
 })(typeof window !== 'undefined' ? window : globalThis);

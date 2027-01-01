@@ -45,12 +45,29 @@ test('what the headline leaves out is said in words, and only the boxes that fix
   assert.equal(how('Pill cuts risk by 50%', { nt: '500' }), 'Read as 50% lower risk, 500 people in one group. It doesn\u2019t say how many were in the other.');
   assert.equal(how('Pill cuts risk by 50%', { nc: '500' }), 'Read as 50% lower risk, 500 people in one group. It doesn\u2019t say how many were in the other.');
   assert.equal(how('Coffee is good for you'), '');
+  // a rough figure says how far it reaches
+  assert.equal(how('New pill halves risk of stroke in trial of 20,000 people'), 'Read as about 50% lower risk, so 45 to 55% fits, 10,000 people treated and 10,000 not, in a randomized trial.');
+  assert.equal(how('Coffee linked to about 3% lower risk of dying, 90,000 people'), 'Read as about 3% lower risk, so 0 to 8% fits, in two groups of 45,000 people. It doesn\u2019t say it was a randomized trial.');
   const opens = (s, more) => { const r = O.check(B.parse(s), typed(s, more)); return r.opens; };
   assert.deepEqual(opens('Pill cuts risk by 50%'), ['nt', 'nc']);
   assert.deepEqual(opens('Pill cuts risk by 50%', { nt: '500' }), ['nt', 'nc']);
   assert.deepEqual(opens(DRUG, { change: 'lots' }), ['change', 'direction']);
   assert.deepEqual(opens('Drug cuts deaths by 20% and stroke by 35%, 900 people'), ['change', 'direction']);
   assert.deepEqual(opens('Coffee is good for you'), []);
+});
+
+test('a refusal isn\u2019t joined by a line about what was read', () => {
+  const how = (s, more) => O.how(typed(s, more), B.parse(s));
+  for (const s of ['Processed meat raises bowel cancer risk 18% per 50g a day, 500,000 people', 'Pill cuts risk from 4% to 2% in 20,000 people', 'Weekly shot cuts body weight by 15% in trial of 1,961 adults', '35% of teens say they sleep less than eight hours. 5,000 teens']) assert.equal(how(s), '', s);
+  assert.match(how('Drug cuts deaths by 20% and stroke by 35%, 900 people'), /^Read as no clear change/); // this one can be fixed in the boxes
+  assert.match(how('Weekly shot cuts body weight by 15% in trial of 1,961 adults', { change: '15' }), /^Read as 15% lower risk/);
+});
+
+test('the last word when no one answers: one headline, two very different numbers', () => {
+  const last = s => { const r = ready(s); return O.last(r, B.count(r.claim)); };
+  assert.equal(last(DRUG), 'No answer? Then \u201c9% lower\u201d is half a fact. It fits 71 people helped in every 10,000, and it fits 949.');
+  assert.match(last('Hormone pills raise breast cancer risk 26%, trial of 16,608 women'), /\u201c26% higher\u201d is half a fact\. It fits [\d,]+ harmed in every 10,000, and it fits [\d,]+\./);
+  assert.match(last('Breathing setting cuts odds of lung trouble by 58%, trial of 145 treated patients and 147 controls'), /\u201c58% lower odds\u201d/);
 });
 
 test('a refusal always comes with words', () => {
@@ -189,9 +206,10 @@ test('an interval that points the other way from the headline says so, however r
 
 test('what happened to people is said in the headline’s own terms, when it’s plain which outcome is meant', () => {
   const had = { 'Coffee drinkers 20% less likely to die, study of 12,000 people finds': 'died', 'Drug cuts deaths by 9% in trial of 20,127 patients': 'died', 'Hormone pills raise breast cancer risk 26%, trial of 16,608 women': 'got breast cancer',
-    'New drug cuts heart attacks by 20% in 9,000 people': 'had a heart attack', 'Risk of stroke falls 30% with new pill, 9,000 people': 'had a stroke', 'Statins cut deaths by 20% in 9,000 heart attack survivors': 'died', 'Walking lowers dementia risk by 25%, 9,000 adults': 'got dementia' };
+    'New drug cuts heart attacks by 20% in 9,000 people': 'had a heart attack', 'Risk of stroke falls 30% with new pill, 9,000 people': 'had a stroke', 'Statins cut deaths by 20% in 9,000 heart attack survivors': 'died', 'Walking lowers dementia risk by 25%, 9,000 adults': 'got dementia', 'New shot lowers chance of asthma attacks by 40%, study of 3,200 kids': 'had an asthma attack', 'Air filter cuts asthma attack risk by 20%, 900 kids': 'had an asthma attack', 'Stroke risk falls 20%': 'had a stroke', 'Coffee linked to 20% lower risk of dying early, study of 120,000 adults': 'died', 'Fewer deaths with new pill, 20% lower, 900 people': 'died', 'Drug cuts risk of stroke: 20% lower in 900 people': 'had a stroke' };
   for (const [s, words] of Object.entries(had)) assert.equal(O.happened(s), words, s);
-  for (const s of ['Depression raises risk of falling by 30%, 9,000 adults', 'Diabetes drug cuts risk by 20% in 9,000 people', 'Pill cuts heart attacks and strokes by 20%, 9,000 people', 'New pill cuts risk by 50%', 'Diet cuts cancer deaths by 20% in 9,000 people', 'Pill cuts risk of dying from heart disease by 20%', 'Flu vaccine cuts hospital stays by 40%', 'Exercise cuts risk of death or stroke by 20%'])
+  for (const s of ['Depression raises risk of falling by 30%, 9,000 adults', 'Diabetes drug cuts risk by 20% in 9,000 people', 'Pill cuts heart attacks and strokes by 20%, 9,000 people', 'New pill cuts risk by 50%', 'Diet cuts cancer deaths by 20% in 9,000 people', 'Pill cuts risk of dying from heart disease by 20%', 'Flu vaccine cuts hospital stays by 40%', 'Exercise cuts risk of death or stroke by 20%',
+    'Cuts risk of cancer spreading by 22%, 4,000 patients', 'Lowers risk of stroke recurrence by 20%, 9,000 people', 'Reduces risk of heart failure hospitalization by 26%, trial of 4,744', 'Cuts risk of depression relapse by 30% in trial of 424', 'Cuts risk of asthma deaths by 20%, 9,000 people'])
     assert.equal(O.happened(s), null, s);
   const coffee = ready('Coffee drinkers 20% less likely to die, study of 12,000 people finds');
   assert.equal(coffee.names.had, 'died');

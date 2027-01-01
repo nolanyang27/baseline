@@ -289,7 +289,7 @@
   ];
   let ill = 0, worked = false;
   ILL.forEach((o, i) => {
-    const found = B.workBack({ nc: 8304, nt: 8304 }, { kind: 'interval', ratio: o.ratio, low: o.low, high: o.high, decimals: 2 }, { measure: null });
+    const found = B.workBack({ nc: 8102, nt: 8506 }, { kind: 'interval', ratio: o.ratio, low: o.low, high: o.high, decimals: 2 }, { measure: null });
     o.extra = found.change; o.risk = found.risks[0];
     const b = document.createElement('button'); b.type = 'button';
     b.innerHTML = `<span>${o.name}</span><b>up ${o.more}%</b><i>${whole(Math.floor(o.extra[0]))}–${whole(Math.ceil(o.extra[1]))}<small>extra women</small></i>`;
