@@ -293,3 +293,14 @@ test('a headline\u2019s interval goes along to the study page', () => {
   assert.deepEqual(O.printedRows('20% lower risk of stroke (95% CI 0.70 to 0.92; 90% CI 0.72 to 0.90)'), [{ ratio: '0.8', low: '0.70', high: '0.92' }]);
   assert.deepEqual(O.printedRows('Pill cuts strokes by 20%'), []);
 });
+test('"by 1 in 10,000" is the real difference, not a percentage', () => {
+  for (const [s, d] of [['Energy drinks raise heart attack risk by 1 in 10,000', '1 more in every 10,000'], ['Pill raises clot risk by 3 in 10,000 women', '3 more in every 10,000'], ['Pill raises clot risk by about 1 in 1,000', '1 more in every 1,000'], ['Statin cuts heart attack risk by 1 in 50', '1 fewer in every 50'], ['Statin lowers risk by 12 per 1,000', '12 fewer in every 1,000']]) {
+    const c = check(s); assert.equal(c.problem, 'difference', s); assert.match(c.words, new RegExp('gives the difference: ' + d + '\\.'), s);
+  }
+  for (const s of ['Pill cuts strokes by one in five', 'Pill prevents 1 in 5 strokes', 'One in five fewer heart attacks with pill', 'Pill cuts strokes by 1 in 5']) assert.equal(B.parse(s).change, '20', s);
+  assert.equal(B.parse('Pill prevents 1 in 10,000 strokes').change, null);
+  assert.equal(B.parse('Pill cuts strokes by 30% in 10,000 people').change, '30');
+});
+test('faster and slower are times, not risks', () => {
+  for (const s of ['Melatonin helps teens fall asleep 20% faster', 'Patients recover 30% faster on new drug', 'Cream heals wounds 30 percent faster', 'Runners 20% slower after bad sleep', 'Kids with tutors read 15% quicker', 'Patients left the hospital 20% sooner']) assert.equal(check(s).problem, 'not-risk', s + ' ' + check(s).problem);
+});

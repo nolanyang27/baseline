@@ -345,12 +345,12 @@
     text('own-undo', 'Change the headline');
     text('own-full-title', 'This headline already gives both numbers');
     used = {};
-    const b = got.both, look = O.people(read, { risk: [got.rates[0], got.rates[0]], treated: [got.rates[1], got.rates[1]], helped: [got.number, got.number] });
+    const look = O.people(read, { risk: [got.rates[0], got.rates[0]], treated: [got.rates[1], got.rates[1]], helped: [got.number, got.number] });
     if (got.number) words(W.whole(got.number)); else words('No difference');
-    text('own-result-unit', got.number ? unit() + '.' : 'Both groups had the same rate.');
+    text('own-result-unit', got.number ? unit() + '.' + (got.luck ? ' This gap could be luck alone.' : '') : got.both.then ? 'The rate was the same both times.' : 'Both groups had the same rate.');
     text('own-full-text', got.text);
-    text('own-left', 'From its own counts, ' + [[b.t, b.nt], [b.c, b.nc]].map(([n, of]) => W.whole(n) + ' of ' + W.whole(of)).join(' and ') + '. Giving both counts is what a good health headline does. Ask how long the study ran.');
-    const doubts = [got.clash, got.chance].filter(Boolean).join(' ');
+    text('own-left', 'From its own numbers, ' + got.said + '. Giving both is what a good health headline does.' + (got.both.then ? '' : ' Ask how long the study ran.'));
+    const doubts = got.doubts;
     text('own-doubts', doubts);
     for (const id of ['own-paper', 'own-either', 'own-risk', 'own-split']) $(id).hidden = true;
     for (const id of ['own-left', 'own-full', 'own-end', 'own-copy']) $(id).hidden = false;

@@ -87,7 +87,7 @@
     'level': 'This says where the rate ended up, not how much it changed. If the story gives the change, type it in the box marked \u201cChange,\u00a0%\u201d.',
     'cluster': 'Whole groups, such as clinics or schools, were put in each arm here. That widens the interval by an amount the story doesn\u2019t give, so Baseline can\u2019t work back from it. Ask for the count instead.',
     'per-step': 'This figure is for each step up, such as each extra hour. Baseline compares one group with another, so look for a figure that does too.',
-    'not-risk': 'This looks like a change in a measurement, such as weight or a score. Baseline works with how many people something happened to.',
+    'not-risk': 'This looks like a change in an amount, such as weight, time or a score. Baseline works with how many people something happened to.',
     'share': 'This gives a share of one group, with no other group to compare it with. So there\u2019s nothing hidden here to count.',
     'too-few': 'A study needs at least 4 people here.',
     'too-many': 'Baseline counts studies of up to 1,000,000 people.',

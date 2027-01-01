@@ -26,15 +26,15 @@ test('the answer is the counts\u2019 own difference, recounted here', () => {
   assert.equal(a.read.names.had, 'died');
   assert.equal(a.read.claim.direction, 'lower');
   assert.match(a.text, /^Of every 10,000 people, 297\.7 in the comparison group died and 253\.3 in the treated group did\. That.s 44 fewer\./);
-  assert.match(a.chance, /luck alone/); // 223 vs 262: chi-squared is 3.2
+  assert.equal(a.luck, true); // 223 vs 262: chi-squared is 3.2
   assert.equal(a.read.kind, 'neutral'); // no one is called helped by what could be luck
   assert.doesNotMatch(O.unit(a.read), /helped/);
   const flu = C.answer('18 of 167 got flu vs 31 of 167');
-  assert.equal(flu.number, 778); assert.equal(flu.read.names.had, 'got flu'); assert.equal(flu.chance, '');
+  assert.equal(flu.number, 778); assert.equal(flu.read.names.had, 'got flu'); assert.equal(flu.luck, false);
   assert.match(flu.text, /in the second group got flu/);
   const teens = C.answer('1 in 5 teens on acne drug got depressed, compared with 1 in 10 not taking it');
   assert.equal(teens.number, 1000); assert.equal(teens.read.claim.direction, 'higher'); assert.equal(teens.read.names.had, 'got depressed');
-  assert.match(teens.chance, /how many people were studied/);
+  assert.match(teens.doubts, /how many people were studied/);
   assert.equal(C.answer('5 of 100 on the drug had a stroke vs 5 of 100 on placebo').number, 0);
 });
 
@@ -52,4 +52,69 @@ test('the page opens the counts first, and says helped only for a randomized tri
   assert.equal(C.answer('Randomized trial: 18 of 167 on vaccine got flu vs 31 of 167 on placebo').read.kind, 'helped');
   assert.equal(C.answer('Randomized trial: 31 of 167 on vaccine quit smoking vs 18 of 167 on placebo').read.kind, 'neutral');
   assert.equal(C.answer('Randomized trial: 31 of 167 on pill had headaches vs 18 of 167 on placebo').read.kind, 'harmed');
+});
+
+test('two percentages, one for each group, are both numbers too', () => {
+  for (const [s, want] of [
+    ['Trial: 12 percent of teens on the pill had headaches, 8 percent on placebo', [12, 8, true]],
+    ['12% of teens on the pill had headaches vs 8% on placebo', [12, 8, true]],
+    ['Strokes hit 4% on placebo compared with 2% on the drug. 8,000 people', [2, 4, true]],
+    ['Vaccine cuts flu by 42%: 10.8% of kids got flu vs 18.6% on placebo', [10.8, 18.6, true]],
+    ['Pill cuts headaches from 12% to 8%', [8, 12, true]],
+    ['Girls 45% vs boys 30%: teens who had depression', [45, 30, false]]]) {
+    const b = C.read(s); assert.ok(b, s); assert.deepEqual([b.t, b.c, b.clear], want, s);
+  }
+  for (const s of ['Pill cuts heart attacks by 30% vs 20% with the old pill', '30% lower risk in men vs 20% in women', 'Pill cuts strokes 30%, 20% on placebo dropped out', 'Vaccine 95% effective vs 60% for the old one', 'Stroke risk fell 20% (95% CI 10% to 29%)', 'Stroke risk down 20%, dementia risk down 30%', '45% of teens say they vape', 'Deaths 30% higher with pill vs placebo, 45% of patients were women', 'Pill cuts risk of stroke by 20% to 30%', 'Drug cuts deaths 30% versus 20% on placebo']) assert.equal(C.read(s), null, s);
+  const a = C.answer('Trial: 12 percent of teens on the pill had headaches, 8 percent on placebo');
+  assert.equal(a.number, 400); assert.equal(a.read.names.had, 'had headaches'); assert.equal(a.said, '12% and 8%');
+  assert.match(a.doubts, /how many people/);
+  // With group sizes, chance can be checked: 12% and 8% of 200 each is 24 and 16, chi-squared 1.8
+  assert.match(C.answer('12% of teens on the pill had headaches vs 8% on placebo in trial of 400 teens').text, /luck alone/);
+  assert.equal(C.answer('12% of teens on the pill had headaches vs 8% on placebo in trial of 4,000 teens').luck, false);
+  assert.equal(C.answer('Pill cuts headaches from 12% to 8%').text, 'Of every 10,000 people, 1,200 had the outcome before and 800 after. That\u2019s 400 fewer.');
+  assert.equal(C.answer('3 in 100 vaccinated kids got flu, versus 7 in 100 unvaccinated').number, 400);
+  const sun = C.answer('Sunscreen cuts melanoma risk in half: 11 of 812 vs 22 of 809');
+  assert.equal(sun.number, Math.round((22 / 809 - 11 / 812) * 10000)); assert.equal(sun.clash, '');
+  assert.equal(sun.said, '11 of 812 and 22 of 809');
+});
+
+test('two outcomes, or an outcome that didn\u2019t happen, are not two groups', () => {
+  for (const s of ['40 of 500 had a stroke and 20 of 500 died, compared with placebo', '40 of 500 had a stroke vs 20 of 500 who died', '1 in 3 adults slept badly, while 1 in 10 had insomnia', '18 of 167 had headaches and 31 of 167 had nausea on placebo', '30 of 1,000 never got sick on drug vs 10 of 1,000 on placebo', '30 of 1,000 didn\u2019t get sick on drug vs 10 of 1,000 on placebo', '30 of 1,000 did not die on drug vs 10 of 1,000 on placebo', '30 of 1,000 had no strokes on drug vs 10 of 1,000 on placebo', '30 of 1,000 avoided flu on drug vs 10 of 1,000 on placebo', '2 in 3 teens use TikTok, 1 in 4 on a phone without limits']) assert.equal(C.read(s), null, s);
+  for (const s of ['10 of 100 who never smoked got cancer vs 30 of 100 smokers', '5% of patients who did not exercise and 3% who did had a stroke', '40 of 500 had a stroke on the drug vs 20 of 500 had strokes on placebo', '18 of 167 got flu vs 31 of 167 who got the flu on placebo']) assert.ok(C.read(s), s);
+  const kids = C.read('Kids without the shot: 31 of 167 got flu, vs 18 of 167 with it'); assert.deepEqual([kids.t, kids.c, kids.clear], [18, 31, true]);
+});
+
+// Every way to split the same totals, counted here with whole numbers, for the exact test
+function exact(t, nt, c, nc) {
+  const choose = (n, k) => { let r = 1n; for (let i = 1n; i <= BigInt(k); i++) r = r * (BigInt(n) - i + 1n) / i; return r; };
+  const ways = a => a < 0 || a > nt || t + c - a > nc || t + c - a < 0 ? 0n : choose(nt, a) * choose(nc, t + c - a), mine = ways(t);
+  let low = 0n; for (let a = 0; a <= t + c; a++) if (ways(a) <= mine) low += ways(a);
+  return Number(low * 1000000n / choose(nt + nc, t + c)) / 1e6;
+}
+test('a few cases aren\u2019t enough to call anyone helped', () => {
+  for (const [t, nt, c, nc] of [[0, 25, 4, 25], [0, 40, 5, 45], [3, 30, 10, 31], [0, 25, 7, 25], [1, 30, 9, 30]]) {
+    const a = C.answer(t + ' of ' + nt + ' got flu on the vaccine vs ' + c + ' of ' + nc + ' on placebo, randomized trial'), p = exact(t, nt, c, nc);
+    assert.equal(a.luck, p >= 0.05, [t, nt, c, nc, p].join()); assert.equal(a.read.kind, p < 0.05 ? 'helped' : 'neutral');
+  }
+  assert.ok(Math.abs(exact(0, 25, 4, 25) - 0.11) < 0.005);
+});
+
+test('the warnings say what kind of comparison it is', () => {
+  const link = C.answer('1 in 5 smokers got sick vs 1 in 10 non-smokers'); assert.match(link.doubts, /link, not (?:a )?cause|link, not proof/);
+  assert.doesNotMatch(C.answer('18 of 167 got flu vs 31 of 167 on placebo, randomized trial').doubts, /link/);
+  assert.match(C.answer('50 of 1,000 on the drug died vs 30 of 1,000 on placebo').doubts, /^If these are rounded rates, ask how many people were studied\./);
+  for (const [s, x, y, word] of [['1 in 5 teens vape, compared with 1 in 10 in 2015', '1,000', '2,000', 'more'], ['Autism rises from 1 in 1,000 to 2 in 1,000', '10', '20', 'more'], ['1 in 10 kids had asthma in 2000, compared with 1 in 8 in 2020', '1,000', '1,250', 'more'], ['1 in 8 kids had asthma, compared with 1 in 10 twenty years ago', '1,000', '1,250', 'more']]) {
+    const a = C.answer(s); assert.ok(a, s); assert.match(a.text, new RegExp('^Of every 10,000 people, ' + x + ' .+ before and ' + y + ' after\\. That.s [\\d,]+ ' + word + '\\.'), s + a.text);
+    assert.match(a.doubts, /Other things may have changed/);
+  }
+});
+
+test('what could be luck is said beside the number and in the copied sentence', () => {
+  const a = C.answer('223 of 8,803 on drug died vs 262 of 8,801 on placebo');
+  assert.equal(a.luck, true); assert.match(a.text, /44 fewer\. A gap this size could be luck alone\.$/); assert.doesNotMatch(a.doubts, /luck/);
+  assert.equal(C.answer('18 of 167 got flu vs 31 of 167').luck, false);
+});
+
+test('getting better is never harm', () => {
+  for (const s of ['20% got better on the drug vs 10% on placebo', 'Cure rate 60% on the drug vs 40% on placebo', '60 of 100 on the drug slept well vs 40 of 100 on placebo']) { const a = C.answer(s); assert.equal(a.read.kind, 'neutral', s); assert.notEqual(O.look(a.read), 'harmed', s); }
 });

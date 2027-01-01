@@ -112,7 +112,7 @@
     '|(?:' + NUMBER + ')\\s?(?:%|per\\s?cent)\\s+(?:of\\s+(?:(?:their|the|its|your|his|her)\\s+)?)?(?:(?:body|total|average|initial|starting|original|less|more|lower|higher|better|worse)\\s+){0,2}' + MEASURE + '\\b(?![- ](?:loss|risk|gain|drug))', 'i');
   // "24% less depression", "20% less anxious", "15% more weight loss", "clears 45% more acne": how much, not how many people
   const HOW_MUCH = new RegExp('(?:%|per\\s?cent)\\s+(?:less|more|lower|higher|greater|fewer)\\s+(?:(?:depress(?:ion|ed)|anxi(?:ety|ous)|stress(?:ed)?|lonel(?:iness|y)|acne|fatigued?|tired(?:ness)?|happ(?:y|iness)|muscle|strength)\\b(?!\\s+(?:risks?|rates?|cases|diagnos\\w*|patients|drugs?))|(?:weight|fat|hair|bone|muscle)[- ](?:loss|gain|growth)\\b(?!\\s+risk))' +
-    '|\\b(?:weight|fat|hair|bone|muscle)[- ](?:loss|gain|growth)\\s+(?:(?:was|is|were)\\s+)?(?:by\\s+)?(?:about |around |up )?(?:' + NUMBER + ')\\s?(?:%|per\\s?cent)|\\b(?:cut|low|reduc|eas|rais|increas|boost)\\w*\\s+(?:anxiety|stress)\\s+(?:levels?\\s+)?(?:by\\s+)?(?:' + NUMBER + ')\\s?(?:%|per\\s?cent)', 'i');
+    '|(?:%|per\\s?cent)\\s+(?:faster|slower|quicker|sooner|longer|shorter|taller|heavier|stronger|smarter|deeper)\\b|\\b(?:weight|fat|hair|bone|muscle)[- ](?:loss|gain|growth)\\s+(?:(?:was|is|were)\\s+)?(?:by\\s+)?(?:about |around |up )?(?:' + NUMBER + ')\\s?(?:%|per\\s?cent)|\\b(?:cut|low|reduc|eas|rais|increas|boost)\\w*\\s+(?:anxiety|stress)\\s+(?:levels?\\s+)?(?:by\\s+)?(?:' + NUMBER + ')\\s?(?:%|per\\s?cent)', 'i');
   // "each extra hour", "every additional 10 grams"
   const PER_STEP = /\b(?:each|every|per)\s+(?:additional|extra|added|further|\d+(?:\.\d+)?[- ]?(?:g|mg|grams?|minutes?|hours?|points?|years?|cups?|calories|kcal|units?|steps|servings?|drinks?|kg|pounds?|degrees?)\b|(?:hour|cup|serving|drink|gram|unit|degree) (?:of|a|per)\b)/i;
   // "per 100 mGy", "each 10 mmHg rise", "per standard deviation": any measured step, with or without "extra"
@@ -181,7 +181,14 @@
   const AVOIDED = new RegExp('\\b(?:prevent|avert|avoid|sav)(?:s|es|ed|ing|e)?\\s+(?:about\\s+)?' + SOME + '\\s+()(?:[a-z-]+\\s+){1,4}?(?:per|(?:for|in|of|out of)\\s+every)\\s+' + ROUND, 'i');
   const LABELLED = new RegExp('(?<![\\d.,])' + SOME + '\\s+(?:in|per|out of|for)(?:\\s+every)?\\s+' + ROUND + '(?:\\s+(?:' + PEOPLE + '))?\\s+(fewer|less|lower|reduced|more|extra|additional|added|higher|increased)\\b(?!\\s+than)', 'i');
   const EXTRA = new RegExp('\\b(?:extra|additional|added|excess)\\s+(?:[a-z]+\\s+){0,3}?' + SOME + '(?:\\s+[a-z]+){0,3}?\\s+(?:in|per|for|out of)(?:\\s+every)?\\s+' + ROUND, 'i');
+  // "Raises risk by 1 in 10,000". By 1 in 5 is a share of the risk, and nobody would say 1 in 10,000 of it
+  const BY_IN = new RegExp('\\bby\\s+(?:about |around |nearly |almost |some |only |just |roughly )?' + SOME + '\\s+(?:in|per|out of|for)\\s+(?:every\\s+)?(\\d{1,3}(?:,\\d{3})+|\\d+)(?![\\d.,]*\\d|\\s?(?:%|per\\s?cent|trials?|studies|years?|months?|weeks?|days?))', 'i');
   function difference(text) {
+    const by = BY_IN.exec(text);
+    if (by && toNumber(by[2]) >= 50 && !/^(?:19|20)\d\d$/.test(by[2]) && (SMALL[by[1].toLowerCase()] || Number(by[1])) < toNumber(by[2]) / 2) {
+      const way = directionNear(text, by.index, by[0].length);
+      return (SMALL[by[1].toLowerCase()] || by[1]) + (way === 'higher' ? ' more' : way === 'lower' ? ' fewer' : '') + ' in every ' + by[2];
+    }
     const a = FEWER.exec(text) || AVOIDED.exec(text), b = !a && LABELLED.exec(text), c = !a && !b && EXTRA.exec(text);
     const [n, of, word] = a ? [a[1], a[3], a[2]] : b ? [b[1], b[2], b[3]] : c ? [c[1], c[2], 'extra'] : [];
     return n ? (SMALL[n.toLowerCase()] || n) + (/more|extra|addition|added|higher|increas/i.test(word) ? ' more' : ' fewer') + ' in every ' + of : null;
@@ -209,7 +216,7 @@
   const IDIOM = /\b(?:against|beat\w*|defy\w*|defied|despite) (?:all )?(?:of )?(?:the )?odds\b|\bat odds\b|\bodds and ends\b/gi;
 
   // "One in five" is a change only beside a word that says so. "1 in 10 fewer people died" could mean 10 in 100, so it isn't read.
-  const IN = '\\b([1-9]|' + WORDS + ')\\s+(?:in|out of)\\s+(?:every\\s+)?([2-9]|10|' + WORDS + ')\\b', NOT_PEOPLE = '(?!\\s+(?:[a-z-]+\\s+)?(?:' + PEOPLE + ')\\b)';
+  const IN = '\\b([1-9]|' + WORDS + ')\\s+(?:in|out of)\\s+(?:every\\s+)?([2-9]|10|' + WORDS + ')\\b(?![.,]?\\d)', NOT_PEOPLE = '(?!\\s+(?:[a-z-]+\\s+)?(?:' + PEOPLE + ')\\b)';
   const ONE_IN = [
     [new RegExp(IN + '\\s+(fewer|less|lower|more|extra|higher)\\b' + NOT_PEOPLE, 'i')],
     [new RegExp('\\b(?:prevent|avoid|avert)(?:s|ed|ing)?\\s+(?:about |around |nearly |almost |some )?' + IN + NOT_PEOPLE, 'i'), 'lower'],
