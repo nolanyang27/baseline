@@ -77,4 +77,13 @@ test('people and groups a rate can\u2019t stand for', () => {
   for (const s of ['Cancer Vaccine Sustains 49 Percent Melanoma Reduction After 5 Years', 'Exercise reduces atrial fibrillation burden by 45% in trial', 'Drug cuts breast cancer risk of recurrence by 25%', 'Vaccine cuts melanoma risk of recurrence or death by 49%']) assert.equal(first(s), 'none', s);
   assert.equal(first('HPV vaccine cuts cervical cancer by 87%').split(' ')[1], 'changed');
   assert.equal(read('Flu Vaccine Effectiveness Reaches 38 percent'), '38 lower');
+  assert.deepEqual(['Being more optimistic can lower dementia risk by 15%', 'Drinking 100% Fruit Juice Could Increase Risk of Diabetes', 'HbA1c over 6% greatly increases type 2 diabetes risk', 'Heart disease linked to 8-fold increased risk for heart attack', 'Women were murdered six times more often than men between 1999 and 2020, analysis finds'].map(read), ['15 lower', 'no-change', 'no-change', '700 higher', '500 higher']);
+  for (const s of ['Naltrexone reduced mortality risk by 17% in decompensated alcohol-associated cirrhosis', 'Diabetes: Weekend warrior activity may reduce death risk by 33%', 'Contralateral breast cancer doubles mortality risk among women with BRCA1 mutations']) assert.ok(U.ill(U.named(s)[0], s), s);
+  assert.equal(first('Mediterranean diet linked to 23% reduction in mortality'), 'death-15-24 changed');
+  assert.equal(first('People twice as likely to be killed in accidents'), 'none');
+  assert.equal(first('Twice as likely to be killed in car accidents'), 'car-crash-death changed');
+  assert.equal(first('Midlife exercise cuts dementia risk by 45%'), 'dementia changed');
+  for (const s of ['Losing a Spouse Makes Men 70% More Likely to Die Within a Year', 'Dementia risk may be twice as high as Americans live longer', 'Black women were murdered six times more often than white women between 1999 and 2020']) assert.equal(kind(s), 'none', s);
+  assert.match(kind('Report demands action on tobacco, as mouth cancer cases rise by 40%'), /a change over time/);
+  for (const s of ['To Live Longer, Women Need Half as Much Exercise as Men', 'Swapping meat for Quorn lowers bad cholesterol by 10-percent']) assert.match(kind(s), /an amount/, s);
 });

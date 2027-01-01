@@ -35,7 +35,7 @@
   }
 
   // Curly quotes stop the word patterns: “bad” cholesterol, Parkinson’s
-  const unquoted = text => text.replace(/[\u2018\u2019]/g, '\'').replace(/[\u201c\u201d"]/g, ' ');
+  const unquoted = text => text.replace(/[\u2018\u2019]/g, '\'').replace(/[\u201c\u201d"]/g, ' ').replace(/(\d)-(?=percent\b)/gi, '$1 ');
   // "12pc", "two million", "12,5%" and "20.000 people", as much of Europe writes them, and "20 000 people"
   const american = text => text
     .replace(/(\d)\s?pc\b/gi, '$1%')
@@ -63,6 +63,8 @@
   const DESCRIBES = /^(?:less|fewer|more|greater|higher|lower|smaller|extra|worse|likelier|riskier|deadlier|effective|efficacy)$/i;
 
   // "the risk of falls" and "fewer cuts" name what happened, not which way it went
+  // "Could lower dementia risk" is a verb. "People on lower incomes" isn't
+  const lowers = (text, w) => /^lower$/i.test(w.word) && /\b(?:may|can|could|might|will|would|to|helps?|not)\s+(?:help\s+|also\s+)?$/i.test(text.slice(0, w.start));
   const THINGS = /^(?:falls?|falling|cuts?|drops?|rises?|jumps?|surges?|spikes?|climbs?|growths?)$/i;
 
   // Every direction word, leaving out those and parts of hyphenated ones such as "check-ups"
@@ -93,14 +95,14 @@
     const after = words.find(w => w.start >= stop);
     const near = after && /^\s*(?:(?!(?:in|of|for|among|with|after|compared|when|if|while|as|who|from|and|but|on)\b)[a-z-]+\s+){0,2}$/i.test(text.slice(stop, after.start)) ? after : null;
     const before = words.filter(w => w.end <= at && !BREAK.test(text.slice(w.end, at)) && text.slice(w.end, at).trim().split(/\s+/).length <= 9);
-    const verbs = before.filter(w => !DESCRIBES.test(w.word)), main = verbs.filter(w => !/ing$/i.test(w.word)); // "cutting sleep raises ..."
+    const verbs = before.filter(w => !DESCRIBES.test(w.word) || lowers(text, w)), main = verbs.filter(w => !/ing$/i.test(w.word)); // "cutting sleep raises ..."
     if (main.some(w => w.name !== main[0].name)) return 'unsure';
     const verb = (main.length ? main : verbs).pop();
     if (near && verb) return near.name === verb.name ? near.name : 'unsure';
     if (near || verb) return (near || verb).name;
     // "reduced the chance of a stroke or of dying early by 23%": the "by" ties it to a verb further back
     if (/\bby\s+(?:about |around |nearly |almost |roughly |some |at least |over |more than |as high as )*$/i.test(text.slice(0, at))) {
-      const far = words.filter(w => w.end <= at && !DESCRIBES.test(w.word) && !/ing$/i.test(w.word) && !/[.;:!?]/.test(text.slice(w.end, at)));
+      const far = words.filter(w => w.end <= at && (!DESCRIBES.test(w.word) || lowers(text, w)) && !/ing$/i.test(w.word) && !/[.;:!?]/.test(text.slice(w.end, at)));
       if (far.length) return far.every(w => w.name === far[0].name) ? far[0].name : 'unsure';
     }
     const close = words.filter(w => w.start >= stop ? w.start - stop <= 60 : at - w.end <= 60);
@@ -128,6 +130,8 @@
   // "Slows decline by 27%", "disease progression slowed 35%"
   const SLOWS = new RegExp('\\b(?:slow|delay|speed|hasten|accelerat)(?:s|ed|ing|e[sd]?)?\\s+(?:(?!(?:cuts?|rais\\w+|lower\\w*|reduc\\w+|increas\\w+)\\b)[a-z\'-]+\\s+){0,4}?' + AMOUNT, 'i');
   // "Contains 70% more lead", "has 40% more sugar than a donut"
+  // "100% fruit juice", "HbA1c over 6%": what something is made of or measures, not a change in a risk
+  const MADE_OF = /\b100\s?(?:%|percent)\s+(?:pure |natural |real |organic |fruit |orange |apple |grape )*(?:juices?|cotton|cacao|cocoa|whole[- ](?:grains?|wheat)|natural|organic|plant-based|beef)\b|\b(?:HbA1c|A1C|body fat|ejection fraction|oxygen (?:saturation|levels?))\s+(?:levels? )?(?:over|above|below|under|of|at|at least|greater than|less than|higher than|lower than)\s+\d[\d.]*\s?(?:%|percent)(?=[\s.,;:]|$)/gi;
   const CONTENT = new RegExp('(?:(?:' + NUMBER + ')\\s?(?:%|per\\s?cent)|(?:' + NUMBER + ')\\s?(?:times|x))\\s+(?:more|less|higher|lower|as much)\\s+(?:added |heavy |saturated |trans |vitamin )?(?:lead|arsenic|cadmium|mercury|metals?|sugar|salt|sodium|caffeine|calories|fat|protein|fib(?:er|re)|iron|calcium|nicotine|alcohol|vitamins?(?: [a-z])?|antioxidants?|omega[- ]?[369]s?|nutrients?|additives|pesticides?|microplastics?|plastics?|chemicals?|toxins?|carbs?|potassium|magnesium|bacteria|germs)\\b(?!\\s+(?:poisoning|poisonings|risks?|deaths?|cases|drinkers|users|overdoses?|deficien\\w+|exposure|disease|infections?|dependence))', 'i');
   function content(text) {
     const own = CONTENT.test(text) && findChange(withoutCI(text.replace(CONTENT, m => ' '.repeat(m.length))));
@@ -199,7 +203,7 @@
   const PER_RATE = new RegExp('\\b(?:per|(?:for|of|in|among) every)\\s+(?:' + NUMBER + ')(?:\\s?(?:k|thousand|million))?\\b', 'gi');
   // "At 12 or 13", "8 or 12 weeks", "10 or 20 mg", "March 12 and 13", "2015 and 2019": two numbers, and neither counts people
   const TIME_OR_DOSE = '(?:-?\\s?(?:years?|months?|weeks?|days?|hours?|minutes?|mins?|times|doses|mg|mcg|\\u00b5g|g|kg|ml|iu|units?|percent)\\b)', MONTH = '(?:jan|feb|mar|apr|may|june?|july?|aug|sept?|oct|nov|dec)[a-z]*';
-  const TWO_OTHERS = new RegExp('(?<![\\d.,])(?:\\d{1,3}\\s+or\\s+\\d{1,3}(?![\\d,]|\\.\\d)' + TIME_OR_DOSE + '?|\\d{1,3}-?\\s*(?:and|to|-)\\s*\\d{1,3}' + TIME_OR_DOSE + '|(?:19|20)\\d\\d\\s*(?:and|to|or|-)\\s*(?:19|20)\\d\\d(?![\\d,]|\\s+(?:' + PEOPLE + ')\\b))' +
+  const TWO_OTHERS = new RegExp('(?<![\\d.,])(?:\\d{1,3}\\s+or\\s+\\d{1,3}(?![\\d,]|\\.\\d)' + TIME_OR_DOSE + '?|\\d{1,3}-?\\s*(?:and|to|-)\\s*\\d{1,3}' + TIME_OR_DOSE + '|(?:19|20)\\d\\d\\s*(?:and|to|or|-)\\s*(?:19|20)\\d\\d(?!\\d|,\\d|\\s+(?:' + PEOPLE + ')\\b))' +
     '|\\b(?:aged?|ages|at|between|' + MONTH + ')\\s+(?:ages?\\s+)?\\d{1,2}\\s*(?:and|or|to|-)\\s*(?:\\d{1,2})(?![\\d,]|\\.\\d|\\s+(?:' + PEOPLE + ')\\b)', 'gi');
   // "7,000 steps", "2,300 mg", "$4,000", "7,000 a day": an amount of something else
   const MONEY = /[$\u00a3\u20ac]\s?\d[\d,.]*(?:\s?(?:k|m|bn|thousand|million|billion)\b)?/gi;
@@ -419,7 +423,7 @@
    */
   const RISK = '(?:risks?|chances?|odds|likelihood|probability|rates?|incidence|prevalence|number|cases|deaths|strokes|cancers?|infections?|heart attacks?)';
   const NO_VERB = '(?:(?!(?:' + MOVES + '|had|ha[sv]e?|was|were|is|are|with|finds?|found|shows?|may|can|could|who|that|in|on|for|a|an|per)\\b)[a-z\'-]+\\s+)';
-  const TIMES_RISK = new RegExp('^\\s+(?:as\\s+(?:likely|high|great|common|many|often|much|prone|deadly|big|large)\\b|(?:the|their|your|a|an|his|her|its)?\\s*' + NO_VERB + '{0,3}?' + RISK + '\\b|(?:more|higher|greater|likelier)\\b|(?:increase|rise|jump)\\b)', 'i');
+  const TIMES_RISK = new RegExp('^\\s+(?:as\\s+(?:likely|high|great|common|many|often|much|prone|deadly|big|large)\\b|(?:the|their|your|a|an|his|her|its)?\\s*' + NO_VERB + '{0,3}?' + RISK + '\\b|(?:more|higher|greater|likelier)\\b|(?:increased?|elevated|rise|jump)\\b)', 'i');
   const ROSE = /\b(?:rose|risen|rises?|rising|increas\w*|rais\w*|jump\w*|grew|up|soar\w*|climb\w*|went up|higher)\s+(?:by\s+)?(?:about |around |nearly |almost |roughly |more than |over )*(?:an?\s+)?$/i;
   // "Clot risk is 1.6 times that of older pills"
   const THAT_OF = /^\s+(?:that|those|the (?:rate|risk|number))\s+(?:of|in|for|among|with)\b/i, NAMED_RISK = new RegExp('\\b' + RISK + '\\b(?!-)', 'i');
@@ -740,7 +744,7 @@
     // "Up to", "as much as": the best case, not the usual one
     const best = new RegExp('\\b(?:up to|as (?:much|many|high) as|at most|no more than|a maximum of)(?=\\s+(?:(?:about |around |nearly )?(?:' + NUMBER + ')\\s?(?:%|per\\s?cent|pc\\b|times\\b|fold\\b)|an?\\b|one\\b|half\\b|two[- ]thirds|three[- ]quarters))', 'gi');
     const upTo = best.test(whole);
-    let text = american(unquoted(whole).replace(best, 'as high as'));
+    let text = american(unquoted(whole).replace(best, 'as high as')).replace(MADE_OF, m => ' '.repeat(m.length));
     const out = {
       text: whole, change: null, direction: null, people: null, nc: null, nt: null,
       measure: null, significance: 'yes', loose: false, within: null, adjusted: false, upTo,
