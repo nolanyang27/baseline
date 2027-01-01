@@ -74,7 +74,7 @@
 
   // Fly up to one window and say what the pill did for that person
   const FATE = {
-    changed: ['Helped.', 'Without the pill, they’d have gotten sick.'],
+    changed: ['Helped.', 'Without the pill, they’d have gotten sick. They’ll never know it.'],
     still: ['Got sick anyway.', 'The pill didn’t stop it for them.'],
     fine: ['Fine either way.', 'They took the pill and it changed nothing.']
   };
@@ -109,6 +109,9 @@
   function arcEnds(low, high, unit) {
     mark('low', `<b>${whole(low)}</b>${unit}`, pinTo(() => City.skyPoint(low, 0), .5, 0, 0, 26));
     mark('high', `<b>${whole(high)}</b>${unit}`, pinTo(() => City.skyPoint(high, 0), .5, 0, 0, 26));
+    // a few numbers along the outside of the arch, so its shape reads as a scale
+    const gap = high - low, each = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000].find(s => gap / s < 6);
+    for (let v = Math.ceil((low + gap * .05) / each) * each; v < high - gap * .07; v += each) mark('t' + v, whole(v), pinTo(() => City.skyPoint(v, -1.5), .5, .5), 'mark tick');
   }
   function pickStar(e) {
     if (at !== 'sky' || e.target.closest('a,button,input')) return;
@@ -155,7 +158,7 @@
     if (!to) {
       text('left-head', `One clue puts out ${whole(r.all.total - r.left.total)} stars.`);
       text('left-body', `${whole(r.left.total)} are left, and each has an interval as wide as the study’s.`);
-      text('left-note', 'The range covers rounding and two formulas, not chance. By the study’s own interval, it could be about 75 to 245.');
+      text('left-note', 'This range comes from rounding and two formulas. Chance is extra: by the study’s own interval, the true number could be about 75 to 245.');
       later(700, () => { City.keep(r.gone); roll('left-n', r.left.total, 2400); });
       later(3200, () => { City.unroll(135, 211); City.go('line', 1.8); });
       later(4900, () => { $('left-n').rolling = null; text('left-n', `${whole(lo)} to ${whole(hi)}`); text('left-of', 'people helped in every 10,000, over about 3 years'); City.people({ changed: lo, maybe: hi - lo, still }); scale(); });
@@ -222,12 +225,13 @@
       if (mine !== solving || went !== turn) return;
       const a = fit.low, b = fit.high;
       text('back-n', `${(a * 100).toFixed(1)} to ${(b * 100).toFixed(1)}%`); text('back-of', 'of people had a problem on standard treatment');
-      text('back-body', 'Both formulas, and the rounding, leave 6.1 to 7.7%.'.replace('6.1 to 7.7', `${(a * 100).toFixed(1)} to ${(b * 100).toFixed(1)}`));
+      text('back-body', `Only ${(a * 100).toFixed(1)} to ${(b * 100).toFixed(1)}% gives this width.`);
       City.people({ kind: 'harmed', still: 0, changed: Math.round(a * 10000), maybe: Math.round((b - a) * 10000) });
     };
     go();
   }
   $('back-again').addEventListener('click', solve);
+  $('back-show').addEventListener('click', () => { const open = $('back-sum').hidden; $('back-sum').hidden = !open; $('back-show').setAttribute('aria-expanded', open); text('back-show', open ? 'Hide the formula' : 'Show the formula'); });
   $('back-go').addEventListener('click', () => jump('left'));
   $('back-range').addEventListener('input', () => { solving++; whole4 = true; tryCount(countAt($('back-range').value)); });
   for (const v of [.5, .6, .7, .8, .9, 1, 1.2]) { const i = document.createElement('i'); i.style.left = axisX(v) + '%'; i.textContent = v === 1 ? '1, no change' : v; $('axis-line').append(i); }
@@ -239,7 +243,7 @@
   function runTrials() {
     const t0 = performance.now();
     set = B.simulate({ nc: 4683, nt: 4678, risk: SPRINT_RISK, ratio: 0.75, seed: seed++ }).run(10000);
-    text('luck-note', `10,000 trials of 9,361 people, simulated in ${Math.max(1, Math.round(performance.now() - t0))} milliseconds on your device. This is chance, which the 150 to 196 leaves out.`);
+    text('luck-note', `10,000 trials of 9,361 people, simulated in ${Math.max(1, Math.round(performance.now() - t0))} milliseconds on your device.`);
   }
   const middle = (list, a, b) => { const s = Float64Array.from(list).sort(); return [s[Math.round(a * (s.length - 1))], s[Math.round(b * (s.length - 1))]]; };
   function showLuck(v) {
@@ -258,9 +262,14 @@
     text('luck-head', v === 'found' ? 'Luck moves the result.' : 'The width moves far less.');
     text('luck-body', v === 'found' ? 'Each window is now a simulated trial with SPRINT’s size and starting risk, and a true 25% cut.' : 'Same 10,000 simulated trials. This is the starting risk that each one’s interval gives away.');
     text('luck-of', v === 'found' ? 'people helped in every 10,000, in 19 of 20 trials' : 'the middle of each trial’s range, in 19 of 20 trials');
+    // the truth as a line from above, and a bracket under the middle 19 of 20
     later(1400, () => {
-      const spots = v === 'found' ? [0, truth, truth * 2] : [0, SPRINT_RISK * 100, SPRINT_RISK * 200];
-      spots.forEach((s, i) => mark('x' + i, `<b>${fmt(s)}</b><span>${i === 1 ? 'the truth' : i ? 'double' : 'none'}</span>`, pinTo(() => City.chartPoint(i), .5, 0, 0, 12)));
+      const real = v === 'found' ? truth : SPRINT_RISK * 100, at = n => City.chartPoint(n / real)[0], foot = () => City.chartPoint(0)[1];
+      mark('range', '', (m, w, h) => { m.style.cssText = `left:${at(a) * w}px;width:${(at(b) - at(a)) * w}px;top:${foot() * h + 6}px;height:14px`; }, 'range');
+      mark('lo', `<b>${fmt(a)}</b>`, pinTo(() => [at(a), foot()], .8, 0, 0, 26));
+      mark('hi', `<b>${fmt(b)}</b>`, pinTo(() => [at(b), foot()], .2, 0, 0, 26));
+      mark('pin', '', (m, w, h) => { const top = City.chartPoint(1, 1.06)[1] * h; m.style.left = at(real) * w - 1 + 'px'; m.style.top = top + 'px'; m.style.height = foot() * h - top + 'px'; }, 'pinpoint');
+      mark('own', `<b>${fmt(real)}</b><span>the truth in every trial</span>`, pinTo(() => [at(real), City.chartPoint(1, 1.06)[1]], .5, 1, 0, -6), 'mark mid');
     });
   }
   $('luck-found').addEventListener('click', () => { turn++; showLuck('found'); });
@@ -306,8 +315,8 @@
     trial() { City.day(1); City.home(); showTrial(); },
     left() { City.day(1); City.home(); step = 0; showLeft(0); },
     back() { City.day(1); City.hideSky(); City.home(); City.go('line'); City.dim(.6); solve(); },
-    luck() { City.day(1); City.hideSky(); City.go('chart'); showLuck('found'); later(6500, () => { if (view === 'found') showLuck('width'); }); },
-    four() { City.day(1); City.hideSky(); City.home(); City.go('wide'); worked = false; ill = 0; showFour(); },
+    luck() { City.day(1); City.hideSky(); City.go('chart'); showLuck('found'); },
+    four() { City.day(1.3); City.hideSky(); City.home(); City.go('water'); worked = false; ill = 0; showFour(); },
     own() { City.day(1); City.hideSky(); City.home(); City.go('own'); City.arch('own'); if (window.Own) window.Own.enter(); },
     end() { City.day(2); City.hideSky(); City.home(); City.go('front'); City.sign('50%'); }
   };

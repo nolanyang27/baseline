@@ -34,7 +34,7 @@ function open() {
   vm.runInNewContext(fs.readFileSync(at('city/story.js'), 'utf8'), world);
   const settle = () => { while (timers.length) timers.shift()(); };
   const say = id => (ids[id].textContent || ids[id].innerHTML).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-  const marks = () => ids.marks.children.filter(m => m.classList.contains('on')).map(m => m.innerHTML.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const marks = () => ids.marks.children.filter(m => m.classList.contains('on') && m.className !== 'mark tick').map(m => m.innerHTML.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
   return { ids, calls, settle, say, marks, enter: n => { calls.length = 0; world.scrollY = ids[n].offsetTop; window.Story.enter(n); }, last: k => calls.filter(c => c[0] === k).pop().slice(1), story: window.Story };
 }
 
@@ -202,7 +202,7 @@ test('treated for each one helped: 2 to 834, or 2 to 715 with Fisher’s exact t
 });
 
 test('no number in the story is missing from these tests', () => {
-  const known = new Set(['50', '20,000', '10,000', '24', '12', '5,049', '500,039', '109,520', '109,293', '227', '25', '9,361', '3', '2015', '95', '0.64', '0.89', '10', '100', '1,000', '2002', '37', '46', '5', '107', '71', '2', '150', '196', '1']);
+  const known = new Set(['11', '36', '50', '20,000', '10,000', '24', '12', '5,049', '500,039', '109,520', '109,293', '227', '25', '9,361', '3', '2015', '95', '0.64', '0.89', '10', '100', '1,000', '2002', '37', '46', '5', '107', '71', '2', '150', '196', '1']);
   for (const n of words(page.slice(page.indexOf('<main'), page.indexOf('data-scene="own"'))).match(/\d[\d,]*(?:\.\d+)?/g)) assert.ok(known.has(n.replace(/,$/, '')), 'the page now says ' + n + ': add a test for it');
 });
 

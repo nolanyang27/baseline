@@ -94,7 +94,7 @@
         vec2 b = vCell * (kind == 4. ? vec2(5., 17.) : kind == 0. ? vec2(2., 5.) : vec2(1., 2.)); b.x += .5 * mod(floor(b.y), 2.) * step(.5, abs(kind - 2.) - .5 + .5);
         vec2 g = min(fract(b), 1. - fract(b)) / max(fwidth(b), vec2(1e-4)), joint = kind == 4. ? vec2(.035, .09) : vec2(.012, .03); joint /= max(fwidth(b), vec2(1e-4));
         float line = max(1. - smoothstep(joint.x - .7, joint.x + .7, g.x), 1. - smoothstep(joint.y - .7, joint.y + .7, g.y));
-        face *= mix(1., (.78 + .44 * hash(floor(b) + type * 17.)) * (1. - .45 * line) * (.86 + .28 * noise(vCell * 90.)), close);
+        face *= mix(1., (.78 + .44 * hash(floor(b) + type * 17.)) * (1. - .45 * line) * (.80 + .22 * noise(vCell * 34.) + .20 * noise(vCell * 210.)), close);
         vec2 o = abs(f - .5) - .5 * shape * vec2(1., 1. / 1.36);
         float ring = max(o.x, o.y), sill = step(o.x, .05) * step(0., o.y) * step(o.y, .035) * step(f.y, .5);
         face *= mix(1., mix(1. - .45 * exp(-max(ring, 0.) * 40.), 1.7, sill), close);
@@ -132,7 +132,9 @@
         float s = uFrame.y / (uFrame.y - vP.z);
         vec2 q = vec2(vP.x * s / uFrame.z + .5, (vP.y - uFrame.x) * s / uFrame.w + .5);
         float m = texture(uSign, q).r * step(.6, vN.z);
-        c += vec3(1., .72, .42) * m * uSignOn * .17 * (1. - .8 * pane * (1. - far));
+        float spill = textureLod(uSign, q, 5.5).r + .6 * textureLod(uSign, q, 7.).r;
+        c += vec3(1., .66, .34) * (m * .105 + spill * .040) * uSignOn * (.55 + 1.2 * stone.r) * (1. - .8 * pane * (1. - far));
+        c += vec3(1., .60, .30) * textureLod(uSign, q, 5.).r * uSignOn * .05 * step(vN.z, .6);
       }
       // distance
       vec3 air = skyAt(.34) * .42 + skyAt(.06) * .035 + vec3(.0010, .0024, .0075);
@@ -169,39 +171,42 @@
     uniform vec3 uEye; uniform float uTime, uPower; uniform vec2 uCell;
     float limb(vec2 p, vec2 a, vec2 b, float r){ vec2 q = p - a, e = b - a; return length(q - e * clamp(dot(q, e) / dot(e, e), 0., 1.)) - r; }
     float join(float a, float b, float k){ float h = clamp(.5 + .5 * (b - a) / k, 0., 1.); return mix(b, a, h) - k * h * (1. - h); }
-    void add(inout vec2 r, float d, float tone){ if (d < r.x || d < 0.) r = vec2(min(d, r.x), tone); }  // painted one over the other
+    float arm_(vec2 p, vec2 a, vec2 b, vec2 c, float r1, float r2){ return join(limb(p, a, b, r1), limb(p, b, c, r2), .022); }
+    // painted one over the other: nearest edge, tone, depth inside the last shape, and what it is
+    void add(inout vec4 r, float d, float tone, float what){ if (d < r.x || d < 0.) r = vec4(min(d, r.x), tone, d, what); }
     // Someone at the window. Height, build, hair, clothes and pose all come from one seed.
-    // Gives back the distance to them and how dark that part is.
-    vec2 person(vec2 q, float s, float ill){
+    // Gives back the distance to them, how light that part is, how deep inside it we are, and what it is:
+    // 1 skin, 2 shirt, 3 trousers or skirt, 4 hair, 0 the rest.
+    vec4 person(vec2 q, float s, float ill){
       q.y -= sin(uTime * 1.1 + s * 9.) * .0022;
       float a = fract(s * 5.31), b = fract(s * 17.93), c = fract(s * 11.71), e = fract(s * 23.17), k = fract(s * 37.9);
       q.x *= k > .5 ? 1. : -1.;
-      float top = .045 + .10 * e, low = .030 + .05 * fract(e * 7.), skin = .085, dark = .018;
-      vec2 r = vec2(9., 0.);
+      float top = .075 + .12 * e, low = .035 + .05 * fract(e * 7.), skin = .185, dark = .020;
+      vec4 r = vec4(9., 0., 9., 0.);
       if (ill > .5 && a < .34) {                          // in bed
         float z = .80; q = (q + vec2(0., .035)) / z;
-        add(r, limb(q, vec2(-.28, -.14), vec2(-.28, -.44), .012), .03);
-        add(r, max(abs(q.x) - .29, abs(q.y + .375) - .042), .05);
-        add(r, length((q - vec2(-.185, -.300)) * vec2(.62, 1.25)) - .060, .34);
-        add(r, length((q - vec2(-.155, -.262)) * vec2(.92, 1.05)) - .052, skin);
-        add(r, max(length(q - vec2(-.172, -.252)) - .060, -(length(q - vec2(-.135, -.275)) - .052)), dark);
+        add(r, limb(q, vec2(-.28, -.14), vec2(-.28, -.44), .012), .03, 0.);
+        add(r, max(abs(q.x) - .29, abs(q.y + .375) - .042), .05, 0.);
+        add(r, length((q - vec2(-.185, -.300)) * vec2(.62, 1.25)) - .060, .34, 0.);
+        add(r, length((q - vec2(-.155, -.262)) * vec2(.92, 1.05)) - .052, skin, 1.);
+        add(r, max(length(q - vec2(-.172, -.252)) - .060, -(length(q - vec2(-.135, -.275)) - .052)), dark, 4.);
         float quilt = join(limb(q, vec2(-.06, -.305), vec2(.27, -.330), .048), length((q - vec2(.12, -.290)) * vec2(.8, 1.)) - .052, .05);
-        add(r, quilt, top + .04 * step(.5, fract(q.x * 16.)));
-        return vec2(r.x * z, r.y);
+        add(r, quilt, top + .04 * step(.5, fract(q.x * 16.)), 2.);
+        return vec4(r.x * z, r.y, r.z * z, r.w);
       }
       if (ill > .5 && a < .67) {                          // on a chair, head in hand
-        add(r, max(abs(q.x + .165) - .010, abs(q.y + .29) - .22), .025);
-        add(r, max(abs(q.x + .060) - .115, abs(q.y + .385) - .012), .025);
+        add(r, max(abs(q.x + .165) - .010, abs(q.y + .29) - .22), .025, 0.);
+        add(r, max(abs(q.x + .060) - .115, abs(q.y + .385) - .012), .025, 0.);
         float back = limb(q, vec2(-.100, -.33), vec2(-.045, -.10), .066); back = join(back, limb(q, vec2(-.045, -.10), vec2(-.01, -.07), .058), .03);
-        add(r, back, top);
-        add(r, limb(q, vec2(-.090, -.345), vec2(.115, -.335), .046), low);
-        add(r, limb(q, vec2(.115, -.335), vec2(.105, -.62), .038), low);
-        add(r, limb(q, vec2(-.01, -.085), vec2(.100, -.245), .026), top * 1.25);
-        add(r, limb(q, vec2(.100, -.245), vec2(.088, -.060), .021), skin);
-        add(r, length((q - vec2(.062, .004)) * vec2(1.06, .92)) - .056, skin);
+        add(r, back, top, 2.);
+        add(r, limb(q, vec2(-.090, -.345), vec2(.115, -.335), .046), low, 3.);
+        add(r, limb(q, vec2(.115, -.335), vec2(.105, -.62), .038), low, 3.);
+        add(r, limb(q, vec2(-.01, -.085), vec2(.100, -.245), .026), top * 1.25, 2.);
+        add(r, limb(q, vec2(.100, -.245), vec2(.088, -.060), .021), skin, 1.);
+        add(r, join(length((q - vec2(.060, .005)) * vec2(1.08, .94)) - .054, limb(q, vec2(.104, .000), vec2(.118, -.012), .005), .018), skin, 1.);
         float hair = length((q - vec2(.048, .022)) * vec2(1., .92)) - .060; hair = max(hair, -(length(q - vec2(.100, -.020)) - .056));
         if (c > .5) hair = min(hair, limb(q, vec2(.005, .0), vec2(-.020, -.080), .026));
-        add(r, hair, dark);
+        add(r, hair, dark, 4.);
         return r;
       }
       float z = mix(.86, 1.08, a); q.y += .46; q /= z; q.y -= .46;
@@ -209,55 +214,56 @@
       q.x -= sway * smoothstep(-.4, .2, y);
       if (ill > .5) {                                     // up, wrapped in a blanket
         float half_ = mix(.070, .150, smoothstep(.13, -.30, y)) * wide;
-        add(r, max((abs(q.x) - half_) * .92, max(y - .125, -.62 - y)), top + .05 * step(.5, fract((q.x + y * .4) * 20.)));
-        add(r, length((q - vec2(.022, .165)) * vec2(1.08, .90)) - .054, skin);
-        float hair = max(length((q - vec2(.006, .182)) * vec2(1., .90)) - .060, -(length(q - vec2(.062, .140)) - .056)); add(r, hair, dark);
-        add(r, limb(q, vec2(.06, .00), vec2(.105, .055), .020), skin); add(r, max(abs(q.x - .118) - .017, abs(y - .075) - .021), .30);
-        return vec2(r.x * z, r.y);
+        add(r, max((abs(q.x) - half_) * .92, max(y - .125, -.62 - y)), top + .05 * step(.5, fract((q.x + y * .4) * 20.)), 2.);
+        add(r, join(join(length((q - vec2(.020, .166)) * vec2(1.10, .92)) - .052, limb(q, vec2(.062, .164), vec2(.077, .152), .005), .018), limb(q, vec2(.024, .124), vec2(.056, .121), .011), .022), skin, 1.);
+        float hair = max(length((q - vec2(.006, .182)) * vec2(1., .90)) - .060, -(length(q - vec2(.062, .140)) - .056)); add(r, hair, dark, 4.);
+        add(r, limb(q, vec2(.06, .00), vec2(.105, .055), .020), skin, 1.); add(r, max(abs(q.x - .118) - .017, abs(y - .075) - .021), .30, 0.);
+        return vec4(r.x * z, r.y, r.z * z, r.w);
       }
       // legs, or a skirt or long coat
       float flare = step(.60, e);
-      if (flare > .5) add(r, max((abs(q.x) - mix(.066, .118, smoothstep(-.10, -.42, y)) * wide) * .95, max(y + .08, -.43 - y)), low);
-      add(r, limb(q, vec2(-.036 * wide, -.16), vec2(-.042, -.66), .035), flare > .5 ? skin * .6 : low);
-      add(r, limb(q, vec2(.036 * wide, -.16), vec2(.050, -.66), .035), flare > .5 ? skin * .6 : low * .8);
+      add(r, limb(q, vec2(-.036 * wide, -.16), vec2(-.042, -.66), .035), flare > .5 ? skin * .6 : low, flare > .5 ? 1. : 3.);
+      add(r, limb(q, vec2(.036 * wide, -.16), vec2(.050, -.66), .035), flare > .5 ? skin * .6 : low * .8, flare > .5 ? 1. : 3.);
+      if (flare > .5) add(r, max((abs(q.x) - mix(.066, .118, smoothstep(-.10, -.42, y)) * wide) * .95, max(y + .08, -.43 - y)), low, 3.);
       // the body: shoulders, waist, hips
       float half_ = mix(.088, .060, smoothstep(.08, -.06, y)); half_ = mix(half_, .073, smoothstep(-.06, -.17, y)); half_ *= wide; half_ *= 1. - .62 * smoothstep(.085, .142, y);
-      add(r, max((abs(q.x) - half_) * .9, max(y - .140, -.185 - y)), top);
-      add(r, limb(q, vec2(0., .17), vec2(0., .12), .024), skin);
+      add(r, join(max((abs(q.x) - half_) * .9, max(y - .125, -.185 - y)), limb(q, vec2(-.050 * wide, .082), vec2(.050 * wide, .082), .036), .03), top, 2.);
+      add(r, limb(q, vec2(0., .17), vec2(0., .12), .024), skin, 1.);
       // the head and hair
-      add(r, length((q - vec2(.006, .222)) * vec2(1.14, .92)) - .055, skin);
+      float face_ = join(length((q - vec2(.004, .224)) * vec2(1.16, .94)) - .053, limb(q, vec2(.046, .222), vec2(.061, .210), .005), .018);
+      add(r, join(face_, limb(q, vec2(.006, .182), vec2(.040, .178), .011), .022), skin, 1.);
       float cap = max(length((q - vec2(0., .234)) * vec2(1.04, .92)) - .060, -(length(q - vec2(.034, .196)) - .052)), hair = cap;
-      if (c > .84) hair = length((q - vec2(-.004, .252)) * vec2(.96, 1.)) - .080;
+      if (c > .84) hair = max(length((q - vec2(-.010, .246)) * vec2(.96, 1.)) - .078, -(length((q - vec2(.040, .205)) * vec2(1., .9)) - .050));
       else if (c > .66) hair = min(cap, length(q - vec2(-.020, .306)) - .027);
       else if (c > .46) hair = min(cap, max(length((q - vec2(-.010, .205)) * vec2(1., .80)) - .072, -(length(q - vec2(.030, .195)) - .056)));
       else if (c > .24) hair = min(cap, limb(q, vec2(-.040, .225), vec2(-.060, .050), .028));
-      add(r, hair, dark);
+      add(r, hair, dark, 4.);
       // the arms say what they're doing
       vec2 L = vec2(-.084 * wide, .088), R = vec2(.084 * wide, .088); float arm = top * 1.22;
       if (b < .25) {                                      // drinking something warm
-        add(r, limb(q, L, vec2(-.108 * wide, -.05), .024), arm); add(r, limb(q, vec2(-.108 * wide, -.05), vec2(-.092, -.17), .020), arm);
-        add(r, limb(q, R, vec2(.125 * wide, -.045), .024), arm); add(r, limb(q, vec2(.125 * wide, -.045), vec2(.060, .060), .019), arm); add(r, max(abs(q.x - .050) - .017, abs(y - .080) - .020), .34);
+        add(r, arm_(q, L, vec2(-.108 * wide, -.05), vec2(-.092, -.17), .024, .020), arm, 2.);
+        add(r, arm_(q, R, vec2(.125 * wide, -.045), vec2(.060, .060), .024, .019), arm, 2.); add(r, length((q - vec2(.064, .066)) * vec2(1., .85)) - .019, skin, 1.); add(r, max(abs(q.x - .048) - .017, abs(y - .082) - .020), .62, 0.); add(r, length(q - vec2(-.090, -.185)) - .019, skin, 1.);
       } else if (b < .50) {                               // reading a phone
-        add(r, limb(q, L, vec2(-.112 * wide, -.05), .024), arm); add(r, limb(q, vec2(-.112 * wide, -.05), vec2(.020, .010), .019), arm);
-        add(r, limb(q, R, vec2(.116 * wide, -.05), .024), arm); add(r, limb(q, vec2(.116 * wide, -.05), vec2(.045, .012), .019), arm); add(r, max(abs(q.x - .034) - .014, abs(y - .040) - .026), .95);
+        add(r, arm_(q, L, vec2(-.112 * wide, -.05), vec2(.020, .010), .024, .019), arm, 2.);
+        add(r, arm_(q, R, vec2(.116 * wide, -.05), vec2(.045, .012), .024, .019), arm, 2.); add(r, max(abs(q.x - .034) - .014, abs(y - .040) - .026), 1.1, 0.); add(r, length(q - vec2(.024, .018)) - .017, skin, 1.); add(r, length(q - vec2(.047, .020)) - .015, skin, 1.);
       } else if (b < .75) {                               // a hand on the curtain
-        add(r, limb(q, L, vec2(-.150 * wide, .020), .024), arm); add(r, limb(q, vec2(-.150 * wide, .020), vec2(-.168, .150), .019), arm); add(r, length(q - vec2(-.168, .165)) - .018, skin);
-        add(r, limb(q, R, vec2(.106 * wide, -.05), .024), arm); add(r, limb(q, vec2(.106 * wide, -.05), vec2(.092, -.17), .020), arm);
+        add(r, arm_(q, L, vec2(-.150 * wide, .020), vec2(-.168, .150), .024, .019), arm, 2.); add(r, length(q - vec2(-.168, .165)) - .018, skin, 1.);
+        add(r, arm_(q, R, vec2(.106 * wide, -.05), vec2(.092, -.17), .024, .020), arm, 2.);
       } else {                                            // arms folded
-        add(r, limb(q, L, vec2(-.106 * wide, -.020), .025), arm); add(r, limb(q, R, vec2(.106 * wide, -.020), .025), arm);
-        add(r, limb(q, vec2(-.100 * wide, -.018), vec2(.060, .022), .021), arm); add(r, limb(q, vec2(.100 * wide, -.022), vec2(-.050, .008), .021), arm * 1.2);
+        add(r, limb(q, L, vec2(-.106 * wide, -.020), .025), arm, 2.); add(r, limb(q, R, vec2(.106 * wide, -.020), .025), arm, 2.);
+        add(r, limb(q, vec2(-.100 * wide, -.018), vec2(.060, .022), .021), arm, 2.); add(r, limb(q, vec2(.100 * wide, -.022), vec2(-.050, .008), .021), arm * 1.2, 2.); add(r, length(q - vec2(-.062, .014)) - .018, skin, 1.);
       }
-      return vec2(r.x * z, r.y);
+      return vec4(r.x * z, r.y, r.z * z, r.w);
     }
     float box(vec2 p, vec2 c, vec2 h){ vec2 q = abs(p - c) - h; return max(q.x, q.y); }
     void main(){
       float gold = vLight.x, red = vLight.y, white = vLight.z, low = vLight.w;
       vec3 warm = vec3(1., .50, .10), alarm = vec3(1., .040, .075), lamp = vec3(1., .72, .42), cool = vec3(.30, .48, .78);
-      vec3 light = warm * gold + alarm * red + lamp * white;
+      vec3 light = warm * gold + alarm * red + mix(lamp, mix(vec3(1., .52, .22), vec3(1., .86, .66), vSeed.x), .55) * white * (.72 + .5 * vSeed.y);
       float lit = gold + red + white;
       vec2 px = fwidth(vUv);
       float near = 1. - smoothstep(.05, .22, max(px.x, px.y));
-      float inside_ = 0.;
+      float inside_ = 0., who = 0.; vec3 dye = vec3(1.);
       if (near > 0.) {
         // a small room behind the glass, drawn by following the line of sight in
         vec3 d = normalize(vLocal - uEye);
@@ -296,15 +302,29 @@
         inside_ += .10 * exp(-length(m) * 9.);
         // the person, close to the glass, with the lamp behind them
         vec2 pq = (at + dir * (.20 + .12 * vSeed.w)) * one - vec2(-flip * (.02 + .10 * s1), ill > .5 ? .0 : -.02);
-        vec2 body = person(pq, vSeed.w, ill); float side = person(pq - vec2(flip * .010, .004), vSeed.w, ill).x;
-        float who = smoothstep(aa, -aa, body.x);
-        inside_ = mix(inside_, body.y * (1. + .8 * fall) + .34 * smoothstep(-.002, .010, side), who);
+        vec2 toLamp = normalize(la - (at + dir * .2) * one + vec2(0., .10));
+        vec4 body = person(pq, vSeed.w, ill), side = person(pq + toLamp * .007, vSeed.w, ill);
+        who = smoothstep(aa, -aa, body.x);
+        // rounded by the lamp: bright where a shoulder or a cheek turns to it, dark where it turns away
+        float turn = clamp((side.z - body.z) / .007, -1., 1.) * smoothstep(-.052, -.006, body.z);
+        float fold = .5 + .5 * noise(pq * vec2(46., 15.) + vSeed.w * 50.);
+        if (body.w > 3.5) turn = max(turn, 0.) * smoothstep(-.02, .0, body.x);
+        float shape = body.y * (.62 + .95 * fall) * (1. + .50 * turn) * (body.w > 1.5 && body.w < 3.5 ? .78 + .44 * fold : 1.);
+        shape += (.26 * smoothstep(-.012, .0, body.x) * max(turn, 0.) + (body.w > 3.5 ? .05 * max(turn, 0.) : 0.)) * (.4 + fall);
+        // and a soft shadow of them on the wall
+        if (t == tback) inside_ *= 1. - .34 * smoothstep(.07, -.03, person(pq * .94 + toLamp * .05, vSeed.w, ill).x) * (1. - who);
+        inside_ = mix(inside_, shape, who);
+        float pick = fract(vSeed.w * 91.7);
+        vec3 cloth = body.w > 2.5 ? mix(vec3(.55, .62, .95), vec3(1., .80, .62), step(.6, pick)) : pick < .25 ? vec3(.42, .62, 1.) : pick < .5 ? vec3(.45, .86, .72) : pick < .75 ? vec3(1., .96, .90) : vec3(.86, .58, .82);
+        vec3 tone_ = mix(vec3(.42, .25, .17), vec3(1.12, .84, .68), fract(vSeed.w * 57.3));
+        dye = mix(vec3(1.), body.w < .5 ? vec3(1.) : body.w < 1.5 ? tone_ : body.w < 3.5 ? cloth : vec3(1., .78, .62), who);
         // curtains, the frame and its bars
-        float drape = w.x * (.16 + .20 * vSeed.z), cx = w.x - abs(vUv.x * vSize.x * one), fold = .5 + .5 * sin(cx * 120. + sin(vUv.y * 5. + s1 * 9.) * 1.2);
-        inside_ = mix(inside_, (.10 + .16 * fold) * (.5 + 1.2 * fall), smoothstep(aa, -aa, cx - drape * (1. - .18 * sin(clamp(.5 - vUv.y, 0., 1.) * 3.1))) * step(.35, vSeed.x));
+        float drape = w.x * (.16 + .20 * vSeed.z), cx = w.x - abs(vUv.x * vSize.x * one); fold = .5 + .5 * sin(cx * 120. + sin(vUv.y * 5. + s1 * 9.) * 1.2);
+        float cloth_ = smoothstep(aa, -aa, cx - drape * (1. - .18 * sin(clamp(.5 - vUv.y, 0., 1.) * 3.1))) * step(.35, vSeed.x);
+        inside_ = mix(inside_, (.10 + .22 * fold) * (.5 + 1.2 * fall), cloth_); dye = mix(dye, vec3(1.), cloth_);
         vec2 e = vec2(cx, (.5 - abs(vUv.y)));
         float bar = min(min(e.x, e.y) - .016, abs(vUv.x * vSize.x * one - (vSeed.w > .5 ? 1. : -1.) * w.x * .36) - .006);
-        inside_ = mix(inside_, .045, smoothstep(aa, -aa, bar));
+        float wood = smoothstep(aa, -aa, bar); inside_ = mix(inside_, .045, wood); dye = mix(dye, vec3(1.), wood);
       }
       float flick = 1. + .05 * sin(uTime * (1. + vSeed.x * 2.) + vSeed.y * 40.);
       vec3 c = light * flick * uPower * (.62 + .76 * vSeed.z * vSeed.z + .16 * vSeed.x);
@@ -316,7 +336,7 @@
         // up close the eye adjusts: the same light, no longer a point
         float most = max(light.r, max(light.g, light.b));
         vec3 tint = lit > .02 ? mix(light / most, red > gold ? vec3(1., .42, .34) : vec3(1., .74, .44), .62) : cool * min(low, 1.) * 1.5;
-        c = mix(c, tint * inside_ * (.92 * mix(.20, 1., vPick)) * flick + skyAt(.2) * .05, near);
+        c = mix(c, tint * dye * inside_ * (.92 * mix(.20, 1., vPick)) * flick + skyAt(.2) * .05, near);
       }
       c = mix(c, skyAt(.34) * .42 + skyAt(.06) * .035 + vec3(.0010, .0024, .0075), vHaze * (1. - clamp(lit, 0., .75)));
       color = vec4(c, 1.);

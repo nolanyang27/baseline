@@ -66,7 +66,7 @@
         const w = cols * CELL[0], rise = Math.pow(random(), skew);
         const mid = Math.abs(x + w / 2) / grow < middle * plan.width;
         const rows = layer === 0 && mid ? 3 + Math.round(random() * 2) : Math.max(6, Math.round(base * env((x + w / 2) / grow) * mix(mid && gapMax < 2 ? Math.max(lo, 1.04) : lo, mid && gapMax < 2 ? 1.34 : hi, rise)));
-        const b = { x, z: z - random() * 6, cols, rows, deep: 8 + random() * 7, layer, type: random(), tone: random(), crown: random(), at: list.length, tiers: [], bevel: gapMax > 2 && random() < .6 ? 1 + .5 * random() : 0, top: Math.floor(random() * 6) };
+        const b = { mid: mid && layer > 0, x, z: z - random() * 6, cols, rows, deep: 8 + random() * 7, layer, type: random(), tone: random(), crown: random(), at: list.length, tiers: [], bevel: gapMax > 2 && random() < .6 ? 1 + .5 * random() : 0, top: Math.floor(random() * 6) };
         // tall ones step in near the top
         let c0 = 0, c1 = cols, r0 = 0;
         const steps = rows > base * .8 && cols > 8 ? (random() < .72 ? 1 + (random() < .45) : 0) : 0;
@@ -157,8 +157,9 @@
     };
     const crown = (b, x0, x1, y, z, deep, k, s) => {
       const w = x1 - x0, m = (x0 + x1) / 2, lit = [k[0], k[1], k[2], 3], bare = [k[0], k[1], k[2], 2];
-      const needle = (x, y0, tall, zz) => { box(x - .40, x + .40, y0, y0 + tall * .42, zz, .8, bare, s); box(x - .12, x + .12, y0 + tall * .42, y0 + tall, zz, .24, bare, s); tips.push([x, y0 + tall + .3, zz]); };
-      const sort = b.layer === 2 ? b.top : b.layer === 1 ? [0, 2, 4, 0, 6, 0][b.top] : 6;
+      const needle = (x, y0, tall, zz) => { if (b.mid) tall *= .62; box(x - .40, x + .40, y0, y0 + tall * .42, zz, .8, bare, s); box(x - .12, x + .12, y0 + tall * .42, y0 + tall, zz, .24, bare, s); tips.push([x, y0 + tall + .3, zz]); };
+      const sort = b.layer === 2 ? b.top : b.layer === 1 ? (b.mid ? 7 : [0, 2, 4, 0, 6, 0][b.top]) : 6;
+      if (sort === 7) return;                               // in front of the letters, roofs stay flat
       if (sort === 1) {                                     // steps up to a spire
         let yy = y, at = [[.15, .85, 3.2], [.28, .72, 3.6], [.40, .60, 4.2]];
         for (const [p, q, h] of at) { box(x0 + w * p, x0 + w * q, yy, yy + h, z - deep * p * .8, deep * (q - p), lit, s, q - p, h); yy += h; }
@@ -290,10 +291,11 @@
     sky: { x: 0, y: .10, z: 2.05, shift: .84 },
     line: { x: 0, y: .10, z: 1.62, shift: .78 },
     chart: { x: 0, y: .12, z: 1.02, shift: .58 },
+    water: { x: 0, y: .05, z: 1.42, shift: .36 },
     wide: { x: 0, y: .12, z: 1.34, shift: .62 },
     own: { x: 0, y: .12, z: 1.62, shift: .74, side: .36 }
   };
-  const NARROW = { front: { shift: -.10 }, story: { shift: .30 }, sky: { shift: .70, z: 1.7 }, line: { shift: .55, z: 1.4 }, chart: { shift: .46 }, wide: { shift: .62, z: 1.9 }, own: { shift: -.12, z: 1.5, side: 0 } };
+  const NARROW = { front: { shift: -.10 }, story: { shift: .30 }, sky: { shift: .70, z: 1.7 }, line: { shift: .55, z: 1.4 }, chart: { shift: .46 }, wide: { shift: .62, z: 1.9 }, water: { shift: .62, z: 1.9 }, own: { shift: -.12, z: 1.5, side: 0 } };
   const cam = { x: 0, y: .16, z: 1, shift: .30, side: 0, sway: 1 };
   let letGo = 0, camFrom = null, camTo = null, camT = 1, camFor = 1.8, tiltX = 0, tiltY = 0, aimX = 0, aimY = 0;
   const pose = name => Object.assign({ side: 0, sway: 1 }, POSES[name] || POSES.front, wide < .9 ? NARROW[name] : null);
@@ -329,10 +331,10 @@
   }
   // Fly up to a window and look in
   function visit(i) {
-    const p = panes[i], back = shapeOf(p[5])[1] / (wide < .9 ? .22 : .40) / 2 / Math.tan(plan.fov * Math.PI / 360);
+    const p = panes[i], tall = shapeOf(p[5])[1], back = tall / (wide < .9 ? .34 : clamp(.49 + .23 * tall, .6, .74)) / 2 / Math.tan(plan.fov * Math.PI / 360);
     u.uPick.value = i; u.uPickZ.value = p[2]; u.uPickAt.value.set(p[0], p[1], ...shapeOf(p[5]));
     if (who(i) === 'fine') aim[i * 4 + 3] = 1;                 // leave a light on
-    go({ x: p[0] / plan.width, y: p[1] / plan.tall, z: (p[2] + back) / plan.distance, shift: wide < .9 ? -.25 : -.10, side: 0, sway: .012 }, 2.6);
+    go({ x: p[0] / plan.width, y: p[1] / plan.tall, z: (p[2] + back) / plan.distance, shift: wide < .9 ? -.22 : -.02, side: wide < .9 ? 0 : .30, sway: .012 }, 2.6);
   }
   // Who lives there: 'changed', 'still' or 'fine'
   function who(i) { const a = i * 4; return aim[a] > .2 || aim[a] < 0 || state.kind === 'harmed' && aim[a + 1] > .5 ? 'changed' : aim[a + 1] > 0 ? 'still' : 'fine'; }
@@ -358,7 +360,7 @@
     const baseY = toY(wide < .9 ? 9 : 7.5, -30);
     x.fillText(text, w / 2, baseY);
     if (u.uSign.value) u.uSign.value.dispose();
-    u.uSign.value = new T.CanvasTexture(c); u.uSign.value.generateMipmaps = false; u.uSign.value.minFilter = T.LinearFilter;
+    u.uSign.value = new T.CanvasTexture(c); u.uSign.value.generateMipmaps = true; u.uSign.value.minFilter = 1008; // mipmaps: the blurred ones are the glow
     const d = x.getImageData(0, 0, w, h).data, on = new Uint8Array(N);
     panes.forEach((p, i) => {
       const s = plan.distance / (eye.z - p[2]), sx = Math.round(w / 2 + p[0] * s / plan.width * w), sy = Math.round(toY(p[1], p[2]));
@@ -528,7 +530,7 @@
     u.uMove.value = 0; moveWant = 1; sinkWant = 0; goingHome = true;
   }
   let goingHome = false;
-  const chartPoint = share => { const x = (share - chart.low) / (chart.high - chart.low) * chart.width - chart.width / 2; return project(x, 0, 0); };
+  const chartPoint = (share, up) => { const x = (share - chart.low) / (chart.high - chart.low) * chart.width - chart.width / 2; return project(x, (up || 0) * chart.rows, 0); };
   function project(x, y, z) { const v = new T.Vector3(x, y, z).project(camera); return [(v.x + 1) / 2, (1 - v.y) / 2]; }
 
   /* ---------- drawing ---------- */
