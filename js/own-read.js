@@ -72,9 +72,9 @@
 
   // "Read as 9% lower risk, 10,063 people treated and 10,064 not, in a randomized trial."
   // Nothing when there's nothing to read, or when the headline is one Baseline turns down.
-  const TURNED_DOWN = ['points', 'difference', 'absolute', 'two-changes', 'one-rate', 'animals', 'over-time', 'versus', 'blamed', 'zero', 'real', 'plain-count', 'life-time', 'score', 'no-link', 'not-risk', 'per-step', 'share'];
+  const TURNED_DOWN = ['points', 'difference', 'absolute', 'two-changes', 'one-rate', 'animals', 'over-time', 'versus', 'blamed', 'zero', 'real', 'plain-count', 'life-time', 'score', 'no-link', 'one-side', 'not-risk', 'per-step', 'share'];
   // These end in a question of their own, so the page shows it and no other
-  const ASKED = ['versus', 'blamed', 'zero', 'real', 'points', 'plain-count', 'life-time', 'score', 'no-link'];
+  const ASKED = ['versus', 'blamed', 'zero', 'real', 'points', 'plain-count', 'life-time', 'score', 'no-link', 'one-side'];
   const asked = r => ASKED.includes(r.problem);
   function how(typed, reading) {
     const { change, nt, nc } = typed;
@@ -82,7 +82,8 @@
     if (reading && (!nt && !nc && (reading.problem === 'animals' || passing(reading)) || halved(reading, plain(nt), plain(nc)) && overTime(reading))) return '';
     if (!change && (!nt && !nc || reading && TURNED_DOWN.includes(reading.problem))) return '';
     const within = reading && reading.change === change ? reading.within : null, reach = typed.rough || within ? reaches(change, within) : '';
-    const start = change ? 'Read as ' + (reach && 'about ') + change + '% ' + typed.direction + (typed.direction.includes('odds') ? '' : reading && good(reading.text) ? ' chance' : ' risk') + reach
+    const best = !!(reading && reading.upTo && reading.change === change);
+    const start = change ? 'Read as ' + (best || !reach ? '' : 'about ') + size({ change, direction: typed.direction, upTo: best, good: reading && good(reading.text) }) + reach
       : reading && reading.figures ? 'This gives ' + W.figures(reading.figures) : 'No size for the change yet';
     if (!nt && !nc) return start + (reading && reading.people != null && !reading.arm ? '. It gives ' + W.whole(reading.people) + ' people in all, not the size of each group.' : reading && reading.spare ? '. It gives more than one number of people.' : '. It doesn\u2019t say how many people were in the study.');
     if (!nt || !nc) return start + ', ' + (nt || nc) + ' people in one group. It doesn\u2019t say how many were in the other.';
@@ -91,10 +92,19 @@
     return start + (nt === nc ? ', in two groups of ' + nt : ', in groups of ' + nt + ' and ' + nc) + ' people. It doesn\u2019t say it was a randomized trial.';
   }
 
+  // "up to 71% lower risk". From ten times up, a percentage is hard to picture: "840 times the risk", not "83900% higher"
+  const MANY_TIMES = 900;
+  function size(f) {
+    const odds = /odds/.test(f.direction), n = plain(f.change), what = f.good ? ' chance' : ' risk', lead = f.upTo ? 'up to ' : '';
+    if (/higher/.test(f.direction) && n >= MANY_TIMES) return lead + W.whole(Math.round(n / 10) / 10 + 1) + ' times the' + (odds ? ' odds' : what);
+    return lead + f.change + '% ' + f.direction + (odds ? '' : what);
+  }
+
   // "Halves" isn't exactly 50%, so say what counts
   function reaches(change, within) {
     const n = plain(change), c = n > 0 && B.makeClaim({ change: String(n), direction: 'lower', nc: 100, nt: 100, loose: true, within });
-    return c ? ', so ' + [Math.max(0, c.lo), c.hi].map(v => +(v / c.scale * 100).toFixed(2)).join(' to ') + '% fits' : '';
+    const many = n >= MANY_TIMES && within, ends = c && [Math.max(0, c.lo), c.hi].map(v => v / c.scale * 100);
+    return !c ? '' : ', so ' + ends.map(v => +(many ? v / 100 + 1 : v).toFixed(2)).join(' to ') + (many ? ' times fits' : '% fits');
   }
 
   /*
@@ -157,8 +167,8 @@
   const TESTED_ON = /^(?:[- ](?!(?:with|on|by|after|in)\b)\w+)?[- ](?:patients?|survivors?|drugs?|pills?|medicines?|medications?|treatments?|jabs?|vaccines?|shots?|boosters?|screening|tests?|sufferers?|care|program(?:me)?s?|classes|clinics?|nurses?)\b/;
   const ABOUT = /(?:\b(?:risks?|chances?|odds|likelihood|rates?|cases) of(?: an?| having an?| getting| developing)?|\blikely to(?: (?:have|get|develop|suffer)(?: an?)?)?|\b(?:cut|reduc|lower|slash|halv|prevent|rais|increas|doubl|tripl)(?:e|es|s|ed|d|ing)?|\b(?:fewer|more)|\beffective (?:against|at stopping)) $/;
   // After the outcome's name, anything but these could change what it means: "cancer spreading", "depression relapse"
-  const ENDS = /^(?:$|[^\w\s-]| [^\w\s]| (?:risks?|rates?|cases|chances?|odds|in|by|among|amongst|for|from|of|due|with|within|after|over|during|when|than|at|per|with (?:the |a |an |this |new |daily )*(?:pills?|drugs?|vaccines?|shots?|jabs?|treatment|therapy|exercise|diet|aspirin|statins?)|vs|versus|compared|on|to|while|but|if|and|or|stud(?:y|ies)|trials?|fall|falls|fell|falling|drop\w*|cut|halved|down|up|rise|rises|rose|rising|early|earlier|sooner|young|prematurely|\d)\b)/;
-  const THEN = /^ (?:(?:risks?|rates?|cases|chances?|odds)\b|by \d|fall|fell|drop|down|up \d|rise|rose|\d[\d,]* in \d)/;
+  const ENDS = /^(?:$|[^\w\s-]| [^\w\s]| (?:risks?|rates?|cases|chances?|odds|in|by|among|amongst|for|from|of|due|with|within|after|over|during|when|than|at|per|with (?:the |a |an |this |new |daily )*(?:pills?|drugs?|vaccines?|shots?|jabs?|treatment|therapy|exercise|diet|aspirin|statins?)|vs|versus|compared|on|to|while|but|if|and|or|stud(?:y|ies)|trials?|fall|falls|fell|falling|drop\w*|cut|halved|down|up|rise|rises|rose|rising|early|earlier|sooner|young|prematurely|(?:hits?|strikes?|affects?) \d+|\d)\b)/;
+  const THEN = /^ (?:(?:risks?|rates?|cases|chances?|odds)\b|(?:hits?|strikes?|affects?) \d|by \d|fall|fell|drop|down|up \d|rise|rose|\d[\d,]* in \d)/;
   // "In people with diabetes" says who was studied
   const HAD_ALREADY = /\b(?:people|patients|adults|women|men|children|kids|teens|those)\s+(?:with|who (?:have|had))\s+(?:[a-z0-9-]+\s+)?$/;
   // "Risk of heart attack, stroke or death": one count of people who had any of them. "Cuts heart attacks and strokes by 25%" may be
@@ -202,7 +212,11 @@
   // More of something is harm only when it's plain that something bad happened: a risk, an illness, a side effect
   const BAD = /\b(?:risks?|odds|dangers?|harm\w*|injur\w*|side effects?|adverse|headaches?|nausea|rash\w*|bleed\w*|faint\w*|vomit\w*|dizz\w*|seizures?|ill|illness\w*|sick\w*|disease|disorders?|symptoms?|infections?|complications?|problems?|events?|attacks?|failure|injury|overdoses?|suicid\w*|hospital\w*|falls?|fractures?|tumou?rs?|cancers?|strokes?|deaths?|die[sd]?|dying|obes\w*|addict\w*|allerg\w*|pain|worse|suffer\w*|cases|dementia|diabetes|depress\w*|anxi\w*|asthma|autis\w*|adhd|clots?|miscarriages?|stillbirths?|preterm|defects?|flu|covid\S*|colds?|insomnia|blind\w*|deaf\w*|crash\w*|accidents?)\b/i;
   const LIKELY_TO = /\blikely to (?!(?:exercise|walk|run|sleep|stay|keep|stick|follow|finish|graduate|eat|live|pass|read|return|work|vote|take|get (?:better|well|vaccinated|screened|tested|a job)|be (?:active|healthy|happy|alive|employed)|have (?:a job|healthy))\b)/i;
-  const welcome = text => !BAD.test(text) && !LIKELY_TO.test(text);
+  // "Likely to respond", and the illness people already had ("teens with depression", "asthma drug"), don't make more of something bad
+  const GOOD_TO = /\b(?:likely|chances?) (?:to|of) (?:help|work|respond|benefit|improve|recover|heal|quit|survive|feel better|get better|lose weight)\w*\b/i;
+  const HAD_IT = new RegExp('\\b(?:' + B.PEOPLE + '|those)\\s+with\\s+(?:[a-z0-9-]+\\s+){0,2}?' + BAD.source, 'gi');
+  const FOR_IT = new RegExp(BAD.source + '\\s+(?:drugs?|pills?|medicines?|medications?|treatments?|therapy|shots?|jabs?|vaccines?|sprays?|creams?|patients?)\\b', 'gi');
+  const welcome = text => { const s = text.replace(HAD_IT, ' ').replace(FOR_IT, ' '); return GOOD_TO.test(s) || !BAD.test(s) && !LIKELY_TO.test(s); };
   // With two percentages, only the words that go with the one picked
   function about(reading, picked) {
     const fits = (reading.figures || []).filter(f => f.change === picked.change && f.direction === picked.direction.split(' ')[0]);
@@ -258,7 +272,7 @@
    */
   const MYSELF = '(?:him|her|them|my|your|our|one)sel(?:f|ves)', WENT_UP = '(?:rises?|rose|risen|rising|jump(?:s|ed)?|climb(?:s|ed)?|soar(?:s|ed)?|surg(?:es?|ed)|spik(?:es?|ed)|grow(?:s|n)?|grew|doubl(?:es?|ed)|tripl(?:es?|ed)|(?:up|down|falls?|fell|drop(?:s|ped)?|increase[sd]?|decrease[sd]?)\\s+(?:by\\s+)?(?:about |nearly |almost )?\\d+(?:\\.\\d+)?\\s?(?:%|per\\s?cent))';
   const CRISIS = [
-    /\b(?:para)?suicid|\bself[- ]?(?:harm|injur|inflict|mutilat|poison|cutting)/i,
+    /\b(?:para)?suicid|\bunaliv|\bself[- ]?(?:harm|injur|inflict|mutilat|poison|cutting)/i,
     new RegExp('\\b(?:hurt|harm|injur|cut|kill|hang|poison|starv|burn)[a-z]*\\s+' + MYSELF + '\\b', 'i'),
     /\b(?:took|take[sn]?|taking|end(?:s|ed|ing)?)\s+(?:(?:his|her|their|my|your|our)\s+(?:own\s+)?|own\s+)(?:life|lives)\b/i,
     /\b(?:want|wish|hop)(?:s|es|ed|ing)?\s+(?:to\s+(?:die|be dead)|(?:they|she|he|i) (?:was|were) dead)\b|\b(?:thoughts? (?:of|about)|think(?:s|ing)? (?:of|about)|thought about)\s+(?:dying|death|ending)\b|(?:\bnot|n['\u2019]t)\s+want(?:ing)?\s+to\s+(?:live|be alive)\b|\bbetter off dead\b|\blife (?:is|was)(?: not|n['\u2019]t) worth\b|\bnot worth living\b|\bby (?:(?:his|her|their) )?own hands?\b/i,
@@ -599,5 +613,5 @@
     };
   }
 
-  B.own = { crisis, passing, asked, counted, plain, fields, how, happened, happenedTo, unit, isStudy, carried, good, bad: text => BAD.test(text), welcome, split, luck, printedRows, cut, about, label, check, unsure, eventsNote, eventsMean, look, topEnd, stops, ends, people, interval, solve, fitting, doubts, chance, key, last, sentence, answer, sampleAnswer };
+  B.own = { crisis, size, passing, asked, counted, plain, fields, how, happened, happenedTo, unit, isStudy, carried, good, bad: text => BAD.test(text), welcome, split, luck, printedRows, cut, about, label, check, unsure, eventsNote, eventsMean, look, topEnd, stops, ends, people, interval, solve, fitting, doubts, chance, key, last, sentence, answer, sampleAnswer };
 })(typeof window !== 'undefined' ? window : globalThis);

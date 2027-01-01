@@ -461,7 +461,7 @@
     city('hideSky');
     go('usual');
     B.usually.open({
-      change: f.change, direction: f.direction, text: O.crisis(reading.text) ? reading.text : O.about(reading, f), trial: f.trial, people: rare, least: ranged && all && all.least ? all.least.helped : 0, // the study's size says it can't be fewer
+      change: f.change, direction: f.direction, size: O.size({ change: f.change, direction: f.direction, upTo: reading.upTo && f.change === reading.change }), text: O.crisis(reading.text) ? reading.text : O.about(reading, f), trial: f.trial, people: rare, least: ranged && all && all.least ? all.least.helped : 0, // the study's size says it can't be fewer
       back: () => { if (!ranged) { home(); return; } city('sky', points); range(); },
       ask: ranged && (() => { city('sky', points); ask(); })
     });

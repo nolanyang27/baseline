@@ -14,10 +14,21 @@
   const NONE = '(?:placebos?|controls?|comparison|dummy|sham|untreated|unvaccinated|unexposed|usual care|standard (?:care|treatment)|non-?(?:users?|smokers?|drinkers?|vapers?)|without)';
   const CONTROL = new RegExp('\\b' + NONE + '\\b|\\b(?:not|never|did not|nothing)\\b|n[\'\u2019]t\\b', 'i');
   const LABEL = new RegExp('(?:\\b(?:on|with|in|for|taking|given)\\s+)?(?:the\\s+|an?\\s+)?\\b' + NONE + '(?:\\s+(?:group|arm|pills?))?\\s*[,:]?\\s*$', 'i');
+  // "Placebo helped 40% of patients, drug helped 60%"
+  const LED = new RegExp('\\b' + NONE + '\\s+(?:pills?\\s+)?(?:helped|worked)(?:\\s+(?:for|in|only|just|about|nearly))*\\s*$', 'i');
+  // "5% of patients on the drug died, placebo group saw 4% die": the second number is the placebo group's
+  const NEXT_ONE = new RegExp('(?:[,;]|\\b(?:and|but|while|whereas|vs|versus|against|than)\\b)\\s*(?:(?:and|but|while|whereas)\\s+)?(?:the\\s+)?' + NONE + '(?:\\s+[a-z]+){1,4}\\s*$', 'i');
+  // "5% died on placebo, 4% on the drug": with a comma after it, the name belongs to the number before
+  const ITS_OWN = new RegExp('\\w\\s+(?:on|with|in|for|taking|given|without)\\s+(?:the\\s+|an?\\s+)?(?:' + NONE + ')?(?:\\s+(?:group|arm|pills?))?\\s*,\\s*$', 'i');
+  const labelOf = between => ITS_OWN.test(between) && !/\b(?:vs|versus|against|compared|than|and|but|while)\s+(?:with |to )?\S+\s+(?:the )?\S+(?: \S+)?,\s*$/i.test(between) ? null : LABEL.exec(between) || NEXT_ONE.exec(between);
   const AGAINST = /\b(?:vs|versus|v|compared (?:with|to)|against|than)\b/i;
   const YEAR = /\b(?:in|since|by|during)\s+((?:19|20)\d\d)\b/i, AGO = /\b(?:years?|decades?|generation) (?:ago|earlier|before)\b|\blast (?:year|decade)\b/i;
   // "Never got sick", "had no strokes", "avoided flu": the count is of people it didn't happen to
-  const SPARED = /(?:\b(?:never|not|cannot)|n['\u2019]t)\s+(?:even\s+)?(?:get|got|have|had|die|died|develop|developed|suffer\w*|catch|caught|become|became|feel|felt|need|needed|relapse\w*)\b|\b(?:had|have|got|with) no\b|\b(?:avoid|escap)\w*|\b\w+-free\b|\bfree (?:of|from)\b/i;
+  const SPARED = /(?:\b(?:never|not|cannot)|n['\u2019]t)\s+(?:even\s+)?(?:get|got|have|had|die|died|develop|developed|suffer\w*|catch|caught|become|became|feel|felt|need|needed|relapse\w*)\b|\b(?:had|have|got|with) no\b|\b(?:avoid|escap)\w*|\b(?!smoke-)\w+-free\b|\bfree (?:of|from)\b/i;
+  // "Works for 60% of teens", "helped 32% of people lose weight": more of these is good news
+  const HELPED = /\b(?:work|help|benefit|improv)(?:e?s|e?d)?\s+(?:(?:for|in|only|just|about|around|nearly|almost|over|up to|more than|as high as)\s+)*\d/i;
+  const DID = [[/\blose weight\b/i, 'lost weight'], [/\bquit\b/i, 'quit'], [/\bstop smoking\b/i, 'stopped smoking'], [/\bstop vaping\b/i, 'stopped vaping'], [/\bsleep better\b/i, 'slept better']];
+  const helped = s => HELPED.test(s) ? (DID.find(([p]) => p.test(s)) || [0, /\bimprov/i.test(s) ? 'improved' : 'got better'])[1] : null;
   const same = s => s.replace(/^\w+\s+/, '').replace(/^(?:an?|the)\s+/, '').replace(/s$/, '').replace(/e$/, '') || s;
 
   // "12 percent of teens", but not "by 12%", "cuts deaths 12%", "12% lower" or "95% CI"
@@ -103,15 +114,15 @@
     const was = /\b(?:up|down)\s+from\s+(?:about |nearly |around |just )?$/i.test(between) || /\bto\s+$/i.test(before) && /^,?\s*from\s+$/i.test(between);
     const steps = !percent && !/\b(?:between|from)\b/i.test(before) && /^(?:\s+[a-z]+)?\s+(?:down |up )?to\s+$/i.test(between) && a.of === b.of && a.of >= 50;
     const rises = steps || /\bfrom\s+(?:about |nearly |around )?$/i.test(before) && /\bto\s+(?:about |nearly |around )?$/i.test(between);
-    const late = LABEL.exec(between), zone = late ? between.slice(0, late.index) : between, mine = what(zone), theirs = what(after);
+    const late = labelOf(between), zone = late ? between.slice(0, late.index) : between, mine = what(zone), theirs = what(after);
     if (SPARED.test(zone) || SPARED.test(after) || mine && theirs && same(mine) !== same(theirs) || AGAINST.test(after)) return null;
-    const first = LABEL.test(before) || /\bwithout\b[^:;.]*:\s*$/i.test(before) || CONTROL.test(zone), second = !!late || CONTROL.test(after);
+    const first = LABEL.test(before) || LED.test(before) || /\bwithout\b[^:;.]*:\s*$/i.test(before) || CONTROL.test(zone), second = !!late || CONTROL.test(after);
     // "1 in 5 teens vape, compared with 1 in 10 in 2015": one group, at two times
     const [y1, y2] = [zone, after].map(z => Number((YEAR.exec(z) || [])[1]) || 0), treated = (rises || was) && !(y1 || y2) && !AGO.test(s) && CAUSE.test(s), then = !treated && first === second && (rises || was || !!(y1 || y2) || AGO.test(after));
     const flip = then ? rises || !!y2 && !!y1 && y2 > y1 : rises || first && !second, clear = rises || was || then || first !== second;
-    if (!rises && !was && !AGAINST.test(between) && !(clear && (mine || theirs) && /\b(?:and|but|while|whereas)\b|[,;]/i.test(between))) return null;
+    if (!rises && !was && !AGAINST.test(between) && !(clear && (mine || theirs || helped(s) || !percent && a.n === 1 && b.n === 1) && /\b(?:and|but|while|whereas)\b|[,;]/i.test(between))) return null;
     const [t, c] = flip ? [b, a] : [a, b];
-    return { t: t.n, nt: t.of, c: c.n, nc: c.of, clear, then, round: !percent && !/\bin\b/i.test(s.slice(a.start, a.end)) && t.of >= 100, treated, percent, lead: s.slice(0, a.start), tail: s.slice(b.end), rest: percent && /\bin\s+$/i.test(before) ? '' : s.slice(0, a.start) + s.slice(a.end, b.start) + s.slice(b.end), had: mine || theirs || O.happened(s) || (rises || was) && moved(before) || null };
+    return { t: t.n, nt: t.of, c: c.n, nc: c.of, clear, then, round: !percent && !/\bin\b/i.test(s.slice(a.start, a.end)) && t.of >= 100, treated, percent, lead: s.slice(0, a.start), tail: s.slice(b.end), rest: percent && /\bin\s+$/i.test(before) ? '' : s.slice(0, a.start) + s.slice(a.end, b.start) + s.slice(b.end), lone: !percent && (a.n === 1 || b.n === 1) && [a, b].every(f => /\bin\b/i.test(s.slice(f.start, f.end))), had: mine || theirs || helped(s) || O.happened(s) || (rises || was) && moved(before) || null };
   }
 
   /*
@@ -127,7 +138,7 @@
     const rest = s.replace(totals[0][0], blank), plain = rest.replace(/(?<![\w.,])\d[\d.,]*\s?(?:%|per\s?cent\b)/gi, blank).replace(/\b(?:in|since|by|during)\s+(?:19|20)\d\d\b/gi, blank);
     const list = [...plain.matchAll(/(?<![\w.,/-])\d[\d,]*(?![\w/-]|[.,]\d)/g)].map(m => ({ n: number(m[0].replace(/,$/, '')), start: m.index, end: m.index + m[0].replace(/,$/, '').length }));
     if (list.length !== 2 || list[0].n + list[1].n >= people / 2 || !list.every(f => AFTER_COUNT.test(rest.slice(f.end) + ' ') || O.bad(rest.slice(f.end).trim().split(/\s+/).slice(0, 2).join(' ')))) return null;
-    const [a, b] = list, between = rest.slice(a.end, b.start), after = rest.slice(b.end), late = LABEL.exec(between), zone = late ? between.slice(0, late.index) : between;
+    const [a, b] = list, between = rest.slice(a.end, b.start), after = rest.slice(b.end), late = labelOf(between), zone = late ? between.slice(0, late.index) : between;
     const first = LABEL.test(rest.slice(0, a.start)) || CONTROL.test(zone), second = !!late || CONTROL.test(after);
     if (!AGAINST.test(between) && !(first !== second && /\b(?:and|but|while)\b|[,;]/i.test(between)) || AGAINST.test(after)) return null;
     const r = B.parse(rest.slice(0, a.start).replace(/[,;:]?\s*$/, '') + ' ' + after), says = r.change && r.direction;
@@ -141,9 +152,11 @@
   }
 
   // "got flu", "died, "had a stroke": what happened to the people counted
-  const STOP = '(?!(?:vs|versus|v|compared|against|than|on|in|with|and|while|but|who|after|of|from|to|had|got|did|within|at|by|when|if)\\b)';
+  const STOP = '(?!(?:vs|versus|v|compared|against|than|on|in|with|and|while|but|who|after|of|from|to|had|got|did|within|at|by|when|if|without|before|despite|using|taking)\\b)';
   function what(s) {
-    for (const m of s.matchAll(new RegExp('\\b(?:died|quit|recovered|survived|relapsed|fainted|(?:got|had|developed|caught|suffered|became|felt)(?=\\s+' + STOP + '[a-z]))(?:\\s+' + STOP + '[a-z-]+){0,3}', 'gi'))) {
+    const free = /\b(?:stayed|were|was|remained|went|became) smoke-free\b/i.exec(s);
+    if (free) return free[0].toLowerCase();
+    for (const m of s.replace(/\b(?:got|had|received) (?:[a-z]+ )?(?:therapy|treatment|surgery|counseling|care)\b/gi, ' ').matchAll(new RegExp('\\b(?:died|quit|improved|recovered|survived|relapsed|fainted|(?:got|had|developed|caught|suffered|became|felt)(?=\\s+' + STOP + '[a-z]))(?:\\s+' + STOP + '[a-z-]+){0,3}', 'gi'))) {
       if (!/\b(?:drugs?|pills?|placebo|vaccines?|jabs?|shots?|treatment|it|them)$/i.test(m[0])) return /^died/i.test(m[0]) ? 'died' : m[0].toLowerCase();
     }
     const now = new RegExp('\\b(has|have|gets?)\\s+(' + STOP + '[a-z-]+(?:\\s+' + STOP + '[a-z-]+){0,1})', 'i').exec(s); // "now has anxiety"
@@ -159,7 +172,7 @@
     const { t, nt, c, nc, clear, then, treated } = both, rt = t / nt, rc = c / nc, gap = Math.abs(rt - rc) * 10000, n = Math.round(gap);
     const direction = rt > rc ? 'higher' : 'lower', trial = clear && !then && B.isTrial(text), { sized, luck, maybe } = chance(both, text);
     const says = maybe ? 'If that\u2019s ' + (nt === nc ? W.whole(nt) : W.whole(nt) + ' and ' + W.whole(nc)) + ' people in each group, this gap could be luck alone.' : 'This gap could be luck alone.';
-    const nice = B.isGood(text) || BETTER.test(both.had || text) || O.good(text) || direction === 'higher' && O.welcome(text);
+    const nice = !!helped(text) || B.isGood(text) || BETTER.test(both.had || text) || O.good(text) || direction === 'higher' && O.welcome(text);
     const names = Object.assign({}, B.groupNames[trial ? 'own' : 'other'], treated ? { comparison: 'without it', treated: 'with it' } : clear ? {} : { comparison: 'in the second group', treated: 'in the first group' });
     if (nice || luck) names.neutral = true; // what could be luck didn't help or harm anyone for sure
     names.had = both.had || names.had;
@@ -171,7 +184,7 @@
     if (Math.abs(x - y) !== n) [x, y] = [rc, rt].map(v => one(v * 10000)); else [x, y] = [x, y].map(W.whole);
     const words = 'Of every 10,000 people, ' + (!n ? 'about ' + x + ' ' + names.had + (then ? ' both times.' : ' in both groups.')
       : (then ? x + ' ' + names.had + ' before and ' + y + ' after' : x + ' ' + names.comparison + ' ' + names.had + ' and ' + y + ' ' + names.treated + ' did') + '. That\u2019s ' + W.whole(n) + (direction === 'higher' ? ' more.' : ' fewer.') + (luck ? ' ' + says.replace('This gap', 'A gap this size') : ''));
-    const wrong = clash(text, claim, both), size = sized ? '' : !both.percent && nt >= 100 ? 'If these are rounded rates, ask how many people were studied.' : 'It doesn\u2019t say how many people were studied, so ask that too.';
+    const wrong = clash(text, claim, both), size = sized ? '' : !both.percent && !both.lone && nt >= 100 ? 'If these are rounded rates, ask how many people were studied.' : 'It doesn\u2019t say how many people were studied, so ask that too.';
     return { both, read: result, number: n, luck: luck && n > 0, luckSays: says, said: both.people ? W.whole(t) + ' and ' + W.whole(c) + ' of ' + W.whole(both.people) + ' people' : [[t, nt], [c, nc]].map(([v, of]) => both.percent ? v + '%' : W.whole(v) + ' of ' + W.whole(of)).join(' and '), rates: [rc, rt], text: words, clash: wrong,
       doubts: [wrong, both.people ? halved(both) : size, then ? 'Other things may have changed over that time too.' : trial ? '' : 'It doesn\u2019t say this was a randomized trial, so this may be a link, not a cause.'].filter(Boolean).join(' ') };
   }
@@ -199,7 +212,8 @@
    * many people were counted. The usual test is chi-squared. With only a few cases it's too generous, so
    * then it's Fisher's exact test.
    */
-  function chance({ t, nt, c, nc, percent, round }, text) {
+  function chance({ t, nt, c, nc, percent, round, lone }, text) {
+    if (lone) return { sized: false, luck: false }; // "1 in 36" is a rate
     if (percent) {
       const f = O.fields(B.parse(text)), [a, b] = [f.nt, f.nc].map(v => O.plain(v || ''));
       return a > 0 && b > 0 ? { sized: true, luck: lucky(Math.round(t * a / 100), a, Math.round(c * b / 100), b) } : { sized: false, luck: false };

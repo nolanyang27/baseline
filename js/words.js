@@ -130,6 +130,10 @@
       return 'Nothing is missing. This story gives both numbers: ' + reading.pair[0] + '% and ' + reading.pair[1] + '%. Ask how long the study ran.';
     }
     if (reading.problem === 'real') return 'It isn\u2019t clear what this ' + reading.real + '% is a share of. Ask how many of every 10,000 people it happened to, with and without this. If it\u2019s a share of the risk, type it in the box marked \u201cChange,\u00a0%\u201d.';
+    if (reading.problem === 'one-side') {
+      return reading.side === 'group' ? 'This gives only one group\u2019s number, ' + reading.share + '%. Ask how many of every 100 it happens to in a group to compare.'
+        : 'This gives the number for only one group, ' + reading.share + '%. Ask how many of every 100 ' + (reading.side === 'helped' ? 'do as well' : 'have this') + ' without it.';
+    }
     if (reading.problem === 'plain-count') return 'This counts people, but doesn\u2019t say out of how many. Ask: out of how many ' + reading.who + '?';
     if (reading.problem === 'life-time') return 'This gives an amount of time, ' + reading.amount + ', not how many people get ill. Ask: is that an average, and how was it worked out?';
     if (reading.problem === 'score') return 'This is a change in a score, ' + reading.amount + ', not how many people get ill. Ask: ' + reading.amount + ' on what scale, and would anyone notice?';
