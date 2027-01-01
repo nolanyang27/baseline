@@ -296,7 +296,6 @@ test('anything with more than one result, or numbers that disagree, is still a s
     'Strokes fell (HR 0.75, 95% CI 0.64 to 0.89), deaths did not (HR 0.98) in 9,000 people',
     'Pill cut strokes by 40% in 9,000 people (HR 0.75, 95% CI 0.64 to 0.89)', // 40% and 0.75 aren't the same result
     'Pill cut strokes by 25% in 9,000 people (HR 0.75, 90% CI 0.64 to 0.89)', // Baseline works from 95% intervals
-    'Pill cut strokes by 25% in 9,000 people (HR 0.75, 95% CI 0.80 to 0.89)', // the ratio is outside it
     'Pill cut strokes by 25% in 9,000 people (HR 0.75, 95% CI not given)',
     ASTHMA + ' ' + 'More about the study. '.repeat(30)
   ]) {

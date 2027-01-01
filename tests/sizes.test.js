@@ -106,3 +106,21 @@ test('a line about sizes never says there were none when there were several', ()
   const r = B.parse(START + ', 9,361 people enrolled, 6,200 finished');
   assert.equal(O.how(O.fields(r), r), 'Read as 25% lower risk. It gives more than one number of people.');
 });
+
+test('one number that counts sick people is never the whole study', () => {
+  for (const s of ['based on 562 cases', 'in 562 patients who had strokes', 'in 1,319 people with a stroke', 'in 1,319 people who had a stroke', ', strokes: 243 on the drug, 319 on placebo', ', stroke: 243 on the drug vs 319 on placebo']) assert.deepEqual(first(RISK + s), ['which-sizes', '', ''], s);
+  // people who already have another illness are still the whole study
+  assert.equal(first('Drug gives 25% lower risk of death (95% CI 0.64 to 0.89) in 9,361 people with cancer'), '150 to 196');
+  assert.equal(first(RISK + 'in 9,361 people with diabetes'), '150 to 196');
+  // a word the page doesn\u2019t know: the interval is too narrow for so few people
+  assert.equal(first('25% lower risk of migraine (95% CI 0.64 to 0.89) in 562 people')[0], 'ask');
+});
+test('people who finished aren\u2019t a second group', () => {
+  for (const s of ['in 9,361 people, with 8,500 completing it', 'in 9,361 people, 8,500 finished', 'in 9,361 people; 8,500 finishing', 'in 9,361 people, of whom 8,500 completed it', 'in 9,361 people, and 8,500 stayed to the end', 'in 9,361 people, 8,500 analyzed', 'in 9,361 people, 8,900 after exclusions', 'in 9,361 people, 8,900 available for follow-up']) assert.notEqual(typeof first(RISK + s), 'string', s);
+});
+test('points between thousands are read', () => {
+  assert.equal(first(RISK + 'in 4.678 and 4.683 patients'), '150 to 196');
+  assert.equal(first(RISK + 'in 9.361 people'), '150 to 196');
+  assert.equal(first(RISK + 'in 4.678 patients and 4.683 controls'), '150 to 196');
+  assert.equal(B.parse('Pill cuts risk by 25%, hazard ratio 1.234 in patients').people, null);
+});

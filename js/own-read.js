@@ -16,7 +16,7 @@
 
   // What a headline puts in the boxes
   function fields(reading) {
-    const r = reading, equal = r.people != null && r.nc == null && !r.arm, [nt, nc] = r.pair || [r.nt, r.nc];
+    const r = reading, equal = r.people != null && r.nc == null && !r.arm, [nt, nc] = r.sizes || [r.nt, r.nc];
     return {
       change: r.change || '',
       direction: (r.direction || 'lower') + (r.measure === 'odds' ? ' odds' : ''),
@@ -28,7 +28,7 @@
 
   // "Read as 9% lower risk, 10,063 people treated and 10,064 not, in a randomized trial."
   // Nothing when there's nothing to read, or when the headline is one Baseline turns down.
-  const TURNED_DOWN = ['points', 'absolute', 'not-risk', 'per-step', 'share'];
+  const TURNED_DOWN = ['points', 'difference', 'absolute', 'not-risk', 'per-step', 'share'];
   function how(typed, reading) {
     const { change, nt, nc } = typed;
     if (!change && (!nt && !nc || reading && TURNED_DOWN.includes(reading.problem))) return '';
@@ -53,6 +53,9 @@
    * tested on, so they don't count. Anything less clear is null, and the page says "had the outcome".
    */
   const OUTCOMES = [
+    [/(?:early|premature) deaths?/, () => 'died early'],
+    [/(?:(?:breast|lung|bowel|colon|colorectal|prostate|skin|ovarian|cervical|liver|bladder|kidney) )?(?:cancer )?recurrences?/, () => 'had a recurrence'],
+    [/relapses?/, () => 'had a relapse'],
     [/deaths?|die|dies|dying|mortality/, () => 'died'],
     [/heart attacks?/, () => 'had a heart attack'],
     [/strokes?/, () => 'had a stroke'],
@@ -67,6 +70,12 @@
     [/emergency (?:room |department )?visits?/, () => 'had an emergency visit'],
     [/hospital admissions?|hospitali[sz]ations?/, () => 'were admitted to the hospital'],
     [/blood clots?/, () => 'had a blood clot'],
+    [/(?:the )?flu/, () => 'got the flu'],
+    [/colds?/, () => 'got a cold'],
+    [/migraines?/, () => 'had a migraine'],
+    [/pneumonia/, () => 'got pneumonia'],
+    [/covid(?:-19)?/, () => 'got Covid-19'],
+    [/(hip |spine |bone )?fractures?/, m => 'had a ' + m.replace(/s$/, '')],
     [/brain tumou?rs?/, () => 'got a brain tumor'],
     [/heart disease/, () => 'got heart disease'],
     [/heart failure/, () => 'got heart failure']
@@ -108,15 +117,20 @@
   const RATIO = /\b(?:relative risk|(?:risk|rate|hazards?|odds) ratio|a?[RHO]R)\b[^\d.;]{0,24}\d*\.\d+/gi;
   const ENDS_OF = /\b95\s?(?:%|per\s?cent)\s*(?:CI\b|C\.I\.|confidence intervals?|credible intervals?)[^\d.;]{0,12}(\d*\.?\d+\s?%?)\s*(?:to|-|,|and)\s*(\d*\.?\d+\s?%?)(?![\d.]*\d)/i;
   function carried(reading) {
+    const one = printed(reading), k = one && one.k;
+    return k && k.ratio >= k.low && k.ratio <= k.high ? one.text : '';
+  }
+  // The one interval a headline prints, whether or not its percentage sits inside
+  function printed(reading) {
     const s = reading.text || '', m = ENDS_OF.exec(s), ratios = s.match(RATIO) || [];
-    if (!m || s.length > 400 || (s.match(ANY_CI) || []).length !== 1 || ratios.length > 1 || !reading.change) return '';
+    if (!m || s.length > 400 || (s.match(ANY_CI) || []).length !== 1 || ratios.length > 1 || !reading.change) return null;
     // The sentence without them has to say the same thing
     const rest = B.parse(s.replace(m[0], ' ').replace(RATIO, ' '));
-    if (rest.figures || rest.problem === 'two-figures' || rest.change && ratios.length && Math.abs(rest.change - reading.change) > (rest.loose ? 5 : 1)) return '';
+    if (rest.figures || rest.problem === 'two-figures' || rest.change && ratios.length && Math.abs(rest.change - reading.change) > (rest.loose ? 5 : 1)) return null;
     const sign = reading.direction === 'higher' ? 1 : -1, k = B.readInterval(m[1] + ' to ' + m[2], { sign, change: Number(reading.change), direction: reading.direction });
-    return k && k.low < k.high && k.ratio >= k.low && k.ratio <= k.high ? m[1].trim() + ' to ' + m[2].trim() : '';
+    return k && k.low < k.high ? { k, text: m[1].trim() + ' to ' + m[2].trim() } : null;
   }
-  const NO_NUMBER = ['points', 'absolute'], CHANGE = ['change', 'direction'];
+  const NO_NUMBER = ['points', 'difference', 'absolute'], CHANGE = ['change', 'direction'];
 
   /*
    * Returns { problem, words, box, opens } or { claim, names, kind, text, adjusted }.
@@ -126,6 +140,10 @@
    */
   function check(reading, typed) {
     const r = reading, story = r.text || '';
+    const one = printed(r), ratio = one && one.k.ratio, slack = r.loose ? 0.05 : 0.005;
+    if (one && !r.problem && (ratio < one.k.low - slack || ratio > one.k.high + slack)) {
+      return { problem: 'ratio-outside', words: r.change + '% ' + r.direction + ' is a ratio of ' + ratio.toFixed(2) + ', and that can\u2019t sit inside the printed interval, ' + one.text + '. They may belong to different results, or one may be a misprint.' };
+    }
     if (isStudy(story) && !carried(r)) {
       return { problem: 'study', words: 'This looks like part of a study, not a headline. Check its printed numbers instead, so nothing gets misread.' };
     }
@@ -158,6 +176,24 @@
   }
 
   /*
+   * A headline that also prints how many people got sick. Nothing says whether that covers only these
+   * two groups, so it never sets the answer. It can show that the answer and the headline disagree.
+   */
+  function eventsNote(reading, read, got) {
+    if (!reading.events || !got || !got.parts || got.none) return '';
+    const { nc, nt } = read.claim, totals = got.parts.map(p => [p.risk[0] * nc + p.treated[0] * nt, p.risk[1] * nc + p.treated[1] * nt]);
+    if (totals.some(([low, high]) => reading.events >= low * 0.97 && reading.events <= high * 1.03)) return '';
+    return 'The headline counts ' + W.whole(reading.events) + ' events, but these group sizes and this interval would give about ' + totals.map(t => t.map(v => W.whole(Math.round(v))).join(' to ')).join(' or ') + '.';
+  }
+  function eventsMean(reading, read) {
+    if (!reading.events || read.claim.measure === 'odds') return '';
+    const all = B.count(Object.assign({}, read.claim, { significance: 'any' }), [{ kind: 'total', low: reading.events, high: reading.events }]);
+    if (!all.total) return '';
+    const list = ends([all.least.helped, all.most.helped]).map(v => few(v));
+    return 'The headline also counts ' + W.whole(reading.events) + ' events. If that\u2019s both groups together, it\u2019s about ' + (list[1] && list[1] !== list[0] ? list.join(' to ') : list[0]) + (read.claim.direction === 'higher' ? ' more' : ' fewer') + ' of every 10,000.';
+  }
+
+  /*
    * Were the group sizes a guess? Then the page shows them in the boxes and asks, before it answers.
    * One more sign: the narrower an interval, the more people had the outcome. When these groups could
    * only give it if most of them did, the sizes may be something else, such as the number of strokes.
@@ -165,8 +201,8 @@
   function unsure(reading, checked) {
     if (reading.unsure) return true;
     const k = carried(reading) && B.readInterval(carried(reading), { sign: checked.claim.sign, change: Number(reading.change), direction: reading.direction });
-    if (!k || reading.nt == null) return false;
-    const spread = Math.pow(Math.log(k.high / k.low) / 3.92, 2), { nt, nc } = reading;
+    if (!k) return false;
+    const spread = Math.pow(Math.log(k.high / k.low) / 3.92, 2), { nt, nc } = checked.claim;
     return (1 / (nt * k.ratio) + 1 / nc) / (spread + 1 / nt + 1 / nc) > 0.5;
   }
 
@@ -358,5 +394,5 @@
     };
   }
 
-  B.own = { counted, plain, fields, how, happened, happenedTo, unit, isStudy, carried, check, unsure, look, topEnd, stops, ends, people, interval, solve, fitting, doubts, chance, key, last, sentence, answer, sampleAnswer };
+  B.own = { counted, plain, fields, how, happened, happenedTo, unit, isStudy, carried, check, unsure, eventsNote, eventsMean, look, topEnd, stops, ends, people, interval, solve, fitting, doubts, chance, key, last, sentence, answer, sampleAnswer };
 })(typeof window !== 'undefined' ? window : globalThis);
