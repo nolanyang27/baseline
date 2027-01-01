@@ -445,7 +445,7 @@
   // What to doubt, below the answer. The worked example says it when it's checked.
   function doubts() {
     const own = now.example.kind === 'own';
-    return [now.found.reasons.length ? W.lessCertain(now.found.reasons) : '', now.found.reasons.includes('no-pair') ? say.noPair : '', own ? say.chance(now.found, now.clue, now.claim, now.span.helped) : '',
+    return [now.found.reasons.length ? W.lessCertain(now.found.reasons) : '', now.found.reasons.includes('no-pair') ? say.noPair : '', own ? say.chance(Object.assign({}, now.found, { risks: now.parts.map(p => p.risk) }), now.clue, now.claim, now.span.helped) : '',
       now.names.trial ? '' : say.notTrial].filter(Boolean).join(' ');
   }
   const fullHeadline = () => say.fullHeadline({
