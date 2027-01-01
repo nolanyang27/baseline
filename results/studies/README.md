@@ -2,6 +2,8 @@
 
 Run once, January 1, 2027, 2:51 am Pacific, on 10 published reviews. It needed 8 matches and got 7, so **it isn't on the site**.
 
+A second version, with one fix, was tested on 10 other reviews. [That result](../studies-2/README.md) is kept apart from this one.
+
 | Goal, written before the search | Needed | Got | |
 |---|---|---|---|
 | The combined ratio and both ends match the published ones | 8 of 10 | 7 of 10 | missed |
