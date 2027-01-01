@@ -27,7 +27,7 @@
       input.autocomplete = 'off';
       input.maxLength = key === 'name' ? 60 : 12;
       if (key === 'name') input.placeholder = 'Name of the outcome'; else input.inputMode = 'decimal';
-      input.value = values ? values[i] : '';
+      input.value = values && values[i] || '';
       field.append(name, input);
       row.append(field);
     });
@@ -49,7 +49,7 @@
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = s.label;
-    b.addEventListener('click', () => { load(s); check(); });
+    b.addEventListener('click', () => { $('check-paste').hidden = true; load(s); check(); });
     $('check-examples').append(b);
   }
   function load(s) {
@@ -211,6 +211,40 @@
   addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(() => { if (!$('check-result').hidden && innerWidth !== width) check(); width = innerWidth; }, 200); });
   let width = innerWidth;
 
-  load(B.printedExamples[1]);
-  check();
+  /* ---------- a study brought over from "Try your own headline" ---------- */
+
+  // Every number in it is a button. Which box it belongs in is the reader's call, so nothing is guessed.
+  const NEXT = { ratio: 'the ratio', low: 'the low end of its 95% interval', high: 'the high end of its 95% interval', p: 'the p-value', 'check-nt': 'how many people were treated', 'check-nc': 'how many were in the comparison group' };
+  const key = input => input && (input.dataset.key || input.id);
+  let box = null;
+  function aim(input) {
+    box = NEXT[key(input)] ? input : null;
+    text('check-next', box ? 'Now click ' + NEXT[key(box)] + '.' : 'Check the boxes, then press \u201cCheck these numbers\u201d.');
+  }
+  function paste(s) {
+    load({ rows: [[]], nc: '', nt: '', trial: B.isTrial(s), measure: /\bodds ratio\b/i.test(s) ? 'odds' : '' });
+    $('check-result').hidden = true;
+    message('');
+    $('check-paste').hidden = false;
+    $('check-text').replaceChildren(...B.study.cut(s, {}).map(piece => {
+      if (!piece.number) return document.createTextNode(piece.text);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = piece.text;
+      b.addEventListener('click', () => {
+        if (!box) return;
+        const row = box.closest('.check-row') || $('check-rows').lastChild, at = key(box);
+        box.value = piece.text.replace(/\u00b7/g, '.');
+        box.dispatchEvent(new Event('input', { bubbles: true }));
+        b.classList.add('is-used');
+        aim(at === 'ratio' ? field(row, 'low') : at === 'low' ? field(row, 'high') : at === 'check-nt' ? $('check-nc') : at === 'check-nc' || $('check-nt').value ? null : $('check-nt'));
+      });
+      return b;
+    }));
+    aim(field($('check-rows').firstChild, 'ratio'));
+  }
+  $('check-form').addEventListener('focusin', e => { if (!$('check-paste').hidden && NEXT[key(e.target)]) aim(e.target); });
+
+  const brought = B.link.read(location.hash);
+  if (brought && brought.headline) paste(brought.headline); else { load(B.printedExamples[1]); check(); }
 })();

@@ -70,6 +70,7 @@
     if (top < (stars ? innerHeight * .4 : 0) || !phone && top > 96 && bottom > innerHeight) scrollBy({ top: top - (stars ? innerHeight * .42 : phone ? innerHeight * .3 : 88), behavior: still.matches ? 'instant' : 'smooth' });
   }
   function message(s, input) {
+    $('own-study').hidden = true;
     for (const f of box.querySelectorAll('[aria-invalid]')) f.removeAttribute('aria-invalid');
     for (const m of box.querySelectorAll('[data-message]')) { m.hidden = !s || m.closest('.own-step').hidden; m.textContent = s || ''; }
     if (input) { input.setAttribute('aria-invalid', 'true'); input.focus(); }
@@ -150,6 +151,13 @@
     e.preventDefault();
     const r = O.check(reading, typed());
     if (r.problem === 'study' && window.Study) { window.Study.open($('own-text').value); return; }
+    if (r.problem === 'study') { // its text goes along, and each number is picked there by hand
+      message(r.words);
+      $('own-study').href = L.make(new URL('check.html', location.href).href, { headline: $('own-text').value });
+      $('own-study').hidden = false;
+      $('own-study').focus();
+      return;
+    }
     if (r.problem === 'two-figures' && reading.figures) { message(r.words); $('own-figures-row').firstChild.focus(); return; }
     if (r.problem) {
       if (r.box) openFields(true, r.opens);
@@ -218,7 +226,6 @@
     fit($('own-ends'), list);
     text('own-unit', unit() + '.');
     const top = O.topEnd(read, all);
-    $('own-top').hidden = !top;
     text('own-top', top);
     text('own-count', W.whole(all.total) + (all.total === 1 ? ' result fits' : ' results fit') + ' this headline' +
       (points.sampled ? '. The sky shows ' + W.whole(points.n) + ' of them.' : ', one star each. Drag to walk through them.') + (c.significance === 'no' ? ' ' + W.notClear : '') + (c.measure === 'odds' ? ' ' + say.odds : ''));
@@ -254,9 +261,10 @@
   $('own-yes').addEventListener('click', () => {
     const e = example();
     go('interval', $('own-clue'));
-    text('own-clue-label', e ? 'This one is from ' + e.from + '.' : 'Look in the study\u2019s summary for two numbers after \u201c95% CI\u201d.' +
+    const own = !e && O.carried(reading);
+    text('own-clue-label', e ? 'This one is from ' + e.from + '.' : own ? 'This one is from your headline.' : 'Look in the study\u2019s summary for two numbers after \u201c95% CI\u201d.' +
       (read.claim.measure === 'odds' ? '' : ' The more people had the outcome, the narrower they are.'));
-    if (e && !$('own-clue').value) $('own-clue').value = e.clue;
+    if ((e || own) && !$('own-clue').value) $('own-clue').value = e ? e.clue : own;
   });
   $('own-no').addEventListener('click', () => usual(true));
   $('own-usual').addEventListener('click', () => usual(false));
