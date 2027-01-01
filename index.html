@@ -280,22 +280,23 @@
         <div class="own-step" data-step="usual" hidden>
           <button class="own-link own-back" type="button" id="usual-back">Back</button>
           <p class="own-quote" data-quote></p>
-          <h3 class="own-title" tabindex="-1">How common is it normally?</h3>
+          <h3 class="own-title" id="usual-title" tabindex="-1">How common is it normally?</h3>
           <p class="own-label" id="usual-say"></p>
           <div class="own-examples usual-list" id="usual-list" role="group" aria-labelledby="usual-say"></div>
           <button class="own-link" type="button" id="usual-other" hidden>Pick something else</button>
           <div id="usual-out" role="status" hidden>
             <p class="own-message" id="usual-not" hidden></p>
-            <p class="own-ask" data-works>If the study’s people had the usual rate</p>
+            <p class="own-ask" id="usual-if" data-works></p>
             <p class="own-ends" id="usual-ends" data-works><span class="own-big" id="usual-n"></span><span class="own-to" id="usual-more"></span></p>
             <p class="own-unit" id="usual-unit" data-works></p>
             <p class="usual-two" data-works><b id="usual-before"></b> <span>usually</span> <b id="usual-after"></b> <span id="usual-with"></span></p>
+            <p class="usual-care" id="usual-care" data-works></p>
             <p class="own-note" data-works><span id="usual-city"></span> <span id="usual-who"></span> <a id="usual-source" rel="noopener"></a></p>
             <p class="own-note" data-works>This is the usual rate, not this study’s. Trials often pick people at high risk, and people who join studies are often healthier, so the study’s own rate could be higher or lower.</p>
-            <p class="own-care" data-works>This is about groups of people, not about you. Don’t start or stop a medicine because of it. Ask a doctor or pharmacist.</p>
-            <div class="own-full" data-works><p class="own-ask">What to ask them</p><p id="usual-question"></p></div>
+            <p class="own-care" data-works data-always>This is about groups of people, not about you. Don’t start or stop a medicine because of it. Ask a doctor or pharmacist.</p>
+            <div class="own-full" data-works data-always><p class="own-ask">What to ask them</p><p id="usual-question"></p></div>
           </div>
-          <div class="own-row"><button class="own-btn" type="button" data-copy="usual-question" data-works>Copy the question</button><button class="own-btn" id="usual-ask" type="button">Ask for the study’s count</button></div>
+          <div class="own-row"><button class="own-go" type="button" data-copy="usual-question" data-works data-always>Copy the question</button><button class="own-btn" id="usual-ask" type="button">Ask for the study’s count</button></div>
         </div>
 
         <form class="own-step" data-step="ask" id="own-ask" novalidate hidden>

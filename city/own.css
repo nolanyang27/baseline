@@ -182,3 +182,4 @@
 .usual-two b { font-size: 24px; letter-spacing: -.02em; } .usual-two span { color: var(--muted); margin-right: 14px; }
 .own-row:has(#own-usual:not([hidden])) .own-go { order: 2; background: transparent; color: var(--paper); border-color: rgba(255, 255, 255, .34); }
 .own-row #own-usual { background: var(--paper); color: var(--night); border-color: var(--paper); font-weight: 750 !important; }
+.usual-care { font-weight: 600; font-size: 17px; line-height: 1.4; } .usual-care[hidden] { display: none; }

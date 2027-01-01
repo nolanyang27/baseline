@@ -25,9 +25,9 @@ test('less than one window says so, and the count is given in enough people to h
 });
 test('lower, and odds, go the right way', () => {
   const r = { count: [20, 20], per: 100 };
-  near(U.work(r, '50', 'lower').after[0], 10);
-  const p = U.work(r, '50', 'lower odds').after[0] / 100; near(p / (1 - p), .5 * .2 / .8);
-  const q = U.work(r, '100', 'higher odds').after[0] / 100; near(q / (1 - q), 2 * .2 / .8);
+  near(U.work(r, '50', 'lower').after[0], 1000);
+  const p = U.work(r, '50', 'lower odds').after[0] / 10000; near(p / (1 - p), .5 * .2 / .8);
+  const q = U.work(r, '100', 'higher odds').after[0] / 10000; near(q / (1 - q), 2 * .2 / .8);
   assert.equal(U.work(r, '100', 'lower').after[0], 0);
 });
 test('it refuses what can\u2019t be', () => {
@@ -42,18 +42,35 @@ test('a headline finds its illness, and the rest stay on offer', () => {
   assert.deepEqual(ids('Pill cuts stroke risk by 28%'), ['stroke-women', 'stroke-men']);
   assert.deepEqual(ids('Shot linked to 50% higher risk of brain tumor'), ['brain-cancer']);
   assert.deepEqual(ids('Sleeping pills linked to dementia, up 35%'), ['dementia']);
-  assert.deepEqual(ids('Something fluent about 20%'), []);
+  for (const s of ['Something fluent about 20%', 'Broken bones up 20%', 'Cuts heart disease risk 20%']) assert.deepEqual(ids(s), [], s);
+  assert.deepEqual(ids('Soda raises diabetes risk 20%'), ['diabetes', 'type-2-diabetes-teens']);
+  assert.deepEqual(ids('Soda raises diabetes risk 20% in teens'), ['type-2-diabetes-teens', 'diabetes']);
+  assert.deepEqual(ids('Energy drinks double the risk of kidney stones in teenagers'), ['kidney-stones-girls', 'kidney-stones-boys']);
+  assert.deepEqual(ids('Long flights double the risk of blood clots'), ['clot-no-pill']);
+  for (const s of ['New pill doubles the risk of blood clots', 'Blood clots twice as likely on birth control']) assert.deepEqual(ids(s), ['clot-older-pill-now', 'clot-no-pill'], s);
 });
 test('every rate has a source, a link, a group, a time and how serious it is', () => {
-  assert.equal(new Set(B.usual.map(r => r.id)).size, B.usual.length); assert.equal(B.usual.length, 15);
+  assert.equal(new Set(B.usual.map(r => r.id)).size, B.usual.length); assert.equal(B.usual.length, 21);
   for (const r of B.usual) {
     for (const k of ['name', 'who', 'over', 'serious', 'source']) assert.ok(r[k], r.id + ' ' + k);
+    assert.ok(r.group && r.illness, r.id + ' needs its group and illness for the question');
     assert.match(r.url, /^https:\/\//); assert.ok(r.count.length === 2 && r.count[0] > 0 && r.count[0] <= r.count[1] && r.count[1] < r.per, r.id);
     assert.ok(r.only || r.words, r.id);
   }
 });
 test('the question for a pharmacist carries the numbers and never says helped or harmed', () => {
   const r = rate('brain-cancer'), q = U.question(r, U.work(r, '50', 'higher'), 'Shot linked to 50% higher risk of brain tumor.');
-  assert.match(q, /6\.1 in every 100,000 people in 1 year, so that would be 9\.2/); assert.match(q, /someone like me/);
+  assert.match(q, /for brain cancer is 6\.1 in every 100,000 people in 1 year, so that would be 9\.2/); assert.match(q, /someone like me/);
   assert.doesNotMatch(q + fs.readFileSync(path.join(__dirname, '../js/usual.js'), 'utf8').replace(/\/\*[\s\S]*?\*\/|kind: [^}]*/g, ''), /\bhelped\b(?!')|\bwere harmed/);
+});
+test('what to be careful about, for each headline and rate', () => {
+  const c = (id, s, trial) => U.cautions(rate(id), s, trial);
+  assert.equal(c('brain-cancer', 'Brain cancer up 50% in randomized trial', true), '');
+  assert.match(c('brain-cancer', 'Coffee linked to brain cancer', false), /a link, not a cause/);
+  assert.match(c('diabetes', 'Energy drinks double the risk of kidney stones', true), /doesn\u2019t name this illness/);
+  assert.match(c('dementia', 'Allergy pill raises dementia death risk by 54%', true), /about deaths/);
+});
+test('with no percentage, or no rate, there is still a question to ask', () => {
+  assert.match(U.plainly('Patients warned over deadly heart danger.'), /^I read \u201cPatients warned over deadly heart danger\.\u201d Out of every 10,000 people like me/);
+  assert.doesNotMatch(U.plainly(''), /I read/);
 });
