@@ -181,5 +181,46 @@
     return out;
   }
 
-  Object.assign(B, { recoverOdds, oddsSpread: spread, exactSpread, treatedRisk });
+  /*
+   * The one way in, for every kind of ratio. options:
+   *   measure   'odds' for an odds ratio, 'risk' for a risk ratio, left out if it could be risk or hazard
+   *   cluster   true when whole clinics, schools or villages were put in groups
+   *   assumed   true when equal groups are a guess
+   * Returns { problem } when the numbers can't settle it, or the ranges.
+   */
+  function workBack(groups, k, options) {
+    const o = options || {};
+    if (o.cluster) return { problem: 'cluster' }; // people in one village are alike, which widens the interval by an unknown amount
+    if (o.measure === 'odds') {
+      const r = recoverOdds(groups, k, { assumed: o.assumed });
+      return r.problem ? r : r.impossible ? { problem: 'impossible' } : Object.assign(r, { odds: true });
+    }
+    const r = B.recover(groups, k);
+    if (r.problem) return r;
+    if (r.impossible) return { problem: 'impossible' };
+    if (!r.crosses && r.reasons.includes('few-events') && r.reasons.includes('lopsided')) return { problem: 'wrong-method' };
+    return Object.assign(r, { risks: [r.risk], treateds: [r.treated] }, o.measure === 'risk' ? null : overTime(r, k));
+  }
+
+  /*
+   * A risk ratio compares how many had the outcome by the end. A hazard ratio
+   * compares how fast it was happening, so if p had it in one group, the other
+   * group's share is 1 - (1 - p)^ratio. For a rare outcome that's the same thing.
+   * For a common one it isn't: if everyone has the outcome in the end, a hazard
+   * ratio of 0.6 leaves no difference at all. A percentage alone doesn't say which
+   * kind it is, so for common outcomes the range covers both.
+   */
+  const COMMON = 0.2;
+  function overTime(r, k) {
+    if (r.risk[1] <= COMMON) return null;
+    const u = B.halfStep(k), change = r.change.slice(), treated = r.treated.slice();
+    for (const p of r.risk) for (const ratio of [k.ratio - u, k.ratio + u]) {
+      const q = 1 - Math.pow(1 - p, ratio), d = (q - p) * 10000;
+      change[0] = Math.min(change[0], d); change[1] = Math.max(change[1], d);
+      treated[0] = Math.min(treated[0], q); treated[1] = Math.max(treated[1], q);
+    }
+    return { change, treated, treateds: [treated] };
+  }
+
+  Object.assign(B, { workBack, recoverOdds, oddsSpread: spread, exactSpread, treatedRisk });
 })(typeof window !== 'undefined' ? window : globalThis);

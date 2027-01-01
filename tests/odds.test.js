@@ -13,12 +13,12 @@ const holds = (found, c, nc, t, nt) => found.risks.some(r => within(r, c / nc)) 
 const near = (a, b, by) => assert.ok(Math.abs(a - b) <= by, a + ' is not within ' + by + ' of ' + b);
 
 // Every table of these sizes, printed to two decimals and worked back
-function everyTable(nc, nt, interval) {
+function everyTable(nc, nt, interval, options) {
   const r = { all: 0, refused: 0, held: 0, missed: [] };
   for (let c = 1; c < nc; c++) for (let t = 1; t < nt; t++) {
     const k = print(interval({ c, nc, t, nt }));
     r.all++;
-    const found = B.recoverOdds({ nc, nt }, k);
+    const found = B.recoverOdds({ nc, nt }, k, options);
     if (found.problem || found.impossible) { r.refused++; continue; }
     if (holds(found, c, nc, t, nt)) r.held++; else r.missed.push([c, t]);
   }
@@ -27,7 +27,7 @@ function everyTable(nc, nt, interval) {
 
 test('usual formula: the truth is inside for every table it answers, with the group sizes', () => {
   for (const [nc, nt] of [[40, 40], [30, 55], [150, 50]]) {
-    const r = everyTable(nc, nt, woolf);
+    const r = everyTable(nc, nt, woolf, { formula: 'usual' });
     assert.deepEqual(r.missed, [], nc + ' and ' + nt);
     assert.ok(r.held > 0.8 * r.all, r.held + ' of ' + r.all);
   }
@@ -70,4 +70,29 @@ test('across 1, touching 1, adjusted and few people are all marked', () => {
   assert.equal(B.recoverOdds(g, { ratio: 0.95, low: 0.6, high: 1.5 }).crosses, true);
   assert.equal(B.recoverOdds(g, { ratio: 0.7, low: 0.49, high: 1.0 }).touches, true);
   assert.deepEqual(B.recoverOdds(g, { ratio: 0.6, low: 0.4, high: 0.9, adjusted: true }).reasons, ['adjusted']);
+});
+
+test('workBack: one answer for every kind of ratio, and the reasons it turns one down', () => {
+  const g = { nc: 4681, nt: 4680 }, sprint = { ratio: 0.75, low: 0.64, high: 0.89 };
+  const risk = B.workBack(g, sprint);
+  assert.deepEqual(risk.risks, [B.recover(g, sprint).risk]);
+  assert.deepEqual(risk.change, B.recover(g, sprint).change);
+  assert.equal(B.workBack(g, sprint, { measure: 'odds' }).risks.length, 2);
+  assert.equal(B.workBack(g, sprint, { measure: 'odds' }).odds, true);
+  assert.equal(B.workBack(g, sprint, { cluster: true }).problem, 'cluster');
+  assert.equal(B.workBack({ nc: 20, nt: 20 }, sprint).problem, 'impossible');
+  assert.equal(B.workBack({ nc: 100, nt: 100 }, { ratio: 0.8, low: 0.75, high: 0.85 }, { measure: 'odds' }).problem, 'impossible');
+  assert.equal(B.workBack({ nc: 100, nt: 100 }, { ratio: 0.5, low: 0.2, high: 0.9 }).problem, 'wrong-method');
+});
+
+test('a hazard ratio for a common outcome: the number helped allows for how it grows over time', () => {
+  // Nearly everyone had the outcome in the end, so a hazard ratio of 0.61 can leave almost no difference
+  const g = { nc: 80, nt: 80 }, k = { ratio: 0.61, low: 0.42, high: 0.89 };
+  const either = B.workBack(g, k), known = B.workBack(g, k, { measure: 'risk' });
+  assert.deepEqual(known.change, B.recover(g, k).change);
+  assert.ok(either.change[1] > known.change[1], either.change + ' and ' + known.change);
+  assert.ok(within(either.change, (Math.pow(1 - 0.6, 1) - Math.pow(1 - 0.6, 0.61)) * 10000));
+  // With a rare outcome the two agree, so nothing changes
+  const sprint = { ratio: 0.75, low: 0.64, high: 0.89 };
+  assert.deepEqual(B.workBack({ nc: 4681, nt: 4680 }, sprint).change, B.recover({ nc: 4681, nt: 4680 }, sprint).change);
 });
