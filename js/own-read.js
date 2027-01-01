@@ -28,7 +28,7 @@
 
   // "Read as 9% lower risk, 10,063 people treated and 10,064 not, in a randomized trial."
   // Nothing when there's nothing to read, or when the headline is one Baseline turns down.
-  const TURNED_DOWN = ['points', 'difference', 'absolute', 'not-risk', 'per-step', 'share'];
+  const TURNED_DOWN = ['points', 'difference', 'absolute', 'two-changes', 'not-risk', 'per-step', 'share'];
   function how(typed, reading) {
     const { change, nt, nc } = typed;
     if (!change && (!nt && !nc || reading && TURNED_DOWN.includes(reading.problem))) return '';
@@ -109,6 +109,10 @@
     const s = B.tidy(String(text || '')).replace(WHO_DID, ' ');
     return (B.isGood(s) || GOOD_TOO.test(s)) && !/\brisks?\b/i.test(s) && !happened(text);
   }
+  // More of something is harm only when it's plain that something bad happened: a risk, an illness, a side effect
+  const BAD = /\b(?:risks?|odds|dangers?|harm\w*|injur\w*|side effects?|adverse|headaches?|nausea|rash\w*|bleed\w*|faint\w*|vomit\w*|dizz\w*|seizures?|ill|illness\w*|sick\w*|disease|disorders?|symptoms?|infections?|complications?|problems?|events?|attacks?|failure|injury|overdoses?|suicid\w*|hospital\w*|falls?|fractures?|tumou?rs?|cancers?|strokes?|deaths?|die[sd]?|dying|obes\w*|addict\w*|allerg\w*|pain|worse|suffer\w*|cases|dementia|diabetes|depress\w*|anxi\w*|asthma|autis\w*|adhd|clots?|miscarriages?|stillbirths?|preterm|defects?|flu|covid\S*|colds?|insomnia|blind\w*|deaf\w*|crash\w*|accidents?)\b/i;
+  const LIKELY_TO = /\blikely to (?!(?:exercise|walk|run|sleep|stay|keep|stick|follow|finish|graduate|eat|live|pass|read|return|work|vote|take|get (?:better|well|vaccinated|screened|tested|a job)|be (?:active|healthy|happy|alive|employed)|have (?:a job|healthy))\b)/i;
+  const welcome = text => !BAD.test(text) && !LIKELY_TO.test(text);
   // With two percentages, only the words that go with the one picked
   function about(reading, picked) {
     const fits = (reading.figures || []).filter(f => f.change === picked.change && f.direction === picked.direction.split(' ')[0]);
@@ -121,7 +125,7 @@
     if (kind) return f.change + '% ' + f.direction + ', ' + kind[0];
     const found = [...new Set([...s.matchAll(ANY)].filter(m => !TESTED_ON.test(s.slice(m.index + m[0].length))).map(m => m[0]))];
     const group = (/\d\s?(?:%|per\s?cent)( (?:in|for|among) [a-z0-9 -]+)$/.exec(s) || ['', ''])[1];
-    return f.change + '% ' + f.direction + (found.length === 1 ? ', ' + found[0] + group : group && ',' + group);
+    return (f.times || f.change + '% ' + f.direction) + (found.length === 1 ? ', ' + found[0] + group : group && ',' + group);
   }
   // The same for an outcome given as a name, such as "Breast cancer"
   function happenedTo(name) {
@@ -146,16 +150,19 @@
     return k && k.ratio >= k.low && k.ratio <= k.high ? one.text : '';
   }
   // The one interval a headline prints, whether or not its percentage sits inside
+  // "Odds ratio 0.99 (0.89 to 1.10)" doesn't say it's a 95% interval, so it's used only to say there's no clear difference
+  const NO_LABEL = /\b(?:relative risk|(?:risk|rate|hazards?|odds) ratio|a?[RHO]R)\b[^\d.;]{0,24}\d*\.\d+\s*[,;]?\s*[(\[]\s*(\d*\.\d+)\s*(?:to|-|\u2013|,)\s*(\d*\.\d+)\s*[)\]]/i;
   function printed(reading) {
-    const s = reading.text || '', m = ENDS_OF.exec(s), ratios = s.match(RATIO) || [];
-    if (!m || s.length > 400 || (s.match(ANY_CI) || []).length !== 1 || ratios.length > 1 || !reading.change) return null;
+    const s = reading.text || '', bare = !ENDS_OF.test(s) && NO_LABEL.exec(s), m = bare || ENDS_OF.exec(s), ratios = s.match(RATIO) || [];
+    if (bare && !(bare[1] < 1 && bare[2] > 1)) return null;
+    if (!m || s.length > 400 || (s.match(ANY_CI) || []).length !== (bare ? 0 : 1) || ratios.length > 1 || !reading.change) return null;
     // The sentence without them has to say the same thing
     const rest = B.parse(s.replace(m[0], ' ').replace(RATIO, ' '));
     if (rest.figures || rest.problem === 'two-figures' || rest.change && ratios.length && Math.abs(rest.change - reading.change) > (rest.loose ? 5 : 1)) return null;
     const sign = reading.direction === 'higher' ? 1 : -1, k = B.readInterval(m[1] + ' to ' + m[2], { sign, change: Number(reading.change), direction: reading.direction });
     return k && k.low < k.high ? { k, text: m[1].trim() + ' to ' + m[2].trim() } : null;
   }
-  const NO_NUMBER = ['points', 'difference', 'absolute'], CHANGE = ['change', 'direction'];
+  const NO_NUMBER = ['points', 'difference', 'absolute', 'two-changes'], CHANGE = ['change', 'direction'];
 
   /*
    * Returns { problem, words, box, opens } or { claim, names, kind, text, adjusted }.
@@ -165,6 +172,7 @@
    */
   function check(reading, typed) {
     const r = reading, story = r.text || '';
+    if (B.counts && B.counts.read(story)) return { problem: 'both', words: 'This headline already gives both numbers.' };
     const one = printed(r), ratio = one && one.k.ratio, slack = r.loose ? 0.05 : 0.005;
     if (one && !r.problem && (ratio < one.k.low - slack || ratio > one.k.high + slack)) {
       return { problem: 'ratio-outside', words: r.change + '% ' + r.direction + ' is a ratio of ' + ratio.toFixed(2) + ', and that can\u2019t sit inside the printed interval, ' + one.text + '. They may belong to different results, or one may be a misprint.' };
@@ -183,6 +191,8 @@
       return { problem: 'not-a-number', words: W.problems['not-a-number'], box: 'change', opens: CHANGE };
     } else if (change && ['no-people', 'which-sizes', 'two-figures', 'direction', 'level', 'denied', null].includes(problem)) problem = given(nc) || given(nt) ? 'one-group' : r.spare ? 'which-sizes' : 'no-people';
     else if (!problem) problem = 'no-change';
+    const clue = carried(r) && B.readInterval(carried(r), { sign: direction === 'higher' ? 1 : -1, change: Number(change), direction }), level = !!clue && clue.low < 1 && clue.high > 1;
+    if (problem === 'no-people' && level) problem = 'no-difference';
     if (problem === 'no-people' && good(about(r, { change, direction }))) problem = 'good';
     if (problem) {
       const box = ['two-figures', 'direction', 'level', 'denied'].includes(problem) ? 'change' : ['no-people', 'which-sizes', 'good'].includes(problem) ? 'nt' : problem === 'one-group' ? (given(nt) ? 'nc' : 'nt') : undefined;
@@ -192,11 +202,12 @@
 
     const claim = B.makeClaim({
       change: change.replace(/^0+(?=\d)/, '').replace(/^\./, '0.'), direction, measure: odds || null, nc, nt,
-      loose: typed.rough, within: change === r.change ? r.within : null, significance: r.significance
+      loose: typed.rough, within: change === r.change ? r.within : null, significance: level ? 'no' : r.significance
     });
+    claim.passAssumed = !!(r.assumed && r.assumed.significance);
     claim.equalAssumed = !!(r.assumed && r.assumed.groups) && nc + nt === r.people && Math.abs(nc - nt) <= 1;
     if (!B.count(claim).total) return { problem: 'no-fit', words: W.problems['no-fit'] };
-    const nice = B.isGood(story) || good(story), names = Object.assign({}, B.groupNames[typed.trial ? 'own' : 'other'], nice ? { neutral: true } : {});
+    const nice = B.isGood(story) || good(story) || direction === 'higher' && welcome(story), names = Object.assign({}, B.groupNames[typed.trial ? 'own' : 'other'], nice ? { neutral: true } : {});
     names.had = happened(about(r, { change, direction })) || names.had;
     return { claim, names, text: story, adjusted: !!r.adjusted, rough: !!typed.rough, kind: !typed.trial || nice ? 'neutral' : direction === 'higher' ? 'harmed' : 'helped' };
   }
@@ -337,6 +348,46 @@
     return list ? 'This assumes two equal groups. ' + (list.length ? 'If one group was twice the other, it could be ' + list.join(' to ') + '.' : 'If they weren\u2019t equal, the answer could be different.') : '';
   }
 
+  // The range leaves out results that could be chance. Says so, and where it would start without that
+  function luck(read, all) {
+    const c = read.claim, start = 'This counts only results that pass the usual test for chance';
+    if (c.significance !== 'yes') return '';
+    if (!c.passAssumed) return start + ', as the headline says it did.';
+    const any = B.count(Object.assign({}, c, { significance: 'any' })), low = v => few(ends([v, v])[0] && v);
+    return start + '.' + (any.total && low(any.least.helped) !== low(all.least.helped) ? ' If this one didn\u2019t, it could be as low as ' + few(any.least.helped < 1 ? any.least.helped : Math.round(any.least.helped)) + '.' : '');
+  }
+
+  /*
+   * Every result in a pasted text that prints its ratio and 95% interval, for the boxes on check.html:
+   * [{ ratio, low, high }], as printed. A percentage gives the ratio when no ratio is printed.
+   */
+  function printedRows(text) {
+    const s = String(text || ''), out = [];
+    let from = 0;
+    for (const m of s.matchAll(new RegExp(ENDS_OF.source.replace('(?:to|-|,|and)', '(?:to|-|\u2013|,|and)'), 'gi'))) {
+      const before = s.slice(from, m.index), ratios = [...before.matchAll(RATIO)], low = m[1].trim(), high = m[2].trim();
+      from = m.index + m[0].length;
+      if (/%/.test(low + high)) continue;
+      const r = !ratios.length && B.parse(before.replace(/[(,;\s]+$/, ''));
+      const ratio = ratios.length ? /\d*\.\d+$/.exec(ratios.pop()[0])[0] : r.change ? String(+(1 + (r.direction === 'higher' ? 1 : -1) * r.change / 100).toFixed(4)) : '';
+      if (ratio) out.push({ ratio, low, high });
+    }
+    return out;
+  }
+
+  // The text cut at every number, [{ text, number }], so each one can be a button on check.html
+  function cut(text) {
+    const out = [];
+    let from = 0;
+    for (const m of text.matchAll(/\d+(?:[,\u202f\u00a0]\d{3})+(?:\.\d+)?|\d+(?:[.\u00b7]\d+)?|[.\u00b7]\d+/g)) {
+      if (m.index > from) out.push({ text: text.slice(from, m.index) });
+      out.push({ text: m[0], number: true });
+      from = m.index + m[0].length;
+    }
+    if (from < text.length) out.push({ text: text.slice(from) });
+    return out;
+  }
+
   // What to doubt, in the order a careful reader would ask
   // said is true when the sentence beside it already gives the chance range
   function doubts(read, got, said) {
@@ -437,5 +488,5 @@
     };
   }
 
-  B.own = { counted, plain, fields, how, happened, happenedTo, unit, isStudy, carried, good, split, about, label, check, unsure, eventsNote, eventsMean, look, topEnd, stops, ends, people, interval, solve, fitting, doubts, chance, key, last, sentence, answer, sampleAnswer };
+  B.own = { counted, plain, fields, how, happened, happenedTo, unit, isStudy, carried, good, bad: text => BAD.test(text), welcome, split, luck, printedRows, cut, about, label, check, unsure, eventsNote, eventsMean, look, topEnd, stops, ends, people, interval, solve, fitting, doubts, chance, key, last, sentence, answer, sampleAnswer };
 })(typeof window !== 'undefined' ? window : globalThis);

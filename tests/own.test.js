@@ -329,3 +329,10 @@ test('the sentence people copy says how far chance reaches', () => {
   const count = O.answer('1,613 of 10,067', '', r);
   assert.match(O.sentence(r, count), /were helped\. Chance could move that either way\.$/);
 });
+
+test('a pasted text is cut at every number, and nothing is lost', () => {
+  const s = 'Ratio 0\u00b775 (95% CI, .64 to 0.89) in 9,361 people, and 1.07.', parts = O.cut(s);
+  assert.equal(parts.map(p => p.text).join(''), s);
+  assert.deepEqual(parts.filter(p => p.number).map(p => p.text), ['0\u00b775', '95', '.64', '0.89', '9,361', '1.07']);
+  assert.deepEqual(O.cut(''), []);
+});

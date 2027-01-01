@@ -82,11 +82,12 @@
     'two-figures': 'This gives more than one percentage. Type the change you want to check in the box marked \u201cChange,\u00a0%\u201d.',
     'direction': 'It isn\u2019t clear if the risk went up or down. Type the change in the box marked \u201cChange,\u00a0%\u201d and pick the direction beside it.',
     'good': 'This is about something good, such as quitting or living longer. The usual rates here are for illnesses, so there\u2019s none to use. If the story gives the size of each group, type both.',
+    'no-difference': 'No clear difference. The interval in this headline includes no change at all, so there\u2019s nothing to count.',
     'denied': 'This says the change didn\u2019t happen, so there\u2019s nothing to count. If the story gives one that did, type it in the box marked \u201cChange,\u00a0%\u201d.',
     'level': 'This says where the rate ended up, not how much it changed. If the story gives the change, type it in the box marked \u201cChange,\u00a0%\u201d.',
     'cluster': 'Whole groups, such as clinics or schools, were put in each arm here. That widens the interval by an amount the story doesn\u2019t give, so Baseline can\u2019t work back from it. Ask for the count instead.',
     'per-step': 'This figure is for each step up, such as each extra hour. Baseline compares one group with another, so look for a figure that does too.',
-    'not-risk': 'This looks like a change in a measurement, such as weight or a score. Baseline works with how many people something happened to.',
+    'not-risk': 'This looks like a change in an amount, such as weight, time or a score. Baseline works with how many people something happened to.',
     'share': 'This gives a share of one group, with no other group to compare it with. So there\u2019s nothing hidden here to count.',
     'too-few': 'A study needs at least 4 people here.',
     'too-many': 'Baseline counts studies of up to 1,000,000 people.',
@@ -120,8 +121,11 @@
     }
     if (reading.problem === 'absolute') {
       if (reading.per) return 'Nothing is missing. This story gives both rates: ' + reading.pair.join(' and ') + ' per ' + reading.per + '. ' + (/years/.test(reading.per) ? 'Each rate already counts time: one person followed for one year is one person-year.' : 'Ask how long the study ran.');
+      if (reading.bare) return 'If ' + reading.pair[0] + '% and ' + reading.pair[1] + '% are how many people it happened to in each group, this story gives both numbers. If they\u2019re changes, ask how many people it happened to in each group.';
       return 'Nothing is missing. This story gives both numbers: ' + reading.pair[0] + '% and ' + reading.pair[1] + '%. Ask how long the study ran.';
     }
+    if (reading.problem === 'two-changes') return reading.pair[0] + '% and ' + reading.pair[1] + '% look like two changes, not two rates. Ask how many people it happened to in each group.';
+    if (reading.problem === 'two-figures' && reading.span && reading.figures) return 'This gives a range, ' + reading.span.join(' to ') + ' times. Pick one end to check.';
     if (reading.problem === 'two-figures' && reading.figures) return 'This gives ' + figures(reading.figures) + '. Pick one to check.';
     return problems[reading.problem] || problems['no-change'];
   }

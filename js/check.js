@@ -222,15 +222,19 @@
     text('check-next', box ? 'Now click ' + NEXT[key(box)] + '.' : 'Check the boxes, then press \u201cCheck these numbers\u201d.');
   }
   function paste(s) {
-    load({ rows: [[]], nc: '', nt: '', trial: B.isTrial(s), measure: /\bodds ratio\b/i.test(s) ? 'odds' : '' });
+    // An interval the headline already prints goes straight into the boxes, to be checked and not retyped
+    const found = O.printedRows(s).slice(0, MOST_ROWS), sizes = O.fields(B.parse(s)), known = found.length && sizes.nt && sizes.nc && !(B.parse(s).assumed || {}).groups;
+    load({ rows: found.length ? found.map(r => ['', r.ratio, r.low, r.high]) : [[]], nc: known ? sizes.nc : '', nt: known ? sizes.nt : '', trial: B.isTrial(s), measure: /\bodds ratio\b/i.test(s) ? 'odds' : '' });
     $('check-result').hidden = true;
     message('');
     $('check-paste').hidden = false;
-    $('check-text').replaceChildren(...B.study.cut(s, {}).map(piece => {
+    const filled = new Set(found.flatMap(r => [r.ratio, r.low, r.high]).concat(known ? [sizes.nt, sizes.nc] : []));
+    $('check-text').replaceChildren(...O.cut(s).map(piece => {
       if (!piece.number) return document.createTextNode(piece.text);
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = piece.text;
+      if (filled.has(piece.text)) b.classList.add('is-used');
       b.addEventListener('click', () => {
         if (!box) return;
         const row = box.closest('.check-row') || $('check-rows').lastChild, at = key(box);
@@ -241,7 +245,8 @@
       });
       return b;
     }));
-    aim(field($('check-rows').firstChild, 'ratio'));
+    aim(found.length ? known ? null : $('check-nt') : field($('check-rows').firstChild, 'ratio'));
+    if (found.length) text('check-next', 'These numbers are filled in from your text. ' + $('check-next').textContent);
   }
   $('check-form').addEventListener('focusin', e => { if (!$('check-paste').hidden && NEXT[key(e.target)]) aim(e.target); });
 

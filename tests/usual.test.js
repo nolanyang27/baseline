@@ -87,7 +87,7 @@ test('the illness that changed is told from who took part and what a drug treats
     ['Concussions up 40% among high school athletes', 'concussion-teens changed true'], ['A stroke doubles the risk of dementia', 'dementia changed true'],
     ['Asthma inhaler halves risk of severe attacks', 'none'], ['The pill doubles the risk of blood clots', 'clot-no-pill changed true']
   ]) assert.equal(at(s), want, s);
-  for (const s of ['Exercise cuts risk of breast cancer recurrence by 30%', 'Aspirin cuts stroke recurrence 20%', 'Diet cuts diabetes complications by 30%', 'New drug slows melanoma spread by 40%', 'Walking cuts dementia progression by 20%', 'Drug cuts heart failure hospitalization by 30%',
+  for (const s of ['Exercise cuts risk of breast cancer recurrence by 30%', 'Aspirin cuts stroke recurrence 20%', 'Diet cuts diabetes complications by 30%', 'New drug slows melanoma spread by 40%', 'Walking cuts dementia progression by 20%', 'Drug cuts heart failure hospitalization by 30%', 'Inhaler cuts asthma attacks by 40%', 'Pill cuts migraine days by 50%', 'Shot halves migraine attacks',
     'Gestational diabetes risk up 30%', 'Pill cuts risk of a mini-stroke by 20%', 'Heat stroke risk doubles', 'Bird flu risk doubles', 'Stomach flu cases up 50%', 'Sunscreen cuts skin cancer risk by 40%', 'Breast cancer risk 20% lower in men'])
     assert.equal(at(s), 'none', s);
   assert.equal(at('Zinc cuts flu risk by 20%'), 'flu-children changed false');
@@ -184,4 +184,15 @@ test('ACL tears are counted per practice or game, never as people', () => {
   assert.equal(U.named('Women have 20% lower stroke risk than men')[0].id, 'stroke-men');
   const r = rate('acl-girls'), q = U.question(r, U.work(r, '200', 'higher'), 'Girls who play year-round have 200% higher risk of ACL tear');
   assert.match(q, /is 9 for every 100,000 times a player practices or plays a game, so that would be 27/); assert.doesNotMatch(q, /in every/);
+});
+test('women against men starts from men, and says so', () => {
+  const s = 'Women have 50% higher risk of stroke than men', r = U.named(s)[0];
+  assert.equal(r.id, 'stroke-men'); assert.deepEqual(U.sides(r, s), { from: 'men', to: 'women' });
+  assert.match(U.question(r, U.work(r, '50', 'higher'), s), /in women\. What/);
+  assert.match(U.twin(r, U.work(r, '50', 'higher'), s), /rate for women is 17\.4 in every 10,000, so this study may have counted a special group/);
+  assert.equal(U.twin(rate('acl-boys'), U.work(rate('acl-boys'), '240', 'higher'), 'Girls have 240% more ACL tears than boys'), '');
+  for (const t of ['Women 2x as likely as men to have a stroke', 'Stroke twice as common in women as men', 'Stroke twice as common in women as in men']) assert.equal(U.named(t)[0].id, 'stroke-men', t);
+  assert.equal(U.sides(rate('stroke-men'), 'Tall men have 20% higher stroke risk than short men'), null);
+  assert.deepEqual(U.sides(rate('acl-boys'), 'ACL tears 3 times more common in girls'), { from: 'boys', to: 'girls' });
+  const d = 'Women 30% more likely to get dementia than men'; assert.match(U.cautions(U.named(d)[0], d, false, false), /compares women with men, and this rate counts both/);
 });
