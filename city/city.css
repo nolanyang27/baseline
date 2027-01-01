@@ -192,3 +192,4 @@ a.go { text-decoration: none; display: inline-block; }
 @media (min-width: 761px) { .own .own-card { width: 500px; } }
 
 #four .small a { white-space: nowrap; }
+@media (min-width: 761px) and (max-width: 980px) { .ask-main { grid-column: 1 / -1; } .ask { grid-template-columns: 1fr auto; } .guess-number { text-align: left; } .pin .strip label { grid-column: 1 / -1; } .pin .strip { grid-template-columns: minmax(0, 1fr) auto; } }
