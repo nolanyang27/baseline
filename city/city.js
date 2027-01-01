@@ -29,7 +29,7 @@
   const u = {
     uTime: { value: 0 }, uMirror: { value: 0 }, uEye: { value: null }, uDay: { value: 0 }, uHorizon: { value: 0 }, uAspect: { value: 1.6 }, uGlow: { value: 1 },
     uMove: { value: 0 }, uSink: { value: 0 }, uBig: { value: 1 }, uCell: { value: null }, uPower: { value: 1 }, uReflect: { value: null }, uTouch: { value: null }, uBoat: { value: null },
-    uWide: { value: 1 }, uHigh: { value: 1 }, uSign: { value: null }, uSignOn: { value: 0 }, uFrame: { value: null }
+    uWide: { value: 1 }, uHigh: { value: 1 }, uSign: { value: null }, uSignOn: { value: 0 }, uPick: { value: -1 }, uPickZ: { value: 0 }, uPickAt: { value: null }, uFrame: { value: null }
   };
   const su = {
     uBorn: { value: 0 }, uSweep: { value: 0 }, uFlat: { value: 0 }, uShow: { value: 0 }, uPx: { value: 2 }, uFew: { value: 0 }, uLum: { value: 1 },
@@ -65,13 +65,13 @@
         let cols = Math.max(5, Math.round((wMin + random() * (wMax - wMin)) * narrow));
         const w = cols * CELL[0], rise = Math.pow(random(), skew);
         const mid = Math.abs(x + w / 2) / grow < middle * plan.width;
-        const rows = layer === 0 && mid ? 3 + Math.round(random() * 2) : Math.max(6, Math.round(base * env((x + w / 2) / grow) * mix(lo, hi, rise)));
+        const rows = layer === 0 && mid ? 3 + Math.round(random() * 2) : Math.max(6, Math.round(base * env((x + w / 2) / grow) * mix(mid && gapMax < 2 ? Math.max(lo, 1.04) : lo, mid && gapMax < 2 ? 1.34 : hi, rise)));
         const b = { x, z: z - random() * 6, cols, rows, deep: 8 + random() * 7, layer, type: random(), tone: random(), crown: random(), at: list.length, tiers: [], bevel: gapMax > 2 && random() < .6 ? 1 + .5 * random() : 0, top: Math.floor(random() * 6) };
         // tall ones step in near the top
         let c0 = 0, c1 = cols, r0 = 0;
         const steps = rows > base * .8 && cols > 8 ? (random() < .72 ? 1 + (random() < .45) : 0) : 0;
         for (let i = 0; i < steps; i++) {
-          const until = Math.round(rows * (steps === 1 ? mix(.74, .9, random()) : i ? mix(.84, .92, random()) : mix(.62, .76, random())));
+          const until = Math.round(rows * (mid && gapMax < 2 ? mix(.90, .96, random()) : steps === 1 ? mix(.74, .9, random()) : i ? mix(.84, .92, random()) : mix(.62, .76, random())));
           if (until - r0 < 3) continue;
           b.tiers.push({ c0, c1, r0, r1: until });
           const cut = 1 + Math.floor(random() * (cols > 13 ? 3 : 2)), lean = random();
@@ -80,7 +80,7 @@
         }
         b.tiers.push({ c0, c1, r0, r1: rows });
         list.push(b);
-        x += w + mix(gapMin, gapMax, random());
+        x += w + (mid && gapMax < 2 ? .1 + .35 * random() : mix(gapMin, gapMax, random()));
       }
     };
     row(-66, 7, 12, 3, 13, 1.0, 1.66, 2, 1.5);
@@ -284,7 +284,7 @@
 
   // shift moves the picture up or down without tilting, so the towers stay straight
   const POSES = {
-    front: { x: 0, y: .16, z: 1, shift: .30 },
+    front: { x: 0, y: .16, z: 1, shift: .25 },
     low: { x: 0, y: .05, z: 1, shift: .34 },
     story: { x: 0, y: .14, z: 1.04, shift: .46 },
     sky: { x: 0, y: .10, z: 2.05, shift: .84 },
@@ -295,9 +295,10 @@
   };
   const NARROW = { front: { shift: -.10 }, story: { shift: .30 }, sky: { shift: .70, z: 1.7 }, line: { shift: .55, z: 1.4 }, chart: { shift: .46 }, wide: { shift: .62, z: 1.9 }, own: { shift: -.12, z: 1.5, side: 0 } };
   const cam = { x: 0, y: .16, z: 1, shift: .30, side: 0, sway: 1 };
-  let camFrom = null, camTo = null, camT = 1, camFor = 1.8, tiltX = 0, tiltY = 0, aimX = 0, aimY = 0;
+  let letGo = 0, camFrom = null, camTo = null, camT = 1, camFor = 1.8, tiltX = 0, tiltY = 0, aimX = 0, aimY = 0;
   const pose = name => Object.assign({ side: 0, sway: 1 }, POSES[name] || POSES.front, wide < .9 ? NARROW[name] : null);
   function go(name, seconds) {
+    if (typeof name === 'string' && u.uPick.value >= 0) letGo = .8;
     const p = typeof name === 'string' ? pose(name) : name;
     camFrom = Object.assign({}, cam); camTo = p; camT = 0; camFor = calm.matches ? .01 : seconds == null ? 2.2 : seconds || .01;
   }
@@ -328,8 +329,9 @@
   }
   // Fly up to a window and look in
   function visit(i) {
-    if (who(i) === 'fine') aim[i * 4 + 3] = 1;                 // leave a light on
     const p = panes[i], back = shapeOf(p[5])[1] / (wide < .9 ? .22 : .40) / 2 / Math.tan(plan.fov * Math.PI / 360);
+    u.uPick.value = i; u.uPickZ.value = p[2]; u.uPickAt.value.set(p[0], p[1], ...shapeOf(p[5]));
+    if (who(i) === 'fine') aim[i * 4 + 3] = 1;                 // leave a light on
     go({ x: p[0] / plan.width, y: p[1] / plan.tall, z: (p[2] + back) / plan.distance, shift: wide < .9 ? -.25 : -.10, side: 0, sway: .012 }, 2.6);
   }
   // Who lives there: 'changed', 'still' or 'fine'
@@ -377,7 +379,7 @@
     state = { type: 'people', still, changed, maybe, kind: p.kind || 'helped' };
     // a handful of people has to be findable among 10,000
     const few = n => 1 + 3.2 * Math.exp(-n / 260), harmed = state.kind === 'harmed', plain = state.kind === 'neutral';
-    const g = 1.05 * few(changed + maybe), r = .62 * few(still);
+    const g = 1.2 * few(changed + maybe), r = .44 * few(still);
     for (let k = 0; k < N; k++) {
       const i = order[k];
       if (k < changed) harmed ? setAim(i, 0, 1.5 * few(changed), 0, 0) : plain ? setAim(i, 0, 0, .9 * few(changed), 0) : setAim(i, g, 0, 0, 0);
@@ -611,6 +613,7 @@
       if (u.uMove.value === 1) { moveWant = 0; if (goingHome) { goingHome = false; windows.geometry.attributes.iPos.array.set(toAttr.array); windows.geometry.attributes.iPos.needsUpdate = true; u.uMove.value = 0; u.uBig.value = 1; } }
     }
     u.uSignOn.value = near(u.uSignOn.value, state.type === 'sign' ? 1 : 0, dt * .9 * jump);
+    if (letGo > 0 && (letGo -= dt) <= 0) u.uPick.value = -1;
     u.uTouch.value.z = Math.max(0, u.uTouch.value.z - dt * .7);
     living.fleet.forEach((b, i) => { const L = plan.width * 3; u.uBoat.value[i].set(((b.x + u.uTime.value * b.v + L / 2) % L + L) % L - L / 2, b.v, b.z, b.s); });
     shine(dt, now);
@@ -632,7 +635,7 @@
     quality = options && options.quality != null ? options.quality : Math.min(innerWidth, innerHeight) < 600 ? 1 : 2;
     City.fixed = options && options.quality != null;
     camera = new T.PerspectiveCamera(plan.fov, 1, 1, 4000);
-    u.uEye.value = new T.Vector3(); u.uTouch.value = new T.Vector3(); u.uFrame.value = new T.Vector4(); u.uBoat.value = [0, 1, 2, 3].map(() => new T.Vector4());
+    u.uEye.value = new T.Vector3(); u.uTouch.value = new T.Vector3(); u.uFrame.value = new T.Vector4(); u.uPickAt.value = new T.Vector4(); u.uBoat.value = [0, 1, 2, 3].map(() => new T.Vector4());
     for (const k of ['uArch', 'uAngles', 'uLine']) su[k].value = new T.Vector4();
     su.uSpan.value = new T.Vector2(0, 1); su.uZoom.value = new T.Vector2(0, 1);
     passCam = new T.PerspectiveCamera(); passScene = new T.Scene(); passMesh = new T.Mesh(plane(), null); passMesh.frustumCulled = false; passScene.add(passMesh);

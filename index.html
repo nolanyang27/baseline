@@ -22,7 +22,7 @@
   <header class="bar">
     <a class="brand" href="#top"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 25V9h7v16M12 25V3h7v22M21 25V13h4v12" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 7h3v3h-3zM14 13h3v3h-3zM5.5 13h2v3h-2z" fill="#FFC861"/></svg>Baseline</a>
     <span class="tagline">The number the headline left out</span>
-    <nav aria-label="Page"><a href="#trial">A real trial</a><a href="#back">Why it works</a><a href="#tests">Results</a><a class="try" href="#own">Try it</a></nav>
+    <nav aria-label="Page"><a href="#trial">A real trial</a><a href="#back">The math</a><a href="#tests">Results</a><a class="try" href="#own">Try it</a></nav>
   </header>
 
   <canvas id="city" role="img" aria-label="A city at night with 10,000 windows, one for each person"></canvas>
@@ -33,10 +33,10 @@
     <section class="scene" id="guess" data-scene="guess">
       <div class="pin">
         <div class="headline">
-          <h1>New pill cuts risk by <span class="vh">50% in a study of 20,000 people</span></h1>
+          <h1 id="guess-head">New pill cuts risk by <span class="vh">50% in a study of 20,000 people</span></h1>
         </div>
-        <p class="after" aria-hidden="true">in a study of 20,000 people</p>
         <form class="ask" id="guess-form">
+          <p class="after" aria-hidden="true">in a study of 20,000 people</p>
           <div class="ask-main">
             <label for="guess-range">Of every 10,000 people who take it, how many does it help?</label>
             <div class="dial"><input type="range" id="guess-range" min="0" max="1000" value="500" step="1"><div class="dial-ticks" aria-hidden="true"><span style="--at:.25">10</span><span style="--at:.5">100</span><span style="--at:.75">1,000</span><span style="--at:1">10,000</span></div></div>
@@ -66,7 +66,7 @@
           <label for="same-range">Slide through what “50%” can mean</label>
           <input type="range" id="same-range" min="0" max="1000" value="0">
           <ul class="key"><li class="k-gold">Helped</li><li class="k-red">Got sick anyway</li><li class="k-dark">Fine either way</li></ul>
-          <p class="small">Nobody can know which people, so the windows are random. Press any window, or <button class="link" type="button" id="same-meet">meet someone it helped</button>.</p>
+          <p class="small">Nobody can know which people, so the windows are random. <span class="meet-hint">Press any window, or </span><button class="link" type="button" id="same-meet">meet someone it helped</button>.</p>
         </div>
         <div class="meet" id="meet" role="status" hidden><p class="meet-who" id="meet-who"></p><p class="body" id="meet-why"></p><button class="go" type="button" id="meet-back">Back to the city</button></div>
       </div>
@@ -77,8 +77,8 @@
         <div class="under">
           <p class="count-n" id="sky-n">500,039</p>
           <h2>Every star is a result that fits.</h2>
-          <p class="body">The headline never says which one happened. Press a star to see its city.</p>
-          <p class="small" id="sky-note">More stars don’t mean more likely.</p>
+          <p class="body">A study this size could turn out 100 million ways. <span id="sky-time">These all fit “cuts risk by 50%”.</span></p>
+          <p class="small" id="sky-note">Press a star to see its city. More stars don’t mean more likely.</p>
         </div>
       </div>
     </section>
@@ -102,16 +102,17 @@
       <div class="pin">
         <div class="tell">
           <h2>The width gives the count away.</h2>
-          <p class="body" id="back-body" role="status"></p>
+          <p class="body">A study prints a range around its result, called a 95% interval. The more people got sick, the narrower it is.</p>
         </div>
         <div class="count">
           <p class="count-n" id="back-n"></p>
           <p class="count-of" id="back-of"></p>
         </div>
         <div class="axis" id="axis" aria-hidden="true">
+          <p class="axis-say" id="back-body"></p>
           <div class="axis-tries" id="axis-tries"></div>
           <div class="axis-try" id="axis-try"><b></b><b></b></div>
-          <div class="axis-printed" id="axis-printed"><span>printed</span><b>0.64</b><b>0.89</b></div>
+          <div class="axis-printed" id="axis-printed"><span>what the study printed</span></div>
           <div class="axis-line" id="axis-line"></div>
         </div>
         <div class="strip back-strip">
@@ -126,7 +127,7 @@
     <section class="scene is-line" id="left" data-scene="left">
       <div class="pin">
         <div class="under" aria-live="polite">
-          <p class="count-n" id="left-n">227</p>
+          <div class="tally"><p class="count-n" id="left-n">227</p><p class="count-of" id="left-of">results left</p></div>
           <h2 id="left-head"></h2>
           <p class="body" id="left-body"></p>
           <p class="small" id="left-note"></p>
@@ -141,8 +142,8 @@
     <section class="scene" id="luck" data-scene="luck">
       <div class="pin">
         <div class="tell">
-          <h2>Luck moves the result. The width holds.</h2>
-          <p class="body">Each window is now a made-up trial with SPRINT’s size, starting risk and true effect.</p>
+          <h2 id="luck-head">Luck moves the result.</h2>
+          <p class="body" id="luck-body">Each window is now a simulated trial with SPRINT’s size, starting risk and true effect.</p>
           <p class="small" id="luck-note"></p>
         </div>
         <div class="count">
@@ -160,9 +161,9 @@
     <section class="scene" id="four" data-scene="four">
       <div class="pin">
         <div class="tell">
-          <h2>Four scary percentages, about the same number.</h2>
-          <p class="body">In one 2002 trial of hormone therapy, four of the harms went up by very different percentages. Each works out to about 37 to 46 extra women in every 10,000, over about 5 years.</p>
-          <p class="small">They aren’t equally serious. Leg clots rose more: 107%, about 71 extra. With the paper’s stricter intervals, all four could be no difference. <a href="https://www.sjsu.edu/faculty/gerstman/misc/whi2002.pdf" rel="noopener">The study, Table 2</a></p>
+          <h2 id="four-head">Four scary percentages.</h2>
+          <p class="body">In one 2002 trial of hormone therapy, four of the harms went up by very different percentages.<span id="four-more" hidden> Each works out to about 37 to 46 extra women in every 10,000, over about 5 years.</span></p>
+          <p class="small">They aren’t equally serious. Leg clots rose more: 107%, about 71 extra. With the paper’s stricter intervals, all four could be no difference. <a href="https://www.sjsu.edu/faculty/gerstman/misc/whi2002.pdf" rel="noopener">The study’s Table&nbsp;2</a></p>
         </div>
         <div class="four" id="four-list" role="group" aria-label="Pick an illness"></div>
         <ul class="key four-key"><li class="k-red">Extra, with the hormones</li><li class="k-amber">Would have had it anyway</li><li class="k-dark">Fine either way</li></ul>

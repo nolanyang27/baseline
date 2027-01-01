@@ -44,7 +44,7 @@
   function showGuess() {
     fill(guess); text('guess-out', whole(guessed()));
     guess.setAttribute('aria-valuetext', whole(guessed()) + ' of 10,000 people');
-    if (touched) City.people({ changed: guessed(), still: 0 });
+    if (touched) { City.people({ changed: guessed(), still: 0 }); $('guess-head').innerHTML = 'New pill cuts risk by 50%<span class="vh"> in a study of 20,000 people</span>'; }
   }
   guess.addEventListener('input', () => { touched = true; showGuess(); });
   $('guess-form').addEventListener('submit', e => { e.preventDefault(); touched = true; jump('same'); });
@@ -80,7 +80,7 @@
   };
   let inside = false;
   function meet(i) {
-    if (i < 0) return;
+    if (i < 0 || !City.visit) return;
     const [a, b] = FATE[City.who(i)];
     held = scrollY; inside = true; document.body.classList.add('is-inside');
     text('meet-who', a); text('meet-why', b);
@@ -150,23 +150,23 @@
     };
     const fresh = !(to && step === 1); step = to ? 2 : 1; unmark();
     $('left-go').hidden = !!to; $('left-again').hidden = !to;
-    if (fresh) { City.go('sky', 1); City.dark(); City.sky(r.dots, { instant: true }); rolls.set('left-n', r.all.total); text('left-n', whole(r.all.total)); }
+    if (fresh) { City.go('sky', 1); City.dark(); City.sky(r.dots, { instant: true }); rolls.set('left-n', r.all.total); text('left-n', whole(r.all.total)); text('left-of', 'results left'); }
     if (!to) {
       text('left-head', `One clue puts out ${whole(r.all.total - r.left.total)} stars.`);
-      text('left-body', `The ones left all have an interval as wide as the study’s: ${whole(lo)} to ${whole(hi)} people helped in every 10,000.`);
+      text('left-body', `${whole(r.left.total)} are left, and each has an interval as wide as the study’s.`);
       text('left-note', 'The range covers rounding and two formulas, not chance. By the study’s own interval, it could be about 75 to 245.');
       later(700, () => { City.keep(r.gone); roll('left-n', r.left.total, 2400); });
       later(3200, () => { City.unroll(135, 211); City.go('line', 1.8); });
-      later(4900, () => { City.people({ changed: lo, maybe: hi - lo, still }); scale(); });
+      later(4900, () => { $('left-n').rolling = null; text('left-n', `${whole(lo)} to ${whole(hi)}`); text('left-of', 'people helped in every 10,000, over about 3 years'); City.people({ changed: lo, maybe: hi - lo, still }); scale(); });
     } else {
       const c = 319 / 4683 * 10000, t = 243 / 4678 * 10000, own = c - t, top = () => City.skyPoint(own, 0)[1] - .125;
       City.keep(r.gone); City.unroll(135, 211); City.go('line', 1); scale();
       mark('pin', '', (m, w, h) => { m.style.left = x(own) * w - 1 + 'px'; m.style.top = top() * h + 'px'; m.style.height = (floor() - top()) * h + 46 + 'px'; }, 'pinpoint');
       later(700, () => { mark('own', `<b>${whole(own)}</b>`, pinTo(() => [x(own), floor()], .5, 0, 0, 52)); City.people({ changed: own, still: t }); });
-      roll('left-n', own, 900);
-      text('left-head', `The study’s own count: ${whole(own)}. Inside.`);
+      $('left-n').rolling = null; text('left-n', whole(own)); text('left-of', 'people helped in every 10,000, by the study’s own counts');
+      text('left-head', 'The study’s own counts land inside.');
       text('left-body', '319 of 4,683 had a problem on standard treatment, 243 of 4,678 on stronger treatment.');
-      text('left-note', '162 isn’t one of the 227 stars. The 25% also counts time, and raw counts give 23.7%.');
+      text('left-note', 'The line falls between stars, because the study’s 25% also counts time. The raw counts alone give 23.7%.');
     }
   }
   $('left-go').addEventListener('click', () => showLeft(1));
@@ -191,8 +191,8 @@
     el.classList.toggle('is-same', same);
     el.children[0].textContent = lo; el.children[1].textContent = hi;
     if (keep) { const k = document.createElement('i'); k.style.cssText = `left:${a}%;width:${b - a}%`; $('axis-tries').prepend(k); while ($('axis-tries').children.length > 9) $('axis-tries').lastChild.remove(); }
-    text('back-n', whole(c)); text('back-of', `of ${whole(NC)} people had a problem?`);
-    text('back-body', same ? `With ${whole(c)}, the interval would be ${lo} to ${hi}. That’s as wide as the study’s.` : `With ${whole(c)}, the interval would be ${lo} to ${hi}. Too ${w.width < printed ? 'narrow, so it must be fewer' : 'wide, so it must be more'}.`);
+    text('back-n', whole(c)); text('back-of', `of ${whole(NC)} people on standard treatment had a problem?`);
+    text('back-body', same ? 'Same width. This could be it.' : w.width < printed ? 'Too narrow. Fewer people must have gotten sick.' : 'Too wide. More people must have gotten sick.');
     $('back-sum').innerHTML = `width <b>${w.width.toFixed(3)}</b> = 3.92 × √( 1/<b>${whole(c)}</b> + 1/<b>${whole(w.t)}</b>${whole4 ? ` − 1/${whole(NC)} − 1/${whole(NT)}` : ''} )<span>printed width ${printed.toFixed(3)}</span>`;
     $('back-range').value = sliderAt(c); fill($('back-range'));
     $('back-range').setAttribute('aria-valuetext', `${whole(c)} of ${whole(NC)} people`);
@@ -210,7 +210,7 @@
       const w = tryCount(c, true);
       if (Math.abs(w.width - printed) < .002 || n++ > 18) {
         if (!whole4) { setTimeout(done, calm.matches ? 0 : 1300); return; }
-        setTimeout(() => { if (mine !== solving || went !== turn) return; whole4 = false; lo = c * .7; hi = c * 1.1; n = 8; text('back-body', 'Some studies use a shorter formula, so it solves that one too.'); setTimeout(go, calm.matches ? 0 : 900); }, calm.matches ? 0 : 1300);
+        setTimeout(() => { if (mine !== solving || went !== turn) return; whole4 = false; lo = c * .7; hi = c * 1.1; n = 8; text('back-body', 'Some studies use a shorter formula. Solving that one too.'); setTimeout(go, calm.matches ? 0 : 900); }, calm.matches ? 0 : 1300);
         return;
       }
       w.width < printed ? hi = c : lo = c;
@@ -221,7 +221,7 @@
       if (mine !== solving || went !== turn) return;
       const a = fit.low, b = fit.high;
       text('back-n', `${(a * 100).toFixed(1)} to ${(b * 100).toFixed(1)}%`); text('back-of', 'of people had a problem on standard treatment');
-      text('back-body', 'Both formulas, and the rounding in the printed numbers, leave this range. The headline never gave it.');
+      text('back-body', 'Both formulas, and the rounding, leave 6.1 to 7.7%.'.replace('6.1 to 7.7', `${(a * 100).toFixed(1)} to ${(b * 100).toFixed(1)}`));
       City.people({ kind: 'harmed', still: 0, changed: Math.round(a * 10000), maybe: Math.round((b - a) * 10000) });
     };
     go();
@@ -254,7 +254,9 @@
     const [a, b] = middle(list, .025, .975);
     const fmt = x => v === 'found' ? whole(x) : x.toFixed(1) + '%';
     text('luck-n', v === 'found' ? `${whole(a)} to ${whole(b)}` : `${a.toFixed(1)} to ${b.toFixed(1)}%`);
-    text('luck-of', v === 'found' ? 'people helped in every 10,000, in 19 of 20 trials' : 'the starting risk worked out, in 19 of 20 trials');
+    text('luck-head', v === 'found' ? 'Luck moves the result.' : 'The width barely moves.');
+    text('luck-body', v === 'found' ? 'Each window is now a simulated trial with SPRINT’s size, starting risk and true effect.' : 'Same 10,000 simulated trials. This is the starting risk that each one’s interval gives away.');
+    text('luck-of', v === 'found' ? 'people helped in every 10,000, in 19 of 20 trials' : 'the middle of each trial’s range, in 19 of 20 trials');
     later(1400, () => {
       const spots = v === 'found' ? [0, truth, truth * 2] : [0, SPRINT_RISK * 100, SPRINT_RISK * 200];
       spots.forEach((s, i) => mark('x' + i, `<b>${fmt(s)}</b><span>${i === 1 ? 'the truth' : i ? 'double' : 'none'}</span>`, pinTo(() => City.chartPoint(i), .5, 0, 0, 12)));
@@ -284,7 +286,8 @@
     const o = ILL[ill], base = (o.risk[0] + o.risk[1]) * 5000;
     [...$('four-list').children].forEach((b, i) => b.setAttribute('aria-pressed', i === ill));
     $('four-list').classList.toggle('is-worked', worked);
-    $('four-go').hidden = worked;
+    $('four-go').hidden = worked; $('four-more').hidden = !worked;
+    text('four-head', worked ? 'Four scary percentages, about the same number.' : 'Four scary percentages.');
     City.people({ kind: 'harmed', still: base, changed: worked ? (o.extra[0] + o.extra[1]) / 2 : 0 });
     if (worked && !now) later(3600, () => { if (ill < 3) { ill++; showFour(); } });
   }
@@ -292,16 +295,16 @@
 
   /* ---------- which scene ---------- */
   const SCENES = {
-    guess() { City.day(0); City.hideSky(); City.home(); City.go('front', 1.6); touched ? showGuess() : City.sign('50%'); },
+    guess() { City.day(0); City.hideSky(); City.home(); City.go('front', 1.6); $('guess-head').innerHTML = 'New pill cuts risk by <span class="vh">50% in a study of 20,000 people</span>'; City.sign('50%'); },
     same() { City.day(1); City.hideSky(); City.home(); City.go('story'); text('same-you', touched ? `You said ${whole(guessed())}.` : ''); onScroll(); },
     sky() {
       City.day(1); City.home(); City.go('sky'); City.dark();
-      later(500, () => { madeDots = madeDots || dotsOf(made); City.sky(madeDots); roll('sky-n', all.total, 2200); });
+      later(500, () => { if (!madeDots) { const t0 = performance.now(); madeDots = dotsOf(made); text('sky-time', `Your browser just found the ${whole(all.total)} that fit “cuts risk by 50%”, in ${Math.max(1, Math.round(performance.now() - t0))} milliseconds.`); } City.sky(madeDots); roll('sky-n', all.total, 2200); });
       later(1700, () => arcEnds(all.least.helped, all.most.helped, 'helped'));
     },
     trial() { City.day(1); City.home(); showTrial(); },
     left() { City.day(1); City.home(); step = 0; showLeft(0); },
-    back() { City.day(1); City.hideSky(); City.home(); City.go('line'); solve(); },
+    back() { City.day(1); City.hideSky(); City.home(); City.go('line'); City.dim(.6); solve(); },
     luck() { City.day(1); City.hideSky(); City.go('chart'); showLuck('found'); later(6500, () => { if (view === 'found') showLuck('width'); }); },
     four() { City.day(1); City.hideSky(); City.home(); City.go('wide'); worked = false; ill = 0; showFour(); },
     own() { City.day(1); City.hideSky(); City.home(); City.go('own'); City.arch('own'); if (window.Own) window.Own.enter(); },
@@ -311,7 +314,7 @@
   function enter(name) {
     if (name === at) return;
     if (at === 'own') { if (window.Own) window.Own.leave(); City.arch(''); }
-    outside(true); at = name; turn++; unmark();
+    outside(true); City.dim(1); at = name; turn++; unmark();
     for (const s of scenes) s.classList.toggle('is-on', s.dataset.scene === name);
     document.body.dataset.at = name;
     if (SCENES[name]) SCENES[name]();
@@ -361,6 +364,15 @@
     const ok = City.start($('city'), q == null ? null : { quality: Number(q) });
     document.body.classList.toggle('no-3d', !ok);
     City.onframe.push(placeMarks);
+    document.body.classList.toggle('no-visit', !City.visit);
+    const sky = City.sky;
+    City.sky = (points, options) => {
+      const r = sky(points, options);
+      if (at === 'own' && r) { unmark(); later(1200, () => arcEnds(r.low, r.high, 'of 10,000')); }
+      return r;
+    };
+    // tabbing to something in another scene brings that scene up
+    addEventListener('focusin', e => { const s = e.target.closest('.scene'); if (s && s.dataset.scene !== at) scrollTo({ top: s.offsetTop + (s.offsetHeight - innerHeight) * .5, behavior: 'auto' }); });
     City.onrebuild = () => { const n = at; at = ''; enter(n); };
     addEventListener('scroll', onScroll, { passive: true });
     onScroll();
