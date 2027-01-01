@@ -386,3 +386,23 @@ test('one percentage with no direction asks for the direction', () => {
   for (const s of ['Pill improves survival by 25%, randomized trial of 3,000 people', '50%']) assert.equal(B.parse(s).problem, 'direction', s);
   for (const s of ['hello world', '20,000 people']) assert.equal(B.parse(s).problem, 'no-change', s);
 });
+
+test('"one in five fewer" and a verb far from its "by 23%" are read', () => {
+  const same = (text, change, direction) => { const r = B.parse(text); assert.deepEqual([r.change, r.direction, r.people, r.problem], [change, direction, 10000, null], text); };
+  same('One in five fewer heart attacks with new pill, trial of 10k people', '20', 'lower');
+  same('New pill prevents one in five heart attacks, trial of 10,000 people', '20', 'lower');
+  same('Deaths cut by 1 in 4, trial of 10,000 people', '25', 'lower');
+  same('One in three more strokes with this drug, trial of 10,000 people', '33', 'higher');
+  same('Researchers found the pill reduced the chance of having a heart attack or stroke or dying early by as much as 23%, trial of 10,000 people', '23', 'lower');
+  same('Walking reduced the chance of dying from heart disease for women who are over 60 by as much as 23%, study of 10,000 women', '23', 'lower');
+  assert.equal(B.parse('One in five fewer heart attacks, trial of 10,000 people').loose, true);
+});
+test('"one in five" that says how common something is stays unread', () => {
+  for (const text of ['One in five adults had a stroke, study of 10,000 people', '1 in 10 fewer people died, trial of 10,000 people', 'Pill prevents strokes in one in five patients, trial of 10,000 people', 'One in five strokes happen at night, study of 10,000 people', 'Risk cut to 1 in 5, trial of 10,000 people']) {
+    assert.equal(B.parse(text).change, null, text);
+  }
+});
+test('two verbs that disagree far from the figure still ask', () => {
+  const r = B.parse('The pill reduced strokes in the older half of the patients who took part and raised bleeding in all of the others who were in it by 23%, trial of 10,000 people');
+  assert.equal(r.problem, 'direction');
+});

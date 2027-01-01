@@ -66,8 +66,8 @@
     // When the top of the card is out of sight, a new step starts where it can be seen
     const top = box.querySelector('.own-card').getBoundingClientRect().top;
     // On a phone the sky is above the card, so the steps about the stars start with the sky in view.
-    const phone = innerWidth <= 760, stars = phone && (name === 'range' || name === 'answer');
-    if (top < (stars ? innerHeight * .4 : 0)) scrollBy({ top: top - (stars ? innerHeight * .42 : phone ? innerHeight * .3 : 88), behavior: still.matches ? 'instant' : 'smooth' });
+    const phone = innerWidth <= 760, bottom = box.querySelector('.own-card').getBoundingClientRect().bottom, stars = phone && (name === 'range' || name === 'answer');
+    if (top < (stars ? innerHeight * .4 : 0) || !phone && top > 96 && bottom > innerHeight) scrollBy({ top: top - (stars ? innerHeight * .42 : phone ? innerHeight * .3 : 88), behavior: still.matches ? 'instant' : 'smooth' });
   }
   function message(s, input) {
     for (const f of box.querySelectorAll('[aria-invalid]')) f.removeAttribute('aria-invalid');
@@ -93,8 +93,19 @@
   function how() {
     const s = O.how(typed(), reading);
     $('own-how').hidden = !s;
-    text('own-nt-name', $('own-trial').checked ? 'People treated' : 'Group it\u2019s about'); // no one is "treated" with coffee
+    text('own-nt-name', $('own-trial').checked ? 'People treated' : 'Group in the headline'); // no one is "treated" with coffee
     text('own-how-text', s);
+    // Two percentages in one headline: a button for each
+    const pick = !typed().change && reading.figures || [];
+    $('own-figures').hidden = !pick.length;
+    $('own-figures-row').replaceChildren(...pick.map(f => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'own-btn';
+      b.textContent = f.change + '% ' + f.direction;
+      b.addEventListener('click', () => { $('own-change').value = f.change; $('own-direction').value = f.direction; how(); $('own-read').requestSubmit(); });
+      return b;
+    }));
     if (!points) spell();
   }
   function readIt() {
@@ -128,6 +139,7 @@
     e.preventDefault();
     const r = O.check(reading, typed());
     if (r.problem === 'study' && window.Study) { window.Study.open($('own-text').value); return; }
+    if (r.problem === 'two-figures' && reading.figures) { message(r.words); $('own-figures-row').firstChild.focus(); return; }
     if (r.problem) {
       if (r.box) openFields(true, r.opens);
       message(r.words, r.box ? $(BOXES[r.box]) : $('own-text'));
@@ -136,7 +148,7 @@
     read = r;
     if (example()) read.names.had = example().had;
     all = B.count(read.claim);
-    box.dataset.kind = read.kind;
+    box.dataset.kind = O.look(read);
     sky(B.points(read.claim) || B.sample(read.claim, B.EACH_LIMIT));
     stops = O.stops(points, all, STOPS);
     for (const q of box.querySelectorAll('[data-quote]')) q.textContent = reading.text || read.claim.change + '% ' + typed().direction;
@@ -158,7 +170,7 @@
   // From study.js: numbers out of a study's text, already worked out by study-read.js
   function showStudy(r, quote) {
     read = r.read;
-    box.dataset.kind = read.kind;
+    box.dataset.kind = O.look(read);
     for (const q of box.querySelectorAll('[data-quote]')) q.textContent = quote;
     fromStudy(true);
     all = read.claim.change > 0 ? B.count(read.claim) : null;

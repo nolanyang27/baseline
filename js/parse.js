@@ -92,6 +92,11 @@
     const verb = (main.length ? main : verbs).pop();
     if (near && verb) return near.name === verb.name ? near.name : 'unsure';
     if (near || verb) return (near || verb).name;
+    // "reduced the chance of a stroke or of dying early by 23%": the "by" ties it to a verb further back
+    if (/\bby\s+(?:about |around |nearly |almost |roughly |some |at least |over |more than |as high as )*$/i.test(text.slice(0, at))) {
+      const far = words.filter(w => w.end <= at && !DESCRIBES.test(w.word) && !/ing$/i.test(w.word) && !/[.;:!?]/.test(text.slice(w.end, at)));
+      if (far.length) return far.every(w => w.name === far[0].name) ? far[0].name : 'unsure';
+    }
     const close = words.filter(w => w.start >= stop ? w.start - stop <= 60 : at - w.end <= 60);
     if (!close.length) return null;
     return close.every(w => w.name === close[0].name) ? close[0].name : 'unsure';
@@ -160,6 +165,14 @@
   const ODDS = /\ba?OR\b\s*(?:was|of|=|:|,|\()?\s*(\d*\.\d+)/;
   const IDIOM = /\b(?:against|beat\w*|defy\w*|defied|despite) (?:all )?(?:of )?(?:the )?odds\b|\bat odds\b|\bodds and ends\b/gi;
 
+  // "One in five" is a change only beside a word that says so. "1 in 10 fewer people died" could mean 10 in 100, so it isn't read.
+  const IN = '\\b([1-9]|' + WORDS + ')\\s+(?:in|out of)\\s+(?:every\\s+)?([2-9]|10|' + WORDS + ')\\b', NOT_PEOPLE = '(?!\\s+(?:[a-z-]+\\s+)?(?:' + PEOPLE + ')\\b)';
+  const ONE_IN = [
+    [new RegExp(IN + '\\s+(fewer|less|lower|more|extra|higher)\\b' + NOT_PEOPLE, 'i')],
+    [new RegExp('\\b(?:prevent|avoid|avert)(?:s|ed|ing)?\\s+(?:about |around |nearly |almost |some )?' + IN + NOT_PEOPLE, 'i'), 'lower'],
+    [new RegExp('\\bby\\s+(?:about |around |nearly |almost |some |more than )?' + IN, 'i')]
+  ];
+
   // Returns the change, or { several: true } when more than one percentage could be it
   function findChange(text) {
     let m;
@@ -183,9 +196,26 @@
     }
     if (percents.length && values.size > 1) {
       const tied = percents.filter(p => TIED_BEFORE.test(text.slice(0, p.at)) || TIED_NEXT.test(text.slice(0, p.at)) || TIED_AFTER.test(text.slice(p.at + p.length)));
-      return new Set(tied.map(p => Number(p.change))).size === 1 ? tied[0] : { several: true };
+      if (new Set(tied.map(p => Number(p.change))).size === 1) return tied[0];
+      // Each one that has a clear direction, so the visitor can pick
+      // "cuts strokes by 20% but raises bleeding by 30%": each one reads from where the last one ended
+      tied.forEach((p, i) => {
+        const from = i ? tied[i - 1].at + tied[i - 1].length : 0;
+        if (p.direction === 'unsure') p.direction = directionNear(text.slice(from), p.at - from, p.length) || 'unsure';
+      });
+      const figures = tied.filter((p, i) => p.direction !== 'unsure' && tied.findIndex(q => q.change === p.change) === i).map(({ change, direction }) => ({ change, direction }));
+      return { several: true, figures: figures.length === values.size ? figures : undefined };
     }
     if (percents.length) return percents[0];
+
+    // "one in five fewer heart attacks", "prevents 1 in 5 strokes", "cut by one in four"
+    for (const [pattern2, fixed] of ONE_IN) {
+      m = pattern2.exec(text);
+      if (!m) continue;
+      const [n, of] = [m[1], m[2]].map(w => SMALL[w.toLowerCase()] || Number(w)), at = m.index, length = m[0].length;
+      const direction = fixed || (m[3] ? (/^(?:fewer|less|lower)$/i.test(m[3]) ? 'lower' : 'higher') : directionNear(text, at, length));
+      if (n < of && direction) return { change: String(Math.round(100 * n / of)), direction, loose: true, at, length };
+    }
 
     // "3 times the risk", "2.5-fold"
     m = new RegExp('(\\d+(?:\\.\\d+)?|\\b(?:' + WORDS + '))[- ]?(?:times|fold)\\b', 'i').exec(text);
@@ -346,6 +376,7 @@
    *   measure                         'odds' when it compares odds, otherwise null
    *   loose, within, adjusted, upTo   how exactly to read the figure
    *   assumed                         what was filled in rather than read
+   *   figures                         the percentages to pick from, when there's more than one
    *   problem                         null, or why it can't be counted
    */
   function parse(input) {
@@ -404,7 +435,7 @@
     if (LEVEL.test(clear)) { out.problem = 'level'; return out; }
     const change = findChange(clear);
     if (!change) { out.problem = /\d\s?(?:%|per\s?cent)(?!\s*(?:confidence|credible|CI\b))/i.test(clear) ? 'direction' : 'no-change'; return out; }
-    if (change.several) { out.problem = 'two-figures'; return out; }
+    if (change.several) { out.problem = 'two-figures'; if (change.figures) out.figures = change.figures; return out; }
     if (change.direction === 'unsure') { out.problem = 'direction'; return out; }
     out.change = change.change;
     out.direction = change.direction;
