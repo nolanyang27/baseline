@@ -417,7 +417,7 @@
       const { w, h, k } = s;
       const deep = h - ground; g.fillStyle = '#0b0d1d'; g.fillRect(0, ground, w, deep); g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
       for (let d = 0; d < deep; d += 2) { const sway = Math.sin(d * .9) * (1 + d * .05) + Math.sin(d * .23) * d * .05, from = ground - 4 - (d + 2) * 1.5; if (from < 0) break; g.globalAlpha = .95 * (1 - d / deep) ** .7 * (.72 + .28 * Math.sin(d * 1.7)); g.drawImage(c, 0, from * k, w * k, 3 * k, sway * k, (ground + 8 + d) * k, w * k, 2 * k + 1); } g.restore();
-      const dim = g.createLinearGradient(0, ground, 0, h); dim.addColorStop(0, 'rgba(7,11,24,.08)'); dim.addColorStop(.6, 'rgba(7,11,24,.45)'); dim.addColorStop(1, NIGHT); g.fillStyle = dim; g.fillRect(0, ground, w, deep);
+      const dim = g.createLinearGradient(0, ground, 0, h); dim.addColorStop(0, 'rgba(7,11,24,.08)'); dim.addColorStop(.22, 'rgba(7,11,24,.34)'); dim.addColorStop(.42, 'rgba(7,11,24,.86)'); dim.addColorStop(1, NIGHT); g.fillStyle = dim; g.fillRect(0, ground, w, deep);
       g.fillStyle = '#3b3247'; g.fillRect(0, ground - 3, w, 10); g.fillStyle = 'rgba(255,196,172,.4)'; g.fillRect(0, ground - 3, w, 1);
       for (let a = 20, i = 0; a < w; a += 46 + hash(i, 96) * 40, i++) { const glow = g.createRadialGradient(a, ground - 7, 0, a, ground - 7, 11); glow.addColorStop(0, 'rgba(255,250,235,1)'); glow.addColorStop(.2, 'rgba(255,236,205,.8)'); glow.addColorStop(1, 'rgba(255,220,180,0)'); g.fillStyle = glow; g.fillRect(a - 11, ground - 18, 22, 22); }
     }
