@@ -323,6 +323,7 @@
     over = !now;
     if (now) enter(now.dataset.scene);
     over ? City.pause() : City.resume();
+    document.body.classList.toggle('is-low', over);
     if (inside && Math.abs(scrollY - held) > 40) outside();
     if (at === 'same' && !inside && Math.abs(scrollY - held) > 6) {
       held = -1;
@@ -333,13 +334,13 @@
   }
   // The right and left arrows walk through every step, like slides
   const STEPS = [['guess'], ['same', () => rest(0)], ['same', () => rest(1)], ['sky'], ['trial'], ['back'], ['left'], ['left', () => showLeft(1)], ['luck'], ['luck', () => showLuck('width')],
-    ['four'], ['four', () => $('four-go').click()], ['own'], ['locked'], ['end']].filter(s => $(s[0]));
+    ['four'], ['four', () => $('four-go').click()], ['own'], ['tests'], ['end']].filter(s => $(s[0]));
   let stepAt = 0;
   const topOf = (el, p) => el.offsetTop + (el.offsetHeight - innerHeight) * p;
   function rest(end) { scrollTo({ top: topOf($('same'), end ? .9 : .05), behavior: calm.matches ? 'auto' : 'smooth' }); }
   function walk(by) {
     const now = STEPS[stepAt][0];
-    if (now !== at && !(now === 'locked')) stepAt = Math.max(0, STEPS.findIndex(s => s[0] === at));
+    if (now !== at && !(now === 'tests')) stepAt = Math.max(0, STEPS.findIndex(s => s[0] === at));
     const to = STEPS[stepAt = Math.min(STEPS.length - 1, Math.max(0, stepAt + by))], moved = to[0] !== at;
     if (moved && to[0] !== 'same') { const el = $(to[0]); scrollTo({ top: el.classList.contains('scene') ? topOf(el, .5) : el.offsetTop, behavior: calm.matches ? 'auto' : 'smooth' }); }
     if (to[1]) moved && to[0] !== 'same' ? whenThere(to[0], to[1]) : to[1]();

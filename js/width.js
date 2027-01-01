@@ -36,9 +36,8 @@
     kind.helped = kind.change.map(Math.abs).sort((a, b) => a - b).map(v => Math.round(v).toLocaleString('en-US'));
   }
 
-  const canvas = $('width-plot'), ctx = canvas.getContext('2d'), slider = $('width-risk'), css = getComputedStyle(document.documentElement);
-  const color = name => css.getPropertyValue(name).trim();
-  const INK = color('--ink'), SOFT = color('--soft'), VIOLET = color('--violet');
+  const canvas = $('width-plot'), ctx = canvas.getContext('2d'), slider = $('width-risk');
+  const PAPER = '#f3f1ea', SOFT = '#a9b2c7', GOLD = '#ffc861', NIGHT = '#070b18', LINE = 'rgba(255,255,255,.1)', INK = PAPER;
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
   const percent = v => { const n = v * 100; return (n < 10 && n % 1 > 0.05 && n % 1 < 0.95 ? n.toFixed(1) : Math.round(n)) + '%'; };
   const interval = s => [RATIO * Math.exp(-Z * s), RATIO * Math.exp(Z * s)];
@@ -63,8 +62,8 @@
     g.beginPath(); g.arc(size / 2, size / 2, size / 2 - 1, 0, 7); g.fill();
     stamps[name] = c;
   }
-  stamp('fits', '#f3a9f0', '#c445c6', '#7d1f8f');
-  stamp('out', '#ffffff', '#cfd2e1', '#a4a8c2');
+  stamp('fits', '#fff6da', '#ffc861', '#c9791c');
+  stamp('out', '#aebbe0', '#5a688f', '#2c3659');
   const bead = (name, px, py, r) => ctx.drawImage(stamps[name], px - r, py - r, 2 * r, 2 * r);
 
   function draw() {
@@ -75,20 +74,20 @@
       ask();
     }
     const ease = turn < 0.5 ? 4 * turn ** 3 : 1 - (2 - 2 * turn) ** 3 / 2, a = KINDS[from], b = KINDS[now], mix = (u, v) => u + (v - u) * ease;
-    const small = width < 560, font = small ? 15 : width > 1500 ? 20 : 16, risk = tried();
+    const small = width < 560, font = small ? 15 : 17, risk = tried();
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, width, height);
     ctx.textBaseline = 'alphabetic';
     const words = (text, px, py, align, weight, fill) => {
       ctx.font = `${weight || 500} ${font}px ${getComputedStyle(figure).fontFamily}`;
       ctx.textAlign = align;
-      ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.strokeStyle = color('--ground'); ctx.strokeText(text, px, py);
+      ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.strokeStyle = NIGHT; ctx.strokeText(text, px, py);
       ctx.fillStyle = fill || SOFT; ctx.fillText(text, px, py);
     };
 
     // What each level means, as the interval a study would print
     const middle = x(0.53);
-    ctx.fillStyle = color('--line');
+    ctx.fillStyle = LINE;
     for (const s of [0.05, 0.1, 0.15, 0.2, 0.25]) ctx.fillRect(PAD, Math.round(y(s)), width - 2 * PAD, 1);
 
     const top = y(mix(a.band[1], b.band[1])), bottom = y(mix(a.band[0], b.band[0]));
@@ -96,18 +95,18 @@
     ctx.globalAlpha = Math.max(0, turn * 2 - 1);
     for (const r of b.risks) {
       const shade = ctx.createLinearGradient(0, top, 0, floor());
-      shade.addColorStop(0, 'rgb(143 54 211 / 0.34)'); shade.addColorStop(1, 'rgb(143 54 211 / 0.12)');
+      shade.addColorStop(0, 'rgb(255 200 97 / 0.42)'); shade.addColorStop(1, 'rgb(255 200 97 / 0.06)');
       ctx.fillStyle = shade;
       ctx.fillRect(x(r[0]), top, x(r[1]) - x(r[0]), floor() - top);
-      ctx.fillStyle = VIOLET;
+      ctx.fillStyle = GOLD;
       ctx.fillRect(x(r[0]), floor() - 3, x(r[1]) - x(r[0]), 7);
     }
     ctx.globalAlpha = 1;
-    ctx.fillStyle = 'rgb(143 54 211 / 0.24)'; ctx.fillRect(PAD, top, width - 2 * PAD, bottom - top);
-    ctx.fillStyle = VIOLET; ctx.fillRect(PAD, top - 1, width - 2 * PAD, 2); ctx.fillRect(PAD, bottom - 1, width - 2 * PAD, 2);
+    ctx.fillStyle = 'rgb(255 200 97 / 0.16)'; ctx.fillRect(PAD, top, width - 2 * PAD, bottom - top);
+    ctx.fillStyle = GOLD; ctx.fillRect(PAD, top - 1, width - 2 * PAD, 2); ctx.fillRect(PAD, bottom - 1, width - 2 * PAD, 2);
 
     // The beads: pale where the width rules them out
-    const r = small ? 4 : 6, every = small ? 10 : 5;
+    const r = small ? 4 : 7, every = small ? 10 : 5;
     for (const fits of [false, true]) for (const which of [1, 0]) for (let i = every - 1; i < N - 1; i += every) {
       const p = (i + 1) / N, good = turn === 1 && inside(b, p);
       if (good !== fits) continue;
@@ -133,7 +132,7 @@
     ctx.fillStyle = INK; ctx.fillRect(x(risk) - 1, level, 2, floor() - level);
     for (const s of [both[1], both[0]]) if (s <= TOP && turn === 1) {
       ctx.beginPath(); ctx.arc(x(risk), y(s), small ? 7 : 9, 0, 7);
-      ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = small ? 3 : 4; ctx.strokeStyle = INK; ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = small ? 4 : 5; ctx.strokeStyle = NIGHT; ctx.stroke();
     }
   }
   const ask = () => { if (!waiting) waiting = requestAnimationFrame(draw); };

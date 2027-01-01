@@ -14,6 +14,7 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/SchibstedGrotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="city/own.css">
+  <link rel="stylesheet" href="city/page.css">
   <link rel="stylesheet" href="city/city.css">
 </head>
 <body>
@@ -21,7 +22,7 @@
   <header class="bar">
     <a class="brand" href="#top"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 25V9h7v16M12 25V3h7v22M21 25V13h4v12" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 7h3v3h-3zM14 13h3v3h-3zM5.5 13h2v3h-2z" fill="#FFC861"/></svg>Baseline</a>
     <span class="tagline">The number the headline left out</span>
-    <nav aria-label="Page"><a href="#trial">A real trial</a><a href="#back">Why it works</a><a href="#locked">Results</a><a class="try" href="#own">Try it</a></nav>
+    <nav aria-label="Page"><a href="#trial">A real trial</a><a href="#back">Why it works</a><a href="#tests">Results</a><a class="try" href="#own">Try it</a></nav>
   </header>
 
   <canvas id="city" role="img" aria-label="A city at night with 10,000 windows, one for each person"></canvas>
@@ -250,7 +251,121 @@
     </section>
   </main>
 
-  <!-- page.html -->
+<section class="low run" id="run" aria-labelledby="run-title">
+  <div class="run-top">
+    <h2 id="run-title">31 real trials, worked out at once</h2>
+    <p class="run-score" id="run-score" role="status"><b>31</b> trials, waiting</p>
+  </div>
+  <div class="run-plot" id="run-plot" tabindex="0" role="slider" aria-label="Trial, from the rarest outcome to the most common" aria-valuemin="1" aria-valuemax="31" aria-valuenow="1">
+    <canvas id="run-canvas" aria-hidden="true"></canvas>
+  </div>
+  <div class="run-read" id="run-read">
+    <div class="run-who"><h3 id="run-name"></h3><p id="run-what"></p></div>
+    <dl>
+      <div><dt>All Baseline sees</dt><dd id="run-saw"></dd></div>
+      <div><dt><i class="key key-range" id="run-key"></i>What it works out</dt><dd id="run-range"></dd></div>
+      <div><dt><i class="key key-line"></i>What the study published</dt><dd id="run-truth"></dd></div>
+    </dl>
+  </div>
+  <div class="run-foot">
+    <label class="switch"><input type="checkbox" id="run-both" checked><i aria-hidden="true"></i><span>Use both interval formulas</span></label>
+    <button class="quiet" id="run-again" type="button">Run them again</button>
+    <p>Each tower is one trial, wider for more people. Its height on the scale is the risk without the treatment. The method was chosen on these 31, so they aren’t a fair test. The next ones are.</p>
+  </div>
+  <details class="run-table"><summary>Read all 31 as a table</summary><div class="scroll"><table><thead><tr><th scope="col">Trial</th><th scope="col">People</th><th scope="col">Printed</th><th scope="col">Worked out</th><th scope="col">Published</th><th scope="col">Result</th></tr></thead><tbody id="run-rows"></tbody></table></div></details>
+</section>
+
+<section class="low tests" id="tests" aria-labelledby="tests-title">
+  <h2 id="tests-title">Then 20 new trials. One run. 16 landed inside.</h2>
+  <div class="street" id="street">
+    <div class="tests-say">
+      <p>A rule fixed in advance picked them, and the goals were written down before the run on December 31, 2026. Version 1 gets 12 of the same 20.</p>
+      <p>Five of them print odds ratios, which can fit two different risks, so Baseline gave two ranges. Four of the 16 are right in one of those two. Count all five as misses and it’s 12 of 20. No person has reviewed the marks.</p>
+      <p class="tests-hint">Every window is a trial. Press one to open&nbsp;it.</p>
+    </div>
+    <figure class="house house-big" data-set="second"><p class="sign"><span id="sign-second"></span></p><ul class="wall"></ul>
+      <figcaption><b>Version 2, with odds ratios.</b> December 31, 2026, 10:07 pm Pacific. Three outside, one turned down.</figcaption></figure>
+    <figure class="house" data-set="trials"><p class="sign"><span id="sign-trials"></span></p><ul class="wall"></ul>
+      <figcaption><b>Version 1, well-known trials.</b> December 30, 2026, 11:57 pm Pacific. With only one formula, 10&nbsp;of&nbsp;18.</figcaption></figure>
+    <figure class="house" data-set="extra"><p class="sign"><span id="sign-extra"></span></p><ul class="wall"></ul>
+      <figcaption><b>Version 1, 20 more the same night.</b> The goal was 16. It turned down 11 odds ratios, and that’s why version 2 reads them.</figcaption></figure>
+  </div>
+  <p class="legend"><span><i class="lit"></i>Published risk was inside</span><span><i class="half"></i>Inside one of two ranges</span><span><i class="out"></i>Outside</span><span><i class="shut"></i>Turned down</span></p>
+</section>
+
+<section class="low why" id="why" aria-labelledby="why-title">
+  <h2 id="why-title">The number goes missing, and people decide without it</h2>
+  <div class="why-teens">
+    <canvas id="teens" role="img" aria-label="57%"></canvas>
+    <p>of US teens say something on social media influenced a health decision. There’s one window here for each of the 1,017 teens asked, and 57% are lit. <a href="https://www.norc.org/research/library/nearly-6-in-10-teens-say-social-media-influenced-health-related-decision.html" rel="noopener">NORC, 2026</a></p>
+  </div>
+  <div class="why-stories">
+    <div class="why-stories-say">
+      <p class="big">At least <b>11 of 20</b> health stories never said how big the risk was to start with.</p>
+      <p>Seven gave it, all below the opening lines. Two wouldn’t open in full. The sample was made for this project and runs from November 2 to December 25, 2026. No person has reviewed the marks. <a href="https://github.com/nolanyang27/baseline/blob/main/results/missing-risk.md" rel="noopener">How they were picked</a></p>
+    </div>
+    <ol id="stories"></ol>
+  </div>
+  <div class="why-drugs">
+    <p class="big">Give people plain numbers, and they choose better.</p>
+    <div class="pair" role="img" aria-label="68% of people who saw plain numbers picked the better drug, against 31% who saw standard ads"><div class="strip strip-a"><b>68%</b><span>picked the better drug after seeing plain numbers</span></div><div class="strip strip-b"><b>31%</b><span>did after standard ads</span></div></div>
+    <p>231 people chose between two heartburn drugs. This trial tested drug fact boxes, not Baseline. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3752172" rel="noopener">Schwartz, Woloshin and Welch, 2009</a></p>
+  </div>
+</section>
+
+<section class="low how" id="how" aria-labelledby="width-title">
+  <figure class="width" id="width" aria-labelledby="width-title" hidden>
+    <div class="width-top">
+      <h2 id="width-title">Why the width gives the number back</h2>
+      <div>
+        <p>A study of 1,000 people in each group prints a ratio of 0.60. Each bead is one possible starting risk. Drag along the curve and watch the interval change.</p>
+        <div class="width-kinds" role="group" aria-label="What the study prints">
+          <button type="button" data-kind="risk" aria-pressed="true">Risk ratio</button><button type="button" data-kind="odds" aria-pressed="false">Odds ratio</button>
+        </div>
+      </div>
+    </div>
+    <canvas class="width-plot" id="width-plot" aria-hidden="true"></canvas>
+    <input class="width-risk" id="width-risk" type="range" min="0" max="1000" step="5" value="60" aria-label="Starting risk, without the treatment">
+    <div class="width-try">
+      <p class="width-words"><span id="width-says"></span><strong id="width-verdict"></strong></p>
+      <div class="width-rows" aria-hidden="true">
+        <div class="width-row is-printed"><span class="width-name"></span><span class="width-bar"></span><span class="width-ends"></span></div>
+        <div class="width-row"><span class="width-name"></span><span class="width-bar"></span><span class="width-ends"></span></div>
+        <div class="width-row"><span class="width-name"></span><span class="width-bar"></span><span class="width-ends"></span></div>
+      </div>
+      <figcaption class="width-answer" id="width-answer" aria-live="polite"></figcaption>
+    </div>
+  </figure>
+  <details class="rules"><summary>The exact rules</summary>
+    <ul>
+          <li>50% means anything from 49.5% up to 50.5%. “About half” means 45% to 55%.</li>
+          <li>The test is the two-sided two-proportion z-test at p below 0.05. With Fisher’s exact test the example would run from 2 to 715 treated for each one helped, instead of 2 to 834.</li>
+          <li>Groups are taken as equal unless the story says otherwise. If a study gave the treatment to twice as many people on purpose, type both sizes. Studies often adjust their figures for age or other differences, which plain counts can’t show.</li>
+          <li>Intervals are worked back with two standard formulas, one for <a href="https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/technical-supplement-chapter-10-statistical-algorithms" rel="noopener">risk ratios</a> and one for <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1920534" rel="noopener">hazard ratios</a>. The range covers both, and the rounding of the printed figures.</li>
+          <li>Odds ratios, <a href="https://doi.org/10.1002/sim.2287" rel="noopener">a known idea</a>, get two formulas of their own: the usual one and the exact one, which is worked out in full when any count is under 40. Their interval is narrowest when about half the people had the outcome, so one width can fit two risks. Baseline shows both and asks which fits.</li>
+          <li>A percentage alone doesn’t say if it’s a risk ratio or a hazard ratio. They part ways when the outcome is common, so there the range covers both.</li>
+          <li>If whole clinics or schools were put in groups, Baseline stops. Their intervals are wider by an amount the story doesn’t give.</li>
+          <li>Baseline’s range covers rounding and the two formulas, not chance. SPRINT’s own interval, 0.64 to 0.89, means the true effect could be about 75 to 245 helped of every 10,000.</li>
+          <li><a href="https://realrisk.wintoncentre.uk/" rel="noopener">RealRisk</a> explains a result well once you have the baseline risk. Baseline starts when you don’t.</li>
+        </ul>
+  </details>
+</section>
+
+<section class="low lesson" id="lesson" aria-labelledby="lesson-title">
+  <div class="lesson-top">
+    <h2 id="lesson-title">Teach it in 20 minutes</h2>
+    <div><p>For health classes, ages 14 to 18. One screen per pair, or one at the front. No accounts, and nothing typed is saved or sent.</p>
+    <a class="quiet" href="class.html">Open the lesson and student card</a></div>
+  </div>
+  <canvas id="dawn" aria-hidden="true"></canvas>
+  <ol class="lesson-steps">
+    <li style="--m:3"><b>0 to 3</b><h3>Guess</h3><p>“Cuts risk by 50%.” Of 10,000 people, how many did it help?</p></li>
+    <li style="--m:4"><b>3 to 7</b><h3>Open it</h3><p>Enter the guess. Anywhere from 12 to 5,049 fits the headline.</p></li>
+    <li style="--m:4"><b>7 to 11</b><h3>Find the number</h3><p>Add a real trial’s interval, get a range, and check it.</p></li>
+    <li style="--m:6"><b>11 to 17</b><h3>Your own headline</h3><p>Pairs pick a story that gives a percentage and hunt the page for the missing number. If it isn’t there, they copy the question Baseline writes.</p></li>
+    <li style="--m:3"><b>17 to 20</b><h3>Share</h3><p>“The story said this. It didn’t say that.”</p></li>
+  </ol>
+</section>
 
   <section class="scene" id="end" data-scene="end">
     <div class="pin">
@@ -260,6 +375,11 @@
       <div class="act end-act"><p class="body">Ask it of every health headline you read.</p><a class="go" href="#own">Try your own headline</a><a class="quiet" href="class.html">Use it in class</a></div>
     </div>
   </section>
+
+<footer class="low foot">
+  <p><b>Baseline</b> is a learning tool, not medical advice.</p>
+  <p><a href="https://github.com/nolanyang27/baseline" rel="noopener">Code and tests</a><a href="class.html">Class activity</a><span>Nothing you type leaves this page.</span></p>
+</footer>
 
   <script src="vendor/three.js"></script>
   <script src="js/parse.js"></script>
@@ -276,5 +396,11 @@
   <script src="city/city.js"></script>
   <script src="js/own.js"></script>
   <script src="city/story.js"></script>
+  <script src="js/trials.js"></script>
+  <script src="js/results.js"></script>
+  <script src="js/second.js"></script>
+  <script src="js/page-data.js"></script>
+  <script src="js/page.js"></script>
+  <script src="js/width.js"></script>
 </body>
 </html>
