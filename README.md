@@ -66,6 +66,10 @@ The first version turned odds ratios down, which cost it 11 of 20 extra trials (
 
 The first version gets 12 of the same 20. All five odds ratios got two ranges, and four of them held the true risk in one of the two. Counting those as misses, it's 12 of 20. Three trials were outside, and one was turned down.
 
+What does 16 stand against? [A comparison](results/compare/README.md), worked out after the run and not part of the test: the standard formula for each kind of ratio gets 11 of the same 20, with narrower ranges. Typically its high end is 1.05 times the low end, against Baseline's 1.35. Count every trial with two ranges as a miss and it's 9 against 12.
+
+How often is the interval there when the starting risk isn't? In [100 trial summaries from June 2026](results/interval-count/README.md) that print a ratio and a 95% interval, 49 never give the starting risk, and Baseline can be used on 28 of those. Its answers on them weren't checked. No person has reviewed the marks.
+
 ### The first version: one run on trials and headlines it had never seen
 
 The code was frozen first (commit 440c195), then each set was run once, on December 30, 2026, at 11:57 pm Pacific. The goals were written on December 27. The full output is in [results/final.md](results/final.md), and the trials, headlines, answers and [rules](results/rules) are beside it. Six goals were met and three were missed.
