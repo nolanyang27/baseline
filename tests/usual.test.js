@@ -200,7 +200,7 @@ test('a named way of dying never gets the any-cause rate, and a yearly rise is a
   for (const s of ['Black women are three times more likely to die in childbirth than white women', 'Risk of dying during pregnancy tripled', 'Weekend surgery raises risk of death 20%']) assert.ok(!U.named(s).some(r => /^death-/.test(r.id)), s);
   assert.ok(U.named('Walking cuts risk of dying early by 20%').some(r => /^death-/.test(r.id)));
   for (const s of ['Breast cancer up 1.4% a year in women under 50', 'Measles cases triple in 2025', 'Colon cancer in young adults rising 2% per year', 'Maternal deaths up 50% in Texas', 'Gonorrhea rates drop 10% for second year in a row', 'Cases of syphilis fell 22% among adults, CDC says', 'Heart attack deaths down 20%', 'Teen vaping cut in half since 2019']) assert.ok(U.other(s), s);
-  for (const s of ['Flu shot every year cuts heart attack risk 20%', 'Walking cuts dementia risk 20%', 'Two CT scans a year raise cancer risk 10%', 'Heart attack deaths up 20% in people who vape', 'Maternal mortality up 40% after cuts', 'Heart attack rates rose 24% in night workers', 'Cancer rates fell 20% in people who walk daily', 'Statins: deaths down 13%']) assert.equal(U.other(s), null, s);
+  for (const s of ['Flu shot every year cuts heart attack risk 20%', 'Walking cuts dementia risk 20%', 'Two CT scans a year raise cancer risk 10%', 'Heart attack deaths up 20% in people who vape', 'Maternal mortality up 40% after cuts', 'Heart attack rates rose 24% in night workers', 'Syphilis cases fell 22% in men taking doxycycline', 'Cancer rates fell 20% in people who walk daily', 'Statins: deaths down 13%']) assert.equal(U.other(s), null, s);
   const q = 'Quitting smoking before 40 cuts risk of dying early by 90%'; assert.doesNotMatch(U.cautions(U.named(q)[0], q, false, false), /already ill/);
 });
 test('maternal deaths start from the right women and count births', () => {
@@ -216,6 +216,7 @@ test('maternal deaths start from the right women and count births', () => {
 
 test('survival and amounts get a question that fits them', () => {
   for (const h of ['Cancer survival rates up 20% in study of 30,000 patients', 'New drug improves breast cancer survival by 20%']) assert.match(U.other(h)[1], /alive 5 years later/, h);
+  for (const h of ['Survival 20% longer with drug', 'Drug extends life by 30%', 'Patients lived 25% longer on new drug']) assert.match(U.other(h)[1], /How many more months/, h);
   for (const h of ['Ozempic cuts weight by 15%', 'Teens cut phone time 25%']) assert.match(U.other(h)[1], /real units/, h);
   for (const h of ['Drug cuts risk of dying by 20% in cancer survivors', 'Statin cuts heart attacks 25%', 'Coffee cuts depression risk 20%']) assert.equal(U.other(h), null, h);
 });

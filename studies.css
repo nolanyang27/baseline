@@ -20,7 +20,7 @@
 .low .st-street button:hover canvas{opacity:1}
 .low .st-name,.low .st-count{display:block;line-height:1.2;overflow-wrap:break-word}
 .low .st-name{font-size:16px;font-weight:650;min-height:68px;padding-top:10px}
-.low .st-count{font-size:16px;color:var(--muted);min-height:50px;padding-bottom:12px}
+.low .st-count{white-space:pre-line;font-size:16px;color:var(--muted);min-height:50px;padding-bottom:12px}
 .low .st-all .st-name{font-size:20px;letter-spacing:-.01em}
 .low .st-press{margin-top:14px;font-weight:600}
 .low .st-key{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:6px!important;font-size:16px;color:var(--muted)}
