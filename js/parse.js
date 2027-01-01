@@ -151,7 +151,24 @@
   const RATE = new RegExp('(?<![\\w.,-]|\\b(?:type|phase|stage|grade|omega|(?:the|an?|this|that) [a-z-]+|old|new|older|newer) )(?:(?:[1-9]|' + WORDS + ')\\s+in|(?:\\d+|' + WORDS + ')\\s+out\\s+of)\\s+(?:every\\s+|about\\s+)?(?:' + NUMBER + ')(?:\\s?(?:k|thousand|million))?\\b', 'gi');
   // "5 per 1,000 people a year", "3 fewer for every 1,000 treated"
   const PER_RATE = new RegExp('\\b(?:per|(?:for|of|in|among) every)\\s+(?:' + NUMBER + ')(?:\\s?(?:k|thousand|million))?\\b', 'gi');
-  const withoutRates = text => text.replace(RATE, m => ' '.repeat(m.length)).replace(PER_RATE, m => ' '.repeat(m.length));
+  // "At 12 or 13", "8 or 12 weeks", "10 or 20 mg", "March 12 and 13", "2015 and 2019": two numbers, and neither counts people
+  const TIME_OR_DOSE = '(?:-?\\s?(?:years?|months?|weeks?|days?|hours?|minutes?|mins?|times|doses|mg|mcg|\\u00b5g|g|kg|ml|iu|units?|percent)\\b)', MONTH = '(?:jan|feb|mar|apr|may|june?|july?|aug|sept?|oct|nov|dec)[a-z]*';
+  const TWO_OTHERS = new RegExp('(?<![\\d.,])(?:\\d{1,3}\\s+or\\s+\\d{1,3}(?![\\d,]|\\.\\d)' + TIME_OR_DOSE + '?|\\d{1,3}-?\\s*(?:and|to|-)\\s*\\d{1,3}' + TIME_OR_DOSE + '|(?:19|20)\\d\\d\\s*(?:and|to|or|-)\\s*(?:19|20)\\d\\d(?![\\d,]|\\s+(?:' + PEOPLE + ')\\b))' +
+    '|\\b(?:aged?|ages|at|between|' + MONTH + ')\\s+(?:ages?\\s+)?\\d{1,2}\\s*(?:and|or|to|-)\\s*(?:\\d{1,2})(?![\\d,]|\\.\\d|\\s+(?:' + PEOPLE + ')\\b)', 'gi');
+  const withoutRates = text => text.replace(RATE, m => ' '.repeat(m.length)).replace(PER_RATE, m => ' '.repeat(m.length)).replace(TWO_OTHERS, m => ' '.repeat(m.length));
+  // "From 309 to 247 per 100,000 person-years", "12 vs 9 per 1,000"
+  const EACH_OF = '(?:per|(?:for|of|in|among|out of)(?:\\s+every)?)\\s+', ROUND = '(100|1,?000|10,?000|100,?000)(?![\\d,]*\\d)';
+  const TWO_RATES = new RegExp('(?:\\bfrom\\s+)?(?<![\\d.,])(\\d+(?:\\.\\d+)?)(?:\\s+[a-z]+){0,2}?(?:\\s+' + EACH_OF + ROUND + ')?\\s+(?:(?:down\\s+|up\\s+)?to|vs\\.?|versus|against|compared (?:with|to))\\s+(\\d+(?:\\.\\d+)?)(?:\\s+[a-z]+){0,2}?\\s+' + EACH_OF + ROUND + '(\\s+person-years)?', 'i');
+  function twoRates(text) {
+    const m = TWO_RATES.exec(text), year = s => /^(?:19|20)\d\d$/.test(s);
+    if (!m || year(m[1]) || year(m[3]) || m[2] && toNumber(m[2]) !== toNumber(m[4]) || Number(m[1]) >= toNumber(m[4]) || Number(m[3]) >= toNumber(m[4])) return null;
+    // "45 vs 64 in 1,000 people" may be a study of 1,000, and "aged 50 to 75" isn't a rate
+    if (!m[2] && (/\bin\s+\d[\d,]*(?:\s+person-years)?$/i.test(m[0]) || /\b(?:aged?|ages|by)\s+$/i.test(text.slice(0, m.index)))) return null;
+    return { pair: [m[1], m[3]], per: m[4] + (m[5] ? ' person-years' : '') };
+  }
+  // "15 fewer heart attacks per 1,000": the difference itself
+  const FEWER = new RegExp('(?<![\\d.,])(\\d+(?:\\.\\d+)?)\\s+(fewer|less|more|extra|additional)\\s+(?!(?:cups?|servings?|drinks?|grams?|minutes?|hours?|days?|weeks?|months?|years?|steps?|pounds?|dollars?|visits?|percent)\\b)(?:[a-z-]+\\s+){0,5}?(?:per|(?:for|in|of|out of)\\s+every)\\s+' + ROUND, 'i');
+  const AVOIDED = new RegExp('\\b(?:prevent|avert|avoid|sav)(?:s|es|ed|ing|e)?\\s+(?:about\\s+)?(\\d+(?:\\.\\d+)?)\\s+()(?:[a-z-]+\\s+){1,4}?(?:per|(?:for|in|of|out of)\\s+every)\\s+' + ROUND, 'i');
 
   // "dropped to 2%" says where a rate ended up, not how much it changed
   const LEVEL = new RegExp('\\b' + MOVES + '\\s+(?:[a-z]+\\s+){0,2}?(?:to|below|under|above)\\s+(?:about |around |nearly |almost |just )?(?:' + NUMBER + ')\\s?(?:%|per\\s?cent)', 'i');
@@ -530,15 +547,19 @@
       const two = groups && groups.nt ? [groups.nt, groups.nc] : null, all = two ? two[0] + two[1] : out.people;
       const people = groups && groups.people && list.length === 2 ? list : null, only = !two && !people && list.length === 1 ? armOf(list[0]) : null;
       const extra = list.some(f => !(two && two.includes(f.n)) && !(people && people.includes(f)) && Math.abs(f.n - all) > 0.02 * all);
+      out.events = list.events.length === 1 && !list.skipped.length && list.events[0] < out.people ? list.events[0] : null;
       if (groups && groups.sick || list.events.includes(out.people) || list.length && TITLE.test(list[0].before) || list.length === 1 && sickOnes(list[0], counts) || two && list.some(f => f.n > 1.5 * all) || list.events.length && (extra || two && two.some(n => list.events.includes(n)) || !two && list.length > 1 || only)) {
         out.people = out.nc = out.nt = null; // these may be the people who got sick, so the boxes stay empty
         out.spare = true;
       } else if (only === 'nt' || only === 'nc') out.arm = only;
-      else if (people && !people.every(f => SEXES.test(f.after))) { out.unsure = true; out.pair = people.map(f => f.n); }
+      else if (people && !people.every(f => SEXES.test(f.after))) { out.unsure = true; out.sizes = people.map(f => f.n); }
       else if (extra || only || !two && UNEVEN.test(text) || two && !(arms && arms.sure && arms.nt === two[0] && arms.nc === two[1])) out.unsure = true;
     }
 
     const points = new RegExp('(' + NUMBER + '|\\b(?:' + WORDS + '))[ -]?(?:percentage|percent|%)[- ]points?', 'i').exec(text);
+    const given = FEWER.exec(text) || AVOIDED.exec(text), rates = twoRates(text);
+    if (given) { out.problem = 'difference'; out.difference = given[1] + (/more|extra|additional/i.test(given[2]) ? ' more' : ' fewer') + ' in every ' + given[3]; return out; }
+    if (rates) { out.problem = 'absolute'; Object.assign(out, rates); return out; }
     if (points) { out.problem = 'points'; out.points = SMALL[points[1].toLowerCase()] || Number(points[1]); return out; }
     if (/\bodds\b/i.test(text.replace(IDIOM, ' ')) || ODDS.test(text)) out.measure = 'odds';
     if (PER_STEP.test(text) || PER_UNIT.test(text)) { out.problem = 'per-step'; return out; }
