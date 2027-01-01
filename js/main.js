@@ -422,7 +422,7 @@
     };
     text('either-question', say.whichRisk(now.names));
     box.textContent = '';
-    now.parts.forEach((part, at) => add(W.eitherShare([part.risk]), () => pickRisk(Object.assign({ at }, part))));
+    now.parts.forEach((part, at) => add(W.share(part.risk[0], part.risk[1], W.baseFor(now.parts[0].risk[0])), () => pickRisk(Object.assign({ at }, part))));
   }
 
   // The field closes on what's left. The count falls with it, then the answer shows.
@@ -445,7 +445,7 @@
   // What to doubt, below the answer. The worked example says it when it's checked.
   function doubts() {
     const own = now.example.kind === 'own';
-    return [now.found.reasons.length ? W.lessCertain(now.found.reasons) : '', now.found.reasons.includes('no-pair') ? say.noPair : '', own ? say.chance(now.found, now.clue, now.claim) : '',
+    return [now.found.reasons.length ? W.lessCertain(now.found.reasons) : '', now.found.reasons.includes('no-pair') ? say.noPair : '', own ? say.chance(now.found, now.clue, now.claim, now.span.helped) : '',
       now.names.trial ? '' : say.notTrial].filter(Boolean).join(' ');
   }
   const fullHeadline = () => say.fullHeadline({

@@ -33,3 +33,11 @@ test('a group where nobody had the outcome keeps a base people can read', () => 
   const s = W.say.fullHeadline({ people: 200, risk: [0.2, 0.2], treated: [0, 0], names: B.groupNames.own, exact: true });
   assert.match(s, /20 in every 100 in the comparison group, and 0 in every 100/);
 });
+
+test('what chance allows is never narrower than the answer itself', () => {
+  const s = B.parse('Vaccine 95% effective in trial of 36,523 people'), claim = B.makeClaim({ change: s.change, direction: s.direction, people: s.people });
+  const k = B.readInterval('90.3% to 97.6%', claim), found = B.workBack(claim, k, { assumed: true });
+  const helped = B.answerParts(claim, k, found, B.count(Object.assign({}, claim, { significance: 'any' }), [k])).helped;
+  const [, low] = /from ([\d,]+) to/.exec(B.words.say.chance(found, k, claim, helped));
+  assert.ok(Number(low) <= Math.ceil(helped[0]), low + ' above ' + helped[0]);
+});
