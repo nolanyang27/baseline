@@ -314,11 +314,11 @@
     for (const el of $('usual-out').parentNode.querySelectorAll('[data-works]')) el.hidden = true;
     $('usual-ask').hidden = !now.ask;
     now.people(DARK);
-    if (/\b(?:suicid\w*|self-harm\w*)\b/i.test(now.text || '')) {
+    if (/\bsuicid\w*/i.test(now.text || '') || B.own.crisis(now.text)) {
       without(null);
       for (const el of $('usual-out').parentNode.querySelectorAll('[data-always]')) el.hidden = true;
       text('usual-title', 'No number for this one');
-      text('usual-not', 'Baseline doesn\u2019t put a number on this one. If you or someone you know is struggling, talk to someone you trust. In the US, you can call or text 988 at any time.');
+      text('usual-not', B.words.problems.crisis);
       return;
     }
     const not = other(now.text);

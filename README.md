@@ -2,7 +2,7 @@
 
 **The number health headlines leave out.** "Cuts risk by 50%" can mean 12 people helped in 10,000, or 5,049. When the study prints one clue, its 95% interval, Baseline can often work out which. It shows the people in it as the lit windows of a city.
 
-![A woman at her window at night, holding a pack of pills, beside the words "October 1995. The news says newer birth control pills, like hers, double the risk of blood clots."](docs/opening.jpg)
+![A woman at her window at night, holding a pack of pills, beside the words "Britain, October 1995. The news says newer birth control pills, like hers, double the risk of blood clots."](docs/opening.jpg)
 
 **Live: [baseline-headlines.vercel.app](https://baseline-headlines.vercel.app)**
 

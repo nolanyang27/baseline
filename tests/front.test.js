@@ -246,3 +246,9 @@ test('every bar of the luck chart covers the same number of possible results', (
   const sizes = new Set(held.slice(0, -1).map(x => x.size)); // uneven bars would look like a comb
   assert.deepEqual([...sizes], [3]);
 });
+
+test('every way of saying suicide or self-harm reaches the 988 line, on both pages', () => {
+  const usual = fs.readFileSync(at('js/usual.js'), 'utf8'), check = fs.readFileSync(at('js/check.js'), 'utf8');
+  assert.match(usual, /B\.own\.crisis\(now\.text\)[\s\S]{0,400}problems\.crisis/);
+  assert.match(check, /O\.crisis\(typed\.name\)\) \{ message\(W\.problems\.crisis\)/);
+});
