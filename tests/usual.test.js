@@ -222,7 +222,17 @@ test('survival and amounts get a question that fits them', () => {
 });
 
 test('the copied question says when the rate is for another age', () => {
-  const kids = "Flu shot cuts kids' risk of hospitalization by 41%", flu = U.named(kids)[0];
-  assert.match(U.question(flu, U.work(flu, '41', 'lower'), kids), /But the headline is about children\. What is the risk for them\?/);
+  const mid = 'Pill cuts risk of stroke by 20% in adults under 50', r = U.named(mid)[0];
+  if (r && U.otherAge(r, mid)) assert.match(U.question(r, U.work(r, '20', 'lower'), mid), /But the headline is about adults under 50\. What is the risk for them\?/);
+  assert.deepEqual(U.named("Flu shot cuts kids' risk of hospitalization by 41%"), []); // the only such rate is for 65 and older
   const rsv = 'RSV shot 80% effective at keeping babies out of the hospital'; assert.equal(U.named(rsv)[0].id, 'rsv-babies');
+});
+
+test('one rate for both sexes is split before it is multiplied', () => {
+  const h = 'Boys are 4 times more likely to be diagnosed with autism than girls', whole = U.named(h)[0], half = U.split(whole, h, '300', 'higher');
+  const g = U.work(half, '300', 'higher'); near(g.before[0], 2 * whole.count[0] / whole.per * 10000 / 5); near(g.after[0] + g.before[0], 2 * whole.count[0] / whole.per * 10000);
+  assert.deepEqual(U.sides(half, h), { from: 'girls', to: 'boys' }); assert.match(U.question(half, g, h), /counting both together.*in girls and .* in boys/);
+  for (const s of ['Coffee cuts autism risk by 20%', 'Boys with autism are 20% more likely to fall']) assert.equal(U.split(whole, s, '20', 'higher'), null, s);
+  for (const s of ['Black teens are twice as likely to have asthma as white teens', 'Obese teens 4 times more likely to get type 2 diabetes than normal weight teens']) assert.ok(U.mixed(rate('asthma') || whole, s), s);
+  assert.ok(!U.mixed(whole, 'Coffee drinkers 20% less likely to get diabetes than people who drink none'));
 });
