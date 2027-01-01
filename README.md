@@ -7,7 +7,7 @@
 > ### Judges, start here
 > 1. Open `index.html` in a browser. There's nothing to install and no login.
 > 2. Guess, press **Check my guess**, then **Now try a real one**, **See what could fit**, **Use this clue** and **Check it against the study**. That's about a minute.
-> 3. The file that proves the main claim is [`tests/recover.test.js`](tests/recover.test.js). It gives Baseline only a trial's ratio, interval and number of people, and compares its answer with what the trial published, 31 times.
+> 3. The test that counts is [`results/final.md`](results/final.md): one run on trials and headlines the code had never seen, with every miss listed. [`tests/recover.test.js`](tests/recover.test.js) repeats the check on the 31 trials the rule was chosen on.
 
 ## Try this in 30 seconds
 
@@ -18,6 +18,8 @@
 1. **Count.** A result is two counts, one for each group. Baseline finds every pair that rounds to the headline's percentage and passes the usual significance test. For the example that's 500,039 of 100,020,001 pairs, from 2 to 834 people treated for each one helped.
 2. **Recover.** Many papers print a 95% confidence interval beside the percentage. The interval gets narrower as more people have the outcome, so its width gives back how common the outcome was. Baseline works that out as a range, covering the rounding of the printed figures and both standard interval formulas.
 3. **Check.** The answer goes on screen first. Then the study's own counts land beside it, inside the range or outside.
+
+The range covers rounding and the two formulas, not chance. SPRINT's own interval, 0.64 to 0.89, means the true effect could be about 75 to 245 helped of every 10,000.
 
 ![One trial's interval leaves 227 of 109,520 results, so 150 to 196 of every 10,000 were helped](docs/clue.jpg)
 
@@ -33,7 +35,7 @@ There's no trained model. The counting is exact, and it all runs in the browser.
 
 ### One run on trials and headlines it had never seen
 
-The code was frozen first (commit 440c195), then each set was run once, on December 30, 2026. The goals were written on December 27. The full output is in [results/final.md](results/final.md), and the trials, headlines, answers and [rules](results/rules) are beside it. Six goals were met and three were missed.
+The code was frozen first (commit 440c195), then each set was run once, on December 30, 2026, at 11:57 pm Pacific. The goals were written on December 27. The full output is in [results/final.md](results/final.md), and the trials, headlines, answers and [rules](results/rules) are beside it. Six goals were met and three were missed.
 
 | Goal | Result | |
 |---|---|---|

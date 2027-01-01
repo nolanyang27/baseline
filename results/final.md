@@ -114,6 +114,7 @@ Everything above is the script's output, unchanged. These notes were added the s
 - **Goal 7 was missed: 1 of 20 was "confident and wrong".** It's the Parkinson's headline. "Per 100 mGy of radiation" is a change for each step of a dose, not one group against another, and Baseline counted it anyway. Nine others print the assumption they rest on, and ten say why they can't be counted. The marking rule was written before the app. The marks were made by the AI tool that collected the headlines and wrote the answers.
 - **Goal 8, counted strictly, is 3 of 6.** Six headlines have known rates. One was outside, and it couldn't read the other two, which the 3 of 4 above leaves out. The one outside said 31%, but its two published rates give about 21%.
 - So six of the nine goals were met and three were missed.
+- Added January 1: two of the pages marked "no" in headlines.json only ever opened as a summary, so the count of stories that leave out the comparison group's risk is at least 11 of 20, not 13. The pages are listed one by one in [missing-risk.md](missing-risk.md). No goal depends on it.
 
 The goals and the rules that picked everything are in [rules](rules), as they were written, with their logs. The files used, with the SHA-256 fixed before the run:
 

@@ -452,9 +452,10 @@
     now.published = trial;
     text('result-line', say.published(helped, inside));
     text('result-note', say.publishedNote(trial, s, now.names));
+    text('certainty', say.checkNote(trial, now.clue, now.claim));
     text('truth-link', now.example.source);
     $('truth-link').href = trial.url;
-    show('field', 'checking', ['result-line', 'result-note', 'full-headline', 'working', 'truth-link', 'scene-key']);
+    show('field', 'checking', ['result-line', 'result-note', 'full-headline', 'certainty', 'working', 'truth-link', 'scene-key']);
     nextStep('Now see one whole trial', openStudy, ['See the people', () => publishedPeople(trial)]);
     wait('scene-top', 'scene-bottom');
     scene.call('setPublished', helped);
@@ -644,6 +645,7 @@
     const notes = $('study-notes');
     notes.textContent = '';
     for (const s of [
+      'These are six of 22 outcomes in the paper\u2019s table. Blood clots in the leg rose too, by 107%, and by more women: about 71 extra in every 10,000.',
       'The paper printed plain numbers too, 7 or 8 extra a year for each of these four. Baseline didn’t get them. They’re the check.',
       'These are the intervals in the paper’s summary. With its stricter ones, which allow for testing many outcomes, all four harms could be no difference. Breast cancer’s summary interval already touches it.',
       'One trial from 2002. Advice on these medicines has changed since, so it’s a question for a doctor.'

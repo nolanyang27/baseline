@@ -16,9 +16,9 @@
       kind: 'sprint', before: 'Stronger blood pressure treatment cuts heart risk by', after: 'in a study of 9,361 people',
       change: '25', direction: 'lower', people: 9361,
       interval: { ratio: 0.75, low: 0.64, high: 0.89 },
-      outcome: 'a major heart problem',
-      note: 'A real trial: SPRINT, 2015.',
-      fieldNote: 'A real trial: 25% lower risk of a heart attack, stroke, heart failure or similar, in 9,361 people. SPRINT, 2015.',
+      outcome: 'a major heart or blood vessel problem',
+      note: 'A real trial: SPRINT, 2015, over about 3 years.',
+      fieldNote: 'A real trial: 25% lower risk of a heart attack, stroke, heart failure or similar, in 9,361 people over about 3 years. SPRINT, 2015.',
       trial: 'sprint', source: 'SPRINT, Table 2'
     }
   };
