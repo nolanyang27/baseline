@@ -143,7 +143,7 @@
       <div class="pin">
         <div class="tell">
           <h2 id="luck-head">Luck moves the result.</h2>
-          <p class="body" id="luck-body">Each window is now a simulated trial with SPRINT’s size, starting risk and true effect.</p>
+          <p class="body" id="luck-body">Each window is now a simulated trial with SPRINT’s size and starting risk, and a true 25% cut.</p>
           <p class="small" id="luck-note"></p>
         </div>
         <div class="count">
@@ -250,13 +250,59 @@
 
       </div>
     </section>
-  </main>
+
+<section class="low why" id="why" aria-labelledby="why-title">
+  <h2 id="why-title">The number goes missing, and people decide without it</h2>
+  <div class="why-first">
+    <div>
+      <canvas id="teens" role="img" aria-label="57%"></canvas>
+      <p>of US teens say something on social media influenced a health decision. There’s one window here for each of the 1,017 teens asked, and 57% are lit. <a href="https://www.norc.org/research/library/nearly-6-in-10-teens-say-social-media-influenced-health-related-decision.html" rel="noopener">NORC, 2026</a></p>
+    </div>
+    <div>
+      <p class="why-count"><span>At least</span>11 of 20</p>
+      <p>health stories never said how big the risk was to start with. Seven gave it, all below the opening lines. Two wouldn’t open in full.
+      <small>Collected for this project, November 2 to December 25, 2026. No person has reviewed the marks. <a href="https://github.com/nolanyang27/baseline/blob/main/results/missing-risk.md" rel="noopener">How they were picked</a></small></p>
+    </div>
+  </div>
+  <ol id="stories" aria-label="The 20 stories"></ol>
+  <div class="why-drugs">
+    <p class="big">In one trial, plain numbers changed the choice.</p>
+    <div class="pair" role="img" aria-label="68% of people who saw plain numbers picked the better drug on paper, against 31% who saw standard ads"><div class="strip strip-a"><b>68%</b><span>picked the better drug on paper after seeing plain numbers</span></div><div class="strip strip-b"><b>31%</b><span>did after standard ads</span></div></div>
+    <p>231 people chose between two heartburn drugs. This trial tested drug fact boxes, not Baseline. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3752172" rel="noopener">Schwartz, Woloshin and Welch, 2009</a></p>
+  </div>
+</section>
+
+<section class="low tests" id="tests" aria-labelledby="tests-title">
+  <h2 id="tests-title">20 new trials. One run. 16 landed inside.</h2>
+  <div class="street street-main">
+    <figure class="house house-big" data-set="second"><p class="sign"><span id="sign-second"></span></p><ul class="wall"></ul>
+      <figcaption>Version 2, run once on December 31, 2026, 10:07 pm Pacific. Three landed outside and one was turned down.</figcaption></figure>
+    <div class="tests-say">
+      <p>Baseline worked out each trial’s starting risk from what a news story can print: the change, the number of people and the interval. In 16, the risk the study published fell inside its range.</p>
+      <div class="then"><b>Version 1: 12 of the same 20</b><p class="mini" id="mini" aria-hidden="true"></p></div>
+      <p>Five of the 20 print odds ratios, which can fit two different risks, so Baseline gave two ranges. Four of the 16 are right in one of those two. Count all five as misses and version 2 also has 12.</p>
+      <p>A rule fixed in advance picked the trials, and the goals were written down before the run. No person has reviewed the marks.</p>
+      <p class="tests-hint">Every window is a trial. Press one to open&nbsp;it.</p>
+    </div>
+  </div>
+  <p class="legend"><span><i class="lit"></i>Published risk was inside</span><span><i class="half"></i>Inside one of two ranges</span><span><i class="out"></i>Outside</span><span><i class="shut"></i>Turned down</span></p>
+  <details class="earlier"><summary>See the earlier tests</summary>
+    <p>Version 1 had two tests in one night. Read them together: it did well on 18 well-known trials and badly on the next 20.</p>
+    <div class="street street-old">
+    <figure class="house" data-set="trials"><p class="sign"><span id="sign-trials"></span></p><ul class="wall"></ul>
+      <figcaption><b>18 well-known trials.</b> December 30, 2026, 11:57 pm Pacific. With only one formula it was 10.</figcaption></figure>
+    <figure class="house" data-set="extra"><p class="sign"><span id="sign-extra"></span></p><ul class="wall"></ul>
+      <figcaption><b>20 more trials, the same night.</b> The goal was 16. It turned down 11 that print odds ratios, and that’s why version 2 reads them.</figcaption></figure>
+    </div>
+  </details>
+</section>
 
 <section class="low run" id="run" aria-labelledby="run-title">
   <div class="run-top">
-    <h2 id="run-title">31 real trials, worked out at once</h2>
+    <h2 id="run-title">31 practice trials, worked out as you watch</h2>
     <p class="run-score" id="run-score" role="status"><b>31</b> trials, waiting</p>
   </div>
+  <p class="legend run-legend"><span><i class="lit"></i>Range that holds the published risk</span><span><i class="bad"></i>Range that misses it</span><span><i class="rule"></i>Published risk</span></p>
   <div class="run-plot" id="run-plot" tabindex="0" role="slider" aria-label="Trial, from the rarest outcome to the most common" aria-valuemin="1" aria-valuemax="31" aria-valuenow="1">
     <canvas id="run-canvas" aria-hidden="true"></canvas>
   </div>
@@ -271,47 +317,9 @@
   <div class="run-foot">
     <label class="switch"><input type="checkbox" id="run-both" checked><i aria-hidden="true"></i><span>Use both interval formulas</span></label>
     <button class="quiet" id="run-again" type="button">Run them again</button>
-    <p>Each tower is one trial, wider for more people. Its height on the scale is the risk without the treatment. The method was chosen on these 31, so they aren’t a fair test. The next ones are.</p>
+    <p>Each tower is one trial, wider for more people. Its height on the scale is the risk without the treatment. The method was chosen on these 31, so they aren’t its score. The 20 above are.</p>
   </div>
   <details class="run-table"><summary>Read all 31 as a table</summary><div class="scroll"><table><thead><tr><th scope="col">Trial</th><th scope="col">People</th><th scope="col">Printed</th><th scope="col">Worked out</th><th scope="col">Published</th><th scope="col">Result</th></tr></thead><tbody id="run-rows"></tbody></table></div></details>
-</section>
-
-<section class="low tests" id="tests" aria-labelledby="tests-title">
-  <h2 id="tests-title">Then 20 new trials. One run. 16 landed inside.</h2>
-  <div class="street" id="street">
-    <div class="tests-say">
-      <p>A rule fixed in advance picked them, and the goals were written down before the run on December 31, 2026. Version 1 gets 12 of the same 20.</p>
-      <p>Five of them print odds ratios, which can fit two different risks, so Baseline gave two ranges. Four of the 16 are right in one of those two. Count all five as misses and it’s 12 of 20. No person has reviewed the marks.</p>
-      <p class="tests-hint">Every window is a trial. Press one to open&nbsp;it.</p>
-    </div>
-    <figure class="house house-big" data-set="second"><p class="sign"><span id="sign-second"></span></p><ul class="wall"></ul>
-      <figcaption><b>Version 2, with odds ratios.</b> December 31, 2026, 10:07 pm Pacific. Three outside, one turned down.</figcaption></figure>
-    <figure class="house" data-set="trials"><p class="sign"><span id="sign-trials"></span></p><ul class="wall"></ul>
-      <figcaption><b>Version 1, well-known trials.</b> December 30, 2026, 11:57 pm Pacific. With only one formula, 10&nbsp;of&nbsp;18.</figcaption></figure>
-    <figure class="house" data-set="extra"><p class="sign"><span id="sign-extra"></span></p><ul class="wall"></ul>
-      <figcaption><b>Version 1, 20 more the same night.</b> The goal was 16. It turned down 11 odds ratios, and that’s why version 2 reads them.</figcaption></figure>
-  </div>
-  <p class="legend"><span><i class="lit"></i>Published risk was inside</span><span><i class="half"></i>Inside one of two ranges</span><span><i class="out"></i>Outside</span><span><i class="shut"></i>Turned down</span></p>
-</section>
-
-<section class="low why" id="why" aria-labelledby="why-title">
-  <h2 id="why-title">The number goes missing, and people decide without it</h2>
-  <div class="why-teens">
-    <canvas id="teens" role="img" aria-label="57%"></canvas>
-    <p>of US teens say something on social media influenced a health decision. There’s one window here for each of the 1,017 teens asked, and 57% are lit. <a href="https://www.norc.org/research/library/nearly-6-in-10-teens-say-social-media-influenced-health-related-decision.html" rel="noopener">NORC, 2026</a></p>
-  </div>
-  <div class="why-stories">
-    <div class="why-stories-say">
-      <p class="big">At least <b>11 of 20</b> health stories never said how big the risk was to start with.</p>
-      <p>Seven gave it, all below the opening lines. Two wouldn’t open in full. The sample was made for this project and runs from November 2 to December 25, 2026. No person has reviewed the marks. <a href="https://github.com/nolanyang27/baseline/blob/main/results/missing-risk.md" rel="noopener">How they were picked</a></p>
-    </div>
-    <ol id="stories"></ol>
-  </div>
-  <div class="why-drugs">
-    <p class="big">Give people plain numbers, and they choose better.</p>
-    <div class="pair" role="img" aria-label="68% of people who saw plain numbers picked the better drug, against 31% who saw standard ads"><div class="strip strip-a"><b>68%</b><span>picked the better drug after seeing plain numbers</span></div><div class="strip strip-b"><b>31%</b><span>did after standard ads</span></div></div>
-    <p>231 people chose between two heartburn drugs. This trial tested drug fact boxes, not Baseline. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3752172" rel="noopener">Schwartz, Woloshin and Welch, 2009</a></p>
-  </div>
 </section>
 
 <section class="low how" id="how" aria-labelledby="width-title">
@@ -376,6 +384,8 @@
       <div class="act end-act"><p class="body">Ask it of every health headline you read.</p><a class="go" href="#own">Try your own headline</a><a class="quiet" href="class.html">Use it in class</a></div>
     </div>
   </section>
+
+</main>
 
 <footer class="low foot">
   <p><b>Baseline</b> is a learning tool, not medical advice.</p>

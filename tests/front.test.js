@@ -88,15 +88,15 @@ test('SPRINT: 109,520 results fit, one clue leaves 227 and 150 to 196 helped, an
   assert.equal(long.n, 109520); assert.deepEqual(p.marks(), [whole(long.low) + ' helped', whole(long.high) + ' helped']);
   assert.equal(p.say('trial-n'), '109,520'); assert.equal(p.last('sky')[0].n, 109520);
   p.enter('left'); p.settle();
-  assert.equal(p.say('left-n'), '227'); assert.match(p.say('left-head'), new RegExp(whole(109520 - 227)));
+  assert.match(p.say('left-body'), /^227 are left/); assert.match(p.say('left-head'), new RegExp(whole(109520 - 227)));
   const dots = p.last('sky')[0], gone = p.last('keep')[0]; assert.equal(gone.reduce((n, g) => n + !g, 0), 227);
   for (let i = 0; i < dots.n; i++) if (!gone[i]) assert.ok(!(Math.abs(dots.c[i] / dots.nc - 319 / 4683) < 1e-4 && Math.abs(dots.t[i] / dots.nt - 243 / 4678) < 1e-4), '162 is not one of the 227');
-  assert.match(p.say('left-body'), /150 to 196 people helped/); assert.deepEqual(p.marks(), ['150', '196']);
+  assert.equal(p.say('left-n'), '150 to 196'); assert.deepEqual(p.marks(), ['150', '196']);
   const city = p.last('people')[0]; assert.deepEqual([city.changed, city.changed + city.maybe].map(Math.round), [150, 196]);
   p.ids['left-go'].press(); p.settle();
   const own = (319 / 4683 - 243 / 4678) * 10000;
-  assert.equal(whole(own), '162'); assert.equal(p.say('left-n'), '162'); assert.match(p.say('left-head'), /162\. Inside/); assert.ok(own > 150 && own < 196);
-  assert.match(p.say('left-note'), /raw counts give 23\.7%/); assert.equal(((1 - 243 / 4678 / (319 / 4683)) * 100).toFixed(1), '23.7');
+  assert.equal(whole(own), '162'); assert.equal(p.say('left-n'), '162'); assert.match(p.say('left-head'), /land inside/); assert.ok(own > 150 && own < 196);
+  assert.match(p.say('left-note'), /raw counts alone give 23\.7%/); assert.equal(((1 - 243 / 4678 / (319 / 4683)) * 100).toFixed(1), '23.7');
 });
 
 test('by the study’s own interval, about 75 to 245 helped', () => {
@@ -120,8 +120,9 @@ test('the math run backwards ends at the risks whose interval has the printed wi
   assert.ok(319 / 4683 * 100 > lo && 319 / 4683 * 100 < hi);
   // one try by hand: 1,000 people with a problem
   p.ids['back-range'].value = String(Math.log(1000 / 12) / Math.log(4683 / 12) * 1000); p.ids['back-range'].press('input');
-  const t = .75 * 1000 * nt / nc, half = 1.96 * Math.sqrt(1 / 1000 + 1 / t - 1 / nc - 1 / nt), mid = Math.sqrt(.64 * .89);
-  assert.match(p.say('back-body'), new RegExp(`With 1,000, the interval would be ${(mid * Math.exp(-half)).toFixed(2)} to ${(mid * Math.exp(half)).toFixed(2)}`)); assert.match(p.say('back-body'), /Too narrow/);
+  const t = .75 * 1000 * nt / nc, width = 2 * 1.96 * Math.sqrt(1 / 1000 + 1 / t - 1 / nc - 1 / nt), printed = Math.log(.89 / .64);
+  assert.ok(p.ids['back-sum'].innerHTML.includes(`<b>${width.toFixed(3)}</b>`) && p.ids['back-sum'].innerHTML.includes(printed.toFixed(3)), p.ids['back-sum'].innerHTML);
+  assert.ok(width < printed); assert.match(p.say('back-body'), /Too narrow/);
 });
 
 test('10,000 made-up trials: what they found spreads far wider than what the width gives away', () => {
@@ -164,18 +165,18 @@ const part = id => { const from = page.indexOf(`id="${id}"`); return words(page.
 test('the locked tests: every count beside the windows is the count of the results', () => {
   const say = part('tests'), R = B.results, n = (l, f) => l.filter(f).length;
   assert.deepEqual([R.second.length, n(R.second, r => r.inside), n(R.second, r => r.first)], [20, 16, 12]);
-  assert.match(say, /20 new trials\. One run\. 16 landed inside/); assert.match(say, /Version 1 gets 12 of the same 20/);
+  assert.match(say, /20 new trials\. One run\. 16 landed inside/); assert.match(say, /Version 1: 12 of the same 20/);
   const two = R.second.filter(r => r.ranges && r.ranges.length > 1), sure = n(R.second, r => r.inside) - n(two, r => r.inside);
   assert.deepEqual([two.length, n(two, r => r.inside), sure], [5, 4, 12]);
-  assert.match(say, /Five of them print odds ratios/); assert.match(say, /Four of the 16 are right in one of those two/); assert.match(say, /it’s 12 of 20/);
-  const shut = n(R.second, r => !r.ranges || !r.ranges.length), out = 20 - 16 - shut; assert.deepEqual([out, shut], [3, 1]); assert.match(say, /Three outside, one turned down/);
-  assert.deepEqual([R.trials.length, n(R.trials, r => r.inside), n(R.trials, r => r.first)], [18, 17, 10]); assert.match(say, /With only one formula, 10 of 18/);
-  assert.deepEqual([R.extra.length, n(R.extra, r => r.inside), n(R.extra, r => !r.range)], [20, 8, 11]); assert.match(say, /turned down 11 odds ratios/);
+  assert.match(say, /Five of the 20 print odds ratios/); assert.match(say, /Four of the 16 are right in one of those two/); assert.match(say, /Count all five as misses and version 2 also has 12/);
+  const shut = n(R.second, r => !r.ranges || !r.ranges.length), out = 20 - 16 - shut; assert.deepEqual([out, shut], [3, 1]); assert.match(say, /Three landed outside and one was turned down/);
+  assert.deepEqual([R.trials.length, n(R.trials, r => r.inside), n(R.trials, r => r.first)], [18, 17, 10]); assert.match(say, /With only one formula it was 10/);
+  assert.deepEqual([R.extra.length, n(R.extra, r => r.inside), n(R.extra, r => !r.range)], [20, 8, 11]); assert.match(say, /turned down 11 that print odds ratios/);
   assert.match(say, /No person has reviewed the marks/);
 });
 
 test('31 trials, 20 stories, and what each picture says about them', () => {
-  assert.equal(B.trials.length, 31); assert.match(part('run'), /31 real trials/);
+  assert.equal(B.trials.length, 31); assert.match(part('run'), /31 practice trials/);
   const has = w => B.pageData.stories.filter(s => s.has === w).length;
   assert.deepEqual([B.pageData.stories.length, has('no'), has('yes'), has('unknown')], [20, 11, 7, 2]);
   assert.match(part('why'), /At least 11 of 20/); assert.match(part('why'), /Seven gave it/); assert.match(part('why'), /Two wouldn’t open/);

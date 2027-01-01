@@ -141,6 +141,7 @@
   $('trial-go').addEventListener('click', () => jump('back'));
   // The stars again, and only the ones whose interval has the right width stay lit
   function showLeft(to) {
+    turn++;
     const r = trial(), [lo, hi] = r.answer.helped, still = (r.answer.parts[0].treated[0] + r.answer.parts[0].treated[1]) * 5000;
     const floor = () => City.skyPoint(lo, 0)[1] + .115, x = v => City.skyPoint(v, 0)[0];
     const scale = () => {
@@ -252,10 +253,10 @@
     unmark();
     const list = []; for (let i = 0; i < set.n; i++) { const x = v === 'found' ? set.helped[i] : w(i) * SPRINT_RISK * 100; if (isFinite(x)) list.push(x); }
     const [a, b] = middle(list, .025, .975);
-    const fmt = x => v === 'found' ? whole(x) : x.toFixed(1) + '%';
+    const fmt = x => v === 'found' ? whole(x) : x ? x.toFixed(1) + '%' : '0%';
     text('luck-n', v === 'found' ? `${whole(a)} to ${whole(b)}` : `${a.toFixed(1)} to ${b.toFixed(1)}%`);
-    text('luck-head', v === 'found' ? 'Luck moves the result.' : 'The width barely moves.');
-    text('luck-body', v === 'found' ? 'Each window is now a simulated trial with SPRINT’s size, starting risk and true effect.' : 'Same 10,000 simulated trials. This is the starting risk that each one’s interval gives away.');
+    text('luck-head', v === 'found' ? 'Luck moves the result.' : 'The width moves far less.');
+    text('luck-body', v === 'found' ? 'Each window is now a simulated trial with SPRINT’s size and starting risk, and a true 25% cut.' : 'Same 10,000 simulated trials. This is the starting risk that each one’s interval gives away.');
     text('luck-of', v === 'found' ? 'people helped in every 10,000, in 19 of 20 trials' : 'the middle of each trial’s range, in 19 of 20 trials');
     later(1400, () => {
       const spots = v === 'found' ? [0, truth, truth * 2] : [0, SPRINT_RISK * 100, SPRINT_RISK * 200];
