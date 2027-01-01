@@ -202,3 +202,7 @@ test('only people are counted as people: not spending, news, beds or water', () 
     const a = C.answer(s); assert.ok(a, s); assert.ok(a.text.startsWith('Of every 10,000 people, ' + before + ' before and ' + after + ' after.'), s + ': ' + a.text);
   }
 });
+test('\u201c3 in 100 to 1 in 100\u201d is before and after, without a \u201cfrom\u201d', () => {
+  const a = C.answer('Nut allergies 3 in 100 kids to 1 in 100'); assert.ok(a); assert.match(a.text, /^Of every 10,000 people, 300 had a nut allergy before and 100 after\. That\u2019s 200 fewer\./);
+  for (const s of ['1 in 5 to 1 in 3 teens vape', 'Between 1 in 100 to 3 in 100 people get it']) assert.equal(C.read(s), null, s);
+});

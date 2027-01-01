@@ -101,7 +101,8 @@
     if (/[.;]\s+[A-Z]/.test(between)) return null;
     // "1 in 5 now, up from 1 in 9", "rose to 20% from 11%"
     const was = /\b(?:up|down)\s+from\s+(?:about |nearly |around |just )?$/i.test(between) || /\bto\s+$/i.test(before) && /^,?\s*from\s+$/i.test(between);
-    const rises = /\bfrom\s+(?:about |nearly |around )?$/i.test(before) && /\bto\s+(?:about |nearly |around )?$/i.test(between);
+    const steps = !percent && !/\b(?:between|from)\b/i.test(before) && /^(?:\s+[a-z]+)?\s+(?:down |up )?to\s+$/i.test(between) && a.of === b.of && a.of >= 50;
+    const rises = steps || /\bfrom\s+(?:about |nearly |around )?$/i.test(before) && /\bto\s+(?:about |nearly |around )?$/i.test(between);
     const late = LABEL.exec(between), zone = late ? between.slice(0, late.index) : between, mine = what(zone), theirs = what(after);
     if (SPARED.test(zone) || SPARED.test(after) || mine && theirs && same(mine) !== same(theirs) || AGAINST.test(after)) return null;
     const first = LABEL.test(before) || /\bwithout\b[^:;.]*:\s*$/i.test(before) || CONTROL.test(zone), second = !!late || CONTROL.test(after);
