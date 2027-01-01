@@ -22,7 +22,7 @@
       direction: (r.direction || 'lower') + (r.measure === 'odds' ? ' odds' : ''),
       nc: r.nc != null ? W.whole(r.nc) : equal ? W.whole(Math.ceil(r.people / 2)) : '',
       nt: r.nt != null ? W.whole(r.nt) : equal ? W.whole(Math.floor(r.people / 2)) : '',
-      trial: B.isTrial(r.text || ''), rough: !!(r.adjusted || r.loose)
+      trial: B.isTrial(r.text || ''), rough: !!(r.loose || r.adjusted && !carried(r)) // an exact ratio printed with its interval isn't rough
     };
   }
 
@@ -153,7 +153,7 @@
     if (!B.count(claim).total) return { problem: 'no-fit', words: W.problems['no-fit'] };
     const good = B.isGood(story), names = Object.assign({}, B.groupNames[typed.trial ? 'own' : 'other'], good ? { neutral: true } : {});
     names.had = happened(story) || names.had;
-    return { claim, names, text: story, adjusted: !!r.adjusted, kind: !typed.trial || good ? 'neutral' : direction === 'higher' ? 'harmed' : 'helped' };
+    return { claim, names, text: story, adjusted: !!r.adjusted, rough: !!typed.rough, kind: !typed.trial || good ? 'neutral' : direction === 'higher' ? 'harmed' : 'helped' };
   }
 
   /* ---------- the slider ---------- */
@@ -246,16 +246,21 @@
   }
 
   // What to doubt, in the order a careful reader would ask
-  function doubts(read, got) {
+  // said is true when the sentence beside it already gives the chance range
+  function doubts(read, got, said) {
     const why = got.found.reasons.length || got.left.total ? got.found.reasons : ['no-pair'];
-    return [chance(read, got), why.length ? W.lessCertain(why) : '', why.includes('no-pair') ? W.say.noPair : '', read.names.trial ? '' : W.say.notTrial].filter(Boolean).join(' ');
+    return [said ? '' : chance(read, got), read.rough ? 'The range is wider because the headline\u2019s figure is treated as rough.' : '', why.length ? W.lessCertain(why) : '', why.includes('no-pair') ? W.say.noPair : '', read.names.trial ? '' : W.say.notTrial].filter(Boolean).join(' ');
   }
 
   // Chance is the bigger doubt, and the range doesn't cover it. Same numbers as W.say.chance, in fewer words.
   function chance(read, got) {
+    const [low, high] = reach(read, got);
+    return 'This range doesn\u2019t count luck. By the study\u2019s own interval, the true number could be anywhere from ' + low + ' to ' + high + ' ' + word(read) + '.';
+  }
+  function reach(read, got) {
     const found = Object.assign({}, got.found, { risks: got.parts.map(p => p.risk) }); // the starting risks on the page
     const m = /from (.+?) to (.+?) in every/.exec(W.say.chance(found, got.k, read.claim, got.helped));
-    return 'This range doesn\u2019t count luck. By the study\u2019s own interval, the true number could be anywhere from ' + m[1] + ' to ' + m[2] + ' ' + word(read) + '.';
+    return [m[1], m[2]];
   }
   const word = read => ({ helped: 'helped', harmed: 'harmed' })[read.kind] || (read.claim.direction === 'higher' ? 'more' : 'fewer');
 
@@ -288,11 +293,12 @@
     // "107 to 209 of every 10,000 treated were helped"
     const band = list.map(v => few(v)).join(' to ') + W.say.band({ helped: got.helped }, claim, names).replace(/^.+? to [\d,]+/, '').replace('had the outcome', names.had);
     const start = 'In a study of ' + W.whole(claim.people) + ' people, ', [one] = got.parts;
+    const luck = got.found && got.k ? ' Counting chance, it could be anywhere from ' + reach(read, got).join(' to ') + '.' : got.clue ? ' Chance could move that either way.' : '';
     if (got.parts.length > 1) {
-      return start + 'either ' + W.eitherShare(got.parts.map(p => p.risk)) + ' ' + names.comparison + ' ' + had + '. Whichever it was, ' + band + '.';
+      return start + 'either ' + W.eitherShare(got.parts.map(p => p.risk)) + ' ' + names.comparison + ' ' + had + '. Whichever it was, ' + band + '.' + luck;
     }
     const base = W.baseForTwo(one.risk, one.treated);
-    return start + about + W.share(one.risk[0], one.risk[1], base) + ' ' + names.comparison + ' ' + had + ', and ' + about + W.share(one.treated[0], one.treated[1], base) + ' ' + names.treated + ' did. So ' + band + '.';
+    return start + about + W.share(one.risk[0], one.risk[1], base) + ' ' + names.comparison + ' ' + had + ', and ' + about + W.share(one.treated[0], one.treated[1], base) + ' ' + names.treated + ' did. So ' + band + '.' + luck;
   }
 
   /* ---------- the count someone sent back ---------- */

@@ -312,3 +312,21 @@ test('hospital stays and emergency visits are named, other visits aren\u2019t gu
   assert.equal(O.happened('App cuts visits by 30%, 9,000 people'), null);
   assert.equal(O.happened('App cuts hospital admission costs by 30%, 9,000 people'), null);
 });
+
+test('a headline with its own exact ratio and interval gets the same answer as the story', () => {
+  const s = 'Intensive blood pressure treatment cut heart problems by 25% in a trial of 9,361 people, hazard ratio 0.75 (95% CI 0.64 to 0.89)', r = ready(s);
+  assert.equal(O.fields(B.parse(s)).rough, false);
+  assert.deepEqual(O.ends(O.interval(O.carried(B.parse(s)), r).helped), [150, 196]);
+  // without the interval, a hazard ratio may not match plain counts, so it still gets room, and the page says so
+  const loose = ready('Treatment cut heart problems, hazard ratio 0.75, trial of 9,361 people'), got = O.interval('0.64 to 0.89', loose);
+  assert.equal(loose.rough, true);
+  assert.match(O.doubts(loose, got), /The range is wider because the headline\u2019s figure is treated as rough\./);
+  assert.doesNotMatch(O.doubts(r, O.interval('0.64 to 0.89', r)), /wider/);
+});
+test('the sentence people copy says how far chance reaches', () => {
+  const r = ready(DRUG), got = O.interval('0.85 to 0.97', r), s = O.sentence(r, got);
+  assert.match(s, /So 107 to 209 of every 10,000 treated were helped\. Counting chance, it could be anywhere from 41 to 330\.$/);
+  assert.doesNotMatch(O.doubts(r, got, true), /luck/); // said once on the screen
+  const count = O.answer('1,613 of 10,067', '', r);
+  assert.match(O.sentence(r, count), /were helped\. Chance could move that either way\.$/);
+});
