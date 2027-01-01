@@ -99,7 +99,7 @@
     text('own-how-text', s);
     const f = typed();
     const lost = !f.change && !pickable() && (reading.text || '').length > 12;
-    $('own-usual').hidden = !(f.change && !f.nt && !f.nc || lost); // no number of people, or no percentage, so nothing to count
+    $('own-usual').hidden = !(f.change && !f.nt && !f.nc && !reading.spare || lost); // no number of people, or no percentage, so nothing to count
     text('own-usual', lost ? 'What to ask instead' : 'Use the usual rate');
     // Two percentages in one headline: a button for each
     const pick = !typed().change && reading.figures || [];
@@ -147,6 +147,7 @@
   $('own-edit').addEventListener('click', () => { message(''); openFields($('own-edit').getAttribute('aria-expanded') === 'false'); });
   $('own-fields').addEventListener('input', () => { how(); message(''); });
 
+  const NARROW = $('own-narrow').textContent;
   $('own-read').addEventListener('submit', e => {
     e.preventDefault();
     const r = O.check(reading, typed());
@@ -159,6 +160,7 @@
       return;
     }
     if (r.problem === 'two-figures' && reading.figures) { message(r.words); $('own-figures-row').firstChild.focus(); return; }
+    if (r.problem === 'no-people' && $('own-fields').hidden && !O.carried(reading)) { usual(false); return; } // most headlines: no interval and nothing to count, so the usual rate
     if (r.problem) {
       if (r.box) openFields(true, r.opens);
       message(r.words, r.box ? $(BOXES[r.box]) : $('own-text'));
@@ -171,15 +173,25 @@
     sky(B.points(read.claim) || B.sample(read.claim, B.EACH_LIMIT));
     stops = O.stops(points, all, STOPS);
     for (const q of box.querySelectorAll('[data-quote]')) q.textContent = reading.text || read.claim.change + '% ' + typed().direction;
+    // What was read, sizes and all, so a misread can be seen. The page's own trials were checked against their papers.
+    readAs(example() ? '' : O.how(typed(), reading).split(/(?<=\.)\s+(?=It doesn)/)[0]); // the answer says further down when it wasn't a randomized trial
     $('own-clue').value = ''; $('own-count-in').value = ''; $('own-count-of').value = W.whole(read.claim.nc); used = {};
     fromStudy(false);
     city('go', 'own');
-    range(true);
+    // A headline that brings its interval gets its answer at once. The range is one press back.
+    const clue = O.carried(reading), got = clue && O.interval(clue, read);
+    text('own-narrow', clue ? 'Your headline gives the 95% interval, and that narrows this.' : NARROW);
+    if (!got || got.problem) { range(true); return; }
+    $('own-clue').value = clue;
+    used = { interval: clue };
+    if (got.none) noDifference(got); else answer(got, [got.k]);
   });
 
   // The answer leads back to where its numbers came from
   let study = false;
+  const readAs = s => { for (const p of box.querySelectorAll('[data-read-as]')) { p.textContent = s; p.hidden = !s; } };
   function fromStudy(yes) {
+    if (yes) readAs('');
     study = yes;
     box.classList.toggle('is-study', yes); // more to say, so a wider card
     $('own-link').hidden = yes; // a link holds a headline, not a pasted study
@@ -320,8 +332,8 @@
     paper(Object.assign({}, got, { parts }));
     $('own-either').hidden = got.parts.length < 2;
     $('own-left').hidden = $('own-result-key').hidden = false;
-    text('own-left', left.total ? say.left(left.total, all.total) : say.onlyRange);
-    const doubt = got.found ? O.doubts(read, Object.assign({}, got, { left, parts })) : got.sample ? 'This used an example number, not one from a study.' : read.names.trial ? '' : say.notTrial;
+    text('own-left', (used.interval && used.interval === O.carried(reading) ? 'Worked out from the interval in your headline, ' + used.interval + '. ' : '') + (left.total ? say.left(left.total, all.total) : say.onlyRange));
+    const doubt = got.found ? O.doubts(read, Object.assign({}, got, { left, parts }), !two) : got.sample ? 'This used an example number, not one from a study.' : read.names.trial ? '' : say.notTrial;
     $('own-doubts').hidden = !doubt;
     text('own-doubts', doubt);
     $('own-full').hidden = two;
@@ -329,7 +341,7 @@
     $('own-either-label').hidden = !two;
     $('own-end').hidden = two;
     $('own-copy').hidden = false;
-    text('own-full-text', O.sentence(read, { parts, helped: got.helped }, exact));
+    text('own-full-text', O.sentence(read, Object.assign({}, got, { parts }), exact));
 
     const look = O.people(read, { risk: parts[0].risk, treated: parts[0].treated, helped: got.helped });
     key('own-result-key', two ? Object.assign({}, look, { still: null }) : look, parts[0]);
@@ -459,7 +471,7 @@
     linked(!!v.headline && !example()); // the page's own trials are real
     if (!v.headline && !v.change) { $('own-text').focus({ preventScroll: true }); return; }
     $('own-read').requestSubmit();
-    if (box.dataset.step !== 'range') return;
+    if (!['range', 'answer'].includes(box.dataset.step) || v.interval && v.interval === used.interval) return;
     if (v.interval) { $('own-yes').click(); $('own-clue').value = v.interval; $('own-interval').requestSubmit(); }
     else if (v.count) { ask(); $('own-count-in').value = v.count; if (v.of) $('own-count-of').value = v.of; useCount(false); }
   }

@@ -310,6 +310,78 @@
     return nc && nt && nc.people >= 2 && nt.people >= 2 ? { nc: nc.people, nt: nt.people } : null;
   }
 
+  /*
+   * Every number in the story that could be how many people were in the study or in a group of it:
+   * [{ n, before, after }], with the words on each side up to the next one. Years, ages, doses,
+   * places and the people who got sick are left out. list.skipped holds the numbers that count people
+   * with the outcome: the 8 in "8 of 145" and the 50 in "50 children (7.7%)".
+   */
+  const NOT_SIZE = new RegExp('^[\\s-]?(?:m?c?g|\\u00b5g|kg|m?l|iu|units?|mm|cm|km|doses?|times|fold|(?:hour|day|week|month|year|minute|decade)s?|hospitals?|clinics?|sites?|cent(?:er|re)s?|countries|schools?|villages?|cities|states|towns|studies|trials|foods?|genes?|calories|kcal|steps|points?|degrees?|pounds?|miles?|' +
+    '(?:[a-z]+\\s+){0,2}(?:events?|deaths?|cases|strokes?|attacks?|infections?|cancers?|problems?|died|falls?|fractures?|tumou?rs?)\\b(?!\\s+(?:patients?|survivors?))|(?:people |patients )?(?:of (?:them|whom) (?:were |are )?|(?:were|are) )(?:women|men|girls|boys|female|male|sick|ill)|(?:people |patients )?(?:got|fell) (?:sick|ill)|(?:people |patients )?(?:had|got|developed) (?:an? |the )?(?:[a-z]+ )?(?:stroke|attack|problem|infection|cancer|event|disease|fall|fracture))\\b', 'i');
+  const AGES = /\b(?:aged?|ages|over|under|above|below|older than|younger than)\s+\d{1,2}(?:\s*(?:to|-|and|or)\s*\d{1,3})?(?![\d,])|\b\d{1,2}(?:\s*(?:to|-)\s*\d{1,2})?[- ]years?[- ]olds?\b/gi;
+  const YEARS = /\b(?:19|20)\d\d\s*(?:to|-)\s*(?:19|20)\d\d\b|\b(?:in|since|from|until|during|before|after|early|late|by|January|February|March|April|May|June|July|August|September|October|November|December)\s+(?:19|20)\d\d\b(?!\s+(?:and\s+\d|people|patients|adults|women|men|children))/gi;
+  function countsOfPeople(text) {
+    const blank = m => ' '.repeat(m.length), s = withoutCI(text).replace(AGES, blank).replace(YEARS, blank), found = [], skipped = [], events = [];
+    const slash = (s.match(/\d\s?\/\s?\d/g) || []).length > 1 ? '|\\/' : '', of = '(?:\\s*[(\\[][^)\\]]*[)\\]])?\\s*(?:\\bof' + slash + ')\\s*(?:the\\s+)?';
+    const partOf = new RegExp('^' + of + '\\d[\\d,]*(?![\\d.]*%)'), wholeOf = new RegExp('\\d' + of + '$'), share = /^(?:\s+[a-z]+){0,3}\s*[(\[]\s*\d+(?:\.\d+)?\s?(?:%|per\s?cent)?\s*[)\]]/i;
+    for (const m of s.matchAll(/(?<![\d.,\w-])(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(?:\s?(k|thousand|million)\b)?(?![\d.,]*\d|\s?%|\s?per\s?cent)/gi)) {
+      const n = scaled(m[1], m[2]), end = m.index + m[0].length;
+      if (!m[2] && /\./.test(m[1])) continue;
+      const whole = wholeOf.test(s.slice(0, m.index));
+      if (!whole && (partOf.test(s.slice(end)) || share.test(s.slice(end)))) skipped.push(n);
+      else if (n >= 10 && (whole || !NOT_SIZE.test(s.slice(end)))) found.push({ n, start: m.index, end, whole });
+      else events.push(n);
+    }
+    const list = found.map((f, i) => Object.assign(f, { before: s.slice(i ? found[i - 1].end : 0, f.start), after: s.slice(f.end, i + 1 < found.length ? found[i + 1].start : s.length) }));
+    return Object.assign(list, { skipped, events });
+  }
+
+  const CONTROL = /\b(?:placebos?|controls?|comparison|dummy|sham|sugar pills?|untreated|unvaccinated|usual care|standard (?:care|treatment)|without|nothing|didn['\u2019]?t|did not|(?:were|was) not|weren['\u2019]?t)\b|^[\s,]*(?:people |patients )?(?:who )?not\b/i;
+  const TREATED = /\b(?:treated|treatment|drugs?|pills?|vaccines?|vaccinated|intervention|active|given|got|took(?! part)|taking|receiv\w*|using|used|assigned|on (?:the|it))\b/i;
+  // "placebo group: 4,683", "drug (n=4,678)": the name comes before the number
+  const LABEL = /\b([a-z]+(?: care| pill| treatment)?)(?:\s+(?:group|arm))?\s*[:,=]?\s*\(?(?:n\s*=\s*)?$/i;
+
+  /*
+   * Two group sizes, in the ways the patterns above miss: "4,678 people treated and 4,683 not",
+   * "n=4678 vs n=4683", "placebo 4,683, drug 4,678". Two numbers are the two groups when they're
+   * about the same size, when they add up to a third, or when one is plainly the comparison group.
+   */
+  const STOPPED = /\b(?:did(?: not|n['\u2019]?t)|(?:were|was) not)\s+(?!(?:get|have|take|use|receive|try|given|treated|vaccinated)\b)[a-z]/i; // "900 did not finish"
+  function pairOf(list) {
+    const near = (a, b) => Math.max(a, b) <= 1.25 * Math.min(a, b);
+    const role = (f, labels) => {
+      const words = labels ? LABEL.exec(f.before)[1] : f.after;
+      return CONTROL.test(words) ? 'control' : TREATED.test(words) ? 'treated' : null;
+    };
+    for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+      const a = list[i], b = list[j], others = list.filter(f => f !== a && f !== b), total = others.some(f => Math.abs(a.n + b.n - f.n) <= 0.02 * f.n);
+      if (others.length && !total || j !== i + 1 || ILL.test(a.after) && !TREATED.test(a.after) || STOPPED.test(b.after) || list.events.includes(a.n + b.n)) continue;
+      const named = f => { const m = LABEL.exec(f.before); return !!m && (CONTROL.test(m[1]) || TREATED.test(m[1])); }, labels = named(a) && named(b);
+      const ra = role(a, labels), rb = role(b, labels), clear = (ra === 'control') !== (rb === 'control');
+      if (!(clear && (ra && rb || near(a.n, b.n)) || near(a.n, b.n) || total && clear)) continue;
+      return ra === 'control' && rb !== 'control' ? { nc: a.n, nt: b.n, clear } : { nt: a.n, nc: b.n, clear };
+    }
+    // "3,000 adults, 1,500 on placebo" and "9,361 people, 4,678 of them treated": the rest are the other group
+    const [whole, part] = list, kind = list.length === 2 && !role(whole) && !ILL.test(whole.after) && !STOPPED.test(part.after) && role(part);
+    if (!kind || part.n < 0.2 * whole.n || part.n > 0.8 * whole.n) return null;
+    return kind === 'control' ? { nc: part.n, nt: whole.n - part.n, clear: true } : { nt: part.n, nc: whole.n - part.n, clear: true };
+  }
+  // "Two groups of 4,680" and "4,680 in each group"
+  const EACH = new RegExp('\\b(?:2|two)\\s+(?:equal\\s+|similar\\s+)?(?:groups|arms)\\s+of\\s+(?:about\\s+)?(' + NUMBER + ')(?!\\s*(?:and|vs|versus|,|\\/)\\s*\\d)|(?<![\\d.,])(' + NUMBER + ')\\s+(?:(?:' + PEOPLE + ')\\s+)?(?:(?:in|to)\\s+(?:each|both)|per)\\s+(?:study\\s+)?(?:groups?|arms?)\\b', 'i');
+  const MANY = /\b(?:[3-9]|three|four|five|six|several)\s+(?:equal\s+|similar\s+)?(?:groups|arms)\b/i;
+  function eachOf(text) {
+    const m = EACH.exec(text), n = m && scaled(m[1] || m[2]);
+    return m && !MANY.test(text) && !/\d\s*(?:and|vs\.?|versus|,|\/)\s*$/i.test(text.slice(0, m.index)) ? { nt: n, nc: n, clear: true } : null;
+  }
+  // A number about as big as the study that nothing accounts for
+  const leftOver = (list, people, groups) => !(groups && groups.nt) && list.some(f => f.whole && (TREATED.test(f.after) || CONTROL.test(f.after))) || // "3,000 of 9,000 took it"
+    list.some(f => f.n > people / 4 && f.n < people * 4 && f.n !== people && !(groups && groups.nt && (f.n === groups.nt || f.n === groups.nc)) &&
+    !list.some(g => g !== f && g.n + f.n === people) && !(groups && groups.nt && f.n === people)) ||
+    // or what was read as the study is really how many people got sick
+    [groups && groups.nt ? groups.nt : people, groups && groups.nt ? groups.nc : people].some(n => list.skipped.includes(n) && !list.some(f => f.n === n));
+  // "4,678 people treated" is one group, unless it's "a trial of 4,678 people treated with ..."
+  const ONE_GROUP = new RegExp('(?<!\\b(?:of|in|with|involving|among)\\s+)(?<![\\d.,])(' + NUMBER + ')\\s+(?:(?:' + PEOPLE + ')\\s+)?(?:(?:were|was)\\s+)?treated(?=\\s*(?:$|[,.;]))', 'i');
+
   function findPeople(text) {
     const n = '(' + NUMBER + ')\\s?(k|m|thousand|million)?';
     const tries = [
@@ -377,6 +449,7 @@
    *   loose, within, adjusted, upTo   how exactly to read the figure
    *   assumed                         what was filled in rather than read
    *   figures                         the percentages to pick from, when there's more than one
+   *   spare                           true when it gives more numbers of people than were understood
    *   problem                         null, or why it can't be counted
    */
   function parse(input) {
@@ -397,13 +470,21 @@
     out.assumed.significance = !!sig.assumed;
     out.adjusted = /\badjust/i.test(text) || /\bhazards? ratio\b|\bHR\b/i.test(text.replace(/HR(?=[a-z])/g, ''));
 
-    const counts = withoutRates(text), groups = findGroups(counts);
+    const counts = withoutRates(text), list = countsOfPeople(counts), arms = eachOf(counts) || pairOf(list);
+    let groups = findGroups(counts);
+    if (arms && (!groups || groups.people && arms.clear)) groups = arms;
     if (groups && groups.people) { out.people = groups.people; out.assumed.groups = true; } else if (groups) {
       out.nc = groups.nc; out.nt = groups.nt; out.people = groups.nc + groups.nt;
     } else {
       out.people = findPeople(counts);
       if (out.people != null && otherGroup(counts, out.people)) out.people = null; // one of two groups, so ask for both
       out.assumed.groups = true;
+    }
+
+    const single = list.length === 1 && !(groups && groups.nc) && ONE_GROUP.exec(counts);
+    if (single) { out.people = null; out.nt = list[0].n; } else if (out.people != null && (MANY.test(counts) || leftOver(list, out.people, groups))) {
+      out.people = out.nc = out.nt = null;
+      out.spare = true;
     }
 
     const points = new RegExp('(' + NUMBER + '|\\b(?:' + WORDS + '))[ -]?(?:percentage|percent|%)[- ]points?', 'i').exec(text);
@@ -448,7 +529,7 @@
 
     if (Number(out.change) > 100 && out.direction === 'lower') out.problem = 'over-100';
     else if (Number(out.change) <= 0) out.problem = 'no-change';
-    else if (out.people == null) out.problem = 'no-people';
+    else if (out.people == null) out.problem = out.spare ? 'which-sizes' : 'no-people';
     else if (out.people < 4) out.problem = 'too-few';
     else if (out.people > 1000000) out.problem = 'too-many';
     return out;

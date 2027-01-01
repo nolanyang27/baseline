@@ -19,6 +19,9 @@
     const before = rate.count.map(n => n / rate.per), times = higher ? 1 + by : 1 - by;
     const after = before.map(p => /odds/.test(direction) ? times * p / (1 - p + times * p) : times * p);
     if (Math.max(...after) > 1) return { problem: 'too-common' };
+    // A big change to something many already have. The usual rate counts people who vape, say, as well as those
+    // who don't, so raising it by a change between those two groups could overstate it a lot.
+    if (higher && before[0] >= .1 && by >= .5) return { problem: 'already-common' };
     // Always out of 10,000, unless the difference would be less than 2 people
     const gap = before.map((p, i) => Math.abs(after[i] - p));
     let per = 10000;
@@ -120,7 +123,10 @@
     for (const el of $('usual-out').parentNode.querySelectorAll('[data-works]')) el.hidden = bad;
     $('usual-not').hidden = !bad;
     if (bad) {
-      text('usual-not', got.problem === 'change' ? 'Baseline can\u2019t work with that percentage. Check it in the headline.' : 'At this rate the headline would mean more people than there are, so the study\u2019s rate must be lower.');
+      text('usual-not', got.problem === 'change' ? 'Baseline can\u2019t work with that percentage. Check it in the headline.' :
+        got.problem === 'already-common' ? 'About ' + span(rate.count.map(n => n / rate.per * 100)) + ' in every 100 ' + rate.group + ' have this in ' + rate.over.replace(/^(1|one|a) year$/, 'any one year') + ', and that counts the people the headline is warning about. Raising a rate this common could overstate it, so ask for the study\u2019s own two numbers. ' + rate.serious : 'At this rate the headline would mean more people than there are, so the study\u2019s rate must be lower.');
+      for (const el of $('usual-out').parentNode.querySelectorAll('[data-always]')) el.hidden = false; // the question still helps
+      text('usual-question', plainly(now.text));
       now.people(DARK);
       return;
     }
@@ -133,7 +139,8 @@
     text('usual-before', span(got.before)); text('usual-after', span(got.after));
     text('usual-with', 'with ' + now.change + '% ' + (got.higher ? 'more' : 'less'));
     text('usual-city', windows(got.city.gap));
-    text('usual-who', rate.who + ' ' + rate.serious);
+    text('usual-who', rate.who);
+    text('usual-serious', rate.serious);
     text('usual-source', rate.source);
     $('usual-source').href = rate.url;
     text('usual-question', question(rate, got, now.text));

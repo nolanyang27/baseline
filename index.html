@@ -39,7 +39,7 @@
           <p class="body">She stops taking them that day.</p>
           <p class="body her-job">Baseline turns “double” into a number of people.</p>
           <p class="her-go"><button class="go" type="button" id="her-what">Double what?</button><a class="link" href="#own">Try your own headline</a></p>
-          <p class="small">She’s made up, and stands for many. At one doctor’s practice, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2350339">12% of women on the pill</a> stopped <a href="https://api.parliament.uk/historic-hansard/commons/1996/jun/12/drugs-safety">that day</a>.</p>
+          <p class="small">Made for teens and health classes. The woman is made up, and stands for many. At one doctor’s practice, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2350339">12% of women on the pill</a> stopped <a href="https://api.parliament.uk/historic-hansard/commons/1996/jun/12/drugs-safety">that day</a>.</p>
         </div>
         <div class="her-say" id="her-1">
           <h2>Double what?</h2>
@@ -130,7 +130,7 @@
       <div class="pin">
         <div class="tell">
           <h2>The width gives the count away.</h2>
-          <p class="body">The bar is the study’s interval, the range its true answer could be in. The more people got sick, the shorter the bar.</p>
+          <p class="body">A study prints a range around its answer, called a confidence interval, because luck could have moved it. The more people got sick, the less luck matters, and the narrower the range.</p>
         </div>
         <div class="count">
           <p class="count-n" id="back-n"></p>
@@ -231,6 +231,7 @@
         <div class="own-step" data-step="range" hidden>
           <button class="own-link own-back" type="button" data-back="read">Change the headline</button>
           <p class="own-quote" data-quote></p>
+          <p class="own-note" data-read-as hidden></p>
           <p class="own-note" data-linked hidden>This headline came from a link. Check that the story is real.</p>
           <h3 class="own-ends" id="own-ends" tabindex="-1"><span class="own-big" id="own-low"></span><span class="own-to"> to </span><span class="own-big" id="own-high"></span></h3>
           <p class="own-unit" id="own-unit"></p>
@@ -256,6 +257,7 @@
         <div class="own-step" data-step="answer" hidden>
           <button class="own-link own-back" type="button" id="own-undo">Put the stars back</button>
           <p class="own-quote" data-quote></p>
+          <p class="own-note" data-read-as hidden></p>
           <p class="own-note" data-linked hidden>This headline came from a link. Check that the story is real.</p>
           <h3 class="own-ends" id="own-result" tabindex="-1"></h3>
           <p class="own-unit" id="own-result-unit"></p>
@@ -287,11 +289,12 @@
           <button class="own-link" type="button" id="usual-other" hidden>Pick something else</button>
           <div id="usual-out" role="status" hidden>
             <p class="own-message" id="usual-not" hidden></p>
+            <p class="usual-care" id="usual-care" data-works></p>
             <p class="own-ask" id="usual-if" data-works></p>
             <p class="own-ends" id="usual-ends" data-works><span class="own-big" id="usual-n"></span><span class="own-to" id="usual-more"></span></p>
             <p class="own-unit" id="usual-unit" data-works></p>
             <p class="usual-two" data-works><b id="usual-before"></b> <span>usually</span> <b id="usual-after"></b> <span id="usual-with"></span></p>
-            <p class="usual-care" id="usual-care" data-works></p>
+            <p class="usual-care" id="usual-serious" data-works></p>
             <p class="own-note" data-works><span id="usual-city"></span> <span id="usual-who"></span> <a id="usual-source" rel="noopener"></a></p>
             <p class="own-note" data-works>This is the usual rate, not this study’s. Trials often pick people at high risk, and people who join studies are often healthier, so the study’s own rate could be higher or lower.</p>
             <p class="own-care" data-works data-always>This is about groups of people, not about you. Don’t start or stop a medicine because of it. Ask a doctor or pharmacist.</p>
@@ -451,7 +454,7 @@
           <li>Odds ratios, <a href="https://doi.org/10.1002/sim.2287" rel="noopener">a known idea</a>, get two formulas of their own: the usual one and the exact one, which is worked out in full when any count is under 40. Their interval is narrowest when about half the people had the outcome, so one width can fit two risks. Baseline shows both and asks which fits.</li>
           <li>A percentage alone doesn’t say if it’s a risk ratio or a hazard ratio. They part ways when the outcome is common, so there the range covers both.</li>
           <li>If whole clinics or schools were put in groups, Baseline stops. Their intervals are wider by an amount the story doesn’t give.</li>
-          <li>Baseline’s range covers rounding and the two formulas, not chance. SPRINT’s own interval, 0.64 to 0.89, means the true effect could be about 75 to 245 helped of every 10,000.</li>
+          <li>Baseline’s range covers rounding and the two formulas, not chance. At the starting risk SPRINT counted, its interval, 0.64 to 0.89, means the true effect could be about 75 to 245 helped of every 10,000. Across every starting risk Baseline finds, it’s 68 to 280.</li>
           <li><a href="https://realrisk.wintoncentre.uk/" rel="noopener">RealRisk</a> explains a result well once you have the baseline risk. Baseline starts when you don’t.</li>
         </ul>
   </details>
@@ -459,8 +462,8 @@
 
 <section class="low lesson" id="lesson" aria-labelledby="lesson-title">
   <div class="lesson-top">
-    <h2 id="lesson-title">Teach it in 20 minutes</h2>
-    <div><p>For health classes, ages 14 to 18. One screen per pair, or one at the front. No accounts, and nothing typed is saved or sent. Six real stories, a student card, a before-and-after check and an answer key are ready to print.</p>
+    <h2 id="lesson-title">Teach it in one class</h2>
+    <div><p>Planned for 20 minutes, or 30 with a check before and after. For health classes, ages 14 to 18, with one screen per pair or one at the front. Six real stories, a student card and an answer key are ready to print. Nothing typed is saved or sent.</p>
     <p class="lesson-go"><a class="quiet" href="class.html">Open the lesson</a><a class="quiet" href="answers.html">Answer key</a></p></div>
   </div>
   <canvas id="dawn" aria-hidden="true"></canvas>
@@ -468,7 +471,7 @@
     <li style="--m:3"><b>0 to 3</b><h3>Guess</h3><p>“Cuts risk by 50%.” Of 10,000 people, how many did it help?</p></li>
     <li style="--m:4"><b>3 to 7</b><h3>Open it</h3><p>Enter the guess. Anywhere from 12 to 5,049 fits the headline.</p></li>
     <li style="--m:4"><b>7 to 11</b><h3>Find the number</h3><p>Add a real trial’s interval, get a range, and check it.</p></li>
-    <li style="--m:6"><b>11 to 17</b><h3>Hunt for it</h3><p>Each pair opens one of six real stories and hunts for the missing number. If it isn’t there, they write the question they’d ask.</p></li>
+    <li style="--m:6"><b>11 to 17</b><h3>Hunt for it</h3><p>Each pair takes one of six ready stories and searches it for the missing number. If it isn’t there, they write the question they’d ask.</p></li>
     <li style="--m:3"><b>17 to 20</b><h3>Share</h3><p>“The story said this. It didn’t say that.”</p></li>
   </ol>
 </section>

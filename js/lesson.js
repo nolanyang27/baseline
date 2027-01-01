@@ -27,8 +27,10 @@
     form.addEventListener('reset', () => {
       for (const s of sets) { s.disabled = false; s.querySelector('.why').hidden = true; s.querySelectorAll('.is-right').forEach(l => l.classList.remove('is-right')); }
       says.textContent = ''; go.hidden = false; again.hidden = true;
-      requestAnimationFrame(() => { form.scrollIntoView({ block: 'start' }); sets[0].querySelector('input').focus({ preventScroll: true }); });
+      if (ready) requestAnimationFrame(() => { form.scrollIntoView({ block: 'start' }); sets[0].querySelector('input').focus({ preventScroll: true }); });
     });
+    let ready = false;
     form.reset();
+    ready = true;
   }
 })(typeof window !== 'undefined' ? window : globalThis);

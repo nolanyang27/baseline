@@ -52,7 +52,7 @@ test('SPRINT gives the same answer here as from the headline and its interval', 
   assert.equal(r.read.kind, 'helped');
   assert.deepEqual([r.got.left.total, B.count(r.read.claim).total], [225, 109504]);
   assert.equal(k.change, r.read.claim.change + '');
-  assert.match(B.own.sentence(r.read, r.got), /^In a study of 9,361 people, about .+ in the comparison group had a stroke, and about .+ did\. So 150 to 196 of every 10,000 treated were helped\.$/);
+  assert.match(B.own.sentence(r.read, r.got), /^In a study of 9,361 people, about .+ in the comparison group had a stroke, and about .+ did\. So 150 to 196 of every 10,000 treated were helped\. Counting chance, it could be anywhere from 68 to 280\.$/);
 });
 
 test('every trial Baseline lists gets the same answer typed as a study', () => {

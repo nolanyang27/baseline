@@ -27,7 +27,7 @@ test('lower, and odds, go the right way', () => {
   const r = { count: [20, 20], per: 100 };
   near(U.work(r, '50', 'lower').after[0], 1000);
   const p = U.work(r, '50', 'lower odds').after[0] / 10000; near(p / (1 - p), .5 * .2 / .8);
-  const q = U.work(r, '100', 'higher odds').after[0] / 10000; near(q / (1 - q), 2 * .2 / .8);
+  const q = U.work(r, '40', 'higher odds').after[0] / 10000; near(q / (1 - q), 1.4 * .2 / .8);
   assert.equal(U.work(r, '100', 'lower').after[0], 0);
 });
 test('it refuses what can\u2019t be', () => {
@@ -35,6 +35,12 @@ test('it refuses what can\u2019t be', () => {
   assert.equal(U.work(r, '100', 'higher').problem, 'too-common');
   for (const c of ['0', '', 'x', '-5']) assert.equal(U.work(r, c, 'higher').problem, 'change');
   assert.equal(U.work(r, '120', 'lower').problem, 'change');
+});
+test('a big rise in something already common is not multiplied', () => {
+  const d = rate('depression-teens');
+  for (const c of ['50', '100', '200']) assert.equal(U.work(d, c, 'higher').problem, 'already-common', c);
+  for (const [c, w] of [['20', 'higher'], ['50', 'lower']]) assert.equal(U.work(d, c, w).problem, undefined);
+  assert.equal(U.work(rate('asthma-teens'), '200', 'higher').problem, undefined); // 1.3 in 100 is rare enough
 });
 test('a headline finds its illness, and the rest stay on offer', () => {
   const ids = s => U.named(s).map(r => r.id);
@@ -71,7 +77,7 @@ test('what to be careful about, for each headline and rate', () => {
   assert.match(c('diabetes', 'Energy drinks double the risk of kidney stones', true), /doesn\u2019t name this illness/);
   const mood = 'Phones double depression in teens, randomized trial';
   assert.match(c('depression-teens', mood, true), /measured odds/); assert.equal(U.cautions(rate('depression-teens'), mood, true, true), '');
-  const o = U.work(rate('depression-teens'), '100', 'higher odds').after[0], k = U.work(rate('depression-teens'), '100', 'higher').after[0]; assert.deepEqual([Math.round(o), Math.round(k)], [3008, 3540]); // smaller, as it says
+  const o = U.work(rate('depression-teens'), '40', 'higher odds').gap[0], k = U.work(rate('depression-teens'), '40', 'higher').gap[0]; assert.ok(o < k && o > 0); // smaller, as it says
   assert.match(c('dementia', 'Allergy pill raises dementia death risk by 54%', true), /about deaths/);
 });
 test('with no percentage, or no rate, there is still a question to ask', () => {
