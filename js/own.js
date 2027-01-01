@@ -101,7 +101,7 @@
     const lost = !f.change && !pickable() && (reading.text || '').length > 12;
     const nice = O.good(reading.text); // "50% more smokers quit" isn't a risk, and no usual rate fits it
     for (const o of $('own-direction').options) if (!o.value.includes('odds')) o.textContent = o.value + (nice ? ' chance' : ' risk');
-    $('own-usual').hidden = nice || !(f.change && !f.nt && !f.nc && !reading.spare || lost); // no number of people, or no percentage, so nothing to count
+    $('own-usual').hidden = nice || f.change === reading.change && O.lapse(reading) || !(f.change && !f.nt && !f.nc && !reading.spare || lost); // no number of people, or no percentage, so nothing to count
     text('own-usual', lost ? 'What to ask instead' : 'Use the usual rate');
     // Two percentages in one headline: a button for each
     const pick = !typed().change && reading.figures || [];

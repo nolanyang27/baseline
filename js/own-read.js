@@ -65,7 +65,7 @@
 
   // "Read as 9% lower risk, 10,063 people treated and 10,064 not, in a randomized trial."
   // Nothing when there's nothing to read, or when the headline is one Baseline turns down.
-  const TURNED_DOWN = ['points', 'difference', 'absolute', 'two-changes', 'one-rate', 'animals', 'over-time', 'versus', 'blamed', 'zero', 'not-risk', 'per-step', 'share'];
+  const TURNED_DOWN = ['points', 'difference', 'absolute', 'two-changes', 'one-rate', 'animals', 'over-time', 'versus', 'blamed', 'zero', 'real', 'not-risk', 'per-step', 'share'];
   function how(typed, reading) {
     const { change, nt, nc } = typed;
     if (reading && (!nt && !nc && (reading.problem === 'animals' || lapse(reading)) || halved(reading, plain(nt), plain(nc)) && overTime(reading))) return '';
@@ -268,7 +268,7 @@
         : nc + nt < 4 || nc < 2 || nt < 2 ? 'too-few' : nc + nt > B.MAX_PEOPLE ? 'too-many' : null;
     } else if (typed.change.trim() && !change) {
       return { problem: 'not-a-number', words: W.problems['not-a-number'], box: 'change', opens: CHANGE };
-    } else if (change && ['no-people', 'which-sizes', 'two-figures', 'direction', 'level', 'denied', null].includes(problem)) problem = given(nc) || given(nt) ? 'one-group' : r.spare ? 'which-sizes' : 'no-people';
+    } else if (change && ['no-people', 'which-sizes', 'two-figures', 'direction', 'level', 'denied', 'real', null].includes(problem)) problem = given(nc) || given(nt) ? 'one-group' : r.spare ? 'which-sizes' : 'no-people';
     else if (!problem) problem = 'no-change';
     const clue = carried(r) && B.readInterval(carried(r), { sign: direction === 'higher' ? 1 : -1, change: Number(change), direction }), level = !!clue && clue.low < 1 && clue.high > 1;
     if (!problem && halved(r, nt, nc) && overTime(r)) problem = 'over-time';
@@ -277,7 +277,7 @@
     if (problem === 'no-people' && uneven(r)) problem = 'uneven';
     if (problem === 'no-people' && good(about(r, { change, direction }))) problem = 'good';
     if (problem) {
-      const box = ['two-figures', 'direction', 'level', 'denied'].includes(problem) ? 'change' : ['no-people', 'which-sizes', 'good', 'uneven'].includes(problem) ? 'nt' : problem === 'one-group' ? (given(nt) ? 'nc' : 'nt') : undefined;
+      const box = ['two-figures', 'direction', 'level', 'denied', 'real'].includes(problem) ? 'change' : ['no-people', 'which-sizes', 'good', 'uneven'].includes(problem) ? 'nt' : problem === 'one-group' ? (given(nt) ? 'nc' : 'nt') : undefined;
       const words = problem === 'one-group' && r.arm && (nt || nc) === r.people ? W.everyone(r.people) : problem === 'direction' && good(story) ? W.problems.direction.replace('the risk', 'this') : W.problem(Object.assign({}, r, { problem }));
       return { problem, words, box, opens: box === 'change' ? CHANGE : box ? ['nt', 'nc'] : [] };
     }
@@ -571,5 +571,5 @@
     };
   }
 
-  B.own = { counted, plain, fields, how, happened, happenedTo, unit, isStudy, carried, good, bad: text => BAD.test(text), welcome, split, luck, printedRows, cut, about, label, check, unsure, eventsNote, eventsMean, look, topEnd, stops, ends, people, interval, solve, fitting, doubts, chance, key, last, sentence, answer, sampleAnswer };
+  B.own = { lapse, counted, plain, fields, how, happened, happenedTo, unit, isStudy, carried, good, bad: text => BAD.test(text), welcome, split, luck, printedRows, cut, about, label, check, unsure, eventsNote, eventsMean, look, topEnd, stops, ends, people, interval, solve, fitting, doubts, chance, key, last, sentence, answer, sampleAnswer };
 })(typeof window !== 'undefined' ? window : globalThis);

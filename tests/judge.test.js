@@ -420,3 +420,17 @@ test('what happened is named when the headline names it', () => {
   for (const s of ['Stroke risk falls 20% with exercise', 'Risk of stroke falls 20% on pill']) assert.equal(O.happened(s), 'had a stroke', s);
   for (const s of ['Infection drug cuts risk by 20%', 'Seizure patients 20% less likely to die of cancer or flu', 'Pill cuts strokes but raises bleeding by 20%', 'Drug cuts infections, cancer spreading by 20%']) assert.equal(O.happened(s), null, s);
 });
+test('a "real" difference is the number of people only beside a much larger percentage', () => {
+  for (const s of ['The real reduction was 30% in study of 5,000 people', 'The real difference was 30%', 'Actual benefit is 40%', 'True reduction of 25% in strokes', 'Real reduction in strokes was 30%, not 50%', 'Actual drop of 2% in stroke risk']) { const c = check(s); assert.equal(c.problem, 'real', s); assert.match(c.words, /^It isn\u2019t clear what this \d+% is a share of\. Ask how many of every 10,000 people/, s); assert.equal(c.box, 'change'); }
+  for (const s of ['Statins cut heart attacks by 36% but the real difference is 1%', 'Absolute risk reduction was 2% in 5,000 people', 'Real benefit of 2%, not 40%: statins cut heart attacks']) assert.equal(check(s).problem, 'points', s);
+  const r = B.parse('The real reduction was 30% in study of 5,000 people');
+  assert.ok(O.check(r, Object.assign(O.fields(r), { change: '30', direction: 'lower' })).claim); // typed, so it's used
+});
+test('a risk change beside a comparison of two treatments is still read', () => {
+  for (const [s, n, people] of [['Walking as effective as drugs, cuts depression 30% in study of 800', '30', 800], ['Vaccine 30% more effective than old one, cuts hospital stays 40% in trial of 30,000', '40', 30000], ['Pill three times more effective than aspirin, lowers stroke risk by 20% in 9,000 people', '20', 9000]]) { const c = check(s); assert.deepEqual([c.problem, c.r.change, c.r.direction, c.r.people], [undefined, n, 'lower', people], s); }
+  for (const s of ['Yoga 20% more effective than painkillers, cuts back pain', 'Vaccine 30% more effective than old one in trial of 30,000']) assert.equal(check(s).problem, 'versus', s);
+});
+test('a plain double with something else after it is not the risk', () => {
+  for (const s of ['Patients double their steps after strokes', 'Doctor visits double as long with AI notes', 'Strokes double the cost of care', 'Patients double their income after cancers']) assert.equal(B.parse(s).change, null, s);
+  for (const s of ['Strokes double as people age', 'Sleeping pills double the risk of death', 'Sleeping pills double your stroke risk', 'Energy drinks double heart attacks']) assert.equal(B.parse(s).change, '100', s);
+});

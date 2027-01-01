@@ -127,6 +127,7 @@
       if (reading.bare) return 'If ' + reading.pair[0] + '% and ' + reading.pair[1] + '% are how many people it happened to in each group, this story gives both numbers. If they\u2019re changes, ask how many people it happened to in each group.';
       return 'Nothing is missing. This story gives both numbers: ' + reading.pair[0] + '% and ' + reading.pair[1] + '%. Ask how long the study ran.';
     }
+    if (reading.problem === 'real') return 'It isn\u2019t clear what this ' + reading.real + '% is a share of. Ask how many of every 10,000 people it happened to, with and without this. If it\u2019s a share of the risk, type it in the box marked \u201cChange,\u00a0%\u201d.';
     if (reading.problem === 'versus') {
       const stops = /\b(?:vaccin\w*|shots?|jabs?|boosters?|prevent\w*|protect\w*)\b/i.test(reading.text);
       return 'This compares how well two things work, and that isn\u2019t a risk. Ask how many of every ' + (stops ? '10,000 people got ill' : '100 people got better') + ' with each one.';
