@@ -122,18 +122,18 @@
       text('trial-body', `The interval’s width shows how common the problem was. That leaves ${whole(lo)} to ${whole(hi)} people helped in every 10,000.`);
       text('trial-note', 'The range covers rounding and two formulas, not chance. By the study’s own interval, it could be about 75 to 245.');
       text('trial-go', 'Check it against the study');
-      later(2600, () => { City.unroll(100, 250); City.go('line', 1.8); });
+      later(2600, () => { City.unroll(135, 211); City.go('line', 1.8); });
       later(4300, () => {
         City.people({ changed: lo, maybe: hi - lo, still });
-        const y = () => City.skyPoint(lo, 0)[1] + .17;
+        const y = () => City.skyPoint(lo, 0)[1] + .115;
         mark('range', '', (m, w, h) => { const a = City.skyPoint(lo, 0)[0] * w, b = City.skyPoint(hi, 0)[0] * w; m.style.cssText = `left:${a}px;width:${b - a}px;top:${y() * h}px`; }, 'range');
         mark('lo', `<b>${whole(lo)}</b>`, pinTo(() => [City.skyPoint(lo, 0)[0], y()], .5, 0, 0, 52));
         mark('hi', `<b>${whole(hi)}</b>`, pinTo(() => [City.skyPoint(hi, 0)[0], y()], .5, 0, 0, 52));
       });
     } else {
-      const c = 319 / 4683 * 10000, t = 243 / 4678 * 10000, own = c - t, y = () => City.skyPoint(own, 0)[1] - .17;
-      City.keep(r.gone); City.unroll(100, 250); City.go('line', 1);
-      const top = () => City.skyPoint(lo, 0)[1] + .17;
+      const c = 319 / 4683 * 10000, t = 243 / 4678 * 10000, own = c - t, y = () => City.skyPoint(own, 0)[1] - .125;
+      City.keep(r.gone); City.unroll(135, 211); City.go('line', 1);
+      const top = () => City.skyPoint(lo, 0)[1] + .115;
       mark('range', '', (m, w, h) => { const a = City.skyPoint(lo, 0)[0] * w, b = City.skyPoint(hi, 0)[0] * w; m.style.cssText = `left:${a}px;width:${b - a}px;top:${top() * h}px`; }, 'range');
       mark('lo', `<b>${whole(lo)}</b>`, pinTo(() => [City.skyPoint(lo, 0)[0], top()], .5, 0, 0, 52));
       mark('hi', `<b>${whole(hi)}</b>`, pinTo(() => [City.skyPoint(hi, 0)[0], top()], .5, 0, 0, 52));
@@ -216,7 +216,7 @@
     },
     trial() { City.day(1); City.home(); showTrial(0); },
     luck() { City.day(1); City.hideSky(); City.go('chart'); showLuck('found'); later(6500, () => { if (view === 'found') showLuck('width'); }); },
-    four() { City.day(1); City.hideSky(); City.home(); City.go('story'); worked = false; ill = 0; showFour(); },
+    four() { City.day(1); City.hideSky(); City.home(); City.go('wide'); worked = false; ill = 0; showFour(); },
     own() { City.day(1); City.hideSky(); City.home(); City.go('story'); if (window.Own) window.Own.enter(); },
     end() { City.day(2); City.hideSky(); City.home(); City.go('front'); City.sign('50%'); }
   };

@@ -28,7 +28,8 @@
   let reflect, film, half = [], full, quality = 2;
   const u = {
     uTime: { value: 0 }, uMirror: { value: 0 }, uEye: { value: null }, uDay: { value: 0 }, uHorizon: { value: 0 }, uAspect: { value: 1.6 }, uGlow: { value: 1 },
-    uMove: { value: 0 }, uSink: { value: 0 }, uBig: { value: 1 }, uCell: { value: null }, uPower: { value: 1 }, uReflect: { value: null }, uTouch: { value: 0 }
+    uMove: { value: 0 }, uSink: { value: 0 }, uBig: { value: 1 }, uCell: { value: null }, uPower: { value: 1 }, uReflect: { value: null }, uTouch: { value: null }, uBoat: { value: null },
+    uWide: { value: 1 }, uHigh: { value: 1 }, uSign: { value: null }, uSignOn: { value: 0 }, uFrame: { value: null }
   };
   const su = {
     uBorn: { value: 0 }, uSweep: { value: 0 }, uFlat: { value: 0 }, uShow: { value: 0 }, uPx: { value: 2 }, uFew: { value: 0 }, uLum: { value: 1 },
@@ -56,14 +57,16 @@
     const list = [], half_ = plan.width / 2 * 1.03, base = 10000 / plan.cols * scale;
     const env = x => { const t = Math.abs(x / half_); return mix(1.06, .46, ease(clamp((t - .40) / .6, 0, 1))); };
     const narrow = plan.cols < 170 ? .78 : 1;
+    const middle = wide < .9 ? .47 : .345;                  // where the letters go: only low quays in front of them
     const row = (z, wMin, wMax, gapMin, gapMax, lo, hi, layer, skew) => {
       const grow = 1 - z / plan.distance;                   // farther ones are wider, so the row still fills the frame
       let x = -half_ * grow - random() * 4;
       while (x < half_ * grow) {
         let cols = Math.max(5, Math.round((wMin + random() * (wMax - wMin)) * narrow));
         const w = cols * CELL[0], rise = Math.pow(random(), skew);
-        const rows = Math.max(6, Math.round(base * env((x + w / 2) / grow) * mix(lo, hi, rise)));
-        const b = { x, z: z - random() * 6, cols, rows, deep: 8 + random() * 7, layer, type: random(), tone: random(), crown: random(), at: list.length, tiers: [] };
+        const mid = Math.abs(x + w / 2) / grow < middle * plan.width;
+        const rows = layer === 0 && mid ? 3 + Math.round(random() * 2) : Math.max(6, Math.round(base * env((x + w / 2) / grow) * mix(lo, hi, rise)));
+        const b = { x, z: z - random() * 6, cols, rows, deep: 8 + random() * 7, layer, type: random(), tone: random(), crown: random(), at: list.length, tiers: [], bevel: gapMax > 2 && random() < .6 ? 1 + .5 * random() : 0, top: Math.floor(random() * 6) };
         // tall ones step in near the top
         let c0 = 0, c1 = cols, r0 = 0;
         const steps = rows > base * .8 && cols > 8 ? (random() < .72 ? 1 + (random() < .45) : 0) : 0;
@@ -101,8 +104,9 @@
         let seen = true;
         for (const o of over) {
           const t = (o.z - z) / (eye.z - z), px = x + (eye.x - x) * t, py = y + (eye.y - y) * t;
-          if (px < o.x - .4 || px > o.x + o.cols * CELL[0] + .4) continue;
-          for (const k of o.tiers) if (px > o.x + k.c0 - .4 && px < o.x + k.c1 + .4 && py < FOOT + k.r1 * CELL[1] + LID + .45) { seen = false; break; }
+          const e = .4 + o.bevel;
+          if (px < o.x - e || px > o.x + o.cols * CELL[0] + e) continue;
+          for (const k of o.tiers) if (px > o.x + k.c0 - e && px < o.x + k.c1 + e && py < FOOT + k.r1 * CELL[1] + LID + .45) { seen = false; break; }
           if (!seen) break;
         }
         if (seen) out.push([x, y, z, b.at, r, b.type]);
@@ -126,7 +130,9 @@
     return { list, panes: seen.slice(0, N), eye };
   }
 
+  let tips = [];
   function wallMesh(list) {
+    tips = [];
     const pos = [], nor = [], cell = [], kind = [], sink = [];
     const quad = (a, b, c, d, n, w, h, k, s) => {
       for (const [p, q] of [[a, [0, 0]], [b, [w, 0]], [c, [w, h]], [a, [0, 0]], [c, [w, h]], [d, [0, h]]]) { pos.push(...p); nor.push(...n); cell.push(...q); kind.push(...k); sink.push(s); }
@@ -138,23 +144,66 @@
       quad([x0, y0, z1], [x0, y0, z], [x0, y1, z], [x0, y1, z1], [-1, 0, 0], d, h, k, s);
       quad([x0, y1, z], [x1, y1, z], [x1, y1, z1], [x0, y1, z1], [0, 1, 0], w, d, k, s);
     };
-    for (const b of list) {
-      const haze = b.haze != null ? b.haze : clamp(-b.z / 66, 0, 1) * .40 + .04 * b.tone, k = [b.type, b.tone, haze, 0], w = b.cols * CELL[0];
-      const tip = b.tiers[b.tiers.length - 1], sunk = FOOT + b.rows * CELL[1] + 30;
-      box(b.x - .22, b.x + w + .22, 0, FOOT, b.z + .25, b.deep + .5, k, sunk);
-      b.tiers.forEach((q, i) => {
-        const x0 = b.x + q.c0, x1 = b.x + q.c1, y0 = FOOT + q.r0 * CELL[1], y1 = FOOT + q.r1 * CELL[1], in_ = i * .0;
-        box(x0, x1, y0, y1, b.z - in_, b.deep - i * 1.6, k, sunk, q.c1 - q.c0, q.r1 - q.r0);
-        box(x0 - .12, x1 + .12, y1, y1 + LID, b.z + .12, b.deep + .24 - i * 1.6, [b.type, b.tone, haze, 1], sunk);
-      });
-      // plant rooms, set back, and the odd mast
-      const x0 = b.x + tip.c0, tw = tip.c1 - tip.c0, top = FOOT + b.rows * CELL[1] + LID, r1 = .16 + .22 * b.crown, r2 = .56 + .3 * b.tone;
-      if (b.crown > .2) box(x0 + tw * r1, x0 + tw * r2, top, top + 1.4 + 2.2 * b.tone, b.z - b.deep * .3, b.deep * .4, k, sunk);
-      if (b.crown > .68 && b.layer === 2) {
-        const m = x0 + tw * (r1 + r2) / 2, t = top + 1.4 + 2.2 * b.tone, tall = 7 + 13 * b.type;
-        box(m - .42, m + .42, t, t + tall * .4, b.z - b.deep * .5, .84, k, sunk);
-        box(m - .13, m + .13, t + tall * .4, t + tall, b.z - b.deep * .5, .26, k, sunk);
+    const face = (pts, n, cells, k, s) => { for (let i = 1; i < pts.length - 1; i++) for (const j of [0, i, i + 1]) { pos.push(...pts[j]); nor.push(...n); cell.push(...cells[j]); kind.push(...k); sink.push(s); } };
+    // a wall cut at an angle on both corners, so each tower shows a side that catches the light
+    const bevelled = (x0, x1, y0, y1, z, deep, e, k, s, fx, fy) => {
+      const q = Math.SQRT1_2, z1 = z - e, bare = [k[0], k[1], k[2], 2], up = y1 - y0;
+      quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], [0, 0, 1], fx, fy, k, s);
+      quad([x1, y0, z], [x1 + e, y0, z1], [x1 + e, y1, z1], [x1, y1, z], [q, 0, q], 1, up, bare, s);
+      quad([x0 - e, y0, z1], [x0, y0, z], [x0, y1, z], [x0 - e, y1, z1], [-q, 0, q], 1, up, bare, s);
+      quad([x1 + e, y0, z1], [x1 + e, y0, z - deep], [x1 + e, y1, z - deep], [x1 + e, y1, z1], [1, 0, 0], deep, fy, k, s);
+      quad([x0 - e, y0, z - deep], [x0 - e, y0, z1], [x0 - e, y1, z1], [x0 - e, y1, z - deep], [-1, 0, 0], deep, fy, k, s);
+      face([[x0 - e, y1, z1], [x0, y1, z], [x1, y1, z], [x1 + e, y1, z1], [x1 + e, y1, z - deep], [x0 - e, y1, z - deep]], [0, 1, 0], Array(6).fill([0, 0]), bare, s);
+    };
+    const crown = (b, x0, x1, y, z, deep, k, s) => {
+      const w = x1 - x0, m = (x0 + x1) / 2, lit = [k[0], k[1], k[2], 3], bare = [k[0], k[1], k[2], 2];
+      const needle = (x, y0, tall, zz) => { box(x - .40, x + .40, y0, y0 + tall * .42, zz, .8, bare, s); box(x - .12, x + .12, y0 + tall * .42, y0 + tall, zz, .24, bare, s); tips.push([x, y0 + tall + .3, zz]); };
+      const sort = b.layer === 2 ? b.top : b.layer === 1 ? [0, 2, 4, 0, 6, 0][b.top] : 6;
+      if (sort === 1) {                                     // steps up to a spire
+        let yy = y, at = [[.15, .85, 3.2], [.28, .72, 3.6], [.40, .60, 4.2]];
+        for (const [p, q, h] of at) { box(x0 + w * p, x0 + w * q, yy, yy + h, z - deep * p * .8, deep * (q - p), lit, s, q - p, h); yy += h; }
+        needle(m, yy, 9 + 9 * b.tone, z - deep * .5);
+      } else if (sort === 2) {                              // one long slope
+        const h = Math.min(w * .75, 11), l = b.tone > .5, a = l ? h : 1, c = l ? 1 : h, z1 = z - deep * .8, n = Math.hypot(w, h - 1), up = [(a > c ? 1 : -1) * (h - 1) / n, w / n, 0];
+        const G = [k[0], k[1], k[2], 4];
+        face([[x0, y, z], [x1, y, z], [x1, y + c, z], [x0, y + a, z]], [0, 0, 1], [[0, 0], [w, 0], [w, c], [0, a]], G, s);
+        face([[x0, y + a, z], [x1, y + c, z], [x1, y + c, z1], [x0, y + a, z1]], up, [[0, 9], [1, 9], [1, 9], [0, 9]], bare, s);
+      } else if (sort === 3) {                              // a pyramid
+        const h = Math.min(w * .9, 13), z1 = z - deep * .9, top = [m, y + h, (z + z1) / 2], dz = (z - z1) / 2, n = Math.hypot(h, dz), q = Math.hypot(h, w / 2);
+        face([[x0, y, z], [x1, y, z], top], [0, dz / n, h / n], [[0, 0], [w, 0], [w / 2, h]], lit, s);
+        face([[x1, y, z], [x1, y, z1], top], [h / q, w / 2 / q, 0], [[0, 0], [1, 0], [1, h]], lit, s);
+        face([[x0, y, z1], [x0, y, z], top], [-h / q, w / 2 / q, 0], [[0, 0], [1, 0], [1, h]], lit, s);
+        needle(m, y + h - .6, 5 + 5 * b.type, top[2]);
+      } else if (sort === 4) {                              // blades that run past the roof
+        const h = 3.5 + 3.5 * b.tone;
+        box(x0 + w * .12, x1 - w * .12, y, y + h * .7, z - deep * .25, deep * .5, lit, s, 1, h);
+        for (let x = x0; x <= x1 + .01; x += Math.max(1, w / 10)) box(x - .14, x + .14, y, y + h, z, .5, bare, s);
+      } else if (sort === 6) {                              // a water tank on legs
+        if (w > 6 && b.crown > .35 && Math.abs(m) > plan.width * .33) {
+          const c = x0 + w * (.25 + .5 * b.tone), R = 1.15, yy = y + 1.3;
+          for (const d of [-.8, .7]) box(c + d, c + d + .16, y, yy, z - 2, .16, bare, s);
+          for (let i = 0; i < 6; i++) { const a = i * Math.PI / 6, e = a + Math.PI / 6, p = t => [c - Math.cos(t) * R, z - 2 + Math.sin(t) * R], A = p(a), E = p(e), n = [-Math.cos(a + .26), 0, Math.sin(a + .26)];
+            quad([A[0], yy, A[1]], [E[0], yy, E[1]], [E[0], yy + 2.3, E[1]], [A[0], yy + 2.3, A[1]], n, 1, 2.3, bare, s);
+            face([[A[0], yy + 2.3, A[1]], [E[0], yy + 2.3, E[1]], [c, yy + 3.3, z - 2]], [n[0] * .6, .8, n[2] * .6], [[0, 9], [0, 9], [0, 9]], bare, s); }
+        }
+      } else {                                              // plant rooms, and a mast on some
+        const r1 = .16 + .22 * b.crown, r2 = .56 + .3 * b.tone, h = 1.4 + 2.2 * b.tone;
+        box(x0 + w * r1, x0 + w * r2, y, y + h, z - deep * .3, deep * .4, bare, s);
+        if (sort === 5) needle(x0 + w * (r1 + r2) / 2, y + h, 8 + 13 * b.type, z - deep * .5);
       }
+    };
+    for (const b of list) {
+      const haze = b.haze != null ? b.haze : clamp(-b.z / 66, 0, 1) * .34 + .04 * b.tone, k = [b.type, b.tone, haze, 0], w = b.cols * CELL[0], e = b.bevel || 0;
+      const tip = b.tiers[b.tiers.length - 1], sunk = FOOT + b.rows * CELL[1] + 30;
+      box(b.x - .22 - e, b.x + w + .22 + e, 0, FOOT, b.z + .25, b.deep + .5, [b.type, b.tone, haze, 2], sunk);
+      b.tiers.forEach((q, i) => {
+        const x0 = b.x + q.c0, x1 = b.x + q.c1, y0 = FOOT + q.r0 * CELL[1], y1 = FOOT + q.r1 * CELL[1], deep = b.deep - i * 1.6;
+        if (e) bevelled(x0, x1, y0, y1, b.z, deep, e, k, sunk, q.c1 - q.c0, q.r1 - q.r0);
+        else box(x0, x1, y0, y1, b.z, deep, k, sunk, q.c1 - q.c0, q.r1 - q.r0);
+        box(x0 - .12 - e * .8, x1 + .12 + e * .8, y1, y1 + LID, b.z + .12, deep + .24, [b.type, b.tone, haze, 1], sunk);
+      });
+      if (b.haze == null) crown(b, b.x + tip.c0, b.x + tip.c1, FOOT + b.rows * CELL[1] + LID, b.z, b.deep - (b.tiers.length - 1) * 1.6, k, sunk);
+      else if (b.crown > .6) { const x = b.x + w * (.3 + .4 * b.tone), y = FOOT + b.rows * CELL[1]; box(x - 2, x + 2, y, y + 4, b.z, 4, k, sunk); if (b.crown > .8) box(x - .3, x + .3, y, y + 16, b.z, .6, k, sunk); }
     }
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
@@ -183,15 +232,16 @@
   const raw = (s, uniforms, more) => new T.RawShaderMaterial(Object.assign({ glslVersion: T.GLSL3, vertexShader: s.vertex, fragmentShader: s.fragment, uniforms }, more));
   const plane = () => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); return g; };
 
-  let panes, order, second, light, aim, speed, lightAttr, toAttr, crowd = null;
+  let living = null, panes, order, second, light, aim, speed, lightAttr, toAttr, crowd = null;
 
   function build() {
     const made = town(), random = randomFrom(7);
     main = new T.Scene();
     const add = (g, m, order_) => { const x = new T.Mesh(g, m); x.frustumCulled = false; x.renderOrder = order_; main.add(x); return x; };
     sky = add(plane(), raw(S.sky, u, { depthWrite: false, depthTest: false }), 0);
-    far = add(farMesh(randomFrom(5)), raw(S.wall, u, { side: T.DoubleSide }), 1);
+    far = add(farMesh(randomFrom(5)), raw(S.wall, Object.assign({}, u, { uSink: { value: 0 } }), { side: T.DoubleSide }), 1); // the far shore never sinks
     walls = add(wallMesh(made.list), raw(S.wall, u, { side: T.DoubleSide }), 2);
+    const masts = tips;
 
     panes = made.panes;
     const g = new T.InstancedBufferGeometry(), q = [-.5, -.5, 0, .5, -.5, 0, .5, .5, 0, -.5, -.5, 0, .5, .5, 0, -.5, .5, 0];
@@ -217,7 +267,7 @@
 
     // stars
     const sg = new T.BufferGeometry();
-    sg.setAttribute('position', new T.BufferAttribute(new Float32Array(2), 2));
+    sg.setAttribute('position', new T.BufferAttribute(new Float32Array(2), 2)); sg.boundingSphere = new T.Sphere();
     stars = new T.Points(sg, raw(S.star, Object.assign({}, u, su), { depthWrite: false, transparent: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor }));
     stars.frustumCulled = false; stars.renderOrder = .5; stars.visible = false;
     main.add(stars);
@@ -225,6 +275,9 @@
     const wg = new T.BufferGeometry(), R = plan.width * 3, near = plan.distance * .97;
     wg.setAttribute('position', new T.Float32BufferAttribute([-R, 0, near, R, 0, near, R, 0, -900, -R, 0, near, R, 0, -900, -R, 0, -900], 3));
     water = add(wg, raw(S.water, u), 4);
+    living = root.CityLife.make(T, plan, u, raw, S, masts, randomFrom(11));
+    for (const m of living.all) main.add(m);
+    u.uFrame.value.set(pose('front').y * plan.tall, plan.distance, plan.width, plan.tall);
   }
 
   /* ---------- camera ---------- */
@@ -236,9 +289,10 @@
     story: { x: 0, y: .14, z: 1.04, shift: .46 },
     sky: { x: 0, y: .10, z: 2.05, shift: .84 },
     line: { x: 0, y: .10, z: 1.62, shift: .78 },
-    chart: { x: 0, y: .18, z: 1.02, shift: .42 }
+    chart: { x: 0, y: .12, z: 1.02, shift: .58 },
+    wide: { x: 0, y: .12, z: 1.34, shift: .62 }
   };
-  const NARROW = { front: { shift: .12 }, story: { shift: .30 }, sky: { shift: .62, z: 1.5 }, line: { shift: .55, z: 1.4 }, chart: { shift: .2 } };
+  const NARROW = { front: { shift: .12 }, story: { shift: .30 }, sky: { shift: .62, z: 1.5 }, line: { shift: .55, z: 1.4 }, chart: { shift: .34 }, wide: { shift: .42, z: 1.16 } };
   const cam = { x: 0, y: .16, z: 1, shift: .30 };
   let camFrom = null, camTo = null, camT = 1, camFor = 1.8, tiltX = 0, tiltY = 0, aimX = 0, aimY = 0;
   const pose = name => Object.assign({}, POSES[name] || POSES.front, wide < .9 ? NARROW[name] : null);
@@ -269,8 +323,8 @@
   // Which windows make the letters, as the first camera sees them
   function spell(text) {
     const c = document.createElement('canvas'), w = c.width = 1200, h = c.height = Math.round(1200 / wide), x = c.getContext('2d');
-    x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
-    const want = wide < .9 ? .86 : .60;
+    x.fillStyle = '#000'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+    const want = wide < .9 ? .88 : .62;
     x.font = '900 400px "Schibsted Grotesk", "Arial Black", sans-serif';
     const size = 400 * want * w / x.measureText(text).width;
     x.font = `900 ${size}px "Schibsted Grotesk", "Arial Black", sans-serif`;
@@ -278,10 +332,12 @@
     const toY = (y, z) => { const s = plan.distance / (eye.z - z); return h / 2 - ((y - eye.y) * s / plan.tall * 2 - 0) * h / 2; };
     const baseY = toY(wide < .9 ? 9 : 7.5, -30);
     x.fillText(text, w / 2, baseY);
+    if (u.uSign.value) u.uSign.value.dispose();
+    u.uSign.value = new T.CanvasTexture(c); u.uSign.value.generateMipmaps = false; u.uSign.value.minFilter = T.LinearFilter;
     const d = x.getImageData(0, 0, w, h).data, on = new Uint8Array(N);
     panes.forEach((p, i) => {
       const s = plan.distance / (eye.z - p[2]), sx = Math.round(w / 2 + p[0] * s / plan.width * w), sy = Math.round(toY(p[1], p[2]));
-      on[i] = sx >= 0 && sy >= 0 && sx < w && sy < h && d[(sy * w + sx) * 4 + 3] > 120 ? 1 : 0;
+      on[i] = sx >= 0 && sy >= 0 && sx < w && sy < h && d[(sy * w + sx) * 4] > 120 ? 1 : 0;
     });
     return { text, on };
   }
@@ -332,7 +388,7 @@
     const tall = wide < .9;
     su.uArch.value.set(0, tall ? -.30 : -.58, tall ? .88 : .87, tall ? .82 : 1.20);
     su.uAngles.value.set(tall ? .10 : .26, Math.PI - (tall ? .10 : .26), tall ? .17 : .155, 0);
-    su.uLine.value.set(tall ? -.84 : -.80, tall ? .84 : .80, tall ? .12 : .10, tall ? .26 : .30);
+    su.uLine.value.set(tall ? -.84 : -.80, tall ? .84 : .80, tall ? .02 : -.02, tall ? .15 : .19);
   }
   function setSky(points, options) {
     if (!gl) return;
@@ -352,6 +408,7 @@
     g.setAttribute('position', new T.BufferAttribute(pos, 2));
     g.setAttribute('aSeed', new T.BufferAttribute(seed, 1));
     g.setAttribute('aGone', new T.BufferAttribute(new Uint8Array(n), 1));
+    g.boundingSphere = new T.Sphere();
     stars.geometry.dispose(); stars.geometry = g;
     su.uSpan.value.set(lo, hi); su.uZoom.value.set(lo, hi);
     su.uPx.value = (n > 200000 ? 1.35 : n > 60000 ? 1.7 : 2.4) * ratio * clamp(Math.sqrt(W * H / 1.3e6), .7, 1.3);
@@ -460,7 +517,7 @@
     ratio = Math.min([1, 1.25, 2][quality], Math.max(1, (root.devicePixelRatio || 1) * (quality > 1 && (root.devicePixelRatio || 1) < 1.5 ? 1.35 : 1)));
     renderer.setPixelRatio(1);
     renderer.setSize(Math.round(W * ratio), Math.round(H * ratio), false);
-    u.uAspect.value = W / H;
+    u.uAspect.value = W / H; u.uHigh.value = H * ratio;
     targets();
     return true;
   }
@@ -484,6 +541,14 @@
     const m = mats.film.uniforms;
     m.uFrom.value = film.texture; m.uBloom.value = half[0][0].texture;
     pass(mats.film, null);
+  }
+
+  // where the pointer meets the water
+  function touchWater(x, y) {
+    const v = new T.Vector3(x, y, .5).unproject(camera).sub(camera.position);
+    if (v.y > -1e-4) return;
+    const t = -camera.position.y / v.y;
+    u.uTouch.value.set(camera.position.x + v.x * t, camera.position.z + v.z * t, Math.min(1, u.uTouch.value.z + .12));
   }
 
   let last = 0, running = false, slow = 0, wantDim = 1, wantDay = 0, wantGlow = 1, frames = 0;
@@ -515,6 +580,9 @@
       u.uMove.value = Math.min(1, u.uMove.value + dt * moveRate * jump);
       if (u.uMove.value === 1) { moveWant = 0; if (goingHome) { goingHome = false; windows.geometry.attributes.iPos.array.set(toAttr.array); windows.geometry.attributes.iPos.needsUpdate = true; u.uMove.value = 0; u.uBig.value = 1; } }
     }
+    u.uSignOn.value = near(u.uSignOn.value, state.type === 'sign' ? 1 : 0, dt * .9 * jump);
+    u.uTouch.value.z = Math.max(0, u.uTouch.value.z - dt * .7);
+    living.fleet.forEach((b, i) => { const L = plan.width * 3; u.uBoat.value[i].set(((b.x + u.uTime.value * b.v + L / 2) % L + L) % L - L / 2, b.v, b.z, b.s); });
     shine(dt, now);
     place();
   }
@@ -534,7 +602,7 @@
     quality = options && options.quality != null ? options.quality : Math.min(innerWidth, innerHeight) < 600 ? 1 : 2;
     City.fixed = options && options.quality != null;
     camera = new T.PerspectiveCamera(plan.fov, 1, 1, 4000);
-    u.uEye.value = new T.Vector3();
+    u.uEye.value = new T.Vector3(); u.uTouch.value = new T.Vector3(); u.uFrame.value = new T.Vector4(); u.uBoat.value = [0, 1, 2, 3].map(() => new T.Vector4());
     for (const k of ['uArch', 'uAngles', 'uLine']) su[k].value = new T.Vector4();
     su.uSpan.value = new T.Vector2(0, 1); su.uZoom.value = new T.Vector2(0, 1);
     passCam = new T.PerspectiveCamera(); passScene = new T.Scene(); passMesh = new T.Mesh(plane(), null); passMesh.frustumCulled = false; passScene.add(passMesh);
@@ -555,7 +623,7 @@
       if (Math.abs(now / was - 1) > .12) { const s = state; lay(c.clientWidth, c.clientHeight); main.clear(); signMask = null; build(); archShape(); Object.assign(cam, pose('front')); if (s.type === 'sign') sign(s.text); else if (s.type === 'people') people(s); if (City.onrebuild) City.onrebuild(); }
       size();
     });
-    addEventListener('pointermove', e => { if (e.pointerType === 'touch' || calm.matches) return; aimX = e.clientX / innerWidth * 2 - 1; aimY = 1 - e.clientY / innerHeight * 2; }, { passive: true });
+    addEventListener('pointermove', e => { if (e.pointerType === 'touch' || calm.matches) return; aimX = e.clientX / innerWidth * 2 - 1; aimY = 1 - e.clientY / innerHeight * 2; touchWater(aimX, aimY); }, { passive: true });
     document.addEventListener('visibilitychange', () => (document.hidden ? pause() : resume()));
     renderer.compile(main, camera);
     resume();

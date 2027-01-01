@@ -65,36 +65,59 @@
     }`,
     fragment: HEAD + NOISE + SKY + `
     in vec2 vCell; in vec3 vN, vP; in vec4 vKind; out vec4 color;
-    uniform vec3 uEye; uniform float uGlow, uTime;
+    uniform vec3 uEye; uniform float uGlow, uTime, uSignOn; uniform sampler2D uSign; uniform vec4 uFrame; // first camera: eye height, distance, width, height seen
     void main(){
       if (vP.y < 0.) discard;
       vec3 v = normalize(vP - uEye);
-      float type = vKind.x, tone = vKind.y, haze = vKind.z;
-      bool front = vN.z > .5, roof = vN.y > .5;
-      // stone, steel or glass, all dark
-      vec3 stone = mix(vec3(.0062, .0082, .0165), vec3(.0112, .0092, .0125), step(.55, type)) * (.55 + .9 * tone);
-      vec3 glass = vec3(.0022, .0042, .0100);
+      float type = vKind.x, tone = vKind.y, haze = vKind.z, part = vKind.w; // part: 0 wall, 1 ledge, 2 bare wall, 3 lit crown, 4 glass crown
+      bool front = vN.z > .9, roof = vN.y > .7, bare = part > .5;
+      float kind = min(4., floor(type * 5.));
+      // limestone, steel, pale concrete, glass, brick
+      vec3 stone = kind < .5 ? vec3(.40, .34, .29) : kind < 1.5 ? vec3(.13, .16, .22) : kind < 2.5 ? vec3(.38, .40, .45) : kind < 3.5 ? vec3(.07, .10, .15) : vec3(.31, .17, .13);
+      stone *= .55 + .75 * tone;
       vec2 f = fract(vCell), px = fwidth(vCell);
       float far = clamp(max(px.x, px.y) * 1.4 - .15, 0., 1.);
-      float kind = min(4., floor(type * 5.));
       vec2 shape = kind < .5 ? vec2(.64, .84) : kind < 1.5 ? vec2(.50, 1.06) : kind < 2.5 ? vec2(.86, .62) : kind < 3.5 ? vec2(.74) : vec2(.58, .70);
       vec2 in_ = (1. - shape * vec2(1., 1. / 1.36)) * .5;
       vec2 edge = smoothstep(in_ - px, in_ + px, f) * (1. - smoothstep(1. - in_ - px, 1. - in_ + px, f));
-      float pane = roof ? 0. : mix(edge.x * edge.y, .45, far);
-      // ribs that catch the last light
-      float rib = roof ? 0. : (1. - smoothstep(.0, .12 + px.x, abs(f.x - .5) < .5 ? min(f.x, 1. - f.x) : 1.)) * (1. - far);
-      float side = front ? 1. : roof ? .55 : .5 + .35 * step(0., vN.x * vP.x * -1.);
-      vec3 c = mix(stone, glass, pane) * side;
-      // glass mirrors the sky at a glancing angle
-      vec3 r = reflect(v, vN);
-      float fres = pow(1. - abs(dot(v, vN)), 4.);
-      c += skyAt(.10 + .5 * clamp(r.y, 0., 1.) + .0030 * vP.y) * (.05 + .5 * fres) * pane * (front ? .5 : 1.2);
-      c += stone * rib * .9;
-      c += skyAt(.05) * .020 * (front ? .35 : 2.6) * (1. - .6 * pane);
-      // light from the street fades up the wall
-      c += vec3(.050, .046, .044) * exp(-vP.y * .20) * (front ? 1. : .35) * (1. - .5 * pane);
-      // rooflines catch a thin edge
-      if (vKind.w > .5) c += skyAt(.05) * (front ? .035 : .12);
+      float pane = roof || bare ? 0. : mix(edge.x * edge.y, .42, far);
+      // what each face is made of, at the scale of bays and floors
+      float bay = kind < .5 ? 4. : kind < 1.5 ? 1. : kind < 3.5 ? 6. : 3., floors = kind < .5 ? 9. : kind < 1.5 ? 24. : kind < 2.5 ? 1. : kind < 3.5 ? 12. : 6.;
+      float cx = abs(fract(vCell.x / bay + .5) - .5) * bay, cy = abs(fract(vCell.y / floors + .5) - .5) * floors;
+      if (bare && !roof && part < 2.5) { cy = abs(fract(vP.y / 12. + .5) - .5) * 12.; }
+      float pier = (1. - smoothstep(.10, .16 + px.x, cx)) * min(1., .24 / px.x), belt = (1. - smoothstep(.10, .17 + px.y, cy)) * min(1., .24 / px.y);
+      if (bare || roof) pier = 0.; if (roof || part > 2.5) belt = 0.;
+      vec3 face = stone * (.72 + .28 * noise(vP.xy * vec2(.35, .12) + type * 40.)) * (1. + pier * (kind == 1. ? 1.0 : .55) + belt * (kind == 2. ? .5 : .75));
+      face *= mix(1., .80, smoothstep(.55, 1., f.y) * (1. - far) * float(!bare));
+      // the sky's light: what is left of the sun from the left, the moon from the right
+      float dusk = 1. - clamp(uDay, 0., 1.), dawn = clamp(uDay - 1., 0., 1.);
+      vec3 sun = skyAt(.0), L = normalize(vec3(mix(-.86, .9, dawn), .10, .32)), M = normalize(vec3(.62, .55, .45));
+      vec3 light = mix(vec3(.020, .027, .052), vec3(.022, .022, .040), dusk) + dawn * vec3(.16, .15, .19);
+      light *= roof ? 1.5 : 1.;
+      light += sun * (.115 * dusk + .30 * dawn) * max(dot(vN, L), 0.) + vec3(.030, .040, .070) * max(dot(vN, M), 0.) * (1. - .5 * dusk) * (1. - dawn);
+      light += vec3(.17, .165, .17) * exp(-vP.y * .17) * uGlow * (front ? 1. : .5);      // lamps along the street
+      vec3 c = face * light;
+      // glass holds a dim picture of the sky behind us
+      vec3 glass = vec3(.0016, .0030, .0070);
+      if (pane > 0. || part > 3.5) {
+        vec3 rr = reflect(v, normalize(vN + vec3(hash(floor(vCell)) - .5, hash(floor(vCell) + 9.) - .5, 0.) * (kind == 3. ? .035 : .02)));
+        float up = clamp(rr.y * .9 + vP.y * .0048, 0., 1.);
+        float fres = .06 + .94 * pow(1. - abs(dot(v, vN)), 4.);
+        float cloud = fbm(vec2(vP.x * .035 + rr.x * 2. + type * 9., vP.y * .050 + rr.y * 2.));
+        vec3 seen = skyAt(.06 + up * .55) * (.55 + 1.1 * cloud) + skyAt(.03) * smoothstep(.56, .74, cloud) * .10;
+        glass += seen * (front ? (kind == 3. ? .30 : .14) : .5 + fres);
+      }
+      c = mix(c, glass, part > 3.5 ? .8 : pane);
+      // crowns are washed from below, in moonlight white
+      if (part > 2.5) c += vec3(.20, .225, .27) * (part > 3.5 ? .05 : .13) * exp(-vCell.y * .34) * (roof ? .3 : 1.) * (1. - dawn) * (.4 + tone);
+      if (part > .5 && part < 1.5) c += skyAt(.05) * (front ? .030 : .10);
+      // the light of the letters falls on the walls around their windows
+      if (uSignOn > 0.) {
+        float s = uFrame.y / (uFrame.y - vP.z);
+        vec2 q = vec2(vP.x * s / uFrame.z + .5, (vP.y - uFrame.x) * s / uFrame.w + .5);
+        float m = texture(uSign, q).r * step(.6, vN.z);
+        c += vec3(1., .72, .42) * m * uSignOn * .17 * (1. - .8 * pane * (1. - far));
+      }
       // distance
       vec3 air = skyAt(.34) * .42 + skyAt(.06) * .035 + vec3(.0010, .0024, .0075);
       c = mix(c, air, haze);
@@ -225,7 +248,7 @@
     void main(){ vP = position; gl_Position = vC = projectionMatrix * viewMatrix * vec4(position, 1.); }`,
     fragment: HEAD + NOISE + SKY + `
     in vec3 vP; in vec4 vC; out vec4 color;
-    uniform sampler2D uReflect; uniform vec3 uEye; uniform float uTime, uTouch;
+    uniform sampler2D uReflect; uniform vec3 uEye; uniform float uTime, uWide; uniform vec3 uTouch; uniform vec4 uBoat[4];
     void main(){
       vec2 uv = vC.xy / vC.w * .5 + .5;
       float away = length(vP.xz - uEye.xz);
@@ -235,6 +258,14 @@
       float n3 = noise(vP.xz * vec2(1.6, .55) + vec2(uTime * .5, uTime * 1.4)) - .5;
       float rough = smoothstep(0., 90., vP.z + 12.);
       vec2 push = vec2(n1 * .0065 + n2 * .0050 + n3 * .0035, n1 * .045 + n2 * .034 + n3 * .020) * (.25 + rough);
+      // rings where the pointer meets the water, and a wake behind each boat
+      float d = length((vP.xz - uTouch.xy) * vec2(1., .55)), ring = sin(d * 1.5 - uTime * 5.) * exp(-d * .16) * uTouch.z;
+      push += vec2(ring * .0020, ring * .020);
+      float foam = 0.;
+      for (int i = 0; i < 4; i++) {
+        vec4 b = uBoat[i]; vec2 o = vec2((vP.x - b.x) * -sign(b.y), abs(vP.z - b.z));
+        float back = o.x + 4.; if (back > 0. && back < 70.) foam += exp(-pow((o.y - back * .20) / (.5 + back * .035), 2.)) * exp(-back * .045) + .5 * exp(-o.y * o.y * .8) * exp(-back * .09);
+      }
       // light smears downward on rippled water
       vec3 c = vec3(0.); float sum = 0.;
       for (int i = 0; i < 11; i++) {
@@ -248,6 +279,7 @@
       vec3 deep = vec3(.004, .010, .020) + skyAt(.25) * .05;
       c = mix(deep * .3, c, fres * .62);
       c += smoothstep(.34, .5, n2 + n3 * .6) * skyAt(.08) * .10 * rough;
+      c += foam * (.35 + n3 + n2) * (skyAt(.1) * .5 + vec3(.012, .015, .022));
       color = vec4(c, 1.);
     }`
   };
@@ -289,5 +321,6 @@
       color = vec4(c, 1.);
     }` };
 
+  S.NOISE = NOISE; S.SKY = SKY;
   root.CityShaders = S;
 })(window);
