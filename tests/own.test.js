@@ -38,6 +38,21 @@ test('every refusal names a sentence and the box to fix', () => {
   assert.equal(O.check(B.parse('Death rate fell from 4% to 2%, 900 people'), typed('Death rate fell from 4% to 2%, 900 people')).problem, 'absolute');
 });
 
+test('what the headline leaves out is said in words, and only the boxes that fix it open', () => {
+  const how = (s, more) => O.how(typed(s, more));
+  assert.equal(how(DRUG), 'Read as 9% lower risk, 10,063 people treated and 10,064 not, in a randomized trial.');
+  assert.equal(how('Pill cuts risk by 50%'), 'Read as 50% lower risk. It doesn\u2019t say how many people were in the study.');
+  assert.equal(how('Pill cuts risk by 50%', { nt: '500' }), 'Read as 50% lower risk, 500 people treated. It doesn\u2019t say how many were in the other group.');
+  assert.equal(how('Pill cuts risk by 50%', { nc: '500' }), 'Read as 50% lower risk, 500 people not treated. It doesn\u2019t say how many were treated.');
+  assert.equal(how('Coffee is good for you'), '');
+  const opens = (s, more) => { const r = O.check(B.parse(s), typed(s, more)); return r.opens; };
+  assert.deepEqual(opens('Pill cuts risk by 50%'), ['nt', 'nc']);
+  assert.deepEqual(opens('Pill cuts risk by 50%', { nt: '500' }), ['nt', 'nc']);
+  assert.deepEqual(opens(DRUG, { change: 'lots' }), ['change', 'direction']);
+  assert.deepEqual(opens('Drug cuts deaths by 20% and stroke by 35%, 900 people'), ['change', 'direction']);
+  assert.deepEqual(opens('Coffee is good for you'), []);
+});
+
 test('a refusal always comes with words', () => {
   for (const s of ['', 'Coffee is good', 'Pill cuts risk by 50%', 'Death rate fell from 4% to 2%, 900 people', 'Cut by 20%, 5% and 30%, 900 people', 'cut risk 9% (95% CI 3% to 15%), 900 people']) {
     const reading = B.parse(s), r = O.check(reading, O.fields(reading));

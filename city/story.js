@@ -211,7 +211,7 @@
       const w = tryCount(c, true);
       if (Math.abs(w.width - printed) < .002 || n++ > 18) {
         if (!whole4) { setTimeout(done, calm.matches ? 0 : 1300); return; }
-        setTimeout(() => { if (mine !== solving || went !== turn) return; whole4 = false; lo = c * .7; hi = c * 1.1; n = 8; text('back-body', 'Some studies use a shorter formula. Solving that one too.'); setTimeout(go, calm.matches ? 0 : 900); }, calm.matches ? 0 : 1300);
+        setTimeout(() => { if (mine !== solving || went !== turn) return; whole4 = false; lo = c * .7; hi = c * 1.1; n = 8; text('back-body', 'Now the shorter formula some studies use.'); setTimeout(go, calm.matches ? 0 : 900); }, calm.matches ? 0 : 1300);
         return;
       }
       w.width < printed ? hi = c : lo = c;
@@ -263,9 +263,9 @@
       spots.forEach((s, i) => mark('x' + i, `<b>${fmt(s)}</b><span>${i === 1 ? 'the truth' : i ? 'double' : 'none'}</span>`, pinTo(() => City.chartPoint(i), .5, 0, 0, 12)));
     });
   }
-  $('luck-found').addEventListener('click', () => showLuck('found'));
-  $('luck-width').addEventListener('click', () => showLuck('width'));
-  $('luck-again').addEventListener('click', () => { runTrials(); showLuck(view); });
+  $('luck-found').addEventListener('click', () => { turn++; showLuck('found'); });
+  $('luck-width').addEventListener('click', () => { turn++; showLuck('width'); });
+  $('luck-again').addEventListener('click', () => { turn++; runTrials(); showLuck(view); });
 
   /* ---------- 6. four illnesses in one trial ---------- */
   const ILL = [
@@ -280,7 +280,7 @@
     o.extra = found.change; o.risk = found.risks[0];
     const b = document.createElement('button'); b.type = 'button';
     b.innerHTML = `<span>${o.name}</span><b>up ${o.more}%</b><i>${whole(o.extra[0])}–${whole(o.extra[1])}<small>extra women</small></i>`;
-    b.addEventListener('click', () => { ill = i; showFour(true); });
+    b.addEventListener('click', () => { turn++; ill = i; showFour(true); }); // and it stops moving on by itself
     $('four-list').append(b);
   });
   function showFour(now) {
@@ -369,7 +369,7 @@
     const sky = City.sky;
     City.sky = (points, options) => {
       const r = sky(points, options);
-      if (at === 'own' && r) { unmark(); later(1200, () => arcEnds(r.low, r.high, 'of 10,000')); }
+      if (at === 'own' && r) { turn++; unmark(); later(1200, () => arcEnds(r.low, r.high, 'of 10,000')); }
       return r;
     };
     // tabbing to something in another scene brings that scene up

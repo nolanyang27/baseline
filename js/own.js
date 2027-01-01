@@ -29,16 +29,22 @@
   /* ---------- the city ---------- */
 
   // The page works the same without it
-  const city = (name, arg) => { if (here && window.City && window.City[name]) window.City[name](arg); };
+  const city = (name, ...args) => { if (here && window.City && window.City[name]) window.City[name](...args); };
   let kept = null;
   function people(p) { shown = p; city('people', p); }
   function sky(p) { points = p; kept = null; city('sky', p); }
   function keep(bytes) { kept = bytes; city('keep', bytes || new Uint8Array(points.n)); }
 
+  // The stars keep clear of the card, whatever its width
+  function aim() { city('arch', 'own', (box.querySelector('.own-card').getBoundingClientRect().right + 44) / innerWidth * 2 - 1); }
+  addEventListener('resize', aim);
+
   // The scene is on screen: give the city back what this scene was showing
   function enter() {
-    if (here) return;
+    const back = !here;
     here = true;
+    aim();
+    if (!back) return;
     if (points) { city('sky', points); if (kept) city('keep', kept); }
     city('people', shown || { still: 0, changed: 0, maybe: 0, kind: 'neutral' });
   }
@@ -53,11 +59,12 @@
     message('');
     box.dataset.step = name;
     for (const s of box.querySelectorAll('.own-step')) s.hidden = s.dataset.step !== name;
+    aim();
     const at = focus || part(name).querySelector('[tabindex="-1"]');
     if (at) at.focus({ preventScroll: true });
-    // On a phone the card is taller than the screen, so a new step starts where its top can be seen
+    // When the top of the card is out of sight, a new step starts where it can be seen
     const top = box.querySelector('.own-card').getBoundingClientRect().top;
-    if (top < 0) scrollBy({ top: top - innerHeight * 0.3, behavior: still.matches ? 'instant' : 'smooth' });
+    if (top < 0) scrollBy({ top: top - (innerWidth > 760 ? 88 : innerHeight * 0.3), behavior: still.matches ? 'instant' : 'smooth' });
   }
   function message(s, input) {
     for (const f of box.querySelectorAll('[aria-invalid]')) f.removeAttribute('aria-invalid');
@@ -72,17 +79,18 @@
   const typed = () => Object.fromEntries(Object.entries(BOXES).map(([k, id]) => [k, $(id).type === 'checkbox' ? $(id).checked : $(id).value]));
   const example = () => EXAMPLES.find(e => e.text === $('own-text').value.trim());
 
-  function openFields(open) {
+  // Every box, or only the ones named. While one is asked for, the examples make room for it.
+  function openFields(open, only) {
     $('own-fields').hidden = !open;
-    $('own-edit').setAttribute('aria-expanded', open);
-    text('own-edit', open ? 'Done' : 'Change');
+    for (const [k, id] of Object.entries(BOXES)) $(id).closest('label').hidden = !!only && !only.includes(k);
+    $('own-read').classList.toggle('is-open', open);
+    $('own-edit').setAttribute('aria-expanded', open && !only);
+    text('own-edit', open && !only ? 'Done' : 'Change');
   }
-  // "Read as 9% lower risk, 10,063 treated and 10,064 not, in a randomized trial."
   function how() {
-    const t = typed(), groups = t.nt && t.nc;
-    $('own-how').hidden = !t.change && !groups;
-    text('own-how-text', 'Read as ' + (t.change ? t.change + '% ' + t.direction + (t.direction.includes('odds') ? '' : ' risk') : 'no clear change') + ', ' +
-      (groups ? t.nt + ' people treated and ' + t.nc + ' not' : 'no group sizes') + (t.trial ? ', in a randomized trial.' : '. It doesn\u2019t say it was a randomized trial.'));
+    const s = O.how(typed());
+    $('own-how').hidden = !s;
+    text('own-how-text', s);
   }
   function readIt() {
     reading = B.parse($('own-text').value);
@@ -99,16 +107,17 @@
     b.addEventListener('click', () => { $('own-text').value = e.text; readIt(); openFields(false); });
     $('own-examples').append(b);
   }
-  $('own-text').addEventListener('input', readIt);
+  $('own-text').addEventListener('input', () => { readIt(); openFields(false); });
   $('own-text').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('own-read').requestSubmit(); } });
-  $('own-edit').addEventListener('click', () => openFields($('own-fields').hidden));
+  $('own-edit').addEventListener('click', () => { message(''); openFields($('own-edit').getAttribute('aria-expanded') === 'false'); });
   $('own-fields').addEventListener('input', () => { how(); message(''); });
 
   $('own-read').addEventListener('submit', e => {
     e.preventDefault();
     const r = O.check(reading, typed());
+    if (r.problem === 'study' && window.Study) { window.Study.open($('own-text').value); return; }
     if (r.problem) {
-      if (r.box) { $('own-how').hidden = false; openFields(true); }
+      if (r.box) openFields(true, r.opens);
       message(r.words, r.box ? $(BOXES[r.box]) : $('own-text'));
       return;
     }
@@ -120,8 +129,31 @@
     stops = O.stops(points, all, STOPS);
     for (const q of box.querySelectorAll('[data-quote]')) q.textContent = reading.text || read.claim.change + '% ' + typed().direction;
     $('own-clue').value = ''; $('own-count-in').value = ''; $('own-count-of').value = W.whole(read.claim.nc);
+    fromStudy(false);
     range(true);
   });
+
+  // The answer leads back to where its numbers came from
+  let study = false;
+  function fromStudy(yes) {
+    study = yes;
+    box.classList.toggle('is-study', yes); // more to say, so a wider card
+    text('own-undo', yes ? 'Back to the study' : 'Put the stars back');
+    text('own-again', yes ? 'Paste another study' : 'Try another headline');
+    $('own-printed').hidden = true;
+  }
+  // From study.js: numbers out of a study's text, already worked out by study-read.js
+  function showStudy(r, quote) {
+    read = r.read;
+    box.dataset.kind = read.kind;
+    for (const q of box.querySelectorAll('[data-quote]')) q.textContent = quote;
+    fromStudy(true);
+    all = read.claim.change > 0 ? B.count(read.claim) : null;
+    if (all) sky(B.points(read.claim) || B.sample(read.claim, B.EACH_LIMIT));
+    if (r.got.none) noDifference(r.got); else answer(r.got, [r.got.k]);
+    $('own-printed').hidden = !r.printed;
+    text('own-printed', r.printed);
+  }
 
   function home() {
     go('read', $('own-text'));
@@ -204,7 +236,7 @@
     $('own-end').hidden = false;
     $('own-copy').hidden = true;
     people({ still: mid ? Math.round((mid[0] + mid[1]) / 2 * 10000) : 0, changed: 0, maybe: 0, kind: 'neutral' });
-    keep(B.ruledOut(read.claim, [got.k], points));
+    if (all) keep(B.ruledOut(read.claim, [got.k], points));
     go('answer');
   }
   function words(s) { $('own-result').className = 'own-ends is-words'; text('own-result', s); }
@@ -266,8 +298,8 @@
       row.append(b);
     }
   }
-  $('own-undo').addEventListener('click', () => range());
-  $('own-again').addEventListener('click', () => { $('own-text').select(); home(); $('own-text').select(); });
+  $('own-undo').addEventListener('click', () => study ? go('study') : range());
+  $('own-again').addEventListener('click', () => { if (study) { window.Study.open(''); return; } $('own-text').select(); home(); $('own-text').select(); });
 
   /* ---------- 4. the question ---------- */
 
@@ -306,5 +338,5 @@
 
   $('own-text').value = EXAMPLES[0].text;
   readIt();
-  window.Own = { enter, leave };
+  window.Own = { enter, leave, go, study: showStudy };
 })();

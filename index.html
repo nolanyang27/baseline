@@ -179,6 +179,7 @@
           <h2 class="own-title" id="own-title" tabindex="-1">Try your own headline</h2>
           <label class="own-label" for="own-text">Paste one that gives a percentage and a number of people.</label>
           <textarea class="own-text" id="own-text" rows="2" maxlength="2000" spellcheck="false" autocomplete="off"></textarea>
+          <p class="own-message" data-message role="alert" hidden></p>
           <div class="own-examples" id="own-examples" role="group" aria-label="Examples"></div>
           <p class="own-how" id="own-how"><span id="own-how-text" role="status"></span> <button class="own-link" id="own-edit" type="button" aria-expanded="false" aria-controls="own-fields">Change</button></p>
           <fieldset class="own-fields" id="own-fields" hidden>
@@ -190,7 +191,6 @@
             <label class="own-check"><input type="checkbox" id="own-trial"><span>A randomized trial: each person was put in a group by chance</span></label>
             <label class="own-check"><input type="checkbox" id="own-rough"><span>A rough or adjusted figure: allow 5 points either way</span></label>
           </fieldset>
-          <p class="own-message" data-message role="alert" hidden></p>
           <button class="own-go" type="submit">See what could fit</button>
           <a class="own-link own-aside" id="own-check-link" href="check.html">Check a study’s printed numbers</a>
         </form>
@@ -204,8 +204,8 @@
           <ul class="own-key" id="own-key"></ul>
           <p class="own-note" id="own-count"></p>
           <div class="own-next">
-            <p class="own-ask">Does the study give a 95% interval?</p>
-            <div class="own-row"><button class="own-go" id="own-yes" type="button">Yes, use it</button><button class="own-btn" id="own-no" type="button">No, or not sure</button></div>
+            <p class="own-ask" id="own-narrow">The headline alone can’t narrow this. The study’s 95% interval can.</p>
+            <div class="own-row"><button class="own-go" id="own-yes" type="button">Add the interval</button><button class="own-btn" id="own-no" type="button">I don’t have it</button></div>
           </div>
         </div>
 
@@ -226,12 +226,13 @@
           <ul class="own-key" id="own-result-key"></ul>
           <p class="own-risk" id="own-risk"></p>
           <div class="own-either" id="own-either" role="group" aria-labelledby="own-either-label" hidden><p class="own-ask" id="own-either-label"></p><div class="own-row" id="own-choices"></div></div>
-          <p class="own-note" id="own-left"></p>
-          <p class="own-note" id="own-doubts"></p>
           <div class="own-full" id="own-full">
             <p class="own-ask">What the headline could have said</p>
             <p id="own-full-text"></p>
           </div>
+          <p class="own-note" id="own-left"></p>
+          <p class="own-note" id="own-printed" hidden></p>
+          <p class="own-note" id="own-doubts"></p>
           <div class="own-row" id="own-end"><button class="own-go" id="own-again" type="button">Try another headline</button><button class="own-btn" id="own-copy" type="button" data-copy="own-full-text">Copy sentence</button></div>
         </div>
 
@@ -402,11 +403,13 @@
   <script src="js/simulate.js"></script>
   <script src="js/words.js"></script>
   <script src="js/own-read.js"></script>
+  <script src="js/study-read.js"></script>
   <script src="city/shaders.js"></script>
   <script src="city/life.js"></script>
   <script src="city/city.js"></script>
   <script src="city/flat.js"></script>
   <script src="js/own.js"></script>
+  <script src="js/study.js"></script>
   <script src="city/story.js"></script>
   <script src="js/trials.js"></script>
   <script src="js/results.js"></script>

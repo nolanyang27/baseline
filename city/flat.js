@@ -267,10 +267,10 @@
   let born = 0, swept = 0, flat = 0, wantFlat = 0, wantSweep = 0, paintedBorn = 0, paintedSweep = 0, starDirty = false, drawn = 0;
   // The arch is placed by city.js, so both versions always agree
   const held = () => ({ at: [0, 0, 0, 0], set(...v) { this.at = v; } });
-  function arch(name) {
+  function arch(name, left) {
     const { su, archShape } = City.parts;
     for (const k of ['uArch', 'uAngles', 'uLine']) if (!su[k].value) su[k].value = held();
-    archShape(name);
+    archShape(name, left);
     const at = v => v.at || [v.x, v.y, v.z, v.w];
     A = at(su.uArch.value); G = at(su.uAngles.value); L = at(su.uLine.value); starDirty = true;
   }

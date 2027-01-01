@@ -147,6 +147,14 @@ test('the hormone trial: four percentages, each about 37 to 46 extra women, each
   for (const c of p.calls.filter(c => c[0] === 'people')) assert.equal(c[1].kind, 'harmed');
 });
 
+test('what someone presses stays, even when a scene was about to move on by itself', () => {
+  const p = open(); p.enter('luck'); p.ids['luck-found'].press(); p.settle();
+  assert.equal(p.say('luck-head'), 'Luck moves the result.');
+  p.enter('four'); p.ids['four-go'].press();
+  const list = p.ids['four-list'].children; list[0].press(); p.settle();
+  assert.deepEqual(list.map(b => b.attributes['aria-pressed']), ['true', 'false', 'false', 'false']);
+});
+
 test('leg clots: 107% and about 71 extra', () => {
   assert.match(page, /107%, about 71 extra/);
   assert.equal(whole((115 / 8506 - 52 / 8102) * 10000), '71'); // 115 women against 52, the paper's Table 2

@@ -409,13 +409,16 @@
   const skyWant = { uShow: 0, uBorn: 0, uSweep: 0, uFlat: 0, uFew: 0 }, skyRate = { uShow: 1.6, uBorn: .42, uSweep: .40, uFlat: .55, uFew: 1.2 };
   const line01 = { uBorn: 1, uSweep: 1, uFlat: 1, uFew: 1, uShow: 1 };
   const flatT = { v: 0 };
-  let archAt = '';
-  function archShape(name) {
+  let archAt = '', archLeft = -1;
+  // left is where the free part of the screen starts, from -1 to 1, when a card covers the rest
+  function archShape(name, left) {
     const tall = wide < .9;
     archAt = name = name == null ? archAt : name;
     if (name === 'own') {                                  // beside the card, or above it on a phone
-      su.uArch.value.set(tall ? 0 : .36, tall ? .36 : -.34, tall ? .84 : .50, tall ? .42 : .98); su.uAngles.value.set(.16, Math.PI - .16, tall ? .15 : .145, 0);
-      su.uLine.value.set(tall ? -.84 : -.16, tall ? .84 : .9, .4, .2);
+      archLeft = left == null ? archLeft : Math.min(left, .5);
+      const from = Math.max(archLeft, -.205), half = (.925 - from) / 2.26;
+      su.uArch.value.set(tall ? 0 : (from + .925) / 2, tall ? .36 : -.34, tall ? .84 : half, tall ? .42 : .98); su.uAngles.value.set(.16, Math.PI - .16, tall ? .15 : .145, 0);
+      su.uLine.value.set(tall ? -.84 : from + .045, tall ? .84 : .9, .4, .2);
       return;
     }
     su.uArch.value.set(0, tall ? -.34 : -.58, tall ? .84 : .87, tall ? .50 : 1.20);

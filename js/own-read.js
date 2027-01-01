@@ -26,17 +26,30 @@
     };
   }
 
+  // "Read as 9% lower risk, 10,063 people treated and 10,064 not, in a randomized trial."
+  function how(typed) {
+    const { change, nt, nc } = typed;
+    if (!change && !nt && !nc) return '';
+    const start = 'Read as ' + (change ? change + '% ' + typed.direction + (typed.direction.includes('odds') ? '' : ' risk') : 'no clear change');
+    if (!nt && !nc) return start + '. It doesn\u2019t say how many people were in the study.';
+    if (!nt) return start + ', ' + nc + ' people not treated. It doesn\u2019t say how many were treated.';
+    if (!nc) return start + ', ' + nt + ' people treated. It doesn\u2019t say how many were in the other group.';
+    return start + ', ' + nt + ' people treated and ' + nc + ' not' + (typed.trial ? ', in a randomized trial.' : '. It doesn\u2019t say it was a randomized trial.');
+  }
+
   const STUDY = /9\d(?:\.\d+)?\s?(?:%|per\s?cent)\s*(?:CI\b|confidence|credible)/i;
-  const NO_NUMBER = ['points', 'absolute'];
+  const isStudy = text => STUDY.test(text) || text.length > 600;
+  const NO_NUMBER = ['points', 'absolute'], CHANGE = ['change', 'direction'];
 
   /*
-   * Returns { problem, words, box } or { claim, names, kind, text, adjusted }.
+   * Returns { problem, words, box, opens } or { claim, names, kind, text, adjusted }.
    *   box    the field to fix, when there is one
+   *   opens  the fields to show, and no others
    *   kind   'helped' or 'harmed' for a randomized trial, 'neutral' for anything else
    */
   function check(reading, typed) {
     const r = reading, story = r.text || '';
-    if (STUDY.test(story) || story.length > 600) {
+    if (isStudy(story)) {
       return { problem: 'study', words: 'This looks like part of a study, not a headline. Check its printed numbers instead, so nothing gets misread.' };
     }
     const change = plain(typed.change) >= 0 ? typed.change.replace(/[^\d.]/g, '') : '';
@@ -47,12 +60,12 @@
       problem = Number(change) <= 0 ? 'no-change' : Number(change) > 100 && direction === 'lower' ? 'over-100'
         : nc + nt < 4 || nc < 2 || nt < 2 ? 'too-few' : nc + nt > B.MAX_PEOPLE ? 'too-many' : null;
     } else if (typed.change.trim() && !change) {
-      return { problem: 'not-a-number', words: W.problems['not-a-number'], box: 'change' };
+      return { problem: 'not-a-number', words: W.problems['not-a-number'], box: 'change', opens: CHANGE };
     } else if (change && ['no-people', 'two-figures', 'direction', 'level', null].includes(problem)) problem = given(nc) || given(nt) ? 'one-group' : 'no-people';
     else if (!problem) problem = 'no-change';
     if (problem) {
       const box = ['two-figures', 'direction', 'level'].includes(problem) ? 'change' : problem === 'no-people' ? 'nt' : problem === 'one-group' ? (given(nt) ? 'nc' : 'nt') : undefined;
-      return { problem, words: W.problem(Object.assign({}, r, { problem })), box };
+      return { problem, words: W.problem(Object.assign({}, r, { problem })), box, opens: box === 'change' ? CHANGE : box ? ['nt', 'nc'] : [] };
     }
 
     const claim = B.makeClaim({
@@ -127,7 +140,10 @@
     if (k.rough) return no('too-coarse', true);
     if (B.isPooled(read.text)) return no('pooled');
     if (read.adjusted) k.adjusted = true;
-    const found = B.workBack(claim, k, { measure: claim.measure === 'odds' ? 'odds' : null, cluster: B.isCluster(read.text), assumed: claim.equalAssumed });
+    return solve(k, read);
+  }
+  function solve(k, read) {
+    const { claim } = read, found = B.workBack(claim, k, { measure: claim.measure === 'odds' ? 'odds' : null, cluster: B.isCluster(read.text), assumed: claim.equalAssumed });
     if (found.problem) return no(found.problem, ['cluster', 'wrong-method'].includes(found.problem));
     if (found.crosses) return { none: true, k, found, parts: found.risks.map(risk => ({ risk })) };
     const left = fitting(claim, [k]), answer = B.answerParts(claim, k, found, left);
@@ -163,15 +179,15 @@
 
   // What the headline could have said
   function sentence(read, got, exact) {
-    const { claim, names } = read, about = exact ? '' : 'about ', list = ends(got.helped);
+    const { claim, names } = read, had = names.had + (read.outcome ? ' (' + W.soft(read.outcome) + ')' : ''), about = exact ? '' : 'about ', list = ends(got.helped);
     // "107 to 209 of every 10,000 treated were helped"
     const band = list.map(v => few(v)).join(' to ') + W.say.band({ helped: got.helped }, claim, names).replace(/^.+? to [\d,]+/, '');
     const start = 'In a study of ' + W.whole(claim.people) + ' people, ', [one] = got.parts;
     if (got.parts.length > 1) {
-      return start + 'either ' + W.eitherShare(got.parts.map(p => p.risk)) + ' ' + names.comparison + ' ' + names.had + '. Whichever it was, ' + band + '.';
+      return start + 'either ' + W.eitherShare(got.parts.map(p => p.risk)) + ' ' + names.comparison + ' ' + had + '. Whichever it was, ' + band + '.';
     }
     const base = W.baseFor(Math.min(...[one.risk[0], one.treated[0], 1].filter(v => v > 0))); // one base for both, so they compare
-    return start + about + W.share(one.risk[0], one.risk[1], base) + ' ' + names.comparison + ' ' + names.had + ', and ' + about + W.share(one.treated[0], one.treated[1], base) + ' ' + names.treated + ' did. So ' + band + '.';
+    return start + about + W.share(one.risk[0], one.risk[1], base) + ' ' + names.comparison + ' ' + had + ', and ' + about + W.share(one.treated[0], one.treated[1], base) + ' ' + names.treated + ' did. So ' + band + '.';
   }
 
   /* ---------- the count someone sent back ---------- */
@@ -203,5 +219,5 @@
     return B.count(claim, [{ kind: 'comparison', low: aim, high: aim }]).total ? aim : B.nearest(claim, Math.sqrt(all.least.helped * all.most.helped)).c;
   }
 
-  B.own = { plain, fields, check, stops, ends, people, interval, fitting, doubts, chance, key, sentence, answer, sampleAnswer };
+  B.own = { plain, fields, how, isStudy, check, stops, ends, people, interval, solve, fitting, doubts, chance, key, sentence, answer, sampleAnswer };
 })(typeof window !== 'undefined' ? window : globalThis);
