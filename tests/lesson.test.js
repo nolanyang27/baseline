@@ -35,7 +35,7 @@ test('the six stories are marked as the story count marks them', () => {
     return no;
   });
   assert.equal(said.filter(Boolean).length, 4);
-  assert.match(plain(page), /Four of the six never say/);
+  assert.match(plain(page), /Four of the six stories never say/);
 });
 test('the key’s answer for the real trial is what the page works out', () => {
   const r = B.workBack({ nc: 4683, nt: 4678 }, { ratio: .75, low: .64, high: .89, decimals: 2 }, { measure: null });

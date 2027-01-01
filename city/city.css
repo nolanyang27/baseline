@@ -1,5 +1,5 @@
 @font-face { font-family: "Schibsted Grotesk"; src: url(../assets/SchibstedGrotesk.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
-:root { --night: #070B18; --paper: #F3F1EA; --muted: #A9B2C7; --gold: #FFC861; --red: #FF5B4D; --line: rgba(255, 255, 255, .14); --gutter: clamp(20px, 4.4vw, 72px); --bar: 64px; }
+:root { --settle: cubic-bezier(.2, .7, .2, 1); --night: #070B18; --paper: #F3F1EA; --muted: #A9B2C7; --gold: #FFC861; --red: #FF5B4D; --line: rgba(255, 255, 255, .14); --gutter: clamp(20px, 4.4vw, 72px); --bar: 64px; }
 * { box-sizing: border-box; }
 html { background: var(--night); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
@@ -28,12 +28,14 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .bar nav { margin-left: auto; display: flex; align-items: center; gap: 26px; font-size: 15px; }
 .bar nav a { text-decoration: none; color: #D7DBE6; }
 .bar nav a:hover { color: #fff; }
+.bar nav a:not(.try) { background: linear-gradient(var(--gold), var(--gold)) 0 100% / 0 2px no-repeat; padding-block: 6px; transition: background-size .35s var(--settle), color .2s; }
+.bar nav a:not(.try):is(:hover, :focus-visible, [aria-current]) { background-size: 100% 2px; }
 .bar .try { color: var(--paper); font-weight: 700; padding: 7px 15px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .5); }
 .bar .try:hover { color: var(--night); background: var(--paper); }
 
 /* ---------- buttons ---------- */
-.go { border: 0; background: var(--paper); color: var(--night); font-weight: 750; font-size: 18px; letter-spacing: -.01em; padding: 15px 26px; border-radius: 6px; cursor: pointer; transition: background .2s, transform .2s; }
-.go:hover { background: #fff; } .go:active { transform: translateY(1px); }
+.go { border: 0; background: var(--paper); color: var(--night); font-weight: 750; font-size: 18px; letter-spacing: -.01em; padding: 15px 26px; border-radius: 6px; cursor: pointer; transition: background .2s, transform .25s var(--settle); }
+.go:hover { background: #fff; } .go:active { transform: scale(.97); transition-duration: .2s, .08s; }
 .quiet { border: 0; background: none; color: var(--paper); text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; padding: 12px 6px; cursor: pointer; }
 .small { font-size: 16px; line-height: 1.45; color: #C0C8D9; }
 
@@ -50,7 +52,10 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .scene.tall { min-height: 380vh; }
 /* the words of a scene hold still while the page scrolls under them */
 .pin { position: fixed; inset: 0 0 auto; height: 100vh; height: 100svh; padding: calc(var(--bar) + 22px) var(--gutter) 26px; overflow: hidden; }
-.pin > * { transition: opacity .6s, transform .6s; }
+.pin > * { transition: opacity .6s .14s, transform .8s .14s var(--settle); }
+/* the old words are gone before the new ones settle, and the number and controls come in just behind the heading */
+.pin > * + * { transition-delay: .22s; } .pin > * + * + * { transition-delay: .3s; }
+.scene:not(.is-on) .pin > *, .is-low .pin > * { transition: opacity .22s, transform 0s .22s; }
 .low, .own { position: relative; z-index: 2; }
 .scene:not(.is-on) .pin { pointer-events: none; } .is-low .pin > * { opacity: 0; pointer-events: none; }
 .scene:not(.is-on) .pin > * { opacity: 0; transform: translateY(14px); pointer-events: none; }
@@ -148,7 +153,7 @@ h1, .giant { font-size: clamp(42px, 6.6vw, 108px); line-height: .96; text-shadow
 .four button:last-child { border-bottom: 1px solid var(--line); }
 .four button[aria-pressed=true] { background: rgba(255, 255, 255, .07); } .four button[aria-pressed=true]::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--red); }
 .four b { font-size: clamp(28px, 2.9vw, 44px); letter-spacing: -.04em; line-height: 1; } .four i { font-style: normal; text-align: right; color: var(--red); font-weight: 750; font-size: 20px; opacity: 0; transition: opacity .6s; }
-.four.is-worked i { opacity: 1; white-space: nowrap; font-size: clamp(26px, 2.7vw, 42px); line-height: 1; letter-spacing: -.035em; } .four b { transition: font-size .5s, color .5s; } .four.is-worked b { font-size: clamp(19px, 1.7vw, 26px); color: #C3CADA; } .four.is-worked button { grid-template-columns: 1fr auto 7.6em; } .four.is-worked i small { letter-spacing: 0; margin-top: 3px; font-size: 13px; } .four i small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
+.four.is-worked i { opacity: 1; white-space: nowrap; font-size: clamp(26px, 2.7vw, 42px); line-height: 1; letter-spacing: -.035em; } .four b { transform-origin: 100% 78%; transition: transform .6s var(--settle), color .5s; } .four.is-worked b { transform: scale(.6); color: #C3CADA; } .four.is-worked button { grid-template-columns: 1fr auto 7.6em; } .four.is-worked i small { letter-spacing: 0; margin-top: 3px; font-size: 13px; } .four i small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
 .four-go { position: absolute; right: var(--gutter); bottom: 26px; }
 
 /* ---------- small screens ---------- */
@@ -194,7 +199,7 @@ a.go { text-decoration: none; display: inline-block; }
 
 #four .small a { white-space: nowrap; }
 @media (min-width: 761px) and (max-width: 980px) { .ask-main { grid-column: 1 / -1; } .ask { grid-template-columns: 1fr auto; } .guess-number { text-align: left; } .pin .strip label { grid-column: 1 / -1; } .pin .strip { grid-template-columns: minmax(0, 1fr) auto; } }
-@media (max-width: 760px) { .four.is-worked button { grid-template-columns: 1fr auto 5.6em; } .four.is-worked i { font-size: 23px; } .four.is-worked b { font-size: 18px; } .four.is-worked i small { font-size: 11px; } }
+@media (max-width: 760px) { .four.is-worked button { grid-template-columns: 1fr auto 5.6em; } .four.is-worked i { font-size: 23px; } .four.is-worked i small { font-size: 11px; } }
 @media (max-width: 760px) { #same .count-claim { display: inline-block; padding: 1px 8px 2px; margin-left: -8px; border-radius: 4px; background: rgba(6, 9, 22, .74); } .four { background: linear-gradient(rgba(14, 20, 46, .2), rgba(14, 20, 46, .72)); } }
 
 /* ---------- one woman, October 1995 ---------- */
@@ -256,3 +261,15 @@ a.go { text-decoration: none; display: inline-block; }
 /* The open formula takes the room the printed range was in */
 .scene:has(#back-show[aria-expanded="true"]) #axis-printed { visibility: hidden; }
 #her .pin { z-index: 2; } /* the glowing windows never cover a button */
+
+/* ---------- from page to page: the bar stays put while the rest changes ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .bar { view-transition-name: bar; }
+  ::view-transition-old(root) { animation: page-out .16s ease-in both; }
+  ::view-transition-new(root) { animation: page-in .4s .08s cubic-bezier(.2, .7, .2, 1) both; }
+}
+@keyframes page-out { to { opacity: 0; } } @keyframes page-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pin > *, .go, .four b, .bar nav a { transition-duration: .01s !important; transition-delay: 0s !important; } }
+@media (max-width: 760px) { .four.is-worked b { transform: scale(.78); } }
+.four.is-worked button:nth-child(2) i { transition-delay: .09s; } .four.is-worked button:nth-child(3) i { transition-delay: .18s; } .four.is-worked button:nth-child(4) i { transition-delay: .27s; }

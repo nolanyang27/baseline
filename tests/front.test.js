@@ -167,7 +167,7 @@ test('what someone presses stays, even when a scene was about to move on by itse
 });
 
 test('leg clots: 107% and about 71 extra', () => {
-  assert.match(page, /went up 107%, and that was more women: about 71 extra/);
+  assert.match(page, /went up 107%, and that was more women, about 71 extra/);
   assert.equal(whole((115 / 8506 - 52 / 8102) * 10000), '71'); // 115 women against 52, the paper's Table 2
 });
 
@@ -188,8 +188,8 @@ test('the locked tests: every count beside the windows is the count of the resul
   assert.match(say, /20 new trials\. One run\. 16 landed inside/); assert.match(before, /Version 1 gets 12 of those/);
   const two = R.second.filter(r => r.ranges && r.ranges.length > 1), sure = n(R.second, r => r.inside) - n(two, r => r.inside);
   assert.deepEqual([two.length, n(two, r => r.inside), sure], [5, 4, 12]);
-  assert.match(say, /Five of the 20 print odds ratios/); assert.match(say, /For four of the 16, the real risk is in one of the two ranges, not both/); assert.match(say, /Count all five as misses and it’s 12/);
-  const shut = n(R.second, r => !r.ranges || !r.ranges.length), out = 20 - 16 - shut; assert.deepEqual([out, shut], [3, 1]); assert.match(say, /Three landed outside and one was turned down/);
+  assert.match(say, /Five of the 20 print odds ratios/); assert.match(say, /In four of the 16, the real risk was in one of the two ranges, not both/); assert.match(say, /If all five count as misses, the score is 12/);
+  const shut = n(R.second, r => !r.ranges || !r.ranges.length), out = 20 - 16 - shut; assert.deepEqual([out, shut], [3, 1]); assert.match(say, /Three trials landed outside and one was turned down/);
   assert.deepEqual([R.trials.length, n(R.trials, r => r.inside), n(R.trials, r => r.first)], [18, 17, 10]); assert.match(before, /17 of 18 well-known trials, and only 8 of the next 20/); assert.match(before, /With only one formula it was 10/);
   assert.deepEqual([R.extra.length, n(R.extra, r => r.inside), n(R.extra, r => !r.range)], [20, 8, 11]); assert.match(before, /turned down 11 that print odds ratios/);
   assert.equal((page.match(/no person has reviewed the marks/gi) || []).length, 1);
@@ -199,7 +199,7 @@ test('31 trials, 20 stories, and what each picture says about them', () => {
   assert.equal(B.trials.length, 31); assert.match(part('run', second), /31 practice trials/);
   const has = w => B.pageData.stories.filter(s => s.has === w).length;
   assert.deepEqual([B.pageData.stories.length, has('no'), has('yes'), has('unknown')], [20, 11, 7, 2]);
-  assert.match(part('why'), /At least 11 of 20/); assert.match(part('why'), /Seven gave it/); assert.match(part('why'), /Two wouldn’t open/);
+  assert.match(part('why'), /At least 11 of 20/); assert.match(part('why'), /Seven stories did give it/); assert.match(part('why'), /two wouldn’t open in full/);
   assert.deepEqual([B.pageData.first.length, B.pageData.extra.length, B.pageData.second.length], [18, 20, 20]);
 });
 
@@ -214,7 +214,7 @@ test('treated for each one helped: 2 to 834, or 2 to 715 with Fisher’s exact t
 });
 
 test('October 1995: 15 and 30 clots in 100,000 a year is 1 or 2 more in 10,000, and the city lights that many', () => {
-  const say = words(page.slice(page.indexOf('id="her-1"'), page.indexOf('id="guess"'))), [, older, newer] = say.match(/(\d+) in 100,000 a year on older pills, (\d+) on newer/);
+  const say = words(page.slice(page.indexOf('id="her-1"'), page.indexOf('id="guess"'))), [, older, newer] = say.match(/(\d+) clots in 100,000 women a year on older pills, and (\d+) on newer/);
   assert.equal((newer - older) / 10, 1.5); assert.match(say, /1 or 2 extra clots a year in every 10,000 women/); assert.match(say, /Older pills: 1 or 2\. Newer pills: 3\./);
   assert.equal(older / 10, 1.5); assert.equal(newer / 10, 3);
   // 55 extra in every 100,000 pregnancies, from the 2002 written answer

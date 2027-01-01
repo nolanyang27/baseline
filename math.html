@@ -50,7 +50,7 @@
           <li>Intervals are worked back with two standard formulas, one for <a href="https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/technical-supplement-chapter-10-statistical-algorithms" rel="noopener">risk ratios</a> and one for <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1920534" rel="noopener">hazard ratios</a>. The range covers both, and the rounding of the printed figures.</li>
           <li>Odds ratios, <a href="https://doi.org/10.1002/sim.2287" rel="noopener">a known idea</a>, get two formulas of their own: the usual one and the exact one, which is worked out in full when any count is under 40. Their interval is narrowest when about half the people had the outcome, so one width can fit two risks. Baseline shows both and asks which fits.</li>
           <li>A percentage alone doesn’t say if it’s a risk ratio or a hazard ratio. They part ways when the outcome is common, so there the range covers both.</li>
-          <li>If whole clinics or schools were put in groups, Baseline stops. Their intervals are wider by an amount the story doesn’t give.</li>
+          <li>Baseline stops if whole clinics or schools were put in groups, because their intervals are wider by an amount the story doesn’t give.</li>
           <li>Baseline’s range covers rounding and the two formulas, not chance. At the starting risk SPRINT counted, its interval, 0.64 to 0.89, means the true effect could be about 75 to 245 helped of every 10,000. Across every starting risk Baseline finds, it’s 68 to 280.</li>
           <li><a href="https://realrisk.wintoncentre.uk/" rel="noopener">RealRisk</a> explains a result well once you have the baseline risk. Baseline starts when you don’t.</li>
         </ul>
@@ -62,7 +62,7 @@
     <h2 id="run-title">31 practice trials, worked out as you watch</h2>
     <p class="run-score" id="run-score" role="status"><b>31</b> trials, waiting</p>
   </div>
-  <p class="lead">If you don’t know how common a problem is, you can’t tell a big cut from a tiny one. Here Baseline works it out for 31 real trials.</p>
+  <p class="lead">You can’t tell a big cut from a tiny one until you know how common the problem is. Here Baseline works that out for 31 real trials.</p>
   <p class="legend run-legend"><span><i class="lit"></i>Range that holds the published risk</span><span><i class="bad"></i>Range that misses it</span><span><i class="rule"></i>Published risk</span></p>
   <div class="run-plot" id="run-plot" tabindex="0" role="slider" aria-label="Trial, from the rarest outcome to the most common" aria-valuemin="1" aria-valuemax="31" aria-valuenow="1">
     <canvas id="run-canvas" aria-hidden="true"></canvas>
@@ -87,12 +87,12 @@
 <section class="low earlier-tests" id="earlier" aria-labelledby="earlier-title">
   <h2 id="earlier-title">Version 1’s two tests, with their misses</h2>
   <div class="earlier">
-    <p>Version 1 had two tests in one night, December 30, 2026. Read them together: 17 of 18 well-known trials, and only 8 of the next 20.</p>
+    <p>Version 1 had two tests in one night, December 30, 2026. Read them together, because it got 17 of 18 well-known trials, and only 8 of the next 20.</p>
     <div class="earlier-pair">
       <figure><div class="facade" data-set="trials"><canvas aria-hidden="true"></canvas><p class="sign"><span class="sign-text"></span></p><ul class="wall"></ul></div>
         <figcaption><b>18 well-known trials.</b> With only one formula it was 10.</figcaption></figure>
       <figure><div class="facade" data-set="extra"><canvas aria-hidden="true"></canvas><p class="sign"><span class="sign-text"></span></p><ul class="wall"></ul></div>
-        <figcaption><b>20 more trials, the same night.</b> The goal was 16. It turned down 11 that print odds ratios, and that’s why version 2 reads them.</figcaption></figure>
+        <figcaption><b>20 more trials, the same night.</b> The goal was 16. It turned down 11 that print odds ratios, which is why version 2 reads them.</figcaption></figure>
     </div>
   </div>
   <p class="earlier-after">Version 2 was made to read odds ratios, and then it was tested on 20 trials neither version had seen. Version 1 gets 12 of those. <a href="index.html#tests">See what version 2 got</a></p>

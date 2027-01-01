@@ -102,7 +102,7 @@
     const r = result(share), helped = Math.round(r.helped), c = Math.round(r.c / made.nc * 10000), t = Math.round(r.t / made.nt * 10000);
     text('same-n', whole(helped)); rolls.set('same-n', helped);
     text('same-head', share < .02 ? '“Cuts risk by 50%” can mean this.' : share > .98 ? 'And it can mean this.' : 'Or anything in between.');
-    text('same-body', share > .98 ? `Without the drug, nearly everyone got sick. With it, about half did. Same headline.` : `Without the drug, ${whole(c)} of 10,000 got sick. With it, ${whole(t)} did.`);
+    text('same-body', share > .98 ? `Without the drug, nearly everyone got sick, and with it about half did. The headline is the same.` : `Without the drug, ${whole(c)} of 10,000 got sick. With it, ${whole(t)} did.`);
     same.value = share * 1000; fill(same);
     same.setAttribute('aria-valuetext', whole(helped) + ' people helped of 10,000');
     City.people({ changed: helped, still: t });
@@ -208,8 +208,8 @@
       later(700, () => { mark('own', `<b>${whole(own)}</b>`, pinTo(() => [x(own), floor()], .5, 0, 0, 52)); City.people({ changed: own, still: t }); });
       $('left-n').rolling = null; text('left-n', whole(own)); text('left-of', 'people helped in every 10,000, by the study’s own counts');
       text('left-head', 'The study’s own counts land inside.');
-      text('left-body', '319 of 4,683 had a problem on standard treatment, 243 of 4,678 on stronger treatment.');
-      text('left-note', 'The study’s own counts fall between two stars. Its 25% also counts how soon problems came, and the plain counts alone give 23.7%.');
+      text('left-body', 'On standard treatment 319 of 4,683 people had a problem, against 243 of 4,678 on stronger treatment.');
+      text('left-note', 'The study’s own counts fall between two stars, because its 25% also counts how soon problems came. The plain counts alone give 23.7%.');
     }
   }
   $('left-go').addEventListener('click', () => showLeft(1));
@@ -302,7 +302,7 @@
     const fmt = x => v === 'found' ? whole(x) : x ? x.toFixed(1) + '%' : '0%';
     text('luck-n', v === 'found' ? `${whole(a)} to ${whole(b)}` : `${a.toFixed(1)} to ${b.toFixed(1)}%`);
     text('luck-head', v === 'found' ? 'Luck moves the result.' : 'The starting risk moves far less.');
-    text('luck-body', v === 'found' ? 'Each window is now a simulated trial with SPRINT’s size and starting risk, and a true 25% cut. The printed interval’s 75 to 245 is close to what this finds.' : 'Same 10,000 simulated trials. This is the starting risk that each one’s interval gives away.');
+    text('luck-body', v === 'found' ? 'Each window is now a simulated trial with SPRINT’s size and starting risk, and a true 25% cut. The printed interval’s 75 to 245 is close to what this finds.' : 'These are the same 10,000 simulated trials, showing the starting risk that each one’s interval gives away.');
     text('luck-of', v === 'found' ? 'people helped in every 10,000, in 19 of 20 trials' : 'the middle of each trial’s range, in 19 of 20 trials');
     // the truth as a line from above, and a bracket under the middle 19 of 20
     later(1400, () => {

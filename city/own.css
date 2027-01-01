@@ -35,7 +35,8 @@
 .own-examples { display: flex; flex-wrap: wrap; gap: 8px; }
 .own-step.is-open .own-examples, .own-step.is-open .own-aside { display: none; }
 .own button { font: inherit; cursor: pointer; }
-.own-go, .own-btn, .own-examples button { min-height: 44px; padding: 8px 16px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .34); background: transparent; color: var(--paper); font-weight: 600 !important; transition: background-color .15s, border-color .15s; }
+.own-go, .own-btn, .own-examples button { min-height: 44px; padding: 8px 16px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .34); background: transparent; color: var(--paper); font-weight: 600 !important; transition: background-color .15s, border-color .15s, transform .25s cubic-bezier(.2, .7, .2, 1); }
+:is(.own-go, .own-btn, .own-examples button):active { transform: scale(.975); transition-duration: .15s, .15s, .08s; }
 .own-examples button { padding: 6px 12px; font-size: 15px !important; font-weight: 500 !important; }
 .own-btn:hover, .own-examples button:hover { background: rgba(255, 255, 255, .1); }
 .own-examples [aria-pressed=true], .own-row [aria-pressed=true] { border-color: var(--paper); background: rgba(255, 255, 255, .14); }
