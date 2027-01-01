@@ -141,6 +141,14 @@
     const two = !rate.sexes && sides(rate, text), other = two && B.usual.find(r => r.kind && r.kind === rate.kind && String(r.ages) === String(rate.ages) && sexOf(r) && sexOf(r) !== sexOf(rate));
     return other ? { has: other.count.map(n => n / other.per * got.per), to: two.to, from: two.from } : null;
   }
+  // A rate for other people entirely: 65 and older for a headline about kids, children for one about adults, or a cancer
+  // rate for all ages, which is mostly older adults, for one about teenagers
+  function apart(rate, text) {
+    const who = about(text), vaccine = /\b(?:vaccin\w*|shots?|jabs?)\b/i.test(text);
+    if (rate.only) return false;
+    if (!who) return rate.ages[1] <= 19 && /\badults?\b/i.test(text);
+    return !overlap(rate.ages, who[0]) && !(rate.young && who[0][1] <= 19) || !!rate.lifetime && who[0][1] <= 19 && !vaccine;
+  }
   function named(text) {
     const s = text || '', list = offered(s).filter(r => !/^(?:none|who)$/.test(role(r, s))), who = about(s);
     let women = WOMEN.test(s), men = MEN.test(s);
@@ -151,8 +159,7 @@
       return (r.only ? 100 : 0) + (role(r, s) === 'changed' ? 50 : 0) + (r.id === 'clot-older-pill-now' ? NEWER.test(s) ? 20 : -20 : 0) + (women !== men && sex ? sex === (women ? 'w' : 'm') ? 3 : -10 : 0) +
         (who ? 5 * overlap(r.ages, who[0]) : 0) + (who ? 0 : (b - a) / 120);
     };
-    const apart = r => who && !r.only && !(r.young && who[0][1] <= 19) && !overlap(r.ages, who[0]);
-    return list.filter(r => !apart(r)).filter(r => !/^maternal/.test(r.id) || ((RACE.exec(r.id) || [])[1] || '') === race(s).start).filter(r => r.only || women === men || !sexOf(r) || sexOf(r) === (women ? 'w' : 'm')).map((r, i) => [fits(r), i, r]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map(x => x[2]);
+    return list.filter(r => !apart(r, s)).filter(r => !/^maternal/.test(r.id) || ((RACE.exec(r.id) || [])[1] || '') === race(s).start).filter(r => r.only || women === men || !sexOf(r) || sexOf(r) === (women ? 'w' : 'm')).map((r, i) => [fits(r), i, r]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map(x => x[2]);
   }
   // How much of the counted ages the headline is about, 0 to 1
   const overlap = ([a, b], [c, d]) => a === b ? Number(c <= a && a <= d) : Math.max(0, Math.min(b, d) - Math.max(a, c)) / (b - a);
@@ -254,7 +261,7 @@
   }
   // Smoking changes these two so much that one rate for everyone can't stand for either group
   const smoked = (rate, text) => (rate.id === 'lung-cancer' || rate.kind === DEATH) && /\b(?:smok\w*|non-?smok\w*|cigarettes?|vap(?:es?|ing|ers?)|tobacco)\b/i.test(text || '');
-  const api = B.usually = { work: usually, named, offered, question, plainly, cautions, windows, span, shown, about, otherAge, clear, role, other, sides, twin, pair, split, mixed, STORY };
+  const api = B.usually = { work: usually, named, offered, question, plainly, cautions, windows, span, shown, about, otherAge, clear, role, other, sides, twin, pair, split, mixed, apart, STORY };
   if (typeof document === 'undefined') return;
 
   /* ---------- the step on the page ---------- */
@@ -323,7 +330,8 @@
     only(button);
     for (const el of $('usual-out').parentNode.querySelectorAll('[data-works]')) el.hidden = !el.hasAttribute('data-always');
     $('usual-not').hidden = false;
-    text('usual-not', now.change ? (/\b(?:whooping cough|pertussis)\b/i.test(now.text || '') ? 'Whooping cough swings too much from year to year to have a usual rate.' : button ? 'Baseline has no usual rate for it.' : 'Baseline has no usual rate for what this headline names. It may go by another name in the list.') + ' If it\u2019s rare, ' + now.change + '% ' + (/^higher/.test(now.direction) ? 'more' : 'less') + ' can still be rare, so ask how common it is.' : 'This headline gives no percentage that Baseline can work with. You can still ask for the two numbers that matter.');
+    const left = !named(now.text).length && offered(now.text).find(r => !/^(?:none|who)$/.test(role(r, now.text || '')) && apart(r, now.text || ''));
+    text('usual-not', now.change ? (/\b(?:whooping cough|pertussis)\b/i.test(now.text || '') ? 'Whooping cough swings too much from year to year to have a usual rate.' : button ? 'Baseline has no usual rate for it.' : left ? 'Baseline\u2019s usual rate for ' + left.illness + ' counts ' + (left.lifetime ? left.group + ' of all ages' : left.group) + ', so it doesn\u2019t fit this headline.' : 'Baseline has no usual rate for what this headline names. It may go by another name in the list.') + ' If it\u2019s rare, ' + now.change + '% ' + (/^higher/.test(now.direction) ? 'more' : 'less') + ' can still be rare, so ask how common it is.' : 'This headline gives no percentage that Baseline can work with. You can still ask for the two numbers that matter.');
     text('usual-question', plainly(now.text));
     now.people(DARK);
   }

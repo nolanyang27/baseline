@@ -225,7 +225,8 @@ test('the copied question says when the rate is for another age', () => {
   const mid = 'Pill cuts risk of stroke by 20% in adults under 50', r = U.named(mid)[0];
   if (r && U.otherAge(r, mid)) assert.match(U.question(r, U.work(r, '20', 'lower'), mid), /But the headline is about adults under 50\. What is the risk for them\?/);
   assert.deepEqual(U.named("Flu shot cuts kids' risk of hospitalization by 41%").map(r => r.id), ['flu-hospital-5-17', 'flu-hospital-under-5']); // never the rate for 65 and older
-  assert.deepEqual(U.named('Pill cuts risk of a broken hip in kids by 20%'), []);
+  for (const h of ['Pill cuts risk of a broken hip in kids by 20%', 'Hay fever in adults up 20%', 'Eczema in adults 20% more common with stress', 'Food allergy risk in adults cut by 30%', 'Childhood leukemia risk up 50% near highways', 'Stomach cancer twice as likely in teens']) assert.deepEqual(U.named(h), [], h);
+  assert.equal(U.named('Leukemia risk up 50% near highways')[0].id, 'leukemia'); assert.equal(U.named('HPV vaccine for teens cuts cervical cancer risk 87%')[0].id, 'cervical-cancer');
   const rsv = 'RSV shot 80% effective at keeping babies out of the hospital'; assert.equal(U.named(rsv)[0].id, 'rsv-babies');
 });
 
