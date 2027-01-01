@@ -336,7 +336,7 @@ test('one total in a study that isn\u2019t a trial is never halved for an interv
   // A trial splits people by chance, so halves are fair
   const trial = B.parse('Pill cuts stroke risk by 14% (RR 0.86, 95% CI 0.80-0.93), randomized trial of 42,000 people'); assert.equal(O.check(trial, O.fields(trial)).problem, undefined);
 });
-test('without an interval, halves give the widest range, so no split is left out', () => {
+test('without an interval, halves give close to the widest range of any split', () => {
   for (const [change, direction, n] of [['14', 'lower', 472377], ['30', 'higher', 20000], ['50', 'lower', 3000]]) {
     const range = nt => { const t = B.count(B.makeClaim({ change, direction, nt, nc: n - nt, loose: false, significance: 'yes' })); return [t.least.helped, t.most.helped]; }, half = range(Math.floor(n / 2));
     for (const f of [.02, .1, .25, .75, .9, .98]) { const r = range(Math.round(n * f)); assert.ok(r[0] >= half[0] - .01 && r[1] <= half[1] * 1.005, [change, f, r, half].join()); }
@@ -346,4 +346,8 @@ test('days are an amount, and one rate on its own already is the number', () => 
   for (const s of ['New pill reduces migraine days by 50%', 'New pill halves migraine days', 'Shot cuts sick days 20%', 'Drug led to 50% fewer migraine days', 'Pill cuts days in hospital by 30%']) assert.equal(check(s).r.problem, 'not-risk', s);
   for (const [s, n] of [['One in 8 women will get breast cancer', '1 in every 8'], ['1 in 5 teens has anxiety', '1 in every 5'], ['Breast cancer will hit 1 in 8 women', '1 in every 8']]) { const c = check(s); assert.equal(c.r.problem, 'one-rate', s); assert.match(B.words.problem(c.r), new RegExp('already gives the number: ' + n + '\\b.*over what ages')); }
   for (const s of ['1 in 5 women cut their risk', 'Pill cuts strokes by 20% for 1 in 5 women']) assert.notEqual(check(s).r.problem, 'one-rate', s);
+});
+test('people named by a habit weren\u2019t put in groups by chance, even in a trial\u2019s data', () => {
+  for (const s of ['Analysis of trial data: coffee drinkers had 14% lower risk (HR 0.86, 95% CI 0.80-0.93), 472,377 people', 'Trial data: vegetarians have 14% lower cancer risk (HR 0.86, 95% CI 0.80-0.93), 472,377 people', 'Nut eaters 14% less likely to die (HR 0.86, 95% CI 0.80-0.93), trial of 47,000 people']) { const c = check(s); assert.equal(c.problem, 'uneven', s); assert.equal(B.isTrial(s), false, s); }
+  for (const s of ['Trial: patches helped smokers quit, 2,000 people', 'Randomized trial: coffee drinkers had 14% lower risk, 2,000 people', 'Trial of 2,000 smokers: pill cuts cravings', 'Trial: drug cut strokes by 20% in 2,000 smokers']) assert.equal(B.isTrial(s), true, s);
 });

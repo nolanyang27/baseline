@@ -128,6 +128,8 @@
   // "35% of teens say", a share of one group with nobody to compare
   const SHARE = new RegExp('(?:%|per\\s?cent|\\bhalf|\\bthirds?|\\bquarters?|\\bfifths?|\\btenths?)\\s+of\\s+(?:all\\s+|the\\s+)?(?:[a-z-]+\\s+){0,2}(?:' + PEOPLE + ')\\b', 'i');
 
+  // "Coffee drinkers had 14% lower risk", from a trial's data: they chose the coffee, no one gave it to them
+  const BY_HABIT = /\b(?:drinkers|eaters|smokers|vapers|users|takers|vegetarians|vegans|runners|walkers|joggers|sleepers|owners)\s+(?:(?:who|with)\s+(?:[a-z]+\s+){1,4})?(?:had|have|were|are|face|faced|saw|see|live|lived|died?|at|(?:about |nearly )?\d[\d.]*\s?(?:%|per\s?cent))/i;
   // Did people get their group by chance? The page only says "helped" if so.
   function isTrial(text) {
     if (/\b(?:not|never|wasn['\u2019]?t|isn['\u2019]?t)\s+(?:a\s+|an\s+)?randomi[sz]|\bnon-?\s?randomi[sz]|\bwithout randomi[sz]|\bno randomi[sz]/i.test(text)) return false;
@@ -135,6 +137,7 @@
     // Said outright, so a mention of older observational studies doesn't matter
     if (/\brandomly (?:assigned|allocated)|\b(?:this|a|our) (?:[a-z-]+,? ){0,4}randomi[sz]ed,? (?:[a-z-]+,? ){0,4}trial|\bunderwent randomi[sz]ation|\bwe randomi[sz]ed|\bwere randomi[sz]ed/i.test(text)) return true;
     if (/observational|cohort|case-control|retrospective/i.test(text)) return false;
+    if (BY_HABIT.test(text) && !/randomi[sz]|placebo/i.test(text)) return false;
     return /\b(?:randomi[sz]ed|randomly|trial|placebo)\b/i.test(text) && !/\b(?:not|no)\s+(?:[a-z]+\s+){0,2}trial/i.test(text);
   }
 

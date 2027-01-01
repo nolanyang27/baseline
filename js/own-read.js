@@ -16,7 +16,7 @@
 
   /*
    * One total in a study that isn't a trial: of 472,377 people, 8,685 were vegetarians. With an interval the
-   * answer hangs on that, so it's asked. Without one, halves already give the widest range of any split.
+   * answer hangs on that, so it's asked. Without one, halves give close to the widest range of any split.
    */
   const uneven = r => r.people != null && !!(r.assumed && r.assumed.groups) && !B.isTrial(r.text || '') && !!carried(r);
 
