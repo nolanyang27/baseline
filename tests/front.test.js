@@ -35,7 +35,7 @@ function open() {
   const settle = () => { while (timers.length) timers.shift()(); };
   const say = id => (ids[id].textContent || ids[id].innerHTML).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   const marks = () => ids.marks.children.filter(m => m.classList.contains('on') && m.className !== 'mark tick').map(m => m.innerHTML.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
-  return { ids, calls, settle, say, marks, enter: n => { calls.length = 0; world.scrollY = ids[n].offsetTop; window.Story.enter(n); }, last: k => calls.filter(c => c[0] === k).pop().slice(1), story: window.Story };
+  return { City, ids, calls, settle, say, marks, enter: n => { calls.length = 0; world.scrollY = ids[n].offsetTop; window.Story.enter(n); }, last: k => calls.filter(c => c[0] === k).pop().slice(1), story: window.Story };
 }
 
 // Counting the long way: every pair of counts that prints as this percentage and is clear of chance
@@ -219,4 +219,15 @@ test('the city has exactly 10,000 windows at every shape of screen, and none hid
     lay(w, h); const { panes } = town();
     assert.equal(panes.length, 10000, `${w} by ${h}`); assert.equal(new Set(panes.map(p => p[0] + ',' + p[1] + ',' + p[2])).size, 10000);
   }
+});
+
+test('every bar of the luck chart covers the same number of possible results', () => {
+  const s = open(); s.enter('luck');
+  const { low, high, bins } = s.City.chart, truth = 319 / 4683 * 2500, held = Array.from({ length: bins }, () => new Set());
+  for (let c = 319 - 50; c <= 319 + 50; c++) for (let t = c - 250; t <= c + 30; t++) {
+    const k = Math.floor(((c / 4683 - t / 4678) * 10000 / truth - low) / (high - low) * bins);
+    if (k >= 0 && k < bins) held[k].add(c - t);
+  }
+  const sizes = new Set(held.slice(0, -1).map(x => x.size)); // uneven bars would look like a comb
+  assert.deepEqual([...sizes], [3]);
 });

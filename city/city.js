@@ -293,7 +293,7 @@
     chart: { x: 0, y: .12, z: 1.02, shift: .58 },
     water: { x: 0, y: .05, z: 1.6, shift: .46 },
     wide: { x: 0, y: .12, z: 1.34, shift: .62 },
-    billboard: { x: 0, y: .12, z: 1.22, shift: .46, side: .33 },
+    billboard: { x: 0, y: .12, z: 1.22, shift: .46, side: .375 },
     own: { x: 0, y: .12, z: 1.62, shift: .74, side: .36 }
   };
   const NARROW = { front: { shift: -.10 }, story: { shift: .30 }, sky: { shift: .70, z: 1.7 }, line: { shift: .55, z: 1.4 }, chart: { shift: .46 }, wide: { shift: .62, z: 1.9 }, water: { shift: .62, z: 1.9 }, own: { shift: -.12, z: 1.5, side: 0 }, billboard: { shift: -.32, z: 1.5, side: 0 } };

@@ -111,7 +111,7 @@
     mark('high', `<b>${whole(high)}</b>${unit}`, pinTo(() => City.skyPoint(high, 0), .5, 0, 0, 26));
     // a few numbers along the outside of the arch, so its shape reads as a scale
     const gap = high - low, each = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000].find(s => gap / s < 6);
-    for (let v = Math.ceil((low + gap * .05) / each) * each; v < high - gap * .07; v += each) mark('t' + v, whole(v), pinTo(() => City.skyPoint(v, -1.5), .5, .5), 'mark tick');
+    for (let v = Math.ceil((low + gap * .05) / each) * each; v < high - gap * .07; v += each) mark('t' + v, whole(v), pinTo(() => City.skyPoint(v, -1.5), (v - low) / gap, .5), 'mark tick');
   }
   function pickStar(e) {
     if (at !== 'sky' || e.target.closest('a,button,input')) return;
@@ -251,7 +251,9 @@
     view = v;
     $('luck-found').setAttribute('aria-pressed', v === 'found'); $('luck-width').setAttribute('aria-pressed', v === 'width');
     const truth = SPRINT_RISK * 2500, chart = City.chart;
-    chart.low = 0; chart.high = 2;
+    // What a trial finds moves in steps of one person. Bars that don't line up with the steps look like a comb
+    const one = 10000 / 4678 / truth, from = -319 * (1 / 4678 - 1 / 4683) * 10000 / truth - one / 2;
+    Object.assign(chart, v === 'found' ? { low: from, high: from + 159 * one, bins: 53 } : { low: 0, high: 2, bins: 61 });
     const f = i => set.helped[i] / truth, w = i => set.state[i] ? (set.from[i] + set.to[i]) / 2 / SPRINT_RISK : NaN;
     City.trials(v === 'found' ? f : w, () => 1);
     unmark();

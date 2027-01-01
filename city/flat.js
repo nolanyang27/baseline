@@ -101,9 +101,10 @@
 
   let tips = [];
   function crown(x, b, x0, x1, y, z, deep, c) {
-    const w = x1 - x0, m = (x0 + x1) / 2, kind = b.layer === 2 ? b.top : b.layer === 1 ? [0, 2, 4, 0, 6, 0][b.top] : 6, wash = suns.dawn ? 0 : .012;
+    const w = x1 - x0, m = (x0 + x1) / 2, kind = b.layer === 2 ? b.top : b.layer === 1 ? (b.mid ? 7 : [0, 2, 4, 0, 6, 0][b.top]) : 6, wash = suns.dawn ? 0 : .012;
+    if (kind === 7) return;                                 // in front of the letters, roofs stay flat
     const bright = css(add(c.raw, [1, 1.1, 1.35], wash)), plain = c.front;
-    const needle = (at, y0, tall) => { face(x, at - .4, at + .4, y0, y0 + tall * .42, z, plain); face(x, at - .14, at + .14, y0 + tall * .42, y0 + tall, z, plain); tips.push([at, y0 + tall + .3, z]); };
+    const needle = (at, y0, tall) => { if (b.mid) tall *= .62; face(x, at - .4, at + .4, y0, y0 + tall * .42, z, plain); face(x, at - .14, at + .14, y0 + tall * .42, y0 + tall, z, plain); tips.push([at, y0 + tall + .3, z]); };
     if (kind === 1) {
       let yy = y; for (const [p, q, h] of [[.15, .85, 3.2], [.28, .72, 3.6], [.40, .60, 4.2]]) { face(x, x0 + w * p, x0 + w * q, yy, yy + h, z, bright); yy += h; }
       needle(m, yy, 9 + 9 * b.tone);
@@ -420,7 +421,7 @@
   function trials(value, paint) {
     const B = chart.bins, count = new Int32Array(B), slot = new Int32Array(N), bin = new Int16Array(N);
     for (let i = 0; i < N; i++) { const v = value(i); bin[i] = v == null || !isFinite(v) ? -1 : clamp(Math.floor((v - chart.low) / (chart.high - chart.low) * B), 0, B - 1); if (bin[i] >= 0) slot[i] = count[bin[i]]++; }
-    const most = Math.max(...count), width = plan.width * .80, each = width / B, high = plan.tall * (wide < .9 ? .27 : .42);
+    const most = Math.max(...count), width = plan.width * .80, each = width / B, high = plan.tall * (wide < .9 ? .24 : .42);
     const across = Math.max(1, Math.min(8, Math.ceil(Math.sqrt(most * each / high / 1.3)))), sx = each / (across + .6), sy = Math.min(high / Math.ceil(most / across), sx * 1.4);
     bars = { bin, slot, across, each, sx, sy }; chart.top = most; chart.width = width; chart.rows = sy * Math.ceil(most / across);
     state = { type: 'trials' }; sunk = true; turnPage();
@@ -505,7 +506,7 @@
     flat: true, go, sign, people, dark, sky: setSky, keep, skyPoint, starAt, trials, arch, project, who, find, paneAt, pause, resume, step, draw,
     home: () => { if (sunk) { sunk = false; turnPage(); } },
     unroll: (a, b) => { Z = [a, b]; wantFlat = 1; starDirty = true; }, roll: () => { wantFlat = 0; }, hideSky: () => { shown = false; touched = true; },
-    chartPoint: share => project((share - chart.low) / (chart.high - chart.low) * chart.width - chart.width / 2, 0, 0),
+    chartPoint: (share, up) => project((share - chart.low) / (chart.high - chart.low) * chart.width - chart.width / 2, (up || 0) * chart.rows, 0),
     dim: v => { dim = v; touched = true; }, day: v => { if (v !== day) { day = v; turnPage(); } }, glow: () => {}, now: () => state,
     info: () => ({ quality: 'flat', ratio, panes: made.panes.length, signed: mask ? mask.on.filter(Boolean).length : 0, stars: shown && field ? drawn : 0 })
   };
