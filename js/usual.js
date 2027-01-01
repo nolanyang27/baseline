@@ -283,7 +283,7 @@
   function also(rate, text) {
     const names = new Set(B.usual.filter(r => !r.only && r.id !== rate.id && (r.kind || r.id) !== (rate.kind || rate.id) && ['changed', ''].includes(role(r, text)) && !cause(r, rate, text))
       .map(r => (r.kind || r.name).replace(/^(?:First|A) /, '').replace(/[,(].*$/, '').trim()).map(n => /^(?:[A-Z]{2}|Parkinson)/.test(n) ? n : n[0].toLowerCase() + n.slice(1)));
-    return names.size && !rate.self && 'The headline also names ' + [...names].join(' and ') + ', and this number leaves that out.';
+    return names.size && !rate.self && !rate.only && 'The headline also names ' + [...names].join(' and ') + ', and this number leaves that out.';
   }
   // "Over half the risk is tied to genetics"
   const SHARE_OF_RISK = /^\W*(?:(?:about|around|over|more than|nearly|almost|up to|roughly|at least) )?(?:half|(?:a|one|two|three)[- ](?:thirds?|quarters?|fifths?)|\d[\d.]*\s?(?:%|percent|per cent)) (?:of )?(?:the |a |all )?(?!(?:[\w-]+ ){0,3}?(?:higher|lower|greater|less|more|fewer|smaller|bigger|increased|reduced|elevated|rise|drop|cut|increase|reduction|decrease)\b)(?:[\w-]+ ){0,3}?risk\b.{0,70}?\b(?:is|are|comes?|may be|could be|can be|was)\b.{0,20}?\b(?:tied|due|explained|down to|linked|from|attribut\w+|genetic|inherited|heritable)\b/i;

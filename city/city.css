@@ -185,7 +185,7 @@ h1, .giant { font-size: clamp(42px, 6.6vw, 108px); line-height: .96; text-shadow
 
 /* 8. first light */
 #end h2 { font-size: clamp(44px, 7.6vw, 124px); } #end .end-act { bottom: 104px; } #end h2, .end-act .body { text-shadow: 0 0 3px rgba(7, 11, 24, .55), 0 1px 14px rgba(7, 11, 24, .85), 0 2px 44px rgba(7, 11, 24, .8); }
-@media (min-width: 761px) and (max-height: 820px) { #end .end-act { bottom: 74px; } }
+@media (min-width: 761px) and (max-height: 820px) { #end .end-act { bottom: 98px; } }
 .end-act { flex-wrap: wrap; row-gap: 10px; } .end-act .body { flex: 1 0 100%; text-align: center; margin: 0; max-width: none; font-size: clamp(19px, 1.9vw, 30px); font-weight: 700; letter-spacing: -.02em; }
 a.go { text-decoration: none; display: inline-block; }
 
@@ -232,7 +232,7 @@ a.go { text-decoration: none; display: inline-block; }
 :is(.pin, .own) input[type=range] { touch-action: pan-y; }
 .is-low .bar { background: #070B18; }
 @media (min-width: 761px) and (max-height: 640px) { .axis { top: 50%; height: 24vh; --bar-y: 40px; } .axis-printed span { display: none; } #her h1 { font-size: 36px; } .her-go { margin-top: 16px; } #her .small, #her .body { margin-top: 12px; } }
-@media (max-width: 760px) { #end .end-act { bottom: 150px; } .bar nav a[href="#tests"] { display: inline-flex; align-items: center; margin-right: 6px; } }
+@media (max-width: 760px) { #end .end-act { bottom: 214px; row-gap: 2px; } .end-act .body { font-size: 17px; white-space: nowrap; } .bar nav a[href="#tests"] { display: inline-flex; align-items: center; margin-right: 6px; } }
 @media (min-width: 384px) and (max-width: 760px) { .bar nav { font-size: 14px; } .bar nav a.nav-teach { display: inline-flex; align-items: center; margin: 0 8px 0 4px; } }
 :is(.own) input.own-slider { --fill: var(--at, 50%); }
 @media (min-width: 600px) and (max-aspect-ratio: 9/10) { #her-pic img { object-position: 50% 44%; } }
@@ -252,3 +252,7 @@ a.go { text-decoration: none; display: inline-block; }
 .mark.whose span { color: #E9E4D6; }
 @media (min-width: 761px) and (max-height: 800px) { #left .tell { max-width: 56%; } #left h2 { font-size: clamp(36px, 3.2vw, 46px); white-space: nowrap; } #left .tell .body, #left .tell .small { max-width: 60ch; margin-top: 8px; } }
 @media (min-width: 761px) and (max-height: 680px) { #left .tell .small { max-width: none; white-space: nowrap; font-size: 14px; } #left .count-n { font-size: 88px; } }
+
+/* The open formula takes the room the printed range was in */
+.scene:has(#back-show[aria-expanded="true"]) #axis-printed { visibility: hidden; }
+#her .pin { z-index: 2; } /* the glowing windows never cover a button */
