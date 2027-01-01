@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Five trials, one answer | Baseline</title>
+  <meta name="description" content="Put two to five trials of one question together. Baseline works out the starting risk each one left out, combines them, and shows how far they disagree.">
+  <meta name="theme-color" content="#070B18">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="city/page.css">
+  <link rel="stylesheet" href="city/city.css">
+  <link rel="stylesheet" href="studies.css">
+</head>
+<body class="is-low math">
+  <header class="bar">
+    <a class="brand" href="index.html"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 25V9h7v16M12 25V3h7v22M21 25V13h4v12" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 7h3v3h-3zM14 13h3v3h-3zM5.5 13h2v3h-2z" fill="#FFC861"/></svg>Baseline</a>
+    <span class="tagline">The number health headlines leave out</span>
+    <nav aria-label="Page"><a href="#agree">Do they agree?</a><a href="#yours">Type your own</a><a class="try" href="index.html">Open Baseline</a></nav>
+  </header>
+  <main>
+<section class="low st-top" id="together" aria-labelledby="st-title">
+  <div class="st-say">
+    <h1 id="st-title">Do flu shots keep kids from catching flu?</h1>
+    <p class="lead" id="st-lead">Ask five trials at once. Baseline sees only each one’s ratio, interval and group sizes. From those it works out how common flu was, then puts them together.</p>
+    <div class="st-answer" aria-live="polite">
+      <p class="st-big" id="st-big">1,516 to 2,149 fewer</p>
+      <p class="st-unit" id="st-unit">caught flu, for every 10,000 vaccinated</p>
+      <p class="st-note" id="st-note">It’s a range because studies round their numbers and don’t all use the same formula. Chance makes it wider: 1,232 to 2,442 fewer.</p>
+      <p class="st-differ" id="st-differ">Four of the five find 61% to 69% less. The other can’t tell, because only about 3 in 100 caught flu without the shot that time.</p>
+    </div>
+  </div>
+  <div class="st-scene">
+    <ol class="st-street" id="st-street" aria-label="The trials"></ol>
+    <p class="st-press">Each tower is 10,000 people, one window each. Press one to leave that trial out.</p>
+    <ul class="st-key" id="st-key"><li>would have caught flu, but didn’t</li><li>maybe</li><li>caught flu either way</li></ul>
+  </div>
+</section>
+
+<section class="low st-agree" id="agree" aria-labelledby="agree-title">
+  <h2 id="agree-title">How far they agree</h2>
+  <p class="lead" id="agree-say"></p>
+  <div class="st-plot" id="st-plot" role="img"></div>
+  <p class="st-foot" id="st-foot"></p>
+  <div class="st-two">
+    <div><h3>Why not just average them?</h3><p id="st-average"></p></div>
+    <div><h3>Before you use this</h3><ul id="st-cautions"></ul></div>
+  </div>
+  <details class="st-table" id="st-table"><summary>What was printed, and what was worked out</summary>
+    <div class="scroll" tabindex="0" role="region" aria-label="Printed and worked-out numbers"><table><thead><tr><th scope="col">Trial</th><th scope="col">Printed</th><th scope="col">Group sizes</th><th scope="col">Worked-out starting risk</th><th scope="col" class="st-real">Real starting risk</th></tr></thead><tbody id="st-rows"></tbody></table></div>
+    <p id="st-check"></p>
+  </details>
+</section>
+
+<section class="low st-yours" id="yours" aria-labelledby="yours-title">
+  <h2 id="yours-title">Put your own trials together</h2>
+  <p class="lead">Two to five trials that tested the same thing and counted the same outcome.</p>
+  <p class="st-how">A study prints these together, like “0.70 (95% CI 0.55 to 0.89)”. That’s the ratio, then the low and high ends of its interval. A ratio of 0.70 means 30% less.</p>
+  <form id="st-form" novalidate>
+    <div id="st-inputs"></div>
+    <div class="st-acts"><button class="st-link" id="st-add" type="button">Add a trial</button><button class="st-link" id="st-clear" type="button">Empty the boxes</button><button class="st-link" id="st-flu" type="button">Back to the flu shot trials</button></div>
+    <label class="st-same"><input type="checkbox" id="st-same"><span>These are all randomized trials of the same treatment, and they all counted the same outcome</span></label>
+    <p class="st-message" id="st-message" role="alert" hidden></p>
+    <button class="st-go" type="submit">Put them together</button>
+  </form>
+  <div class="st-tested">
+    <h3>How it did in its test</h3>
+    <p>This is the second version. It was tested once, on 10 published reviews. Its combined ratio matched 9 of them, and the real number of people was inside its range for 9. The first version missed its goal, matching 7 of 10 on other reviews. On these 10, the first version’s method would have matched 8. <a href="https://github.com/nolanyang27/baseline/tree/main/results/studies-2" rel="noopener">Every result</a></p>
+    <p>It combines only the trials typed in, so it isn’t a full review.</p>
+  </div>
+</section>
+  </main>
+<footer class="low foot">
+  <p><b>Baseline</b> is a learning tool, not medical advice.</p>
+  <p><a href="index.html">Open Baseline</a><a href="https://github.com/nolanyang27/baseline" rel="noopener">Code and tests</a></p>
+</footer>
+  <script defer src="js/parse.js"></script>
+  <script defer src="js/count.js"></script>
+  <script defer src="js/recover.js"></script>
+  <script defer src="js/odds.js"></script>
+  <script defer src="js/agree.js"></script>
+  <script defer src="js/printed.js"></script>
+  <script defer src="js/words.js"></script>
+  <script defer src="js/combine.js"></script>
+  <script defer src="js/studies.js"></script>
+</body>
+</html>

@@ -32,6 +32,8 @@ That's the SPRINT blood pressure trial. Its interval leaves 150 to 196 people he
 
 **Summaries that leave the number out.** Baseline's answers for 16 of them were published before any of the papers was opened. 10 could be checked, and 9 of those were inside. Four of the 9 answers are wide, spanning 30 points or more. The other 6 couldn't be checked: 4 papers and one supplement have terms that bar text and data mining, and one paper printed no count. The miss was a krill oil pilot with 40 people. The standard formulas get 4 of the same 10. It's a small set, only the ones with a free paper. [All 16, with the miss](results/left-out/README.md).
 
+**Several trials at once.** [studies.html](studies.html) takes two to five trials of the same question, works out each starting risk, and combines them. Its second version matched 9 of 10 published reviews. The first got 7 of 10 on other reviews and missed its goal. Results: [results/studies-2](results/studies-2/README.md) and [results/studies](results/studies/README.md).
+
 **What went wrong.** Version 1 got 17 of 18 well-known trials, but only 8 of the next 20, because it turned down 11 that printed odds ratios, and one was outside. It read 15 of 20 real headlines right, and one of the others was confident and wrong. Reading whole pasted summaries got 24 of 63 results wrong, so it was removed. A second reader, a small neural network trained from scratch, was tested once on 60 new summaries. It read 16 of the 51 results that print both group sizes, short of its goal of 24, so it isn't on the site. [Its full test](results/reader/README.md).
 
 These sets are never added together. No person has reviewed the marks in any of them. Every goal, met or missed, is in [docs/testing.md](docs/testing.md), with the math.
