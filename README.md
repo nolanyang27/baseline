@@ -2,10 +2,12 @@
 
 **The number the headline left out.** Give it a health headline, and it shows every result that headline could mean, then works out the number that's missing.
 
+**Try it: [baseline-headlines.vercel.app](https://baseline-headlines.vercel.app)**
+
 ![The count for "cuts risk by 50%" in 20,000 people, opened into 500,039 possible results](docs/screenshot.jpg)
 
 > ### Judges, start here
-> 1. Open `index.html` in a browser. There's nothing to install and no login.
+> 1. Open [baseline-headlines.vercel.app](https://baseline-headlines.vercel.app). There's nothing to install and no login. A copy of this folder works too: open `index.html`.
 > 2. Guess, press **Check my guess**, then **Now try a real one**, **See what could fit**, **Use this clue** and **Check it against the study**. That's about a minute.
 > 3. The test that counts is [`results/final.md`](results/final.md): one run on trials and headlines the code had never seen, with every miss listed. [`tests/recover.test.js`](tests/recover.test.js) repeats the check on the 31 trials the rule was chosen on.
 
