@@ -95,7 +95,7 @@ test('people and groups a rate can\u2019t stand for', () => {
   for (const s of ['To Live Longer, Women Need Half as Much Exercise as Men', 'Swapping meat for Quorn lowers bad cholesterol by 10-percent']) assert.match(kind(s), /an amount/, s);
 });
 
-test('the 16 answers that were wrong in the test on real headlines are right now', () => {
+test('the 17 answers that were wrong in the test on real headlines are right now', () => {
   const ALZ = /counts every kind of dementia, not only Alzheimer\u2019s/, notes = (s, id) => U.cautions(U.offered(s).find(r => r.id === id), s), words = s => B.words.problem(B.parse(s));
   const adhd = notes('ADHD Linked To More Than 4 Times The Risk Of Dementia Or Mild Cognitive Impairment After 50', 'dementia');
   assert.match(adhd, /also names mild cognitive impairment/); assert.match(adhd, /says \u201cmore than,\u201d/); assert.match(adhd, /about people 50 and older, and this rate is only for people 66 and older/);
@@ -112,6 +112,10 @@ test('the 16 answers that were wrong in the test on real headlines are right now
   assert.match(words('Nuevos casos de Covid caen un 25% o m\u00e1s a medida que cambian conductas'), /only reads English/); assert.notEqual(B.parse('Salmon en papillote, y m\u00e1s: diet cuts stroke risk 20%').problem, 'language');
   assert.deepEqual(U.named('Daily Serving of Nuts Linked to 20% Lower Blood Pressure Risk, Analysis Finds').map(r => r.id), ['blood-pressure-18-39', 'blood-pressure-40-59', 'blood-pressure-60']);
 });
+test('a percentage off symptoms is an amount, and one off cases isn\u2019t', () => {
+  for (const s of ['Ketogenic diet associated with 70% decrease in depression symptoms in new pilot study', 'Yoga linked to 30% reduction in anxiety symptoms']) assert.match(kind(s), /amount|how much/i, s);
+  for (const s of ['New drug tied to 30% drop in depression cases', 'Exercise tied to 30% lower risk of depression symptoms', 'Shot tied to 30% reduction in people with flu symptoms']) assert.equal(kind(s), 'none', s);
+});
 test('the fixes after that test don\u2019t reach too far', () => {
   const notes = (s, id) => U.cautions(U.offered(s).find(r => r.id === id), s), EXACT = /as if it were exact/;
   for (const s of ['40% lower stroke risk is linked to walking', '20% higher cancer risk is tied to drinking', 'Stroke deaths fell 20% in people on statins despite weight gain']) assert.equal(kind(s), 'none', s);
@@ -120,4 +124,19 @@ test('the fixes after that test don\u2019t reach too far', () => {
   assert.deepEqual(U.named('Death risk 30% higher in adults over 50 who sit').map(r => r.id).sort(), ['death-45-54', 'death-55-64', 'death-65-74', 'death-75-84']);
   assert.ok(!U.named('Stroke death risk 30% higher in smokers').some(r => /^death/.test(r.id)));
   assert.match(notes('Heart attack risk 40% lower in adults 65 and older', 'heart-attack'), /about people 65 and older, and this rate is for adults 30 and older/);
+});
+test('rates for the wrong ages are refused or flagged, and odds are called odds', () => {
+  const notes = (s, id) => U.cautions(U.offered(s).find(r => r.id === id), s);
+  for (const s of ['Birth control pill raises breast cancer risk by 24%, major study finds', 'Hormonal IUD raises breast cancer risk by 40%', 'Women on the pill have double the risk of stroke']) assert.deepEqual(U.named(s), [], s);
+  assert.ok(U.named('Bacon raises breast cancer risk by 24%').length); assert.ok(U.named('Birth control pills may triple blood clot risk').length); assert.ok(U.named('Pill cuts strokes by 20%, 4,400 people on the pill and 4,600 on placebo').length);
+  assert.ok(U.named('Mothers on birth control: autism risk 20% higher in their kids').some(r => r.id === 'autism'));
+  assert.match(notes('Vaping doubles the risk of heart failure, new research warns', 'heart-failure-older'), /gives no ages, and this rate is only for adults 60 and older/);
+  assert.match(notes('Marijuana use may double risk of dying from heart disease', 'heart-disease-death'), /climbs steeply with age/);
+  for (const id of ['depression-60', 'depression-20-39']) assert.doesNotMatch(notes('Coffee cuts depression risk 20%', id), /younger/);
+  assert.match(notes('Each daily drink raises breast cancer risk by 7%', 'breast-cancer'), /for each step/); assert.doesNotMatch(notes('Three drinks a day raise breast cancer risk by 7%', 'breast-cancer'), /for each step/);
+  assert.deepEqual(U.named('Flu shot cuts kids\u2019 risk of catching flu by 40%').map(r => r.id), ['flu-children']); assert.deepEqual(U.named('Flu vaccine 40% effective this season, CDC says').map(r => r.id), ['flu-children']);
+  assert.ok(!U.clear(U.named('Flu vaccine 40% effective this season, CDC says')[0], 'Flu vaccine 40% effective this season, CDC says'));
+  assert.doesNotMatch(notes('Taking Tylenol during pregnancy increases autism risk by 20%', 'autism'), /women or girls/);
+  assert.doesNotMatch(U.plainly('Children exposed to antibiotics before age 2 have 24% greater odds of asthma'), /medicine/); assert.match(U.plainly('Kids given drug had 20% fewer seizures'), /medicine/);
+  assert.match(kind('Concussions rise 60% among teen soccer players'), /change over time/); assert.match(kind('Acne drug cuts pimples by half in 12 weeks'), /amount/);
 });

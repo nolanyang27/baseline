@@ -77,7 +77,7 @@
     'empty': 'Type or paste a headline that gives a percentage and a number of people.',
     'crisis': 'Baseline doesn\u2019t put a number on this one. If you or someone you know is struggling, talk to someone you trust. In the US, you can call or text 988 at any time.',
     'no-change': 'I can\u2019t find how much the risk changes here. Ask: out of every 10,000 people, how many does this happen to, with it and without it?',
-    'no-link': 'This says there\u2019s no clear difference, so there\u2019s nothing to count. Ask how big a difference the study could have missed.',
+    'no-link': 'This says there\u2019s no clear difference, so there\u2019s nothing to count. Ask how many people were in the study, and whether other studies agree.',
     'no-people': 'The story doesn\u2019t say how many people. Type the size of each group, or use the usual rate for that illness.',
     'over-time': 'This looks like a change over time, not a comparison of two groups. Ask how many of every 10,000 it was before, and how many it is now.',
     'zero': 'This headline says there was no difference, so there\u2019s nothing to count. Ask how many people were studied, because a small study can miss a real difference.',
