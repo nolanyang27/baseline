@@ -207,13 +207,13 @@
     noPair: 'The groups may not be equal in size, or the study adjusted its figure.',
     picked: 'You picked how common it was.',
     // Chance is the bigger doubt, so a visitor's own answer always says how far it reaches
-    chance(found, k, claim) {
+    chance(found, k, claim, helped = []) {
       const odds = claim.measure === 'odds', reach = [];
       for (const range of found.risks) for (const p of range) for (const r of [k.low, k.high]) {
         reach.push((odds ? r * p / (1 - p + r * p) : Math.min(1, r * p)) - p);
         if (!odds && p > 0.2) reach.push(1 - Math.pow(1 - p, r) - p); // a hazard ratio, when the outcome is common
       }
-      const ends = reach.map(d => Math.abs(d) * 10000);
+      const ends = reach.map(d => Math.abs(d) * 10000).concat(helped); // never narrower than the answer it's about
       return 'This range covers rounding and the formulas, not chance. By the study\u2019s own interval, the true effect could be from ' +
         near(Math.min(...ends)) + ' to ' + near(Math.max(...ends)) + ' in every 10,000.';
     },
