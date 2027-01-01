@@ -204,7 +204,7 @@
   // "At 12 or 13", "8 or 12 weeks", "10 or 20 mg", "March 12 and 13", "2015 and 2019": two numbers, and neither counts people
   const TIME_OR_DOSE = '(?:-?\\s?(?:years?|months?|weeks?|days?|hours?|minutes?|mins?|times|doses|mg|mcg|\\u00b5g|g|kg|ml|iu|units?|percent)\\b)', MONTH = '(?:jan|feb|mar|apr|may|june?|july?|aug|sept?|oct|nov|dec)[a-z]*';
   const TWO_OTHERS = new RegExp('(?<![\\d.,])(?:\\d{1,3}\\s+or\\s+\\d{1,3}(?![\\d,]|\\.\\d)' + TIME_OR_DOSE + '?|\\d{1,3}-?\\s*(?:and|to|-)\\s*\\d{1,3}' + TIME_OR_DOSE + '|(?:19|20)\\d\\d\\s*(?:and|to|or|-)\\s*(?:19|20)\\d\\d(?!\\d|,\\d|\\s+(?:' + PEOPLE + ')\\b))' +
-    '|\\b(?:aged?|ages|at|between|' + MONTH + ')\\s+(?:ages?\\s+)?\\d{1,2}\\s*(?:and|or|to|-)\\s*(?:\\d{1,2})(?![\\d,]|\\.\\d|\\s+(?:' + PEOPLE + ')\\b)', 'gi');
+    '|\\bin (?:their|your) \\d0s (?:and|or|to) (?:early |late )?\\d0s\\b|\\b(?:aged?|ages|at|between|' + MONTH + ')\\s+(?:ages?\\s+)?\\d{1,2}\\s*(?:and|or|to|-)\\s*(?:\\d{1,2})(?![\\d,]|\\.\\d|\\s+(?:' + PEOPLE + ')\\b)', 'gi');
   // "7,000 steps", "2,300 mg", "$4,000", "7,000 a day": an amount of something else
   const MONEY = /[$\u00a3\u20ac]\s?\d[\d,.]*(?:\s?(?:k|m|bn|thousand|million|billion)\b)?/gi;
   const OTHER_UNITS = new RegExp('(?<![\\d.,])(?:\\d[\\d,.]*(?:\\s?(?:k|thousand|million))?\\s*(?:to|-|or|and|vs\\.?|versus)\\s*)?\\d(?:[\\d,.]*\\d)?(?:\\s?(?:k|thousand|million))?(?:\\s+or\\s+(?:more|fewer|less)|\\s+(?:extra|daily|weekly|more|fewer|less|additional|brisk|whole))*' +
@@ -430,7 +430,7 @@
   const timesTheRisk = (text, at, length) => THAT_OF.test(text.slice(at + length)) && NAMED_RISK.test(text.slice(0, at)) || TIMES_RISK.test(text.slice(at + length)) && !(/^\s+as\s+(?:much|many|often)\b/i.test(text.slice(at + length)) && SUBJECT.test(text.slice(at + length))) || ROSE.test(text.slice(0, at));
   // "No longer doubled", "does not double", but not "not only doubles" or "not sleeping doubles"
   const NOT = /(?:\b(?:no longer|never|not|cannot|without|fail(?:s|ed|ing)? to)|n['\u2019]t)\s+(?:(?:have|has|had|face|at|an?|the|be|been|being|to|found|shown|seen|even|quite|really|actually|significantly|likely)\s+)*$/i;
-  const FOLD = new RegExp('\\b' + RISK + '\\b(?:\\s+(?:of|from|for)(?:\\s+[a-z-]+){1,4}?)?\\s+(?:(?:by|about|around|nearly|almost|roughly|over|more than|at least|as high as|up to|up|rises?|rose|increased)\\s+)*$', 'i'); // "raises the risk of death twofold"
+  const FOLD = new RegExp('\\b' + RISK + '\\b(?:\\s+(?:of|from|for)(?:\\s+[a-z-]+){1,4}?)?\\s+(?:(?:by|about|around|nearly|almost|roughly|over|more than|at least|as high as|up to|up|rises?|rose|increased)\\s+)*$|\\b' + RISK + '\\b\\s+(?:of|from|for)(?:\\s+[a-z-]+){0,2}?\\s+type [12] diabetes\\s+(?:by\\s+)?$', 'i'); // "raises the risk of death twofold"
   const NOT_RAISED = new RegExp('(?:\\b(?:not|never|cannot|fail(?:s|ed)? to)|n[\'\u2019]t)\\s+(?:[a-z]+\\s+)?' + MOVES + '\\s+(?:(?!' + MOVES + ')[a-z-]+\\s+)*$', 'i');
   // "Raises stroke risk 2.4x", but not "5 times a week", "cuts risk 3 times" or "measured risk 3 times"
   const timesAfter = (text, at, length) => !NOT_RAISED.test(text.slice(0, at)) && FOLD.test(text.slice(0, at)) && /^\s*(?:$|[.,;:!?)]|(?:in|for|among|when|if|compared|vs|versus|over|study|finds?)\b)/i.test(text.slice(at + length)) &&
@@ -673,6 +673,9 @@
    * ends its reach. The one exception is "30% lower, but not significant".
    */
   // "Does not cut risk by 20%": the 20% didn't happen. "Did not cut strokes, 12% lower" is a real figure that isn't clear
+  // "Experts reject claim that the jab triples autism risk", "no evidence aspirin cuts risk by 40%", with the change after it
+  const REJECTED = /\b(?:(?:reject|debunk|dismiss|refut|disprov|disput|retract|withdraw|disown)(?:s|es|ed|ing)?|withdr[ae]wn?|(?:casts?|casting|rais(?:es|ing|ed)) (?:serious |fresh |new )?doubts? (?:on|about|over)|(?:no|little|scant|insufficient) (?:good |strong |clear |real )?(?:evidence|proof|sign)|(?:fail(?:s|ed)?|unable) to (?:find|show|prove|confirm|replicate)|(?:false|misleading|bogus|debunked|baseless|unproven) (?:viral )?(?:claims?|posts?|rumou?rs?|stud(?:y|ies)|reports?)|(?:a |the )?myth(?: that)?)\b(?:(?!\b(?:but|however|yet|although|though|while|whereas|instead|finds|found|shows)\b)[^;:.]|\.(?=\d)){0,110}$/i;
+  const NOT_CAUSE = /^(?!.*\b(?:but|unless|if|however|yet)\b).*\b(?:(?:do|does|did)(?:n['\u2019]t| not)|(?:is|are)(?:n['\u2019]t| not) (?:linked|tied|associated))\b (?:(?:cause|raise|increase|lower|cut|reduce|trigger|lead to|to|with)\b)/i;
   const DENIED = new RegExp('(?:\\b(?:not|never|no longer|cannot|fail(?:s|ed|ing)? to)|n[\'\\u2019]t)\\s+(?:(?:actually|really|even|ever)\\s+)?' + MOVES + '\\s+(?:(?!(?:but|yet|however|although|though|while|whereas|and ' + MOVES + ')\\b)[a-z\'\\u2019-]+\\s+){0,8}?(?:by|in)\\s+(?:[a-z]+\\s+){0,3}$', 'i');
   function saysNoChange(text, figure) {
     const tries = [
@@ -817,6 +820,11 @@
       text = rest;
     }
     text = portioned(text);
+    // "Lowers cholesterol by 60%, cutting heart attack risk by 20%": the part about a risk is the one to count
+    if (isAmount(text)) {
+      const parts = text.split(/(?<=[,;]\s)|(?=\s(?:and|while)\s)/), risks = parts.filter(t => /\b(?:risks?|odds|chances?|likely)\b/i.test(t) && !isAmount(t) && findChange(withoutCI(t)));
+      if (parts.length > 1 && risks.length === 1) text = parts.map(t => t === risks[0] ? t : ' '.repeat(t.length)).join('');
+    }
     if (isAmount(text)) { out.problem = 'not-risk'; return out; }
     if (CONTENT.test(text)) text = text.replace(CONTENT, m => ' '.repeat(m.length)); // "40% more sugar" beside a risk of its own
     if (BLAMED.test(text) && !/\b(?:risk(?! factors?)|likely|chances?)\b/i.test(text)) { out.problem = 'blamed'; return out; }
@@ -867,10 +875,11 @@
       if (life) { out.problem = 'life-time'; out.amount = (life[1] || life[2] || life[3]).trim(); }
       else if (score) { out.problem = 'score'; out.amount = (score[1] || score[2]).trim(); }
       else if (counted) { out.problem = 'plain-count'; out.who = counted; }
-      else if (out.significance === 'no') out.problem = 'no-link';
+      else if (out.significance === 'no' || NOT_CAUSE.test(text)) out.problem = 'no-link';
       if (out.problem) { if (out.problem !== 'no-link') out.people = out.nt = out.nc = null; return out; }
     }
     if (!change) { out.problem = /\d\s?(?:%|per\s?cent)(?!\s*(?:confidence|credible|CI\b))/i.test(clear) ? 'direction' : 'no-change'; return out; }
+    if (REJECTED.test(clear.slice(0, change.at + change.length))) { out.problem = 'rejected'; return out; }
     if (change.several) { out.problem = 'two-figures'; if (change.figures) out.figures = change.figures; if (change.span) out.span = change.span; return out; }
     if (DENIED.test(clear.slice(0, change.at))) { out.problem = 'denied'; return out; }
     if (change.direction === 'unsure') { out.problem = 'direction'; return out; }

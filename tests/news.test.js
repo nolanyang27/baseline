@@ -140,3 +140,34 @@ test('rates for the wrong ages are refused or flagged, and odds are called odds'
   assert.doesNotMatch(U.plainly('Children exposed to antibiotics before age 2 have 24% greater odds of asthma'), /medicine/); assert.match(U.plainly('Kids given drug had 20% fewer seizures'), /medicine/);
   assert.match(kind('Concussions rise 60% among teen soccer players'), /change over time/); assert.match(kind('Acne drug cuts pimples by half in 12 weeks'), /amount/);
 });
+test('claims in doubt, a risk that lasts hours, and ages that aren\u2019t the age of getting ill', () => {
+  const notes = (s, id) => U.cautions(U.offered(s).find(r => r.id === id), s), P = s => B.parse(s).problem;
+  for (const s of ['Experts reject claim that MMR jab triples autism risk', 'No evidence aspirin cuts bowel cancer risk by 40%, new trial finds', 'Study fails to find that fluoride raises risk of hip fracture by 40%', 'Researchers retract study linking statins to 40% higher dementia risk', 'Study casts doubt on claim that red wine cuts heart attack risk by 30%']) { assert.equal(P(s), 'rejected', s); assert.match(kind(s), /doubts or rejects/, s); }
+  for (const s of ['Alcohol withdrawal raises stroke risk by 30%', 'Study finds no evidence of harm, but coffee cuts stroke risk by 20%', 'Coffee cuts stroke risk by 20%, debunking an old myth']) assert.notEqual(P(s), 'rejected', s);
+  const over = (s, id) => (U.brief(U.offered(s).find(r => r.id === id), s) || {}).over;
+  assert.equal(over('Anger outburst raises heart attack risk eightfold for two hours', 'heart-attack'), '2 hours'); assert.equal(over('Sex raises heart attack risk 2.7 times for an hour or two afterwards', 'heart-attack'), '2 hours');
+  for (const s of ['Walking for two hours a week cuts heart attack risk by 20%', 'Heart attack risk 20% lower in people who walk for two hours']) assert.equal(over(s, 'heart-attack'), undefined, s);
+  for (const s of ['Risk of blood clots 22 times higher in the weeks after giving birth', 'Christmas Eve at 10pm is peak heart attack time, with risk up 37%']) assert.match(kind(s), /certain hours, days or seasons/, s);
+  for (const s of ['Type 2 diabetes in teens has doubled since the early 2000s', 'Skin cancer rates in over-55s have tripled since the early 1990s', 'Bowel cancer screening uptake falls 12% among men in their 50s']) assert.match(kind(s), /change over time/, s);
+  assert.equal(B.parse('Poor sleep raises dementia risk by 30% in people in their 50s and 60s').people, null);
+  assert.deepEqual(U.about('Poor sleep raises dementia risk by 30% in people in their 50s and 60s')[0], [50, 69]);
+  for (const s of ['Sunbed use before 35 raises melanoma risk by 75%', 'Being bullied as a child raises diabetes risk by 30%', 'Having a baby after 35 raises breast cancer risk by 40%', 'Baby aspirin cuts colon cancer risk by 20%', 'Childhood obesity raises heart disease risk by 40% in adulthood']) assert.equal(U.about(s), null, s);
+  assert.match(notes('Left-handed women have 40% higher risk of breast cancer before menopause', 'breast-cancer'), /about women before menopause/);
+  assert.match(notes('High blood pressure triples your risk of stroke', 'stroke-adults'), /real number is probably smaller/); assert.doesNotMatch(notes('Drug for high blood pressure cuts stroke risk by 20%', 'stroke-adults'), /probably smaller/);
+  assert.match(notes('Women are twice as likely as men to develop Alzheimer\u2019s', 'dementia'), /only for people 66 and older/);
+  assert.doesNotMatch(notes('Wildfire smoke tied to 21% higher odds of dementia', 'dementia'), /people who smoke/); assert.match(notes('Women who smoke have 30% higher risk of breast cancer', 'breast-cancer'), /people who smoke/);
+  assert.match(kind('New prostate cancer saliva test misses 40% of tumors, trial shows'), /how often a test is right/);
+  const both = B.parse('New drug lowers bad cholesterol by 60%, cutting heart attack risk by 20%'); assert.equal(both.change, '20'); assert.equal(kind('New drug lowers bad cholesterol by 60%, cutting heart attack risk by 20%'), 'none');
+});
+test('people the usual rate already counts, and babies who get ill years later', () => {
+  const notes = (s, id) => U.cautions(U.offered(s).find(r => r.id === id), s);
+  const c = 'Girls are twice as likely as boys to get a concussion', rate = U.offered(c).find(r => r.id === 'concussion-teens');
+  assert.ok(U.mixed(rate, c)); assert.equal(U.split(rate, c, '100', 'higher'), null);
+  assert.match(notes('Hearing loss doubles dementia risk, experts warn', 'dementia'), /Many people have hearing loss.*probably smaller/);
+  assert.match(notes('Breastfeeding reduces risk of breast cancer by 4% a year', 'breast-cancer'), /for each year/);
+  for (const [s, n] of [['Obesity raises risk of type 2 diabetes threefold', '200'], ['Gestational diabetes raises a mother\u2019s risk of type 2 diabetes tenfold', '900']]) assert.equal(B.parse(s).change, n, s);
+  for (const s of ['Mobile phones don\u2019t cause brain cancer, WHO review finds', 'Vaccines do not cause autism, major study finds']) assert.equal(B.parse(s).problem, 'no-link', s);
+  for (const s of ['Babies born by C-section 21% more likely to develop asthma', 'Antibiotics in babies raise asthma risk by 24%']) assert.equal(U.named(s)[0].id, 'asthma-have-children', s);
+  assert.equal(U.about('RSV shot cuts hospital stays by 80% in babies')[1], 'babies'); assert.ok(U.named('High school football linked to 61% higher risk of Parkinson\u2019s disease').length);
+  assert.deepEqual(U.named('The pill linked to a 24% increase in breast cancer risk'), []); assert.ok(U.named('Pill for diabetes cuts stroke risk by 20%').length);
+});

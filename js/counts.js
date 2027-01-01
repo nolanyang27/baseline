@@ -126,7 +126,7 @@
    */
   const DOES = '(?:cuts?|lower(?:s|ed)|reduc(?:es|ed)|rais(?:es|ed)|increas(?:es|ed)|doubl(?:es|ed)|tripl(?:es|ed)|halv(?:es|ed)|slash(?:es|ed)|prevent(?:s|ed)|boost(?:s|ed)|drops?)';
   const TAKEN = '(?:drugs?|pills?|vaccines?|jabs?|shots?|medicines?|medications?|treatments?|therapy|surgery|screening|supplements?|vitamins?(?: [a-z])?|diets?|exercise|aspirin|ibuprofen|statins?|ozempic|wegovy|hormones?|antibiotics?|coffee|alcohol|wine|soda|energy drinks|salt|sugar|red meat|bacon|fasting|painkillers?|tablets?|implants?|patch(?:es)?|creams?|sprays?|inhalers?|steroids?|opioids?|antidepressants?|blood thinners?|contraceptives?|[a-z]{2,}[kp]ing)';
-  const CAUSE = new RegExp('\\b' + TAKEN + '\\s+' + DOES + '\\s+(?!from\\b)|\\b(?:on|with|after|taking|using|by)\\s+(?:the |an? |this |these |daily )?(?:[a-z-]+\\s+){0,2}' + TAKEN + '\\b', 'i');
+  const CAUSE = new RegExp('\\b' + TAKEN + '\\s+' + DOES + '\\s+(?!from\\b)|\\b(?:on|with|after|taking|using|by)\\s+(?:the |an? |this |these |daily )?(?:[a-z-]+\\s+){0,2}' + TAKEN + '\\b|\\b(?:could|may|might|can) (?:help )?(?:cut|lower|reduce|raise|increase|halve|double)\\b', 'i');
 
   // The two counts: t of nt in the group the headline is about, c of nc in the other. null when it isn't plain.
   function read(text) {

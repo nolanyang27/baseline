@@ -86,7 +86,7 @@
     { id: "psychosis-young", name: "A first episode of psychosis, ages 15 to 29 (estimated)", group: "people 15 to 29", illness: "a first episode of psychosis",
       count: [86, 86], per: 100000, over: "1 year", ages: [15, 29],
       who: "People 15 to 29 in five US health systems, 2007 to 2013. Estimated from a sample of records. It counts the first time someone came to care with symptoms such as hearing voices, from any cause.", serious: "Serious, and treatable. Early care helps, so tell an adult you trust or a doctor.",
-      source: "Simon and others, Psychiatric Services, 2017", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5811263", words: /\b(?:psychosis|psychotic episodes?)\b/i, teen: true },
+      source: "Simon and others, Psychiatric Services, 2017", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5811263", words: /\b(?:psychosis|psychotic (?:episodes?|disorders?|illness(?:es)?))\b/i, teen: true },
     { id: "type-1-diabetes-young", name: "Type 1 diabetes, under 20", group: "people under 20", illness: "new type 1 diabetes",
       count: [22.2, 22.2], per: 100000, over: "1 year", ages: [0, 19],
       who: "People under 20 in parts of Colorado, Ohio, South Carolina, Washington and Southern California, 2017 to 2018.", serious: "Lifelong. Needs insulin every day.",
