@@ -1,6 +1,6 @@
 # Baseline
 
-**The number the headline left out.** Give it a health headline, and it shows every result that headline could mean, then works out the number that's missing.
+**The number health headlines leave out.** Give it a health headline, and it shows every result that headline could mean, then works out the number that's missing.
 
 **Try it: [baseline-headlines.vercel.app](https://baseline-headlines.vercel.app)**
 
@@ -70,7 +70,9 @@ The first version gets 12 of the same 20. All five odds ratios got two ranges, a
 
 What does 16 stand against? [A comparison](results/compare/README.md), worked out after the run and not part of the test: the standard formula for each kind of ratio gets 11 of the same 20, with narrower ranges. Typically its high end is 1.05 times the low end, against Baseline's 1.35. Count every trial with two ranges as a miss and it's 9 against 12.
 
-How often is the interval there when the starting risk isn't? In [100 trial summaries from June 2026](results/interval-count/README.md) that print a ratio and a 95% interval, 49 never give the starting risk, and Baseline can be used on 28 of those. Its answers on them weren't checked. No person has reviewed the marks.
+How often is the interval there when the starting risk isn't? In [100 trial summaries from June 2026](results/interval-count/README.md) that print a ratio and a 95% interval, 49 don't give the starting risk, and Baseline can be used on 28 of those. They're the first 100 that qualified, not a random sample. No person has reviewed the marks.
+
+Is Baseline right on summaries like those? 16 of the 28 have a free full paper. [Its answers for all 16](results/left-out/README.md) were published, with the rule and the goals, before any of those papers was opened. The papers' counts come next.
 
 ### The first version: one run on trials and headlines it had never seen
 

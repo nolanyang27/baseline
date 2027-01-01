@@ -231,7 +231,7 @@
 
   /* ---------- 2. open the field ---------- */
 
-  // "24 of 10,000 got sick without the treatment" is the number the headline left out,
+  // "24 of 10,000 got sick without the treatment" is the number health headlines leave out,
   // so phones keep that much. The rest sits in a span they hide.
   function endCounts(id, r) {
     const all = countsText(r) + '. ' + W.treatedPer(r, now.claim, now.names) + '.', at = all.indexOf(', ');

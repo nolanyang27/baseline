@@ -2,6 +2,7 @@
 
 Made by a program from PubMed's data service (esearch, efetch). Nothing was read, sorted or marked.
 Rule: interval-rule.md as first written at 07:59 UTC, before the changes in its log, SHA-256 cb043b01e395442df32c1a2daf4fbaffcf93bd60d8d1e26d34ae2920a46b3129
+That first version wasn't kept, so nobody can match this fingerprint. The rule's log says what changed.
 
 - List fetched 2027-01-01 08:00:17 UTC, saved and hashed 2027-01-01 08:00:19 UTC, before any abstract was downloaded.
 - pmids.txt: 512 PMIDs, lowest first within each month, June then July, repeats removed. SHA-256 cd41aeac6028787d9c9199b54db7ff230dfe02e7c7d8f27cb12f0c4ed9ce3c0b

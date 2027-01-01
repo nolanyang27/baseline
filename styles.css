@@ -610,7 +610,7 @@ th, td { padding: 6px 20px 6px 0; border-bottom: 1px solid var(--line); text-ali
   .brand-tagline { display: none; }
   /* The first screen still says who it's for. This copy sits in the scene, not the bar, so it scrolls away with it */
   [data-view="guess"][data-state="ready"] .scene::before {
-    content: "The number the headline left out, for health classes"; position: absolute; top: 45px; left: var(--edge); z-index: 3; color: var(--soft); font-size: 14.5px; white-space: nowrap;
+    content: "The number health headlines leave out, for health classes"; position: absolute; top: 45px; left: var(--edge); z-index: 3; color: var(--soft); font-size: 14.5px; white-space: nowrap;
   }
   [data-view="guess"][data-state="ready"] .scene-top { padding-top: 24px; }
 }
