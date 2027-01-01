@@ -18,6 +18,14 @@
  * that range through. It also lets trials that print different kinds of ratio meet
  * on one scale: with the starting risk known, an odds or hazard ratio can be turned
  * into a risk ratio.
+ *
+ * The weights above come from the intervals alone. Most published reviews use
+ * Mantel and Haenszel's method instead, which adds up the counts in each trial. A
+ * summary that leaves out the starting risk leaves those counts out too. With
+ * options.method 'mantel', Baseline rebuilds them: the worked-out starting risk times
+ * the group size, moved to whole people where whole people give back exactly the
+ * ratio and interval that were printed. Everything is also worked out at both ends
+ * of every trial's starting risk, and that range goes with the answer.
  */
 (function (root) {
   'use strict';
@@ -62,6 +70,72 @@
   }
 
   /*
+   * Mantel and Haenszel's combined ratio (1959) from tables { a, n1, c, n2 }: a of n1
+   * treated people had the outcome, and c of n2 in the comparison group. The standard
+   * error is Greenland and Robins's (1985) for risk ratios, and Robins, Breslow and
+   * Greenland's (1986) for odds ratios.
+   */
+  function mantel(tables, odds) {
+    let R = 0, S = 0, P = 0, PS = 0, QS = 0;
+    for (const { a, n1, c, n2 } of tables) {
+      const n = n1 + n2;
+      if (odds) {
+        const r = a * (n2 - c) / n, t = (n1 - a) * c / n, p = (a + n2 - c) / n;
+        R += r; S += t; P += p * r; PS += p * t + (1 - p) * r; QS += (1 - p) * t;
+      } else {
+        R += a * n2 / n; S += c * n1 / n; P += (n1 * n2 * (a + c) - a * c * n) / (n * n);
+      }
+    }
+    const v = odds ? P / (2 * R * R) + PS / (2 * R * S) + QS / (2 * S * S) : P / (R * S);
+    return { y: Math.log(R / S), v };
+  }
+
+  // pool() with Mantel and Haenszel's answer as the common one, and the spread measured
+  // from it. The random answer then weighs trials by their intervals, as review software does.
+  function poolCounts(rows, tables, odds) {
+    const base = pool(rows), m = mantel(tables, odds), f = rows.length - 1, s = Math.sqrt(m.v);
+    const w = rows.map(r => 1 / r.v), all = w.reduce((x, y) => x + y, 0), q = rows.reduce((x, r, i) => x + w[i] * (r.y - m.y) ** 2, 0);
+    const tau2 = Math.max(0, (q - f) / (all - w.reduce((x, y) => x + y * y, 0) / all));
+    const w2 = rows.map(r => 1 / (r.v + tau2)), sum2 = w2.reduce((x, y) => x + y, 0), y = rows.reduce((x, r, i) => x + w2[i] * r.y, 0) / sum2, e = Math.sqrt(1 / sum2);
+    const share = tables.map(({ a, n1, c, n2 }) => (odds ? n1 - a : n1) * c / (n1 + n2)), total = share.reduce((x, v) => x + v, 0);
+    return Object.assign(base, {
+      common: { ratio: Math.exp(m.y), low: Math.exp(m.y - Z * s), high: Math.exp(m.y + Z * s) },
+      random: { ratio: Math.exp(y), low: Math.exp(y - Z * e), high: Math.exp(y + Z * e) },
+      q, tau2, i2: q > f ? (q - f) / q * 100 : 0, chance: spreadChance(q, f), weights: w2.map(x => x / sum2), commonWeights: share.map(x => x / total)
+    });
+  }
+
+  const table = (t, p) => ({ a: t.nt * treated(t.measure, t.interval.ratio, p), n1: t.nt, c: t.nc * p, n2: t.nc });
+
+  /*
+   * The one best guess at a trial's counts. First the risk that the usual formula gives
+   * for the printed width. Then, near it and inside the worked-out range, the whole
+   * numbers that give back every printed digit. If several do, the one in the middle.
+   */
+  function rebuild(t) {
+    const [lo, hi] = t.start, r = t.interval.ratio, odds = t.measure === 'odds';
+    const wide = p => { const q = treated(t.measure, r, p); return odds ? 1 / (t.nc * p * (1 - p)) + 1 / (t.nt * q * (1 - q)) : 1 / (t.nc * p) - 1 / t.nc + 1 / (t.nt * q) - 1 / t.nt; };
+    let best = lo;
+    for (let i = 0; i <= 400; i++) { const p = lo + (hi - lo) * i / 400; if (Math.abs(wide(p) - t.v) < Math.abs(wide(best) - t.v)) best = p; }
+    t.whole = false;
+    if (t.measure === 'hazard') return table(t, best);
+    const u = B.halfStep(t.interval) * 1.0001, fits = [], g = t.interval;
+    const same = (x, y) => Math.abs(x - y) <= u;
+    for (let c = Math.max(1, Math.floor(lo * t.nc)); c <= Math.min(t.nc - 1, Math.ceil(hi * t.nc)); c++) {
+      const mid = Math.round(t.nt * treated(t.measure, r, c / t.nc)), reach = Math.ceil(u / r * mid) + 1;
+      for (let a = Math.max(1, mid - reach); a <= Math.min(t.nt - 1, mid + reach); a++) {
+        const x = odds ? a * (t.nc - c) / ((t.nt - a) * c) : a * t.nc / (c * t.nt);
+        if (!same(x, g.ratio)) continue;
+        const e = Z * Math.sqrt(odds ? 1 / a + 1 / (t.nt - a) + 1 / c + 1 / (t.nc - c) : 1 / a - 1 / t.nt + 1 / c - 1 / t.nc);
+        if (same(x * Math.exp(-e), g.low) && same(x * Math.exp(e), g.high)) fits.push({ a, n1: t.nt, c, n2: t.nc });
+      }
+    }
+    if (!fits.length) return table(t, best);
+    t.whole = fits.length;
+    return fits[Math.floor((fits.length - 1) / 2)];
+  }
+
+  /*
    * One trial: { name, measure: 'risk' | 'hazard' | 'odds', interval, nc, nt, common }
    * interval is what readRow gives. common answers "did more than half of them have
    * the outcome?" and only matters when an odds ratio leaves two possible risks.
@@ -93,7 +167,8 @@
   const span = list => [Math.min(...list), Math.max(...list)];
 
   /*
-   * combine(trials, { model }) returns
+   * combine(trials, { model, method }) returns
+   *   method     'mantel' if that was asked for and every starting risk is known, otherwise 'inverse'
    *   trials     each one as read, with its starting risk range and weight
    *   scale      the kind of ratio the combined answer is in
    *   converted  true when different kinds had to be turned into risk ratios
@@ -128,6 +203,22 @@
       const a = moved(-1), b = moved(1);
       out.ratio = [a.ratio, b.ratio]; out.ends = [a.low, b.high];
     }
+    out.method = 'inverse';
+    if (options && options.method === 'mantel' && scale !== 'hazard' && trials.every(t => t.start)) {
+      out.method = 'mantel';
+      const odds = scale === 'odds', own = t => converted && t.measure !== 'risk';
+      trials.forEach(t => { t.table = rebuild(t); });
+      const row = (t, p) => own(t) ? rowAt(t, p) : { y: t.y, v: t.v };
+      out.pooled = poolCounts(trials.map(t => row(t, t.table.c / t.table.n2)), trials.map(t => t.table), odds);
+      // Every trial at the low end, the best guess and the high end of its starting risk, in every mix
+      let mixes = [[]];
+      for (const t of trials) mixes = mixes.flatMap(m => [t.start[0], t.table.c / t.table.n2, t.start[1]].map(p => m.concat(p)));
+      const all = mixes.map(m => poolCounts(trials.map((t, i) => row(t, m[i])), trials.map((t, i) => table(t, m[i])), odds)[model]);
+      const shift = converted ? [1, 1] : [out.ratio[0] / pool(trials)[model].ratio, out.ratio[1] / pool(trials)[model].ratio];
+      all.push(out.pooled[model]);
+      out.ratio = [Math.min(...all.map(x => x.ratio)) * shift[0], Math.max(...all.map(x => x.ratio)) * shift[1]];
+      out.ends = [Math.min(...all.map(x => x.low)) * shift[0], Math.max(...all.map(x => x.high)) * shift[1]];
+    }
     out.answer = out.pooled[model];
     const weights = model === 'common' ? out.pooled.commonWeights : out.pooled.weights;
     trials.forEach((t, i) => { t.weight = weights[i]; });
@@ -155,5 +246,5 @@
     return out;
   }
 
-  Object.assign(B, { combine, pool, spreadChance, treatedShare: treated });
+  Object.assign(B, { combine, pool, mantel, spreadChance, treatedShare: treated });
 })(typeof window !== 'undefined' ? window : globalThis);
