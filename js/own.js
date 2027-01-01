@@ -172,6 +172,7 @@
     if (r.problem === 'both') { bothCounts(B.counts.answer($('own-text').value)); return; }
     if (r.problem === 'two-figures' && reading.figures) { message(r.words); $('own-figures-row').firstChild.focus(); return; }
     if (r.problem === 'no-people' && $('own-fields').hidden && !O.carried(reading)) { usual(false); return; } // most headlines: no interval and nothing to count, so the usual rate
+    if (r.problem && B.usually.other($('own-text').value)) { usual(false); return; } // a change over time, or an amount: what to ask
     if (r.problem === 'too-many') { usual(false); return; } // too many to count here, and the usual rate doesn't need the number
     if (r.problem) {
       if (r.box) openFields(true, r.opens);
