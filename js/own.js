@@ -152,6 +152,8 @@
   const NARROW = $('own-narrow').textContent;
   $('own-read').addEventListener('submit', e => {
     e.preventDefault();
+    // Enter pressed while the page is still scrolling here would stop it on another scene
+    if (box.getBoundingClientRect().top > innerHeight * .2) box.scrollIntoView({ behavior: 'instant', block: 'start' });
     const r = O.check(reading, typed());
     if (r.problem === 'study' && window.Study) { window.Study.open($('own-text').value); return; }
     if (r.problem === 'study') { // its text goes along, and each number is picked there by hand
