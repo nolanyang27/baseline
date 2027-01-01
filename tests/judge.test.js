@@ -191,3 +191,53 @@ test('a change the headline says did not happen is not checked', () => {
     const r = B.parse(s); assert.deepEqual([r.change, r.significance], [c, sure], s);
   }
 });
+
+// The fourth test judge
+const wholeAnswer = s => { const c = check(s), k = O.carried(c.r); return { c, k, got: O.interval(k, c) }; };
+const COLON = 'Colonoscopy cuts colon cancer risk by 18%, study of 84,585 people finds (95% CI 0.70 to 0.93)';
+test('one total split in half says so, and how far the answer moves if it isn\u2019t', () => {
+  const { c, k, got } = wholeAnswer(COLON);
+  assert.deepEqual(O.ends(got.helped), [15, 21]);
+  // Recounted here with each group twice the other
+  const ends = [28195, 56390].map(nc => O.interval(k, { ...c, claim: { ...c.claim, nc, nt: 84585 - nc } }).helped);
+  assert.deepEqual(O.ends([Math.min(...ends.map(e => e[0])), Math.max(...ends.map(e => e[1]))]), [17, 24]);
+  assert.equal(O.split(c, k), 'This assumes two equal groups. If one group was twice the other, it could be 17 to 24.');
+  for (const s of ['Drug cuts odds of stroke by 20% in 10,000 people (95% CI 0.68 to 0.94)']) assert.match(O.split(wholeAnswer(s).c, wholeAnswer(s).k), /could be [\d,]+ to [\d,]+\.$/);
+  // Two sizes in the story, or typed by the visitor, are no guess
+  const r = B.parse(COLON), typed = O.check(r, { ...O.fields(r), nt: '28,220', nc: '56,365' });
+  assert.equal(O.split(typed, k), '');
+  const two = wholeAnswer('Pill cuts stroke risk by 18%, 28,220 people on the pill and 56,365 on placebo (95% CI 0.70 to 0.93)');
+  assert.equal(O.split(two.c, two.k), '');
+  // An interval only just clear of no change, in groups this size, can still be answered or is said to differ
+  assert.equal(O.split({ ...c, claim: { ...c.claim, equalAssumed: false } }, k), '');
+});
+test('deaths that have fallen, risen or dropped are read', () => {
+  for (const [s, c, d] of [['Breast cancer deaths have fallen 44% since 1989', '44', 'lower'], ['Dementia deaths have risen 20% since 2010', '20', 'higher'], ['Stroke deaths have dropped 30% in a decade', '30', 'lower'], ['Heart attack deaths are down 25% since 2000', '25', 'lower'], ['Asthma deaths are up 15% in ten years', '15', 'higher'], ['Measles cases had fallen by 80%', '80', 'lower'], ['Colon cancer rates have gone down 30%', '30', 'lower'], ['Stroke rates have gone up by 12%', '12', 'higher'], ['Stroke deaths have been falling, down 12%', '12', 'lower'], ['Smoking rates have sunk 20%', '20', 'lower']]) {
+    const r = B.parse(s); assert.deepEqual([r.change, r.direction], [c, d], s);
+  }
+  assert.equal(check('Breast cancer deaths have fallen to 44%').r.change, null);
+});
+test('more people doing something good is never called a higher risk', () => {
+  for (const s of ['Vapes help 50% more smokers quit than patches', 'New drug raises cancer survival by 20%', 'Smokers using vapes 50% more likely to quit', 'Therapy raises chance of recovery from depression by 30%', 'Walkers 20% more likely to stay healthy in old age', 'Coffee doubles your chance of living longer']) {
+    const c = check(s), r = c.r;
+    assert.equal(O.good(r.text), true, s);
+    assert.ok(!/risk/.test(O.how(O.fields(r), r)), O.how(O.fields(r), r));
+    assert.match(O.how(O.fields(r), r), /% higher chance|100% higher chance/, s);
+    assert.equal(c.problem, 'good', s);
+    assert.ok(c.words && !/risk/.test(c.words), c.words);
+    const sized = O.check(r, { ...O.fields(r), nt: '5,000', nc: '5,000' });
+    assert.equal(sized.problem, undefined, s); assert.equal(sized.kind, 'neutral', s);
+  }
+  assert.match(check('New drug improves cancer survival by 20%').words, /^It isn.t clear if this went up or down/);
+  for (const s of ['Cancer survivors have 30% higher risk of stroke', 'Quitting smoking cuts heart attacks by 30%', 'Heart attack survivors 30% more likely to have a stroke', 'Women who quit smoking had 20% more strokes', 'Successful trial: pill cuts strokes by 30%', 'Pill cuts strokes by 30%']) {
+    assert.equal(O.good(B.parse(s).text), false, s);
+    assert.equal(check(s).problem, 'no-people', s);
+  }
+});
+test('the key never says more on top', () => {
+  const c = O.check(B.parse('Coffee raises stroke risk by 20%, 10,000 people'), O.fields(B.parse('Coffee raises stroke risk by 20%, 10,000 people')));
+  const row = (read, part) => O.key(read, { changed: 12, maybe: 6, still: 80, kind: 'x' }).find(r => r.part === part).text;
+  assert.equal(row(c, 'maybe'), 'Up to 6 more');
+  const d = O.check(B.parse('Coffee cuts stroke risk by 20%, 10,000 people'), O.fields(B.parse('Coffee cuts stroke risk by 20%, 10,000 people')));
+  assert.deepEqual([row(d, 'changed'), row(d, 'maybe')], ['12 fewer', 'Up to 18 in all']);
+});

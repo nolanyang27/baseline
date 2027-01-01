@@ -99,7 +99,9 @@
     text('own-how-text', s);
     const f = typed();
     const lost = !f.change && !pickable() && (reading.text || '').length > 12;
-    $('own-usual').hidden = !(f.change && !f.nt && !f.nc && !reading.spare || lost); // no number of people, or no percentage, so nothing to count
+    const nice = O.good(reading.text); // "50% more smokers quit" isn't a risk, and no usual rate fits it
+    for (const o of $('own-direction').options) if (!o.value.includes('odds')) o.textContent = o.value + (nice ? ' chance' : ' risk');
+    $('own-usual').hidden = nice || !(f.change && !f.nt && !f.nc && !reading.spare || lost); // no number of people, or no percentage, so nothing to count
     text('own-usual', lost ? 'What to ask instead' : 'Use the usual rate');
     // Two percentages in one headline: a button for each
     const pick = !typed().change && reading.figures || [];
@@ -114,15 +116,19 @@
     }));
     if (!points) spell();
   }
+  let sized = false; // were the group sizes typed, seen in the boxes, or in the link?
   let told = false; // has the visitor, or the link they opened, said what the group sizes are?
   function readIt() {
-    told = false;
+    told = sized = false;
     reading = B.parse($('own-text').value);
     for (const [k, v] of Object.entries(O.fields(reading))) if (typeof v === 'boolean') $(BOXES[k]).checked = v; else $(BOXES[k]).value = v;
     for (const b of $('own-examples').querySelectorAll('[data-text]')) b.setAttribute('aria-pressed', b.dataset.text === $('own-text').value.trim());
     how();
     message('');
+    inView();
   }
+  // On a phone the examples push the button off the screen, so a headline of your own takes their place
+  const inView = () => { $('own-read').classList.toggle('is-typed', !!$('own-text').value.trim() && !$('own-examples').querySelector('[aria-pressed=true]')); };
   const load = e => { linked(false); $('own-text').value = e.text; readIt(); openFields(false); };
   for (const e of EXAMPLES.slice(0, BUTTONS)) {
     const b = document.createElement('button');
@@ -144,7 +150,7 @@
   story.dataset.text = B.usually.STORY;
   story.addEventListener('click', () => { load({ text: B.usually.STORY }); usual(false); });
   $('own-examples').prepend(story);
-  $('own-text').addEventListener('input', () => { linked(false); readIt(); openFields(false); });
+  $('own-text').addEventListener('input', e => { linked(false); readIt(); openFields(false); if (/paste|drop/i.test(e.inputType || '')) $('own-read').querySelector('.own-go[type=submit]').scrollIntoView({ block: 'nearest', behavior: still.matches ? 'instant' : 'smooth' }); });
   $('own-text').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('own-read').requestSubmit(); } });
   $('own-edit').addEventListener('click', () => { message(''); openFields($('own-edit').getAttribute('aria-expanded') === 'false'); });
   $('own-fields').addEventListener('input', () => { how(); message(''); });
@@ -176,6 +182,7 @@
     const clue = O.carried(reading), got = clue && O.interval(clue, r), clash = O.eventsNote(reading, r, got);
     if ($('own-fields').hidden && !told && clash) { openFields(true, ['nt', 'nc']); message(clash + ' ' + W.clash, $('own-nt')); return; }
     told = true;
+    if (!$('own-fields').hidden) sized = true;
     read = r;
     if (example()) read.names.had = example().had;
     all = B.count(read.claim);
@@ -314,7 +321,7 @@
     $('own-risk').hidden = false;
     text('own-result-unit', 'The interval includes no change at all, so there\u2019s no number ' + (read.kind === 'harmed' ? 'harmed' : read.kind === 'helped' ? 'helped' : 'changed') + ' to show.');
     text('own-risk', W.risks(got.parts, read.names));
-    for (const id of ['own-paper', 'own-either', 'own-left', 'own-doubts', 'own-full', 'own-result-key']) $(id).hidden = true;
+    for (const id of ['own-paper', 'own-either', 'own-left', 'own-doubts', 'own-full', 'own-result-key', 'own-split']) $(id).hidden = true;
     $('own-end').hidden = false;
     onCard = null;
     $('own-copy').hidden = true;
@@ -359,6 +366,12 @@
     $('own-end').hidden = two;
     $('own-copy').hidden = false;
     text('own-full-text', O.sentence(read, Object.assign({}, got, { parts }), exact));
+
+    // One total, split in half: what that assumes, and how far the answer moves if it isn't so
+    const split = !study && !sized && !example() && used.interval && got.found ? O.split(read, used.interval) : '';
+    $('own-split').hidden = !split;
+    text('own-split', split);
+    $('own-copy').dataset.more = split;
 
     const look = O.people(read, { risk: parts[0].risk, treated: parts[0].treated, helped: got.helped });
     onCard = Object.assign({ trial: read.names.trial, from: used.interval ? 'its interval' : 'the study\u2019s count' }, look); // for the picture, in card.js
@@ -455,7 +468,7 @@
     b.addEventListener('click', async () => {
       const el = $(b.dataset.copy);
       let done = false;
-      try { await navigator.clipboard.writeText(el.textContent); done = true; } catch (e) {
+      try { await navigator.clipboard.writeText([el.textContent, b.dataset.more].filter(Boolean).join(' ')); done = true; } catch (e) {
         getSelection().selectAllChildren(el);
         try { done = document.execCommand('copy'); } catch (e2) { done = false; }
       }
@@ -485,7 +498,7 @@
     readIt();
     openFields(false);
     for (const [k, id] of Object.entries(BOXES)) if (k in v) { if (typeof v[k] === 'boolean') $(id).checked = v[k]; else $(id).value = v[k]; }
-    told = !!(v.nt && v.nc);
+    told = sized = !!(v.nt && v.nc);
     how();
     linked(!!v.headline && !example()); // the page's own trials are real
     if (!v.headline && !v.change) { $('own-text').focus({ preventScroll: true }); return; }
