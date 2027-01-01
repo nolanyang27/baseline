@@ -77,6 +77,9 @@
   let touched = false;
   function showGuess() {
     fill(guess); text('guess-out', whole(guessed()));
+  // A link to one part opens there, without scrolling past the rest
+  const part = /^#[\w-]+$/.test(location.hash) && $(location.hash.slice(1));
+  if (part) requestAnimationFrame(() => part.scrollIntoView({ behavior: 'instant' }));
     guess.setAttribute('aria-valuetext', whole(guessed()) + ' of 10,000 people');
     if (touched) { City.people({ changed: guessed(), still: 0 }); $('guess-head').innerHTML = 'New drug cuts risk by 50%<span class="vh"> in a study of 20,000 people</span>'; }
   }
@@ -389,12 +392,20 @@
   // The right and left arrows walk through every step, like slides
   const STEPS = [['her', () => herTo(0)], ['her', () => herTo(1)], ['her', () => herTo(2)], ['guess'], ['same', () => rest(0)], ['same', () => rest(1)], ['sky'], ['trial'], ['back'], ['left'], ['left', () => showLeft(1)], ['luck'], ['luck', () => showLuck('width')],
     ['four'], ['four', () => $('four-go').click()], ['own'], ['why'], ['tests'], ['left-out'], ['lesson'], ['end']].filter(s => $(s[0]));
-  let stepAt = 0;
+  let stepAt = 0, stepped = -1e9;
+  // The lower sections aren't scenes, so their step comes from what's at the middle of the screen
+  const lower = () => {
+    let found = null, best = -1e9;
+    for (const [name] of STEPS) { const t = $(name).getBoundingClientRect().top; if (t <= innerHeight / 2 && t > best) { best = t; found = name; } }
+    return found && !$(found).classList.contains('scene') ? found : null;
+  };
   const topOf = (el, p) => el.offsetTop + (el.offsetHeight - innerHeight) * p;
   function rest(end) { scrollTo({ top: topOf($('same'), end ? .9 : .05), behavior: calm.matches ? 'auto' : 'smooth' }); }
   function walk(by) {
-    const now = STEPS[stepAt][0];
-    if (now !== at && !$(now).matches('.page, section:not(.scene)')) stepAt = Math.max(0, STEPS.findIndex(s => s[0] === at));
+    const now = STEPS[stepAt][0], low = lower();
+    if (performance.now() - stepped > 1500 && low && low !== now) stepAt = STEPS.findIndex(s => s[0] === low);
+    else if (now !== at && !$(now).matches('.page, section:not(.scene)')) stepAt = Math.max(0, STEPS.findIndex(s => s[0] === at));
+    stepped = performance.now();
     const to = STEPS[stepAt = Math.min(STEPS.length - 1, Math.max(0, stepAt + by))], moved = to[0] !== at;
     if (moved && to[0] !== 'same' && to[0] !== 'her') { const el = $(to[0]); scrollTo({ top: el.classList.contains('scene') ? topOf(el, .5) : el.offsetTop, behavior: calm.matches ? 'auto' : 'smooth' }); }
     if (to[1]) moved && to[0] !== 'same' && to[0] !== 'her' ? whenThere(to[0], to[1]) : to[1]();
