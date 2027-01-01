@@ -111,6 +111,7 @@
 
 @media (max-width: 760px) {
   .own { align-items: flex-end; padding: 42svh 0 0; }
+  .own { overflow-anchor: none; } .own[data-step=answer] { padding-top: 34svh; } .own[data-step=usual] { padding-top: 25svh; } /* the answer comes before the city */
   .own-card { width: 100%; padding: 22px 20px 28px; border-width: 1px 0 0; border-radius: 0; background: rgba(7, 11, 24, .95); }
   .own-title, #own-result.is-words { font-size: 34px; }
   .own-ends { font-size: clamp(44px, calc(118vw / var(--n, 8)), 84px); }

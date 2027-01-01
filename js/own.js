@@ -66,8 +66,8 @@
     // When the top of the card is out of sight, a new step starts where it can be seen
     const top = box.querySelector('.own-card').getBoundingClientRect().top;
     // On a phone the sky is above the card, so the steps about the stars start with the sky in view.
-    const phone = innerWidth <= 760, bottom = box.querySelector('.own-card').getBoundingClientRect().bottom, stars = phone && (name === 'range' || name === 'answer');
-    if (top < (stars ? innerHeight * .4 : 0) || !phone && top > 96 && bottom > innerHeight) scrollBy({ top: top - (stars ? innerHeight * .42 : phone ? innerHeight * .3 : 88), behavior: still.matches ? 'instant' : 'smooth' });
+    const phone = innerWidth <= 760, bottom = box.querySelector('.own-card').getBoundingClientRect().bottom, sky = !phone ? 0 : name === 'range' ? .42 : name === 'answer' ? .34 : 0;
+    if (top < innerHeight * Math.max(0, sky - .02) || !phone && top > 96 && bottom > innerHeight) scrollBy({ top: top - (sky ? innerHeight * sky : phone ? innerHeight * .25 : 88), behavior: still.matches ? 'instant' : 'smooth' });
   }
   function message(s, input) {
     $('own-study').hidden = true;
@@ -117,9 +117,10 @@
     if (!points) spell();
   }
   let sized = false; // were the group sizes typed, seen in the boxes, or in the link?
+  let held = ''; // an interval typed before the group sizes were known
   let told = false; // has the visitor, or the link they opened, said what the group sizes are?
   function readIt() {
-    told = sized = false;
+    told = sized = false; held = '';
     reading = B.parse($('own-text').value);
     for (const [k, v] of Object.entries(O.fields(reading))) if (typeof v === 'boolean') $(BOXES[k]).checked = v; else $(BOXES[k]).value = v;
     for (const b of $('own-examples').querySelectorAll('[data-text]')) b.setAttribute('aria-pressed', b.dataset.text === $('own-text').value.trim());
@@ -171,6 +172,7 @@
     if (r.problem === 'both') { bothCounts(B.counts.answer($('own-text').value)); return; }
     if (r.problem === 'two-figures' && reading.figures) { message(r.words); $('own-figures-row').firstChild.focus(); return; }
     if (r.problem === 'no-people' && $('own-fields').hidden && !O.carried(reading)) { usual(false); return; } // most headlines: no interval and nothing to count, so the usual rate
+    if (r.problem && B.usually.other($('own-text').value)) { usual(false); return; } // a change over time, or an amount: what to ask
     if (r.problem === 'too-many') { usual(false); return; } // too many to count here, and the usual rate doesn't need the number
     if (r.problem) {
       if (r.box) openFields(true, r.opens);
@@ -179,7 +181,8 @@
     }
     // Sizes that aren't plain are a guess. They go in the boxes, and the next press says they're right.
     if ($('own-fields').hidden && !told && O.unsure(reading, r)) { openFields(true, ['nt', 'nc']); message(W.sure, $('own-nt')); return; }
-    const clue = O.carried(reading), got = clue && O.interval(clue, r), clash = O.eventsNote(reading, r, got);
+    if (!$('own-fields').hidden || sized) r.claim.equalAssumed = false; // typed or seen, so not a guess
+    const clue = O.carried(reading) || held, got = clue && O.interval(clue, r), clash = O.eventsNote(reading, r, got);
     if ($('own-fields').hidden && !told && clash) { openFields(true, ['nt', 'nc']); message(clash + ' ' + W.clash, $('own-nt')); return; }
     told = true;
     if (!$('own-fields').hidden) sized = true;
@@ -192,7 +195,7 @@
     for (const q of box.querySelectorAll('[data-quote]')) q.textContent = reading.text || read.claim.change + '% ' + typed().direction;
     // What was read, sizes and all, so a misread can be seen. The page's own trials were checked against their papers.
     readAs(example() ? '' : O.how(typed(), reading).split(/(?<=\.)\s+(?=It doesn)/)[0]); // the answer says further down when it wasn't a randomized trial
-    $('own-clue').value = ''; $('own-count-in').value = ''; $('own-count-of').value = W.whole(read.claim.nc); used = {};
+    $('own-clue').value = ''; $('own-count-in').value = ''; $('own-count-of').value = read.claim.equalAssumed && !read.names.trial ? '' : W.whole(read.claim.nc); used = {};
     relabel();
     city('go', 'own');
     // A headline that brings its interval gets its answer at once. The range is one press back.
@@ -200,7 +203,7 @@
     $('own-events').hidden = !counted;
     text('own-events', counted);
     text('own-cant', clue ? 'The percentage alone can\u2019t tell you.' : 'You can\u2019t tell from this headline.');
-    text('own-narrow', clue ? 'Your headline gives the 95% interval, and that narrows this.' : NARROW);
+    text('own-narrow', clue && clue !== held ? 'Your headline gives the 95% interval, and that narrows this.' : NARROW);
     if (!got || got.problem) { range(true); return; }
     $('own-clue').value = clue;
     used = { interval: clue };
@@ -293,6 +296,13 @@
     e.preventDefault();
     const got = O.interval($('own-clue').value, read);
     $('own-instead').classList.toggle('is-next', !!got.ask);
+    if (got.problem === 'uneven') { // the sizes come first, and then this interval is used
+      held = $('own-clue').value;
+      go('read');
+      $('own-nt').value = $('own-nc').value = '';
+      openFields(true, ['nt', 'nc']); how(); message(got.words, $('own-nt'));
+      return;
+    }
     if (got.problem) { message(got.words, $('own-clue')); return; }
     used = { interval: $('own-clue').value };
     if (got.none) { noDifference(got); return; }
@@ -326,7 +336,7 @@
     used = {};
     const look = O.people(read, { risk: [got.rates[0], got.rates[0]], treated: [got.rates[1], got.rates[1]], helped: [got.number, got.number] });
     if (got.number) words(W.whole(got.number)); else words('No difference');
-    text('own-result-unit', got.number ? unit() + '.' + (got.luck ? ' This gap could be luck alone.' : '') : got.both.then ? 'The rate was the same both times.' : 'Both groups had the same rate.');
+    text('own-result-unit', got.number ? unit() + '.' + (got.luck ? ' ' + got.luckSays : '') : got.both.then ? 'The rate was the same both times.' : 'Both groups had the same rate.');
     text('own-full-text', got.text);
     text('own-left', 'From its own numbers, ' + got.said + '. Giving both is what a good health headline does.' + (got.both.then ? '' : ' Ask how long the study ran.'));
     const doubts = got.doubts;
@@ -465,7 +475,7 @@
   $('own-ask').addEventListener('submit', e => { e.preventDefault(); useCount(from === 'sample'); });
   $('own-sample').addEventListener('click', () => {
     $('own-count-in').value = W.whole(O.sampleAnswer(read, all));
-    $('own-count-of').value = W.whole(read.claim.nc);
+    $('own-count-of').value = read.claim.equalAssumed && !read.names.trial ? '' : W.whole(read.claim.nc);
     from = 'sample';
     useCount(true);
   });

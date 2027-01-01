@@ -229,7 +229,7 @@ test('no one is called treated unless it was a trial', () => {
 test('two percentages are both named and offered, instead of "no clear change"', () => {
   const s = 'Statin cuts heart attacks by 30% and strokes by 20% in 12,000 patients', r = B.parse(s);
   assert.deepEqual(r.figures.map(f => [f.change, f.direction, f.about]), [['30', 'lower', 'Statin cuts heart attacks by 30%'], ['20', 'lower', 'strokes by 20%']]);
-  assert.match(O.how(typed(s), r), /^This gives two percentages, 30% and 20%, in two groups of 6,000 people\./);
+  assert.match(O.how(typed(s), r), /^This gives two percentages, 30% and 20%\. It gives 12,000 people in all, so this assumes two equal groups\./);
   assert.match(O.check(r, O.fields(r)).words, /two percentages, 30% and 20%\. Pick one/);
   assert.deepEqual(B.parse('Pill cuts strokes by 20% but raises bleeding by 30%, 9,000 people').figures.map(f => f.direction), ['lower', 'higher']);
   // once one is picked it reads like any other headline
@@ -279,10 +279,10 @@ test('one result with its interval is read as a headline, and the interval is ty
   assert.deepEqual([r.claim.change, r.claim.direction, r.claim.nt, r.claim.nc, r.kind, r.names.had], [32, 'lower', 1200, 1200, 'helped', 'had an emergency visit']);
   for (const [s, clue] of [
     [ASTHMA, '0.52 to 0.89'],
-    ['The drug cut deaths by 9% (95% CI 3% to 15%) in 20,127 patients', '3% to 15%'],
+    ['The drug cut deaths by 9% (95% CI 3% to 15%) in a trial of 20,127 patients', '3% to 15%'],
     ['The drug lowered stroke risk (hazard ratio, 0\u00b775; 95% CI, 0\u00b764\u20130\u00b789) in a trial of 9,361 people', '0.64 to 0.89'],
     ['Pill raised odds of clots by 45%, OR 1.45 (95% CI: 1.10-1.91; P=0.01), trial of 8,000 women', '1.10 to 1.91'],
-    ['Pill cut strokes by 25% in 9,000 people, 95% confidence interval 0.64 to 0.89', '0.64 to 0.89']
+    ['Pill cut strokes by 25% in a trial of 9,000 people, 95% confidence interval 0.64 to 0.89', '0.64 to 0.89']
   ]) {
     assert.equal(O.carried(B.parse(s)), clue, s);
     const got = O.interval(clue, ready(s));

@@ -77,6 +77,8 @@
     'empty': 'Type or paste a headline that gives a percentage and a number of people.',
     'no-change': 'I can\u2019t find how big the change is. Try \u201ccuts risk by 50%, 20,000 people\u201d.',
     'no-people': 'The story doesn\u2019t say how many people. Type the size of each group, or use the usual rate for that illness.',
+    'over-time': 'This looks like a change over time, not a comparison of two groups. Ask how many of every 10,000 it was before, and how many it is now.',
+    'uneven': 'This gives one total. In a study like this, one group can be far bigger than the other, and the answer depends on it. Type the size of each group.',
     'which-sizes': 'This gives more than one number of people. Type the size of each group in the two boxes, so nothing gets misread.',
     'one-group': 'One more number: how many people were in the other group? If you don\u2019t know, use the same size for both.',
     'two-figures': 'This gives more than one percentage. Type the change you want to check in the box marked \u201cChange,\u00a0%\u201d.',
@@ -124,6 +126,8 @@
       if (reading.bare) return 'If ' + reading.pair[0] + '% and ' + reading.pair[1] + '% are how many people it happened to in each group, this story gives both numbers. If they\u2019re changes, ask how many people it happened to in each group.';
       return 'Nothing is missing. This story gives both numbers: ' + reading.pair[0] + '% and ' + reading.pair[1] + '%. Ask how long the study ran.';
     }
+    if (reading.problem === 'animals') return 'This was tested in ' + reading.animal + ', not people. So it can\u2019t say how many people it would help or harm.';
+    if (reading.problem === 'one-rate') return 'This headline already gives the number: ' + reading.rate + '. Ask over what ages, or over how many years.';
     if (reading.problem === 'two-changes') return reading.pair[0] + '% and ' + reading.pair[1] + '% look like two changes, not two rates. Ask how many people it happened to in each group.';
     if (reading.problem === 'two-figures' && reading.span && reading.figures) return 'This gives a range, ' + reading.span.join(' to ') + ' times. Pick one end to check.';
     if (reading.problem === 'two-figures' && reading.figures) return 'This gives ' + figures(reading.figures) + '. Pick one to check.';

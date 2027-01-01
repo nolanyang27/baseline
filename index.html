@@ -225,6 +225,7 @@
           </fieldset>
           <div class="own-row"><button class="own-go" type="submit">See what could fit</button><button class="own-btn" id="own-usual" type="button" hidden>Use the usual rate</button></div>
           <a class="own-link own-aside" id="own-check-link" href="check.html">Check a study’s printed numbers</a>
+          <a class="own-link own-aside" href="studies.html">Put several studies together</a>
           <details class="own-aside own-more"><summary>More</summary>
           <p>The real trials are examples, mostly from the practice trials, so they don’t count as test results. I wrote the headlines.</p>
           <p class="own-keep" id="own-keep"><span>Keep it in your browser: drag</span> <a class="own-mark" id="own-mark" href="#own" draggable="true">Check with Baseline</a> <span>to your bookmarks bar. Then select a headline on any page and press it.</span></p>
@@ -242,13 +243,14 @@
           <p class="own-note" id="own-luck" hidden></p>
           <input class="own-slider" id="own-slider" type="range" min="0" max="300" step="1" value="0" aria-label="Move through the results that fit">
           <ul class="own-key" id="own-key"></ul>
-          <p class="own-care"><span id="own-top"></span> Don’t start or stop a medicine because of this. Ask a doctor or pharmacist.</p>
-          <p class="own-note" id="own-count"></p>
-          <p class="own-note" id="own-events" hidden></p>
+          <p class="own-care">Don’t start or stop a medicine because of this. Ask a doctor or pharmacist.</p>
           <div class="own-next">
             <p class="own-ask" id="own-narrow">The study’s 95% interval narrows this.</p>
             <div class="own-row"><button class="own-go" id="own-yes" type="button">Add the interval</button><button class="own-btn" id="own-no" type="button">No interval? Use the usual rate</button></div>
           </div>
+          <p class="own-note" id="own-events" hidden></p>
+          <p class="own-note" id="own-top"></p>
+          <p class="own-note" id="own-count"></p>
         </div>
 
         <form class="own-step" data-step="interval" id="own-interval" novalidate hidden>
@@ -356,7 +358,7 @@
       <h2 class="sign" id="tests-title"><span class="vh">20 new trials. One run. 16 landed inside.</span><span class="sign-text" id="sign-second" aria-hidden="true">16 of 20</span><span class="sign-rest" aria-hidden="true">new trials landed inside</span></h2>
       <p class="tally"><b><span><i class="lit"></i>12 in a single range,</span> <span><i class="half"></i>4 in one of two</span></b> <span><i class="out"></i>3 outside</span> <span><i class="shut"></i>1 turned down</span></p>
       <div class="tests-say">
-        <p class="inside"><b>Inside</b> means the starting risk the study published was within the range Baseline worked out.</p>
+        <p class="inside"><b>Inside</b> means the starting risk the study published was within the range Baseline worked out. The number of people helped or harmed is harder. That was inside for 14 of the 20.</p>
         <p class="two">Five of the 20 print odds ratios, which can fit two different risks, so each got two ranges. Four of the 16 are right in one of those two. Count all five as misses and it’s 12.</p>
       </div>
     </div>
@@ -385,6 +387,14 @@
     </div>
     <ul class="wall"></ul>
   </div>
+  <div class="together">
+    <div>
+      <h3>One result can be luck. Put several together.</h3>
+      <p>Do flu shots keep kids from catching flu? Each tower is one result, for 10,000 children. The tall one is all five together. Gold is a child who would have caught flu, but didn’t.</p>
+      <a class="go" href="studies.html">See what the five say</a>
+    </div>
+    <a class="towers" href="studies.html" tabindex="-1"><img src="assets/towers.webp" width="1380" height="912" loading="lazy" alt="Five towers of windows, one for each flu shot result, and a taller sixth tower for all five together. Gold windows are children the shot kept from catching flu."></a>
+  </div>
   <div class="limits">
     <h3>What hasn’t been tested</h3>
     <p>No class, student or reporter has tried Baseline yet. Every trial in its tests was randomized, so I don’t know how it does on studies that only observe people. The next test is one health class of about 25 students. It passes if at least 8 in 10 can name the missing number in a headline they haven’t seen.</p>
@@ -394,16 +404,17 @@
 <section class="low lesson" id="lesson" aria-labelledby="lesson-title">
   <div class="lesson-top">
     <h2 id="lesson-title">Teach it in one class</h2>
-    <div><p>Planned for 20 minutes, or 30 with a check before and after. For health classes, ages 14 to 18, with one screen per pair or one at the front. Six real stories, a student card and an answer key are ready to print. Nothing typed is saved or sent.</p>
+    <div><p>A 45-minute plan, with a 30-minute short version. For health classes, ages 14 to 18, with one screen per pair or one at the front. Practice headlines, a student card and an answer key are ready to print. Nothing typed is saved or sent.</p>
     <p class="lesson-go"><a class="quiet" href="class.html">Open the lesson</a><a class="quiet" href="answers.html">Answer key</a></p></div>
   </div>
   <canvas id="dawn" aria-hidden="true"></canvas>
   <ol class="lesson-steps">
-    <li style="--m:3"><b>0 to 3</b><h3>Guess</h3><p>“Cuts risk by 50%.” Of 10,000 people, how many did it help?</p></li>
-    <li style="--m:4"><b>3 to 7</b><h3>Open it</h3><p>Enter the guess. Anywhere from 12 to 5,049 fits the headline.</p></li>
-    <li style="--m:4"><b>7 to 11</b><h3>Find the number</h3><p>Add a real trial’s interval, get a range, and check it.</p></li>
-    <li style="--m:6"><b>11 to 17</b><h3>Hunt for it</h3><p>Each pair takes one of six ready stories and searches it for the missing number. If it isn’t there, they write the question they’d ask.</p></li>
-    <li style="--m:3"><b>17 to 20</b><h3>Share</h3><p>“The story said this. It didn’t say that.”</p></li>
+    <li style="--m:5"><b>0 to 5</b><h3>Check</h3><p>Three quick questions, with no answers yet.</p></li>
+    <li style="--m:8"><b>5 to 13</b><h3>Guess</h3><p>“Cuts risk by 50%.” Of 10,000 people, how many did it help? Anywhere from 12 to 5,049 fits.</p></li>
+    <li style="--m:7"><b>13 to 20</b><h3>Practice</h3><p>Six made-up headlines on paper. Which ones leave a number out?</p></li>
+    <li style="--m:8"><b>20 to 28</b><h3>Find the number</h3><p>Use a real trial’s interval to get a range, then check it.</p></li>
+    <li style="--m:8"><b>28 to 36</b><h3>Hunt for it</h3><p>Pairs search a real story for the missing number, or write the question they’d ask.</p></li>
+    <li style="--m:9"><b>36 to 45</b><h3>Share</h3><p>“It said this. It didn’t say that.” Then three new questions.</p></li>
   </ol>
 </section>
 

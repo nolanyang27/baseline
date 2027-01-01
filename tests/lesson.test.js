@@ -59,3 +59,22 @@ test('the key says how far the two stories’ own figures are from their headlin
   assert.match(plain(key), /is a 21% cut, not 31%/);
   assert.match(plain(key), /is 1\.19 times, not 1\.25/);
 });
+test('the six practice headlines are labeled as made up, and the key answers each one', () => {
+  const cards = page.split('id="cards"')[1].split('</section>')[0], lines = [...cards.matchAll(/<h3>“(.*?)”<\/h3>/g)].map(m => m[1]), answers = [...cards.matchAll(/<details>.*?<p>(.*?)<\/p>/g)].map(m => plain(m[1]));
+  assert.equal(lines.length, 6); assert.equal(cards.match(/Made up for practice/g).length, 6);
+  assert.doesNotMatch(cards, /href=/); // nothing on it needs the internet
+  const rows = key.split('The six practice headlines')[1].split('</table>')[0].split('<tr>').slice(2);
+  assert.deepEqual(rows.map(r => r.match(/<strong>(.*?)<\/strong>/)[1]), ['Missing', 'Amount', 'Both', 'Trend', 'Missing', 'Both']);
+  rows.forEach((r, i) => assert.ok(plain(r).includes(answers[i]), lines[i]));
+  // the ones that give both numbers: 8 fewer in 100, and 1 more in 10,000
+  const [used, without] = lines[2].match(/(\d+) had a flare.*?, (\d+) did/).slice(1).map(Number); assert.ok(answers[2].includes('it helped ' + (without - used) + ' of every 100'));
+  assert.match(lines[5], /double the risk.*from 1 in every 10,000 people to 2 in every 10,000/); assert.match(answers[5], /1 more person in every 10,000/);
+  assert.equal(B.parse(lines[1]).problem, 'not-risk'); // the amount
+  for (const i of [0, 4]) assert.equal(B.parse(lines[i]).nc, null); // the missing ones
+});
+test('both plans fill their time with no gap', () => {
+  const rows = [...page.matchAll(/<tr><th scope="row">(\d+) to (\d+)<\/th><td class="short">(?:(\d+) to (\d+)|Skip)<\/td>/g)];
+  for (const [at, end] of [[1, 45], [3, 30]]) { let now = 0; for (const r of rows) { if (r[at] == null) continue; assert.equal(+r[at], now); now = +r[at + 1]; } assert.equal(now, end); }
+  const steps = [...read('index.html').split('class="lesson-steps"')[1].split('</ol>')[0].matchAll(/--m:(\d+)"><b>(\d+) to (\d+)/g)]; let now = 0;
+  for (const [, m, a, b] of steps) { assert.equal(+a, now); assert.equal(b - a, +m); now = +b; } assert.equal(now, 45);
+});

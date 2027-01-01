@@ -30,10 +30,10 @@ test('a headline that gives the plain difference is told so', () => {
   assert.match(check('Hormone pills mean 8 more breast cancers per 10,000 women').words, /difference: 8 more in every 10,000\./);
 });
 test('a printed number of events is checked against the answer', () => {
-  const c = check('Mediterranean diet cut heart attacks by 30%: 288 events among 7,447 people, 95% CI 0.54 to 0.92'), got = O.interval(O.carried(c.r), c);
+  const c = check('Trial: Mediterranean diet cut heart attacks by 30%: 288 events among 7,447 people, 95% CI 0.54 to 0.92'), got = O.interval(O.carried(c.r), c);
   assert.equal(c.r.events, 288);
   assert.match(O.eventsNote(c.r, c, got), /^The headline counts 288 events, but these group sizes and this interval would give about \d+ to \d+\. The study may have more than two groups\./);
-  const fits = check('25% lower risk of stroke (95% CI 0.64 to 0.89) in 9,361 people, 562 strokes');
+  const fits = check('Trial: 25% lower risk of stroke (95% CI 0.64 to 0.89) in 9,361 people, 562 strokes');
   assert.equal(O.eventsNote(fits.r, fits, O.interval(O.carried(fits.r), fits)), '');
   // with no interval, it says what the count would mean if it covers both groups
   const open = check('Treatment cut heart problems by 25% in a trial of 9,361 people, with 562 events');
@@ -194,7 +194,7 @@ test('a change the headline says did not happen is not checked', () => {
 
 // The fourth test judge
 const wholeAnswer = s => { const c = check(s), k = O.carried(c.r); return { c, k, got: O.interval(k, c) }; };
-const COLON = 'Colonoscopy cuts colon cancer risk by 18%, study of 84,585 people finds (95% CI 0.70 to 0.93)';
+const COLON = 'Colonoscopy cuts colon cancer risk by 18%, trial of 84,585 people finds (95% CI 0.70 to 0.93)';
 test('one total split in half says so, and how far the answer moves if it isn\u2019t', () => {
   const { c, k, got } = wholeAnswer(COLON);
   assert.deepEqual(O.ends(got.helped), [15, 21]);
@@ -202,7 +202,7 @@ test('one total split in half says so, and how far the answer moves if it isn\u2
   const ends = [28195, 56390].map(nc => O.interval(k, { ...c, claim: { ...c.claim, nc, nt: 84585 - nc } }).helped);
   assert.deepEqual(O.ends([Math.min(...ends.map(e => e[0])), Math.max(...ends.map(e => e[1]))]), [17, 24]);
   assert.equal(O.split(c, k), 'This assumes two equal groups. If one group was twice the other, it could be 17 to 24.');
-  for (const s of ['Drug cuts odds of stroke by 20% in 10,000 people (95% CI 0.68 to 0.94)']) assert.match(O.split(wholeAnswer(s).c, wholeAnswer(s).k), /could be [\d,]+ to [\d,]+\.$/);
+  for (const s of ['Drug cuts odds of stroke by 20% in trial of 10,000 people (95% CI 0.68 to 0.94)']) assert.match(O.split(wholeAnswer(s).c, wholeAnswer(s).k), /could be [\d,]+ to [\d,]+\.$/);
   // Two sizes in the story, or typed by the visitor, are no guess
   const r = B.parse(COLON), typed = O.check(r, { ...O.fields(r), nt: '28,220', nc: '56,365' });
   assert.equal(O.split(typed, k), '');
@@ -264,10 +264,10 @@ test('amounts of something are turned down', () => {
   for (const s of ['Walking cuts depression risk by 26%', 'Exercise cuts risk of depression by 26%', 'Weight loss drug cuts heart attacks by 20%', 'Weight loss cuts diabetes risk by 20%', 'People with high BMI have 30% higher risk of stroke', 'Strength training cuts risk of falls by 30%', 'Women 20% less likely to get depression', 'Acne drug raises risk of depression 20%']) assert.equal(check(s).problem, 'no-people', s + ' ' + check(s).problem);
 });
 test('an interval that includes no change says so, with or without group sizes', () => {
-  for (const s of ['Aspirin and heart attack: odds ratio 0.99 (0.89 to 1.10), 20,000 people', 'Aspirin and heart attack: odds ratio 0.99 (95% CI 0.89 to 1.10), trial of 20,000 people', 'Aspirin: 1% lower risk of heart attack (95% CI 0.89 to 1.10), trial of 20,000 people', 'Aspirin: risk ratio 0.99 (0.89-1.10), trial of 20,000 people']) {
+  for (const s of ['Aspirin and heart attack: odds ratio 0.99 (95% CI 0.89 to 1.10), trial of 20,000 people', 'Aspirin: 1% lower risk of heart attack (95% CI 0.89 to 1.10), trial of 20,000 people', 'Aspirin: risk ratio 0.99 (0.89-1.10), trial of 20,000 people']) {
     const c = check(s), r = B.parse(s); assert.equal(c.problem, undefined, s + ' ' + c.problem); assert.equal(O.interval(O.carried(r), c).none, true, s);
   }
-  for (const s of ['Aspirin and heart attack: odds ratio 0.99 (0.89 to 1.10)', 'Aspirin: 1% lower risk of heart attack (95% CI 0.89 to 1.10)']) { const c = check(s); assert.equal(c.problem, 'no-difference', s + ' ' + c.problem); assert.match(c.words, /No clear difference/); }
+  for (const s of ['Aspirin and heart attack: odds ratio 0.99 (0.89 to 1.10)', 'Aspirin and heart attack: odds ratio 0.99 (0.89 to 1.10), 20,000 people', 'Aspirin: 1% lower risk of heart attack (95% CI 0.89 to 1.10)']) { const c = check(s); assert.equal(c.problem, 'no-difference', s + ' ' + c.problem); assert.match(c.words, /No clear difference/); }
   // without a 95% label, one that leaves no change out isn't taken as a 95% interval
   assert.equal(O.carried(B.parse('Aspirin: risk ratio 0.80 (0.70 to 0.92), trial of 20,000 people')), '');
 });
@@ -319,4 +319,65 @@ test('a second change in the same breath isn\u2019t dropped', () => {
 
 test('likelier, riskier and deadlier point up', () => {
   for (const s of ['Smokers 20% likelier to die, study of 9,000 people', 'Night shifts 20% riskier for the heart, study of 9,000 people']) { const r = B.parse(s); assert.deepEqual([r.change, r.direction], ['20', 'higher'], s); }
+});
+
+test('one total in a study that isn\u2019t a trial is never halved for an interval', () => {
+  const s = 'Vegetarians have 14% lower cancer risk (HR 0.86, 95% CI 0.80-0.93), study of 472,377 people', r = B.parse(s), f = O.fields(r), c = O.check(r, f);
+  assert.deepEqual([f.nt, f.nc], ['', '']); assert.equal(c.problem, 'uneven'); assert.match(c.words, /one group can be far bigger/); assert.deepEqual(c.opens, ['nt', 'nc']);
+  assert.match(O.how(f, r), /472,377 people in all/);
+  // With the real sizes it answers, and nowhere near 7 to 11
+  const ok = O.check(r, Object.assign({}, f, { nt: '8,685', nc: '463,692' })), got = O.interval(O.carried(r), ok);
+  assert.equal(ok.problem, undefined); assert.ok(got.helped[0] > 50, String(got.helped));
+  // Equal groups typed by hand are taken at their word
+  assert.ok(!O.interval(O.carried(r), O.check(r, Object.assign({}, f, { nt: '236,189', nc: '236,188' }))).problem);
+  // Typed later, the interval meets the same question
+  const plain = B.parse('Vegetarians have 14% lower cancer risk, study of 472,377 people'), later = O.check(plain, O.fields(plain));
+  assert.equal(later.problem, undefined); assert.equal(O.interval('0.80 to 0.93', later).problem, 'uneven');
+  // A trial splits people by chance, so halves are fair
+  const trial = B.parse('Pill cuts stroke risk by 14% (RR 0.86, 95% CI 0.80-0.93), randomized trial of 42,000 people'); assert.equal(O.check(trial, O.fields(trial)).problem, undefined);
+});
+test('without an interval, halves give close to the widest range of any split', () => {
+  for (const [change, direction, n] of [['14', 'lower', 472377], ['30', 'higher', 20000], ['50', 'lower', 3000]]) {
+    const range = nt => { const t = B.count(B.makeClaim({ change, direction, nt, nc: n - nt, loose: false, significance: 'yes' })); return [t.least.helped, t.most.helped]; }, half = range(Math.floor(n / 2));
+    for (const f of [.02, .1, .25, .75, .9, .98]) { const r = range(Math.round(n * f)); assert.ok(r[0] >= half[0] - .01 && r[1] <= half[1] * 1.005, [change, f, r, half].join()); }
+  }
+});
+test('days are an amount, and one rate on its own already is the number', () => {
+  for (const s of ['New pill reduces migraine days by 50%', 'New pill halves migraine days', 'Shot cuts sick days 20%', 'Drug led to 50% fewer migraine days', 'Pill cuts days in hospital by 30%']) assert.equal(check(s).r.problem, 'not-risk', s);
+  for (const [s, n] of [['One in 8 women will get breast cancer', '1 in every 8'], ['1 in 5 teens has anxiety', '1 in every 5'], ['Breast cancer will hit 1 in 8 women', '1 in every 8']]) { const c = check(s); assert.equal(c.r.problem, 'one-rate', s); assert.match(B.words.problem(c.r), new RegExp('already gives the number: ' + n + '\\b.*over what ages')); }
+  for (const s of ['1 in 5 women cut their risk', 'Pill cuts strokes by 20% for 1 in 5 women']) assert.notEqual(check(s).r.problem, 'one-rate', s);
+});
+test('people named by a habit weren\u2019t put in groups by chance, even in a trial\u2019s data', () => {
+  for (const s of ['Analysis of trial data: coffee drinkers had 14% lower risk (HR 0.86, 95% CI 0.80-0.93), 472,377 people', 'Trial data: vegetarians have 14% lower cancer risk (HR 0.86, 95% CI 0.80-0.93), 472,377 people', 'Nut eaters 14% less likely to die (HR 0.86, 95% CI 0.80-0.93), trial of 47,000 people']) { const c = check(s); assert.equal(c.problem, 'uneven', s); assert.equal(B.isTrial(s), false, s); }
+  for (const s of ['Trial: patches helped smokers quit, 2,000 people', 'Randomized trial: coffee drinkers had 14% lower risk, 2,000 people', 'Trial of 2,000 smokers: pill cuts cravings', 'Trial: drug cut strokes by 20% in 2,000 smokers']) assert.equal(B.isTrial(s), true, s);
+});
+test('how fast something declines, a hormone or calories is an amount', () => {
+  for (const s of ['New Alzheimer\u2019s drug slows decline by 27% in study of 1,795 people', 'Slows kidney decline by 30%, 4,304 people', 'Cognitive decline slowed by 27% on new drug, 1,795 people', 'Drug slowed disease progression 35% in trial of 1,700 people', 'Exercise delays aging by 9%, 2,000 adults', 'Memory loss was 20% slower on the diet, 900 people', 'Screen time before bed cuts melatonin by 50% in study of 4,000 kids', 'Standing desks burn 8% more calories', 'Yoga lowers cortisol 20% in 300 adults', 'Diet cuts inflammation by 30% in 900 people']) assert.equal(check(s).r.problem, 'not-risk', s);
+  for (const s of ['Insulin pill cuts stroke risk by 20% in 9,000 people', 'Drug for slow heart rate cuts strokes by 20% in 9,000 people', 'High cortisol raises stroke risk by 20% in 9,000 people']) assert.equal(check(s).r.problem, null, s);
+});
+test('counties, schools and mice are never people', () => {
+  for (const s of ['Teen pregnancy rate 4 times higher in rural counties, study of 3,000 counties', 'Asthma 30% higher near highways, study of 1,200 schools', 'Infections fell 20% in review of 4,000 hospitals', 'Flu deaths 30% higher in 2,500 cities and towns', 'Strokes 20% higher in 3,000 poor rural counties']) { const c = check(s); assert.deepEqual([c.r.people, c.r.nt, c.problem], [null, null, 'no-people'], s); }
+  for (const s of ['Pill cuts strokes by 30% in 2,000 mice', 'Pill cuts strokes by 30% in mice', 'Study of 1,200 rats: diet soda raises cancer risk 20%']) { const c = check(s); assert.equal(c.problem, 'animals', s); assert.match(c.words, /^This was tested in (?:mice|rats), not people\./); assert.equal(O.how(O.fields(c.r), c.r), ''); }
+  assert.equal(B.parse('Pill cuts strokes by 30% in 2,000 people at 40 schools').people, 2000);
+  assert.equal(B.parse('Pill that worked in mice cuts strokes by 30% in 2,000 people').problem, null);
+});
+test('a rate that went up or down by itself is a change over time', () => {
+  for (const s of ['Cancer survival rates up 20% in study of 30,000 patients', 'Teen depression rates rose 30%, survey of 9,000 teens', 'Diabetes cases jumped 40% in study of 90,000 adults', 'Vaping use fell by 20% among 12,000 teens']) { const c = check(s); assert.equal(c.problem, 'over-time', s); assert.match(c.words, /^This looks like a change over time/); assert.equal(O.how(O.fields(c.r), c.r), ''); }
+  for (const s of ['Death rates fell 20% with new pill, 5,000 people', 'Trial: infection rates fell 20%, 5,000 people', 'Cancer rates 20% higher in smokers, 5,000 people', 'Pill cuts infection rates 20% in 5,000 people']) assert.notEqual(check(s).problem, 'over-time', s);
+});
+test('equal groups in a study that isn\u2019t a trial are called an assumption', () => {
+  const s = 'Coffee drinkers have 15% lower risk of liver cancer, study of 500,000 finds', r = B.parse(s), f = O.fields(r);
+  assert.equal(O.how(f, r), 'Read as 15% lower risk. It gives 500,000 people in all, so this assumes two equal groups. It doesn\u2019t say it was a randomized trial.');
+  assert.equal(O.how(Object.assign({}, f, { nt: '', nc: '' }), r), 'Read as 15% lower risk. It gives 500,000 people in all, not the size of each group.');
+  assert.equal(O.how(Object.assign({}, f, { nt: '100,000', nc: '400,000' }), r), 'Read as 15% lower risk, in groups of 100,000 and 400,000 people. It doesn\u2019t say it was a randomized trial.');
+});
+test('an answer from an interval says an adjusted figure can differ from the plain counts', () => {
+  const s = 'Mediterranean diet slashes risk of type 2 diabetes by 31% (95% CI 0.59 to 0.82) in trial of 4,746 adults', { c, got } = wholeAnswer(s);
+  assert.match(O.doubts(c, got), /If the study adjusted its 31%, its plain counts can give a different number\./);
+  const hr = wholeAnswer('Drug cuts stroke risk by 25% (HR 0.75, 95% CI 0.64 to 0.89) in trial of 9,361 adults');
+  assert.doesNotMatch(O.doubts(hr.c, hr.got), /If the study adjusted/); // already says so in its own words
+});
+test('an illness that went up by itself has no second group, so the page asks', () => {
+  for (const s of ['Depression rose 25% in a study of 10,000 teens', 'Anxiety jumped 30% in survey of 9,000 teens', 'Strokes fell 20% in study of 50,000 people', 'Teen obesity up 15% among 20,000 children', 'Study: heart attacks fell 20% in 50,000 adults', 'Vaping rose 30%, survey of 9,000 teens']) { const c = check(s); assert.equal(c.problem, 'over-time', s); }
+  for (const s of ['Stroke risk drops 20% with exercise, study of 50,000', 'Coffee cuts strokes by 20% in study of 50,000', 'Depression fell 25% in teens who exercised, study of 10,000', 'Depression rose 25% in night-shift workers, study of 10,000', 'Strokes rose 20% in lonely adults, study of 50,000', 'Trial: strokes fell 20%, 5,000 people', 'Heat waves: strokes rose 20%, study of 50,000', 'Strokes fell 20% thanks to statins, study of 50,000', 'Syphilis cases fell 22% in men taking doxycycline, study of 5,000']) assert.notEqual(check(s).problem, 'over-time', s);
 });
