@@ -183,7 +183,7 @@
     if (!reading.events || !got || !got.parts || got.none) return '';
     const { nc, nt } = read.claim, totals = got.parts.map(p => [p.risk[0] * nc + p.treated[0] * nt, p.risk[1] * nc + p.treated[1] * nt]);
     if (totals.some(([low, high]) => reading.events >= low * 0.97 && reading.events <= high * 1.03)) return '';
-    return 'The headline counts ' + W.whole(reading.events) + ' events, but these group sizes and this interval would give about ' + totals.map(t => t.map(v => W.whole(Math.round(v))).join(' to ')).join(' or ') + '.';
+    return 'The headline counts ' + W.whole(reading.events) + ' events, but these group sizes and this interval would give about ' + totals.map(t => t.map(v => W.whole(Math.round(v))).join(' to ')).join(' or ') + '. The study may have more than two groups.';
   }
   function eventsMean(reading, read) {
     if (!reading.events || read.claim.measure === 'odds') return '';

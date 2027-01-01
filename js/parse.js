@@ -429,7 +429,7 @@
     if (!name && !IN_ARM.test(words) && /\bwho\s+(?!(?:were|was|are|had|have|joined|enrol|took part|complet|participat|lived?|surviv)\w*)[a-z]/i.test(words)) return 'unsure'; // "who exercised"
     return name ? /placebo|control|comparison/i.test(name[0]) ? 'nc' : 'nt' : IN_ARM.test(words) ? 'nt' : null;
   }
-  const UNEVEN = /\b(?:one|two|a|three)[ -](?:third|quarter|fifth)s?\b|\b(?!1:1\b)[1-9]\s?:\s?[1-9]\b(?![:\d])|\b[1-9] (?:in|out of) (?:every )?[2-9]\b[^,.;]{0,20}\b(?:got|given|took|drug|placebo|treated)\b/i;
+  const UNEVEN = /\d\s+(?:[a-z]+\s+)?(?:couples|pairs|families|households)\b|\b(?:one|two|a|three)[ -](?:third|quarter|fifth)s?\b|\b(?!1:1\b)[1-9]\s?:\s?[1-9]\b(?![:\d])|\b[1-9] (?:in|out of) (?:every )?[2-9]\b[^,.;]{0,20}\b(?:got|given|took|drug|placebo|treated)\b/i;
   const SEXES = /\b(?:women|woman|men|man|girls|boys|males?|females?|children|adults|kids|mothers|babies)\b/i;
   // "4,678 people treated" is one group, unless it's "a trial of 4,678 people treated with ..."
   const ONE_GROUP = new RegExp('(?<!\\b(?:of|in|with|involving|among)\\s+)(?<![\\d.,])(' + NUMBER + ')\\s+(?:(?:' + PEOPLE + ')\\s+)?(?:(?:were|was)\\s+)?treated(?=\\s*(?:$|[,.;]))', 'i');

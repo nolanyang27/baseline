@@ -32,7 +32,7 @@ test('a headline that gives the plain difference is told so', () => {
 test('a printed number of events is checked against the answer', () => {
   const c = check('Mediterranean diet cut heart attacks by 30%: 288 events among 7,447 people, 95% CI 0.54 to 0.92'), got = O.interval(O.carried(c.r), c);
   assert.equal(c.r.events, 288);
-  assert.match(O.eventsNote(c.r, c, got), /^The headline counts 288 events, but these group sizes and this interval would give about \d+ to \d+\./);
+  assert.match(O.eventsNote(c.r, c, got), /^The headline counts 288 events, but these group sizes and this interval would give about \d+ to \d+\. The study may have more than two groups\./);
   const fits = check('25% lower risk of stroke (95% CI 0.64 to 0.89) in 9,361 people, 562 strokes');
   assert.equal(O.eventsNote(fits.r, fits, O.interval(O.carried(fits.r), fits)), '');
   // with no interval, it says what the count would mean if it covers both groups

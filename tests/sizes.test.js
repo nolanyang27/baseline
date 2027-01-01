@@ -87,7 +87,7 @@ test('uneven groups are never split evenly', () => {
   assert.equal(first(RISK + 'in 4,678 women and 4,683 men'), '150 to 196');
 });
 test('a split that isn\u2019t half and half is asked about', () => {
-  for (const s of ['in 9,361 people, a third on placebo', 'in 9,361 people: 2 in 3 got the drug', 'in 9,361 people randomized 2:1', 'in 9,361 people who jogged', 'in 6,000 people jabbed, 3,000 not']) assert.equal(first(RISK + s)[0], 'ask', s);
+  for (const s of ['in 9,361 people, a third on placebo', 'in 9,361 people: 2 in 3 got the drug', 'in 9,361 people randomized 2:1', 'in 9,361 people who jogged', 'in 6,000 people jabbed, 3,000 not', 'in 4,678 couples', 'in 4,678 families']) assert.equal(first(RISK + s)[0], 'ask', s);
   assert.equal(first(RISK + 'in 9,361 people randomized 1:1'), '150 to 196');
 });
 test('groups aren\u2019t swapped', () => {
