@@ -37,6 +37,7 @@
   // Until there are stars to show, the city spells the headline's percentage
   function spell() {
     const n = String(typed().change || '').replace('%', '').trim();
+    shown = null;
     if (/^\d{1,3}(\.\d)?$/.test(n)) { city('sign', n + '%'); city('go', 'billboard'); } else people({ still: 0, changed: 0, maybe: 0, kind: 'neutral' });
   }
 
@@ -47,7 +48,7 @@
     aim();
     if (!back) return;
     if (points) { city('sky', points); if (kept) city('keep', kept); }
-    if (points) city('people', shown); else spell();
+    if (shown) city('people', shown); else spell(); // an answer opened from a link was worked out before the city was here
   }
   function leave() { here = false; cancelAnimationFrame(sweep); }
 

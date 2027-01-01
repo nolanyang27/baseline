@@ -237,7 +237,7 @@
     { id: "heart-disease-death", name: "Death from heart disease", group: "people", illness: "death from heart disease",
       count: [201.0, 201.0], per: 100000, over: "1 year", ages: [0, 120],
       who: "Everyone, all ages, US, 2024.", serious: "",
-      source: "CDC, National Center for Health Statistics, FastStats", url: "https://www.cdc.gov/nchs/fastats/heart-disease.htm", words: /\b(?:heart disease (?:deaths?|mortality)|(?:deaths?|dying|die[sd]?) (?:from|of) heart disease)\b/i, self: true, young: "This is one rate for all ages, and much lower in teens." },
+      source: "CDC, National Center for Health Statistics, FastStats", url: "https://www.cdc.gov/nchs/fastats/heart-disease.htm", words: /\b(?:heart disease (?:deaths?|mortality)|heart disease (?:now |still )?(?:kills?|killed|claims?|claimed)(?=.*\b(?:lives|people|adults|women|men|fewer|more|less)\b)|(?:deaths?|dying|die[sd]?) (?:from|of) heart disease)\b/i, self: true, young: "This is one rate for all ages, and much lower in teens." },
     { id: "stomach-bleed", name: "Upper gut bleeding treated in a hospital, adults", group: "people", illness: "stomach bleeding treated in a hospital",
       count: [67, 67], per: 100000, over: "1 year", ages: [18, 120],
       who: "Adults 18 and older, US, hospital stays, 2012.", serious: "Serious. Can kill.",

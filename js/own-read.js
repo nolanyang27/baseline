@@ -405,8 +405,9 @@
   /*
    * The colors: gold is people helped, red is extra harm. A study that only watched people can't say
    * "harmed", so its words stay neutral, but more of something bad still looks like more of something bad.
+   * Having autism or ADHD isn't a harm, so more of it is never red.
    */
-  const look = read => read.kind === 'neutral' && read.claim.direction === 'higher' && !read.names.neutral ? 'harmed' : read.kind;
+  const look = read => /\b(?:autis\w+|adhd)\b/i.test(read.text || '') ? 'have' : read.kind === 'neutral' && read.claim.direction === 'higher' && !read.names.neutral ? 'harmed' : read.kind;
 
   // For one result { c, t }, or for a range { risk, treated, helped }. Out of 10,000 people treated.
   function people(read, r) {
