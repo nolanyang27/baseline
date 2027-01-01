@@ -34,6 +34,8 @@
 
   /* ---------- 1. Thirty-one trials ---------- */
   (function () {
+    // every trial here starts above 0.6%, so the scale can too, and each range gets more height
+    const LOW = .006, place = risk => clamp(Math.log(risk / LOW) / Math.log(1 / LOW), 0, 1);
     const plot = $('run-plot'), rows = B.trials.map(t => ({ t, truth: t.c / t.nc, people: t.nc + t.nt })).sort((a, b) => a.truth - b.truth);
     // Only the head count goes in, so the groups are taken as equal
     const work = (t, both) => B.recover({ nc: Math.ceil((t.nc + t.nt) / 2), nt: Math.floor((t.nc + t.nt) / 2) }, t, both ? undefined : 'plain');
@@ -81,21 +83,22 @@
         g.globalAlpha = dim ? .5 : 1;
         // the building
         const floor = y(Math.max(r.top, flood ? r.now[1] : 0)) - step, wall = g.createLinearGradient(r.x, 0, r.x + r.w, 0);
-        wall.addColorStop(0, '#5468a8'); wall.addColorStop(.14, '#3a4a82'); wall.addColorStop(1, '#222d57'); g.fillStyle = wall; g.fillRect(r.x, floor, r.w, ground - floor);
+        wall.addColorStop(0, '#3a4674'); wall.addColorStop(.14, '#283359'); wall.addColorStop(1, '#19213f'); g.fillStyle = wall; g.fillRect(r.x, floor, r.w, ground - floor);
         const foot = g.createLinearGradient(0, floor, 0, ground); foot.addColorStop(0, 'rgba(7,11,24,0)'); foot.addColorStop(1, 'rgba(7,11,24,.5)'); g.fillStyle = foot; g.fillRect(r.x, floor, r.w, ground - floor);
-        g.fillStyle = '#8295d4'; g.fillRect(r.x, floor, r.w, 2);
+        g.fillStyle = '#5a6a9e'; g.fillRect(r.x, floor, r.w, 2);
         if (!small && r.w > 22) { const k = hash(i, 3); g.fillStyle = '#35447a'; if (k > .45) g.fillRect(r.x + r.w * .2, floor - 7, r.w * .34, 7); if (k > .62) { g.fillStyle = '#6b7db8'; g.fillRect(r.x + r.w * .64, floor - 20 - 12 * k, 1.5, 20 + 12 * k); } }
         // its windows
         const n = Math.max(1, Math.floor((r.w - 3) / cell)), ww = cell - (small ? 1.6 : 3), pad = (r.w - n * cell + (cell - ww)) / 2, a = y(r.now[0]), b = y(r.now[1]);
         for (let yy = ground - step, f = 0; yy > floor + 3; yy -= step, f++) for (let c = 0; c < n; c++) { g.fillStyle = `rgba(10,16,38,${.34 + .34 * hash(i * 97 + c, f)})`; g.fillRect(r.x + pad + c * cell, yy, ww, step - 4); }
         if (a - b > .5 && age > 0) { // the range, exact to the pixel, with its windows lit
           g.save(); g.beginPath(); g.rect(r.x, b, r.w, a - b); g.clip();
-          g.fillStyle = wrong ? 'rgba(255,91,77,.34)' : `rgba(255,190,80,${mix(.36, .10, flood)})`; g.fillRect(r.x, b, r.w, a - b);
-          for (let yy = ground - step, f = 0; yy > floor - step; yy -= step, f++) { if (yy > a || yy + step < b) continue; for (let c = 0; c < n; c++) { const v = .72 + .28 * hash(i * 31 + c, f + 5); g.fillStyle = wrong ? `rgba(255,${100 * v | 0},${84 * v | 0},1)` : `rgba(255,${205 * v + 18 | 0},${110 * v | 0},${mix(1, .42, flood)})`; g.fillRect(r.x + pad + c * cell, yy, ww, step - 4); } }
+          g.fillStyle = wrong ? '#c93a34' : `rgba(${mix(214, 255, flood) | 0},${mix(142, 190, flood) | 0},${mix(46, 80, flood) | 0},${mix(1, .10, flood)})`; g.fillRect(r.x, b, r.w, a - b);
+          for (let yy = ground - step, f = 0; yy > floor - step; yy -= step, f++) { if (yy > a || yy + step < b) continue; for (let c = 0; c < n; c++) { const v = .72 + .28 * hash(i * 31 + c, f + 5); g.fillStyle = wrong ? `rgba(255,${128 * v | 0},${108 * v | 0},1)` : `rgba(255,${226 * v + 14 | 0},${158 * v | 0},${mix(1, .42, flood)})`; g.fillRect(r.x + pad + c * cell, yy, ww, step - 4); } }
           g.restore();
           if (!flood) { g.fillStyle = wrong ? RED : GOLD; g.fillRect(r.x, b - 1, r.w, 2); g.fillRect(r.x, a - 1, r.w, 2); }
+          if (wrong && both) { const beam = g.createLinearGradient(0, floor - 120, 0, floor); beam.addColorStop(0, 'rgba(255,91,77,0)'); beam.addColorStop(1, 'rgba(255,91,77,.42)'); g.fillStyle = beam; g.fillRect(r.x, floor - 120, r.w, 120); g.strokeStyle = '#ff8d7c'; g.lineWidth = 2; g.strokeRect(r.x - 2, b - 2, r.w + 4, a - b + 4); }
         }
-        if (line > 0) { const over = small ? .7 : 3, ty = y(place(r.truth)), half = (r.w / 2 + over) * line, m = r.x + r.w / 2; g.fillStyle = NIGHT; g.fillRect(m - half - 1, ty - 3.5, 2 * half + 2, 7); g.fillStyle = '#fff'; g.fillRect(m - half, ty - 1.5, 2 * half, 3); }
+        if (line > 0) { const over = small ? .7 : 3, ty = y(place(r.truth)), half = (r.w / 2 + over) * line, m = r.x + r.w / 2; g.fillStyle = NIGHT; g.fillRect(m - half - 1, ty - 2.5, 2 * half + 2, 5); g.fillStyle = '#fff'; g.fillRect(m - half, ty - 1.25, 2 * half, 2.5); }
         r.roof = floor;
       }
       g.globalAlpha = 1;
@@ -106,8 +109,8 @@
       g.font = `600 ${small ? 15 : 18}px ${FONT}`; over = { labels, tags: [], font: g.font };
       // names: the one being read, and the misses
       const tag = (i, strong) => {
-        const r = rows[i], text = said[r.t.id] && !strong ? said[r.t.id] : r.t.name, font = `${strong ? 750 : 600} ${small ? 15 : strong && hover ? 22 : 17}px ${FONT}`, ty = r.roof - (small ? 10 : 34), x = r.x + r.w / 2, from = r.roof - 2, red = r.red;
-        const by = ((r.truth - r.found[1][1]) * 100).toFixed(2), more = strong && hover && !small ? exact(r.found[both ? 1 : 0], r.truth).join(' worked out, ') + ' published' : !strong && w > 900 ? `Missed by ${by} points` : '', fine = `600 16px ${FONT}`;
+        const r = rows[i], text = said[r.t.id] && !strong ? said[r.t.id] : r.t.name, font = `${strong ? 750 : 700} ${small ? 15 : strong && hover ? 22 : r.red ? 20 : 17}px ${FONT}`, ty = r.roof - (small ? 10 : 34), x = r.x + r.w / 2, from = r.roof - 2, red = r.red;
+        const by = ((r.truth - r.found[1][1]) * 100).toFixed(2), more = strong && hover && !small ? exact(r.found[both ? 1 : 0], r.truth).join(' worked out, ') + ' published' : !strong && w > 900 ? `Missed by ${by} points` : '', fine = `600 17px ${FONT}`;
         g.font = fine; const mw = more ? g.measureText(more).width : 0; g.font = font; const tw = Math.max(mw, g.measureText(text).width), m = clamp(x, tw / 2 + 10, w - tw / 2 - 10);
         over.tags.push(q => {
           q.font = font; q.textAlign = 'center'; q.strokeStyle = strong ? '#fff' : red ? RED : 'rgba(255,255,255,.4)'; q.lineWidth = 1.5; q.beginPath(); q.moveTo(x, from); q.lineTo(x, ty + 5); q.stroke();
@@ -118,7 +121,7 @@
       };
       if (ran && settled) {
         const taken = [tag(picked, true)];
-        if (!small && both) rows.forEach((r, i) => { if (i !== picked && r.red) { const m = r.x + r.w / 2; if (taken.every(q => m + 50 < q[0] || m - 50 > q[1])) taken.push(tag(i)); } });
+        if (both) rows.forEach((r, i) => { if (i !== picked && r.red) { const m = r.x + r.w / 2; if (taken.every(q => m + 50 < q[0] || m - 50 > q[1])) taken.push(tag(i)); } });
       }
       if (settled !== done) { done = settled; score(); }
       return busy;
@@ -311,6 +314,10 @@
       if (wall.sign) { const a = wall.sign.x, b = a + wall.sign.w, y = wall.sign.y, foot = top - 4; g.strokeStyle = '#8a6a84'; g.lineWidth = 2; g.beginPath(); g.moveTo(a, y); g.lineTo(b, y); const gap = (foot - y) * 1.5; for (let x = a; x < b - 2; x += gap) { const e = Math.min(b, x + gap); g.moveTo(x, y); g.lineTo(x, foot); g.moveTo(x, foot); g.lineTo(e, y); g.moveTo(x, y); g.lineTo(e, foot); } g.moveTo(b, y); g.lineTo(b, foot); g.globalAlpha = .7; g.stroke(); g.globalAlpha = 1; }
     }
 
+    function door(g, q) {
+      const m = q.x + q.w / 2, w = Math.min(54, q.w * .5), h = q.h * .82, y = q.y + q.h + 24 - h; g.fillStyle = '#6a4d66'; g.fillRect(m - w / 2 - 7, y - 7, w + 14, h + 7); g.fillStyle = '#2b1724'; g.fillRect(m - w / 2, y, w, h); g.fillStyle = '#ffd48a'; g.fillRect(m - w / 2 + 6, y + 7, w - 12, h * .2); g.fillStyle = '#4a2a35'; for (const s of [0, 1]) g.fillRect(m - w / 2 + 5 + s * w / 2, y + h * .32, w / 2 - 9, h * .6); dot(g, m + 4, y + h * .62, 2, '#ffd48a');
+      g.fillStyle = '#8d3b3c'; g.beginPath(); g.moveTo(m - w * .62, y - 20); g.lineTo(m + w * .62, y - 20); g.lineTo(m + w * .85, y); g.lineTo(m - w * .85, y); g.fill(); for (const s of [-1, 1]) { const x = m + s * (w / 2 + 18), l = g.createRadialGradient(x, y + 16, 0, x, y + 16, 26); l.addColorStop(0, 'rgba(255,226,160,.9)'); l.addColorStop(1, 'rgba(255,190,110,0)'); g.fillStyle = l; g.fillRect(x - 26, y - 10, 52, 52); dot(g, x, y + 16, 4, '#fff3d4'); }
+    }
     function building(host, offset) {
       const canvas = host.querySelector('canvas'), holes = () => [...host.querySelectorAll('.pane')], alone = host.dataset.set !== 'second'; let off = null, on = null, began = 0, wins = [];
       const order = holes().map((_, i) => i).sort((a, b) => hash(a, 77 + offset) - hash(b, 77 + offset)), late = holes().length * 62 + 460;
@@ -320,9 +327,9 @@
           wins = holes().map((b, i) => ({ ...at(b.querySelector('.hole')), kind: b.dataset.kind, half: b.dataset.half, n: (i * (alone ? 7 : 1) + offset) % 20 }));
           for (const q of wins) if (q.n === 14 && q.kind === 'in') q.n = 16; // the one empty room
           const plates = holes().map(b => b.querySelector('.pane-plate')).filter(p => p && p.offsetHeight > 4).map(at), bands = [...new Map(plates.map(p => [Math.round(p.y), p])).values()].map(p => ({ y: p.y, h: Math.max(...plates.filter(q => Math.round(q.y) === Math.round(p.y)).map(q => q.h)) }));
-          const sign = host.querySelector('.sign'), sb = sign && at(sign.querySelector('.sign-text')), rest = sign && sign.querySelector('.sign-rest'); if (rest) sb.h = at(rest).y + at(rest).h + 8 - sb.y;
+          const way = host.querySelector('.door'), sign = host.querySelector('.sign'), sb = sign && at(sign.querySelector('.sign-text')), rest = host.querySelector('.tally'); if (rest) { const last = at(rest.lastElementChild); sb.h = last.y + last.h + 12 - sb.y; }
           const wall = { x0: wallBox.x, x1: wallBox.x + wallBox.w, top: wallBox.y, base: wallBox.y + wallBox.h, bands, sign: sb && { x: sb.x + 8, w: sb.w - 16, y: sb.y + sb.h } };
-          const make = lights => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = canvas.width; c.height = canvas.height; g.setTransform(s.k, 0, 0, s.k, 0, 0); front(g, s, wins, wall, lights, alone); return c; };
+          const make = lights => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = canvas.width; c.height = canvas.height; g.setTransform(s.k, 0, 0, s.k, 0, 0); front(g, s, wins, wall, lights, alone); if (way && way.offsetHeight) door(g, at(way)); return c; };
           off = make(false); on = make(true);
         }
         const g = s.g, k = s.k, t = !began ? 0 : still.matches ? 1e6 : now - began; g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
@@ -376,54 +383,66 @@
         if (host.dataset.set === 'second') { const plate = el('span', 'pane-plate'); plate.append(el('span', 'pane-name', PLATE[i]), el('span', 'pane-says', says)); b.append(plate); }
         b.addEventListener('click', () => show(b, r, infos[i], name)); li.append(b); wall.append(li);
       });
+      if (host.dataset.set === 'second') { const d = el('li', 'door'); d.setAttribute('aria-hidden', 'true'); wall.append(d); }
       building(host, f * 3);
     });
   })();
 
   /* ---------- 3. Why it matters ---------- */
   (function () {
-    const TEENS = 1017, LIT = Math.round(TEENS * .57), DEEP = .1; let shape = null, off = null, on = null, began = 0;
-    // Three buildings in the shape of 57%. The windows are as large as they can be with 1,017 of them whole
-    function plan(w, h) {
-      const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }), road = h * .17, high = h - road - h * .02; c.width = Math.round(w); c.height = Math.round(h);
-      const font = z => { g.font = `900 ${z}px ${FONT}`; g.letterSpacing = -z * .025 + 'px'; return g.measureText('57%'); };
-      let z = 200, m = font(z); z *= Math.min((w - 48) / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight + z * DEEP), high / (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent)); m = font(z);
-      const x = m.actualBoundingBoxLeft + 24, y = h - road - m.actualBoundingBoxDescent; g.fillText('57%', x, y);
-      const px = g.getImageData(0, 0, c.width, c.height).data, ok = (a, b) => a >= 0 && b >= 0 && a < c.width && b < c.height && px[((b | 0) * c.width + (a | 0)) * 4 + 3] > 200;
-      const all = q => { const out = [], cw = q, ch = q * 1.36, m = q * .12, base = h - road; for (let n = 1; base - n * ch > 0; n++) for (let a = 2; a + cw < w; a += cw) { const b = base - n * ch + q * .1; if (ok(a + m, b + m) && ok(a + cw - m, b + m) && ok(a + m, b + ch - m) && ok(a + cw - m, b + ch - m) && ok(a + cw / 2, b + m) && ok(a + cw / 2, b + ch - m) && ok(a + m, b + ch / 2) && ok(a + cw - m, b + ch / 2)) out.push([a, b]); } return out; };
-      let lo = 2, hi = 40; for (let i = 0; i < 24; i++) { const q = (lo + hi) / 2; if (all(q).length >= TEENS) lo = q; else hi = q; }
-      const list = all(lo), extra = list.length - TEENS; // drop the few over, along the street
-      const cut = new Set(list.map((_, i) => i).sort((p, q) => hash(p, 4) - hash(q, 4)).slice(0, extra)), kept = list.filter((_, i) => !cut.has(i)), order = kept.map((_, i) => i).sort((p, q) => hash(p, 1) - hash(q, 1)); order.forEach((i, n) => { kept[i][2] = n; });
-      return { q: lo, kept, x, y, z, ground: h - road };
+    const TEENS = 1017, LIT = Math.round(TEENS * .57); let shape = null, off = null, on = null, began = 0;
+    // The numerals take the place the page leaves for them. Their windows are as large as 1,017 of them can be
+    function plan(s) {
+      const o = s.g.canvas.getBoundingClientRect(), n = $('teens-place').getBoundingClientRect(), left = n.left - o.left, ground = n.bottom - o.top, w = n.width, h = n.height;
+      const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); c.width = Math.round(s.w); c.height = Math.round(s.h);
+      const font = z => { g.font = `900 ${z}px ${FONT}`; g.letterSpacing = -z * .02 + 'px'; return g.measureText('57%'); };
+      let z = 200, m = font(z); z *= Math.min(w / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight), h / (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent)); m = font(z);
+      const x = left + m.actualBoundingBoxLeft, y = ground - m.actualBoundingBoxDescent, wide = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, high = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent; g.fillText('57%', x, y);
+      const px = g.getImageData(0, 0, c.width, c.height).data, ok = (a, b) => px[((b | 0) * c.width + (a | 0)) * 4 + 3] > 127;
+      const all = q => { const out = [], ch = q * 1.3; for (let n = 1; n * ch < high + ch; n++) for (let a = left; a < left + wide; a += q) if (ok(a + q / 2, ground - (n - .5) * ch)) out.push([a, ground - n * ch]); return out; };
+      let lo = 2, hi = 40; for (let i = 0; i < 26; i++) { const q = (lo + hi) / 2; if (all(q).length >= TEENS) lo = q; else hi = q; }
+      const list = all(lo), cut = new Set(list.map((_, i) => i).sort((p, q) => hash(p, 4) - hash(q, 4)).slice(0, list.length - TEENS)), kept = list.filter((_, i) => !cut.has(i));
+      kept.map((_, i) => i).sort((p, q) => hash(p, 1) - hash(q, 1)).forEach((i, n) => { kept[i][2] = n; });
+      return { q: lo, kept, x, y, z, ground, left, wide, high };
     }
     function draw(s, lights) {
-      const c = document.createElement('canvas'), g = c.getContext('2d'), { w, h, k } = s, { q, kept, x, y, z, ground } = shape; c.width = s.g.canvas.width; c.height = s.g.canvas.height; g.setTransform(k, 0, 0, k, 0, 0);
-      g.font = `900 ${z}px ${FONT}`; g.letterSpacing = -z * .025 + 'px';
-      const d = z * DEEP, n = Math.ceil(d * k);
-      if (lights) { g.save(); g.filter = `blur(${z * .07 * k}px)`; g.fillStyle = 'rgba(255,170,80,.5)'; g.fillText('57%', x, y); g.restore(); }
-      for (let i = n; i > 0; i--) { const t = i / n; g.fillStyle = `rgb(${mix(74, 30, t) | 0},${mix(44, 20, t) | 0},${mix(78, 50, t) | 0})`; g.fillText('57%', x + d * t, y - d * .32 * t); }
-      const face = g.createLinearGradient(0, ground - z * .74, 0, ground); face.addColorStop(0, '#9a7090'); face.addColorStop(.5, '#7c587c'); face.addColorStop(1, '#5c4268'); g.fillStyle = face; g.fillText('57%', x, y);
-      g.lineWidth = Math.max(1, z * .006); g.strokeStyle = 'rgba(255,196,172,.75)'; g.lineJoin = 'round'; g.strokeText('57%', x, y);
-      const ch = q * 1.36, t = Math.max(.5, q * .1);
+      const c = document.createElement('canvas'), g = c.getContext('2d'), { w, h, k } = s, { q, kept, x, y, z, ground, left, high } = shape, ch = q * 1.3; c.width = s.g.canvas.width; c.height = s.g.canvas.height; g.setTransform(k, 0, 0, k, 0, 0);
+      const sky = g.createLinearGradient(0, 0, 0, ground); for (const [p, v] of [[0, '#070b18'], [.22, '#15152f'], [.5, '#33295a'], [.74, '#5c3f74'], [.9, '#a35a72'], [1, '#d77f6f']]) sky.addColorStop(p, v); g.fillStyle = sky; g.fillRect(0, 0, w, ground);
+      // towers, the far ones first
+      const tower = (a, top, b, tint, near) => {
+        const wall = g.createLinearGradient(a, 0, a + b, 0); wall.addColorStop(0, tint[0]); wall.addColorStop(.12, tint[1]); wall.addColorStop(1, tint[2]); const v = hash(a | 0, 12), mid = a + b / 2; g.fillStyle = wall;
+        if (v < .3) { g.beginPath(); g.moveTo(a + b * .1, top); g.lineTo(mid, top - b * .5); g.lineTo(a + b * .9, top); g.fill(); g.fillRect(mid - .8, top - b * .5 - 26, 1.6, 30); } else if (v < .55) { g.fillRect(a + b * .2, top - 12, b * .6, 13); g.fillRect(a + b * .34, top - 24, b * .32, 13); g.fillRect(mid - .8, top - 54, 1.6, 32); } else if (v < .7) { g.beginPath(); g.moveTo(a, top + 1); g.lineTo(a + b, top - b * .3); g.lineTo(a + b, top + 1); g.fill(); } else g.fillRect(a + b * .6, top - 8, b * .2, 9);
+        g.fillRect(a, top, b, ground - top); g.fillStyle = `rgba(255,170,140,${near ? .34 : .2})`; g.fillRect(a, top, b, 1.2);
+        const cw = near ? q : 7, chh = near ? ch : 9, from = near ? left + Math.ceil((a + 3 - left) / q) * q : a + 4; for (let yy = ground - chh, f = 0; yy > top + 4; yy -= chh, f++) for (let xx = from, i = 0; xx < a + b - cw - 2; xx += cw, i++) { const u = hash(f * 13 + (a | 0), i); g.fillStyle = u > .972 ? 'rgba(255,214,150,.75)' : `rgba(226,178,190,${near ? .07 + u * .08 : .05 + u * .05})`; g.fillRect(xx + cw * .16, yy + chh * .18, cw * .68, chh * .62); }
+      };
+      for (const [layer, tints] of [[0, ['#6b4a72', '#523a66', '#43305a']], [1, ['#8a5263', '#3c2840', '#261b33']]]) for (let a = -30, i = 0; a < w; i++) { const b = (layer ? q * (6 + Math.round(hash(i, 90) * 6)) + 6 : 44 + hash(i, 91) * 52), over = clamp((a - left) / (shape.wide * 1.08), 0, 1) < 1 && a > left - 90, t = layer ? high * (over ? .62 + hash(i, 92) * .5 : .3 + hash(i, 93) * .4) : high * (.75 + hash(i, 94) * .6); tower(a, ground - t, b, tints, layer); a += b + (layer ? 2 : hash(i, 95) * 14); }
+      const mist = g.createLinearGradient(0, ground - high * .5, 0, ground); mist.addColorStop(0, 'rgba(190,100,120,0)'); mist.addColorStop(1, 'rgba(190,100,120,.2)'); g.fillStyle = mist; g.fillRect(0, ground - high * .5, w, high * .5);
+      // the numerals: 57% of their windows have the light on
+      const set = () => { g.font = `900 ${z}px ${FONT}`; g.letterSpacing = -z * .02 + 'px'; };
+      const face = document.createElement('canvas'), e = face.getContext('2d'); face.width = c.width; face.height = c.height; e.setTransform(k, 0, 0, k, 0, 0);
+      e.fillStyle = lights ? '#6a4b4f' : '#4a3550'; e.fillRect(left - q, ground - high - ch, shape.wide + 2 * q, high + 2 * ch);
       for (const [a, b, i] of kept) {
-        const v = hash(i, 8), u = hash(i, 15), wx = a + q * .15, wy = b + q * .15, ww = q * .7, wh = ch * .72; g.fillStyle = '#1b1126'; g.fillRect(wx - t, wy - t, ww + 2 * t, wh + 2 * t);
-        if (lights && i < LIT) {
-          const p = .84 + .16 * v, glow = g.createLinearGradient(0, wy, 0, wy + wh); glow.addColorStop(0, `rgb(255,${244 * p + 8 | 0},${205 * p | 0})`); glow.addColorStop(1, `rgb(255,${206 * p | 0},${118 * p | 0})`); g.fillStyle = glow; g.fillRect(wx, wy, ww, wh);
-          if (q > 7) { if (u < .22) { g.fillStyle = 'rgba(120,58,24,.45)'; g.fillRect(wx, wy, ww, wh * (.2 + u)); } else if (u < .36) { g.fillStyle = 'rgba(84,34,16,.75)'; g.beginPath(); g.arc(wx + ww * .5, wy + wh * .5, ww * .17, 0, 7); g.fill(); g.fillRect(wx + ww * .24, wy + wh * .64, ww * .52, wh * .36); } else if (u < .5) { g.fillStyle = 'rgba(140,66,34,.55)'; g.fillRect(wx, wy, ww * .22, wh); g.fillRect(wx + ww * .78, wy, ww * .22, wh); } }
-        } else { const dark = g.createLinearGradient(0, wy, 0, wy + wh); dark.addColorStop(0, '#5a4678'); dark.addColorStop(1, '#3a2d58'); g.fillStyle = dark; g.fillRect(wx, wy, ww, wh); }
-        if (q > 7) { g.fillStyle = 'rgba(36,18,34,.75)'; g.fillRect(wx + ww / 2 - t * .5, wy, t, wh); g.fillRect(wx, wy + wh * .36, ww, t); }
-        g.fillStyle = lights && i < LIT ? 'rgba(255,218,160,.55)' : 'rgba(255,196,172,.22)'; g.fillRect(wx - t, wy + wh + t, ww + 2 * t, t);
+        const v = hash(i, 8), lit = lights && i < LIT, wx = a + q * .1, wy = b + ch * .1, ww = q * .8, wh = ch * .76;
+        if (lit) { const p = .88 + .12 * v, t = e.createLinearGradient(0, wy, 0, wy + wh); t.addColorStop(0, `rgb(255,${246 * p | 0},${216 * p | 0})`); t.addColorStop(1, `rgb(255,${224 * p | 0},${164 * p | 0})`); e.fillStyle = t; } else e.fillStyle = lights ? `rgba(${40 + 20 * v | 0},${28 + 12 * v | 0},${52 + 14 * v | 0},.9)` : '#33263f';
+        e.fillRect(wx, wy, ww, wh); if (q > 6) { e.fillStyle = lit ? 'rgba(150,96,56,.5)' : 'rgba(255,200,180,.08)'; e.fillRect(wx + ww / 2 - .5, wy, 1, wh); }
       }
-      if (lights) { const f = 6, o = document.createElement('canvas'), e = o.getContext('2d'); o.width = Math.ceil(w / f); o.height = Math.ceil(h / f); e.fillStyle = '#ffae4a'; for (const [a, b, i] of kept) if (i < LIT) { e.globalAlpha = .8; e.fillRect(a / f, b / f, q * .8 / f, ch * .8 / f); } g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .46; g.filter = `blur(${6 * k}px)`; g.drawImage(o, 0, 0, o.width * f, o.height * f); g.restore(); }
-      const deep = h - ground, tall = z * .5; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); for (let e = 0; e < deep - 4; e += 1.5) { g.globalAlpha = .55 * (1 - e / deep) ** 1.3; g.drawImage(c, 0, (ground - (e + 1.5) / deep * tall) * k, w * k, tall / deep * 1.5 * k, Math.sin(e * .8) * e * .06 * k, (ground + 3 + e) * k, w * k, 1.5 * k + 1); } g.restore();
-      g.fillStyle = 'rgba(255,196,172,.5)'; g.fillRect(24, ground, w - 48, 1.5);
+      e.globalCompositeOperation = 'destination-in'; e.font = `900 ${z}px ${FONT}`; e.letterSpacing = -z * .02 + 'px'; e.fillStyle = '#000'; e.fillText('57%', x, y);
+      if (lights) { g.save(); g.globalCompositeOperation = 'lighter'; set(); g.fillStyle = 'rgba(255,186,110,.5)'; g.filter = `blur(${z * .05 * k}px)`; g.fillText('57%', x, y); g.restore(); }
+      g.drawImage(face, 0, 0, w, h);
+      if (lights) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .5; g.filter = `blur(${5 * k}px)`; g.drawImage(face, 0, 0, w, h); g.restore(); }
+      // the quay and the water
+      const deep = h - ground; g.fillStyle = '#0b0d1d'; g.fillRect(0, ground, w, deep); g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+      for (let d = 0; d < deep; d += 2) { const sway = Math.sin(d * .9) * (1 + d * .05) + Math.sin(d * .23) * d * .05, from = ground - 4 - (d + 2) * 1.5; if (from < 0) break; g.globalAlpha = .95 * (1 - d / deep) ** .7 * (.72 + .28 * Math.sin(d * 1.7)); g.drawImage(c, 0, from * k, w * k, 3 * k, sway * k, (ground + 8 + d) * k, w * k, 2 * k + 1); } g.restore();
+      const dim = g.createLinearGradient(0, ground, 0, h); dim.addColorStop(0, 'rgba(7,11,24,.08)'); dim.addColorStop(.6, 'rgba(7,11,24,.45)'); dim.addColorStop(1, NIGHT); g.fillStyle = dim; g.fillRect(0, ground, w, deep);
+      g.fillStyle = '#3b3247'; g.fillRect(0, ground - 3, w, 10); g.fillStyle = 'rgba(255,196,172,.4)'; g.fillRect(0, ground - 3, w, 1);
+      for (let a = 20, i = 0; a < w; a += 46 + hash(i, 96) * 40, i++) { const glow = g.createRadialGradient(a, ground - 7, 0, a, ground - 7, 11); glow.addColorStop(0, 'rgba(255,250,235,1)'); glow.addColorStop(.2, 'rgba(255,236,205,.8)'); glow.addColorStop(1, 'rgba(255,220,180,0)'); g.fillStyle = glow; g.fillRect(a - 11, ground - 18, 22, 22); }
       return c;
     }
     const canvas = $('teens'), view = stage(canvas, (s, now) => {
-      if (s.fresh || !on) { shape = plan(s.w, s.h); off = draw(s, false); on = draw(s, true); s.fresh = false; }
+      if (s.fresh || !on) { shape = plan(s); off = draw(s, false); on = draw(s, true); s.fresh = false; }
       const t = !began ? 0 : still.matches ? 9 : (now - began) / 1000, g = s.g, k = s.k; g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
       if (t > 2.3) g.drawImage(on, 0, 0);
-      else { g.drawImage(off, 0, 0); const many = LIT * ease(clamp(t / 1.8, 0, 1)), { q, kept } = shape, a = q * k, b = q * 1.36 * k; for (const [x, y, n] of kept) if (n < many) g.drawImage(on, x * k, y * k, a, b, x * k, y * k, a, b); if (t > 1.8) { g.globalAlpha = (t - 1.8) * 2; g.drawImage(on, 0, 0); } }
+      else { g.drawImage(off, 0, 0); const many = LIT * ease(clamp(t / 1.8, 0, 1)), { q, kept } = shape, a = q * k, b = q * 1.3 * k; for (const [x, y, n] of kept) if (n < many) g.drawImage(on, x * k, y * k, a, b, x * k, y * k, a, b); if (t > 1.8) { g.globalAlpha = (t - 1.8) * 2; g.drawImage(on, 0, 0); } }
       g.restore(); return began && t < 2.3;
     });
     whenSeen(canvas, () => { began = performance.now(); view.ask(); }, .4);

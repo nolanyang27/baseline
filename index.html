@@ -256,20 +256,15 @@
     </section>
 
 <section class="low why" id="why" aria-labelledby="why-title">
-  <h2 id="why-title">The number goes missing, and people decide without it</h2>
-  <div class="why-first">
-    <div>
-      <canvas id="teens" role="img" aria-label="57%"></canvas>
-      <p>of US teens say something on social media influenced a health decision. There’s one window here for each of the 1,017 teens asked, and 57% are lit. <a href="https://www.norc.org/research/library/nearly-6-in-10-teens-say-social-media-influenced-health-related-decision.html" rel="noopener">NORC, 2026</a></p>
-    </div>
-    <div>
-      <p class="why-count"><span>At least</span>11 of 20</p>
-      <p>health stories never said how big the risk was to start with. Seven gave it, all below the opening lines. Two wouldn’t open in full.
-      <small>Collected for this project, November 2 to December 25, 2026. No person has reviewed the marks. <a href="https://github.com/nolanyang27/baseline/blob/main/results/missing-risk.md" rel="noopener">How they were picked</a></small></p>
-    </div>
+  <div class="why-city">
+    <canvas id="teens" role="img" aria-label="57%. One window for each of the 1,017 teens asked, with 57% of them lit."></canvas>
+    <h2 id="why-title">The number goes missing, and people decide without it</h2>
+    <div id="teens-place"></div>
+      <p>of US teens say something on social media influenced a health decision. <a href="https://www.norc.org/research/library/nearly-6-in-10-teens-say-social-media-influenced-health-related-decision.html" rel="noopener">NORC, 1,017 teens, 2026</a></p>
   </div>
-  <p class="stories-say">Here are all 20, with their claims shortened. The holes are where the number should be.</p>
+  <h3 class="why-count">At least 11 of 20 health stories never said how big the risk was to start with</h3>
   <ol id="stories" aria-label="The 20 stories"></ol>
+  <p class="stories-say">Each hole is where the number should be. Seven gave it, all below the opening lines. Two wouldn’t open in full. The claims are shortened. The stories ran from November 2 to December 25, 2026, and no person has reviewed the marks. <a href="https://github.com/nolanyang27/baseline/blob/main/results/missing-risk.md" rel="noopener">How they were picked</a></p>
   <div class="why-drugs">
     <p class="big">In one trial, plain numbers changed the choice.</p>
     <div class="pair" role="img" aria-label="68% of people who saw plain numbers picked the better drug on paper, against 31% who saw standard ads"><div class="strip strip-a"><b>68%</b><span>picked the better drug on paper after seeing plain numbers</span></div><div class="strip strip-b"><b>31%</b><span>did after standard ads</span></div></div>
@@ -282,19 +277,23 @@
     <canvas aria-hidden="true"></canvas>
     <div class="tests-top">
       <h2 class="sign" id="tests-title"><span class="vh">20 new trials. One run. 16 landed inside.</span><span class="sign-text" id="sign-second" aria-hidden="true">16 of 20</span><span class="sign-rest" aria-hidden="true">new trials landed inside</span></h2>
+      <p class="tally"><span><i class="lit"></i>12 in a single range,</span> <span><i class="half"></i>4 in one of two,</span> <span><i class="out"></i>3 outside,</span> <span><i class="shut"></i>1 turned down</span></p>
       <div class="tests-say">
         <p class="inside"><b>Inside</b> means the starting risk the study published was within the range Baseline worked out.</p>
-        <p>How far can you trust it? Three landed outside and one was turned down. So use it to see what a headline leaves out, then look for the study.</p>
         <div class="then"><p><b>Version 1: 12 of the same 20</b></p><p class="mini" id="mini" aria-hidden="true"></p></div>
-        <p class="ranges">Five of the 20 print odds ratios, which can fit two different risks, so each got two ranges. Four of the 16 are right in one of those two. Count all five as misses and version 2 also has 12.</p>
       </div>
     </div>
     <ul class="wall"></ul>
   </div>
-  <div class="tests-foot">
-    <p class="legend"><span><i class="lit"></i>Inside</span><span><i class="half"></i>Inside one of two ranges</span><span><i class="out"></i>Outside</span><span><i class="shut"></i>Turned down</span></p>
-    <p>Every window is a trial. Press one to open it. A rule fixed in advance picked the trials, and the goals were written down before the one run, on December 31, 2026, 10:07 pm Pacific. No person has reviewed the marks.</p>
-  </div>
+  <p class="tests-hint">Every window is a trial. Press one to open it. No person has reviewed the marks.</p>
+  <div class="tests-more">
+  <details class="earlier details"><summary>Details</summary>
+    <div class="details-in">
+    <p><b>How far can you trust it?</b> Three landed outside and one was turned down. So use it to see what a headline leaves out, then look for the study.</p>
+    <p><b>Why some got two ranges.</b> Five of the 20 print odds ratios, which can fit two different risks, so each got two ranges. Four of the 16 are right in one of those two. Count all five as misses and version 2 also has 12.</p>
+    <p><b>How the test was run.</b> A rule fixed in advance picked the trials, and the goals were written down before the one run, on December 31, 2026, 10:07 pm Pacific.</p>
+    </div>
+  </details>
   <details class="earlier"><summary>See the earlier tests</summary>
     <p>Version 1 had two tests in one night, December 30, 2026. Read them together: it did well on 18 well-known trials and badly on the next 20.</p>
     <div class="earlier-pair">
@@ -304,6 +303,7 @@
         <figcaption><b>20 more trials, the same night.</b> The goal was 16. It turned down 11 that print odds ratios, and that’s why version 2 reads them.</figcaption></figure>
     </div>
   </details>
+  </div>
 </section>
 
 <section class="low run" id="run" aria-labelledby="run-title">
@@ -311,6 +311,7 @@
     <h2 id="run-title">31 practice trials, worked out as you watch</h2>
     <p class="run-score" id="run-score" role="status"><b>31</b> trials, waiting</p>
   </div>
+  <p class="lead">If you don’t know how common a problem is, you can’t tell a big cut from a tiny one. Here Baseline works it out for 31 real trials.</p>
   <p class="legend run-legend"><span><i class="lit"></i>Range that holds the published risk</span><span><i class="bad"></i>Range that misses it</span><span><i class="rule"></i>Published risk</span></p>
   <div class="run-plot" id="run-plot" tabindex="0" role="slider" aria-label="Trial, from the rarest outcome to the most common" aria-valuemin="1" aria-valuemax="31" aria-valuenow="1">
     <canvas id="run-canvas" aria-hidden="true"></canvas>
@@ -326,7 +327,7 @@
   <div class="run-foot">
     <label class="switch"><input type="checkbox" id="run-both" checked><i aria-hidden="true"></i><span>Use both interval formulas</span></label>
     <button class="quiet" id="run-again" type="button">Run them again</button>
-    <p>Each tower is one trial, wider for more people. Its height on the scale is the risk without the treatment. The method was chosen on these 31, so they aren’t its score. The 20 above are.</p>
+    <p>Each tower is one trial. The method was chosen on these 31, so its real score is the 20 above.</p>
   </div>
   <p class="run-miss"><b>Why two miss with both formulas.</b> RECOVERY’s published risk was 25.69%, just over the top of its range, 25.66%. Twice as many people got usual care as got the drug, and Baseline was told only the total. With the real group sizes it lands inside. In Uganda the published risk was 1.85% and the range stopped at 1.69%.</p>
   <details class="run-table"><summary>Read all 31 as a table</summary><p class="run-note">Worked out with <b id="run-with">both interval formulas</b>.</p><div class="scroll"><table><thead><tr><th scope="col">Trial</th><th scope="col">People</th><th scope="col">Printed</th><th scope="col">Worked out starting risk</th><th scope="col">Published starting risk</th><th scope="col">Result</th></tr></thead><tbody id="run-rows"></tbody></table></div></details>
@@ -337,7 +338,7 @@
     <div class="width-top">
       <h2 id="width-title">Why the width gives the number back</h2>
       <div>
-        <p>A study of 1,000 people in each group prints a ratio of 0.60. Each bead is one possible starting risk. Drag along the curve and watch the interval change.</p>
+        <p><b class="lead">A story can leave the number out, but the study’s interval still gives it away.</b> Here, 1,000 people in each group had a ratio of 0.60. Drag along the curve: only some starting risks give the interval the study printed.</p>
         <div class="width-kinds" role="group" aria-label="What the study prints">
           <button type="button" data-kind="risk" aria-pressed="true">Risk ratio</button><button type="button" data-kind="odds" aria-pressed="false">Odds ratio</button>
         </div>

@@ -115,7 +115,7 @@
       bead(fits ? 'fits' : 'out', x(p), y(s), (fits ? r * 1.4 : r) * (which ? 0.8 : 1));
     }
 
-    for (const s of [0.15, 0.2, 0.25]) words(say(s), middle, y(s) - 7, 'center');
+    for (const s of [0.15, 0.2, 0.25]) if (Math.abs(y(s) - top) > 30 && y(s) > 46) words(say(s), middle, y(s) - 7, 'center'); // not where they'd crowd the printed one
     words('Wider', middle, font + 2, 'center');
     words('Printed: ' + b.low + ' to ' + b.high, middle, top - 9, 'center', 800, INK);
 
