@@ -1,0 +1,185 @@
+/*
+ * Recovering the missing number from an odds ratio.
+ *
+ * With p the comparison group's risk and q the treated group's, an odds ratio's
+ * interval has the width
+ *
+ *   s^2 = 1/(nc p (1 - p)) + 1/(nt q (1 - q)),   q = ratio p / (1 - p + ratio p)
+ *
+ * where s = ln(high / low) / 3.92. An outcome in 10% of people and one in 90%
+ * give intervals of the same width, so this is a U-shaped curve in p and a
+ * printed width meets it twice. In equal groups the two answers are p and 1 - q.
+ * The gap between the groups is then q - p for both, so the number helped comes
+ * out the same whichever is true. Only the risk needs one more fact: did more or
+ * fewer than half of everyone in the study have the outcome?
+ *
+ * Papers make this interval in two ways. The usual one (logistic regression) has
+ * the width above. The one printed beside Fisher's exact test is wider: in large
+ * studies its s is s + K s^2, and in small ones it has to be worked out from the
+ * chance of every table with the same totals. A reader can't tell which was used,
+ * so both are solved and the span is kept, along with the rounding of all
+ * three printed numbers. If only the total is known, the groups may be uneven by
+ * as much as chance usually makes them.
+ *
+ * Di Pietrantonj, 2006, describes working back from an odds ratio.
+ */
+(function (root) {
+  'use strict';
+  const B = root.Baseline = root.Baseline || {};
+
+  const K = 0.5 / 1.96;
+  const END = 1e-9; // as near to no one, or everyone, as it looks
+  const SMALL = 40; // with a group of counts below this, the exact interval is worked out in full
+
+  const treatedRisk = (ratio, p) => ratio * p / (1 - p + ratio * p);
+  // s squared for a risk, and the other way round for the exact kind
+  const spread = (nc, nt, ratio, p) => { const q = treatedRisk(ratio, p); return 1 / (nc * p * (1 - p)) + 1 / (nt * q * (1 - q)); };
+  const fromExact = w => Math.pow((Math.sqrt(1 + 4 * K * Math.sqrt(w)) - 1) / (2 * K), 2);
+
+  // The risk where the curve is lowest. It falls before it and climbs after it.
+  function lowestPoint(nc, nt, ratio) {
+    let a = END, b = 1 - END;
+    for (let i = 0; i < 100; i++) {
+      const x = a + (b - a) / 3, y = b - (b - a) / 3;
+      if (spread(nc, nt, ratio, x) < spread(nc, nt, ratio, y)) b = y; else a = x;
+    }
+    return (a + b) / 2;
+  }
+
+  // Where the curve meets a width, on the low side or the high side.
+  function meets(nc, nt, ratio, w, turn, side) {
+    if (w <= spread(nc, nt, ratio, turn)) return turn;
+    let near = turn, far = side < 0 ? END : 1 - END;
+    for (let i = 0; i < 60; i++) {
+      const m = (near + far) / 2;
+      if (spread(nc, nt, ratio, m) > w) far = m; else near = m;
+    }
+    return far;
+  }
+
+  // ln of the gamma function (Stirling's series, after stepping up to a large x)
+  function logGamma(x) {
+    let shift = 0;
+    for (; x < 10; x++) shift -= Math.log(x);
+    return shift + (x - 0.5) * Math.log(x) - x + 0.5 * Math.log(2 * Math.PI) + 1 / (12 * x) - 1 / (360 * x ** 3) + 1 / (1260 * x ** 5);
+  }
+
+  /*
+   * s squared for the exact interval. With all four totals fixed, the chance of x
+   * treated people having the outcome goes as exp(b x) over four factorials, b
+   * being the log odds ratio. Each end of the interval is the b that leaves 2.5%
+   * beyond the real x. Counts needn't be whole here, so it can be solved for p.
+   */
+  function exactSpread(nc, nt, ratio, p) {
+    const q = treatedRisk(ratio, p), t = nt * q, c = nc * p, logs = [], steps = [];
+    const reach = Math.ceil(10 + 10 / Math.sqrt(spread(nc, nt, ratio, p))); // ten standard deviations
+    for (let j = -reach; j <= reach; j++) {
+      const cells = [t + j, nt - t - j, c - j, nc - c + j];
+      if (cells.some(v => v <= -1 + 1e-9)) continue;
+      logs.push(-cells.reduce((sum, v) => sum + logGamma(v + 1), 0));
+      steps.push(j);
+    }
+    const end = up => {
+      const middle = Math.log(ratio);
+      let a = middle - 15, b = middle + 15;
+      for (let i = 0; i < 40; i++) {
+        const m = (a + b) / 2, all = logs.map((v, n) => v + steps[n] * m), top = Math.max(...all);
+        let part = 0, whole = 0;
+        for (let n = 0; n < all.length; n++) {
+          const e = Math.exp(all[n] - top);
+          whole += e;
+          if (up ? steps[n] >= 0 : steps[n] <= 0) part += e;
+        }
+        if ((part / whole < 0.025) === up) a = m; else b = m;
+      }
+      return (a + b) / 2;
+    };
+    return Math.pow((end(false) - end(true)) / 3.92, 2);
+  }
+
+  const smallest = (nc, nt, ratio, p) => { const q = treatedRisk(ratio, p); return Math.min(nc * p, nc * (1 - p), nt * q, nt * (1 - q)); };
+
+  // Where the exact interval has width w. In small studies its curve has a kink at
+  // every whole count, so it's closed in on by halves, from a first guess at s + K s^2.
+  function meetsExact(nc, nt, ratio, w, turn, side) {
+    const guess = meets(nc, nt, ratio, fromExact(w), turn, side);
+    if (smallest(nc, nt, ratio, guess) >= SMALL) return guess;
+    const wide = p => exactSpread(nc, nt, ratio, p) > w, edge = side < 0 ? END : 1 - END;
+    if (wide(turn)) return turn;
+    // near is where the interval is narrow enough, far is where it's too wide
+    let near = turn, far = edge;
+    for (let step = 1.15; step < 1e6; step *= step) {
+      const p = side < 0 ? guess / step : 1 - (1 - guess) / step;
+      if (wide(p)) { far = p; break; }
+      near = p;
+    }
+    if (near === turn) for (let step = 1.15; step < 1e6; step *= step) {
+      const p = side < 0 ? guess * step : 1 - (1 - guess) * step;
+      if (side * (p - turn) <= 0) break;
+      if (!wide(p)) { near = p; break; }
+      far = p;
+    }
+    for (let i = 0; i < 40 && Math.abs(near - far) > 1e-5 * Math.min(far, 1 - far); i++) {
+      const m = (near + far) / 2;
+      if (wide(m)) far = m; else near = m;
+    }
+    return far;
+  }
+
+  /*
+   * recoverOdds(groups, interval, { assumed, formula })
+   *   groups    { nc, nt }
+   *   assumed   true when only the total is known and equal groups are a guess
+   *   formula   leave out for both, 'usual' for the logistic one alone
+   * Returns risks and treateds (one or two ranges, in step), change per 10,000
+   * treated, and the same flags as recover(). risk and treated are the full span.
+   */
+  function recoverOdds(groups, k, options) {
+    const problem = B.intervalProblem(k);
+    if (problem) return { problem };
+    const o = options || {}, u = B.halfStep(k), all = groups.nc + groups.nt;
+    const off = o.assumed ? 0.5 / Math.sqrt(all) : 0, share = groups.nc / all;
+    const sides = [[Infinity, 0, Infinity, 0], [Infinity, 0, Infinity, 0]];
+    const change = [Infinity, -Infinity], [low, high] = B.widthRange(k);
+    let found = false;
+    for (const part of off ? [share - off, share, share + off] : [share]) {
+      const nc = part * all, nt = all - nc;
+      for (const ratio of [k.ratio - u, k.ratio, k.ratio + u]) {
+        if (!(ratio > 0)) continue;
+        const turn = lowestPoint(nc, nt, ratio), least = spread(nc, nt, ratio, turn);
+        const leastExact = smallest(nc, nt, ratio, turn) < SMALL ? exactSpread(nc, nt, ratio, turn) : Math.pow(Math.sqrt(least) + K * least, 2);
+        for (const exact of o.formula === 'usual' ? [false] : [false, true]) {
+          if (high < (exact ? leastExact : least)) continue; // no risk at all gives an interval this narrow
+          found = true;
+          const peak = 1 / (1 + Math.sqrt(ratio)); // where the gap between the groups is widest
+          sides.forEach((r, i) => {
+            const ends = [low, high].map(w => (exact ? meetsExact : meets)(nc, nt, ratio, w, turn, i ? 1 : -1));
+            if (exact) for (const p of ends.slice()) for (const way of [-1, 1]) ends.push(p + way * 0.001 * Math.min(p, 1 - p)); // the curve is kinked, so a hair either way
+            if (peak > Math.min(...ends) && peak < Math.max(...ends)) ends.push(peak);
+            for (const p of ends) {
+              const q = treatedRisk(ratio, p), d = (q - p) * 10000;
+              r[0] = Math.min(r[0], p); r[1] = Math.max(r[1], p);
+              r[2] = Math.min(r[2], q); r[3] = Math.max(r[3], q);
+              change[0] = Math.min(change[0], d); change[1] = Math.max(change[1], d);
+            }
+          });
+        }
+      }
+    }
+    if (!found) return { impossible: true, risks: [], treateds: [], change: [0, 0], reasons: [] };
+    const [a, b] = sides, apart = a[1] < b[0];
+    const risks = apart ? [[a[0], a[1]], [b[0], b[1]]] : [[a[0], b[1]]];
+    const treateds = apart ? [[a[2], a[3]], [b[2], b[3]]] : [[Math.min(a[2], b[2]), Math.max(a[3], b[3])]];
+    const crosses = k.low < 1 && k.high > 1;
+    const out = {
+      impossible: false, risks, treateds, change,
+      risk: [risks[0][0], risks[risks.length - 1][1]], treated: [treateds[0][0], treateds[treateds.length - 1][1]],
+      crosses, touches: !crosses && (Math.abs(k.low - 1) < 1e-9 || Math.abs(k.high - 1) < 1e-9), reasons: []
+    };
+    if (k.adjusted) out.reasons.push('adjusted');
+    if (!B.middleAgrees(k)) out.reasons.push('lopsided');
+    return out;
+  }
+
+  Object.assign(B, { recoverOdds, oddsSpread: spread, exactSpread, treatedRisk });
+})(typeof window !== 'undefined' ? window : globalThis);
