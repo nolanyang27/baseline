@@ -267,7 +267,7 @@
       const fade = (y0, y1, ...c) => { const q = g.createLinearGradient(0, y0, 0, y1); c.forEach((v, i) => q.addColorStop(i / (c.length - 1), v)); return q; };
       if (!alone) { // dusk, and the buildings behind
         g.fillStyle = fade(0, base, 'rgba(7,11,24,1)', 'rgba(20,18,46,1)', 'rgba(58,40,84,1)', 'rgba(122,66,92,1)'); g.fillRect(0, 0, w, base);
-        for (const layer of [0, 1]) for (let x = -20, i = 0; x < w; i++) { const bw = 46 + hash(i, 70 + layer) * 70, bh = (x + bw / 2 < (wall.words || 0) ? .25 : 1) * (base - top) * (layer ? .25 + hash(i, 72) * .5 : .62 + hash(i, 74) * .34), y = base - bh; g.fillStyle = layer ? '#1e1733' : '#34264c'; g.fillRect(x, y, bw, bh); for (let b = y + 10; b < base - 8; b += 13) for (let a = x + 7; a < x + bw - 8; a += 10) { const v = hash(a | 0, b | 0); g.fillStyle = v > .86 ? 'rgba(255,205,130,.5)' : 'rgba(170,140,190,.07)'; g.fillRect(a, b, 4, 6); } x += bw + hash(i, 76) * 8; }
+        for (const layer of [0, 1]) for (let x = -20, i = 0; x < w; i++) { const bw = 46 + hash(i, 70 + layer) * 70, bh = (x + bw / 2 < (wall.words || 0) ? .15 : 1) * (base - top) * (layer ? .25 + hash(i, 72) * .5 : .62 + hash(i, 74) * .34), y = base - bh; g.fillStyle = layer ? '#1e1733' : '#34264c'; g.fillRect(x, y, bw, bh); for (let b = y + 10; b < base - 8; b += 13) for (let a = x + 7; a < x + bw - 8; a += 10) { const v = hash(a | 0, b | 0); g.fillStyle = v > .86 ? 'rgba(255,205,130,.5)' : 'rgba(170,140,190,.07)'; g.fillRect(a, b, 4, 6); } x += bw + hash(i, 76) * 8; }
       }
       // the wall
       g.fillStyle = bricks(g); g.fillRect(x0, top, x1 - x0, base - top);
