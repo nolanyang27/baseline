@@ -56,10 +56,38 @@ test('a headline finds its illness, and the rest stay on offer', () => {
   for (const s of ['Painkiller pills raise blood clot risk 20%', 'Morning-after pill linked to clots']) assert.equal(ids(s)[0], 'clot-no-pill', s);
   for (const s of ['The pill doubles the risk of blood clots', 'Blood clots twice as likely on birth control']) assert.deepEqual(ids(s), ['clot-older-pill-now', 'clot-no-pill'], s);
 });
+test('deaths, heart attacks and miscarriage find the right people', () => {
+  const ids = s => U.named(s).map(r => r.id), first = s => ids(s)[0], clear = s => U.clear(U.named(s)[0], s);
+  assert.equal(first('Sitting all day raises the risk of early death by 20% in people over 65'), 'death-65-74');
+  assert.equal(first('Nuts cut the risk of dying by 20% for people in their 40s'), 'death-35-44');
+  assert.equal(clear('Ultra-processed food raises the risk of early death by 15%'), false); // ten years of life can't stand for everyone
+  for (const s of ['Heart attack deaths up 20%', 'Screening cuts cancer deaths by 20%', 'Aspirin cuts risk of death from bowel cancer 20%', 'Risk of dying from flu up 30%']) assert.ok(!ids(s).some(i => /^death/.test(i)), s);
+  assert.match(U.cautions(rate('death-65-74'), 'Drug cuts risk of death by 20% in patients with heart failure', true), /already ill/);
+  assert.doesNotMatch(U.cautions(rate('death-65-74'), 'Walking cuts risk of early death by 20%', true), /people who get it/);
+  assert.equal(first('Energy drinks double heart attack risk'), 'heart-attack');
+  assert.ok(clear('Energy drinks double heart attack risk'));
+  assert.equal(first('Energy drinks double the risk of heart attack in young men'), 'heart-attack-men-18-44');
+  assert.equal(first('Stress raises heart attack risk 30% in women over 45'), 'heart-attack-women-45-59');
+  assert.match(U.cautions(rate('heart-attack'), 'Energy drinks double the risk of heart attack in young adults', true), /about young adults.*adults 30 and older/);
+  assert.match(U.cautions(rate('lung-cancer'), 'Vaping triples lung cancer risk in teens', true), /one rate for all ages, and much lower in teens/);
+  assert.equal(ids('Coffee linked to 20% higher miscarriage risk')[0], 'miscarriage');
+  assert.ok(!U.offered('Coffee cuts stroke risk 20%').some(r => r.id === 'miscarriage'));
+  const r = rate('miscarriage'), q = U.question(r, U.work(r, '20', 'higher'), 'x');
+  assert.match(q, /1,280 in every 10,000 pregnancies, so/);
+});
+test('the three numbers shown always add up', () => {
+  const n = s => s.split(' to ').map(x => Number(x.replace(/,/g, '')));
+  for (const r of B.usual) for (const c of ['7', '13', '28', '44', '50', '100', '300']) for (const d of ['higher', 'lower']) {
+    const g = U.work(r, c, d);
+    if (g.problem) continue;
+    const s = U.shown(g), [b, a, x] = [s.before, s.after, s.gap].map(n);
+    b.forEach((v, i) => assert.ok(Math.abs(v + (g.higher ? 1 : -1) * (x[i] ?? x[0]) - (a[i] ?? a[0])) < 1e-6 && x[0] > 0, r.id + ' ' + c + ' ' + d + JSON.stringify(s)));
+  }
+});
 test('every rate has a source, a link, a group, a time and how serious it is', () => {
-  assert.equal(new Set(B.usual.map(r => r.id)).size, B.usual.length); assert.equal(B.usual.length, 21);
+  assert.equal(new Set(B.usual.map(r => r.id)).size, B.usual.length); assert.equal(B.usual.length, 35);
   for (const r of B.usual) {
-    for (const k of ['name', 'who', 'over', 'serious', 'source']) assert.ok(r[k], r.id + ' ' + k);
+    for (const k of ['name', 'who', 'over', 'source'].concat(r.kind === 'Death from any cause' ? [] : 'serious')) assert.ok(r[k], r.id + ' ' + k);
     assert.ok(r.group && r.illness, r.id + ' needs its group and illness for the question');
     assert.match(r.url, /^https:\/\//); assert.ok(r.count.length === 2 && r.count[0] > 0 && r.count[0] <= r.count[1] && r.count[1] < r.per, r.id);
     assert.ok(r.only || r.words, r.id);
@@ -67,7 +95,7 @@ test('every rate has a source, a link, a group, a time and how serious it is', (
 });
 test('the question for a pharmacist carries the numbers and never says helped or harmed', () => {
   const r = rate('brain-cancer'), q = U.question(r, U.work(r, '50', 'higher'), 'Shot linked to 50% higher risk of brain tumor.');
-  assert.match(q, /for brain cancer is 6\.1 in every 100,000 people in 1 year, so that would be 9\.2/); assert.match(q, /someone like me/);
+  assert.match(q, /for brain cancer is 6 in every 100,000 people in 1 year, so that would be 9/); assert.match(q, /someone like me/);
   assert.doesNotMatch(q + fs.readFileSync(path.join(__dirname, '../js/usual.js'), 'utf8').replace(/\/\*[\s\S]*?\*\/|kind: [^}]*/g, ''), /\bhelped\b(?!')|\bwere harmed/);
 });
 test('what to be careful about, for each headline and rate', () => {

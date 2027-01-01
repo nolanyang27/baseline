@@ -175,7 +175,7 @@
 @media (prefers-reduced-motion: reduce) { .own-step:not([hidden]) { animation: none; } .own * { transition: none !important; } .study mark.is-new { animation: none; } }
 
 /* the usual rate */
-.usual-list { max-height: 178px; overflow-y: auto; margin-top: 12px; padding: 2px; }
+.usual-list { max-height: clamp(178px, 100vh - 430px, 420px); overflow-y: auto; margin-top: 12px; padding: 2px; }
 .usual-list button { text-align: left; }
 #usual-out { margin-top: 18px; display: grid; gap: 10px; }
 #usual-ends .own-to { align-self: baseline; }
