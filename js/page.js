@@ -405,17 +405,26 @@
       kept.map((_, i) => i).sort((p, q) => hash(p, 1) - hash(q, 1)).forEach((i, n) => { kept[i][2] = n; });
       return { q: lo, kept, x, y, z, ground, left, wide, high };
     }
-    function draw(s, lights) {
-      const c = document.createElement('canvas'), g = c.getContext('2d'), { w, h, k } = s, { q, kept, x, y, z, ground, left, high } = shape, ch = q * 1.3; c.width = s.g.canvas.width; c.height = s.g.canvas.height; g.setTransform(k, 0, 0, k, 0, 0);
-      const sky = g.createLinearGradient(0, 0, 0, ground); for (const [p, v] of [[0, '#070b18'], [.22, '#15152f'], [.5, '#33295a'], [.74, '#5c3f74'], [.9, '#a35a72'], [1, '#d77f6f']]) sky.addColorStop(p, v); g.fillStyle = sky; g.fillRect(0, 0, w, ground);
-      // towers, the far ones first
-      const tower = (a, top, b, tint, near) => {
+    // a tower of the skyline. The near ones keep to the numerals' grid of windows
+    function tower(g, ground, a, top, b, tint, near, q, left) {
+        const ch = q * 1.3;
         const wall = g.createLinearGradient(a, 0, a + b, 0); wall.addColorStop(0, tint[0]); wall.addColorStop(.12, tint[1]); wall.addColorStop(1, tint[2]); const v = hash(a | 0, 12), mid = a + b / 2; g.fillStyle = wall;
         if (v < .3) { g.beginPath(); g.moveTo(a + b * .1, top); g.lineTo(mid, top - b * .5); g.lineTo(a + b * .9, top); g.fill(); g.fillRect(mid - .8, top - b * .5 - 26, 1.6, 30); } else if (v < .55) { g.fillRect(a + b * .2, top - 12, b * .6, 13); g.fillRect(a + b * .34, top - 24, b * .32, 13); g.fillRect(mid - .8, top - 54, 1.6, 32); } else if (v < .7) { g.beginPath(); g.moveTo(a, top + 1); g.lineTo(a + b, top - b * .3); g.lineTo(a + b, top + 1); g.fill(); } else g.fillRect(a + b * .6, top - 8, b * .2, 9);
         g.fillRect(a, top, b, ground - top); g.fillStyle = `rgba(255,170,140,${near ? .34 : .2})`; g.fillRect(a, top, b, 1.2);
         const cw = near ? q : 7, chh = near ? ch : 9, from = near ? left + Math.ceil((a + 3 - left) / q) * q : a + 4; for (let yy = ground - chh, f = 0; yy > top + 4; yy -= chh, f++) for (let xx = from, i = 0; xx < a + b - cw - 2; xx += cw, i++) { const u = hash(f * 13 + (a | 0), i); g.fillStyle = u > .972 ? 'rgba(255,214,150,.75)' : `rgba(226,178,190,${near ? .07 + u * .08 : .05 + u * .05})`; g.fillRect(xx + cw * .16, yy + chh * .18, cw * .68, chh * .62); }
-      };
-      for (const [layer, tints] of [[0, ['#6b4a72', '#523a66', '#43305a']], [1, ['#8a5263', '#3c2840', '#261b33']]]) for (let a = -30, i = 0; a < w; i++) { const b = (layer ? q * (6 + Math.round(hash(i, 90) * 6)) + 6 : 44 + hash(i, 91) * 52), over = clamp((a - left) / (shape.wide * 1.08), 0, 1) < 1 && a > left - 90, t = layer ? high * (over ? .62 + hash(i, 92) * .5 : .3 + hash(i, 93) * .4) : high * (.75 + hash(i, 94) * .6); tower(a, ground - t, b, tints, layer); a += b + (layer ? 2 : hash(i, 95) * 14); }
+    }
+    function quay(c, g, s, ground) {
+      const { w, h, k } = s;
+      const deep = h - ground; g.fillStyle = '#0b0d1d'; g.fillRect(0, ground, w, deep); g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+      for (let d = 0; d < deep; d += 2) { const sway = Math.sin(d * .9) * (1 + d * .05) + Math.sin(d * .23) * d * .05, from = ground - 4 - (d + 2) * 1.5; if (from < 0) break; g.globalAlpha = .95 * (1 - d / deep) ** .7 * (.72 + .28 * Math.sin(d * 1.7)); g.drawImage(c, 0, from * k, w * k, 3 * k, sway * k, (ground + 8 + d) * k, w * k, 2 * k + 1); } g.restore();
+      const dim = g.createLinearGradient(0, ground, 0, h); dim.addColorStop(0, 'rgba(7,11,24,.08)'); dim.addColorStop(.6, 'rgba(7,11,24,.45)'); dim.addColorStop(1, NIGHT); g.fillStyle = dim; g.fillRect(0, ground, w, deep);
+      g.fillStyle = '#3b3247'; g.fillRect(0, ground - 3, w, 10); g.fillStyle = 'rgba(255,196,172,.4)'; g.fillRect(0, ground - 3, w, 1);
+      for (let a = 20, i = 0; a < w; a += 46 + hash(i, 96) * 40, i++) { const glow = g.createRadialGradient(a, ground - 7, 0, a, ground - 7, 11); glow.addColorStop(0, 'rgba(255,250,235,1)'); glow.addColorStop(.2, 'rgba(255,236,205,.8)'); glow.addColorStop(1, 'rgba(255,220,180,0)'); g.fillStyle = glow; g.fillRect(a - 11, ground - 18, 22, 22); }
+    }
+    function draw(s, lights) {
+      const c = document.createElement('canvas'), g = c.getContext('2d'), { w, h, k } = s, { q, kept, x, y, z, ground, left, high } = shape, ch = q * 1.3; c.width = s.g.canvas.width; c.height = s.g.canvas.height; g.setTransform(k, 0, 0, k, 0, 0);
+      const sky = g.createLinearGradient(0, 0, 0, ground); for (const [p, v] of [[0, '#070b18'], [.22, '#15152f'], [.5, '#33295a'], [.74, '#5c3f74'], [.9, '#a35a72'], [1, '#d77f6f']]) sky.addColorStop(p, v); g.fillStyle = sky; g.fillRect(0, 0, w, ground);
+      for (const [layer, tints] of [[0, ['#6b4a72', '#523a66', '#43305a']], [1, ['#8a5263', '#3c2840', '#261b33']]]) for (let a = -30, i = 0; a < w; i++) { const b = (layer ? q * (6 + Math.round(hash(i, 90) * 6)) + 6 : 44 + hash(i, 91) * 52), over = clamp((a - left) / (shape.wide * 1.08), 0, 1) < 1 && a > left - 90, t = layer ? high * (over ? .62 + hash(i, 92) * .5 : .3 + hash(i, 93) * .4) : high * (.75 + hash(i, 94) * .6); tower(g, ground, a, ground - t, b, tints, layer, q, left); a += b + (layer ? 2 : hash(i, 95) * 14); }
       const mist = g.createLinearGradient(0, ground - high * .5, 0, ground); mist.addColorStop(0, 'rgba(190,100,120,0)'); mist.addColorStop(1, 'rgba(190,100,120,.2)'); g.fillStyle = mist; g.fillRect(0, ground - high * .5, w, high * .5);
       // the numerals: 57% of their windows have the light on
       const set = () => { g.font = `900 ${z}px ${FONT}`; g.letterSpacing = -z * .02 + 'px'; };
@@ -430,12 +439,7 @@
       if (lights) { g.save(); g.globalCompositeOperation = 'lighter'; set(); g.fillStyle = 'rgba(255,186,110,.5)'; g.filter = `blur(${z * .05 * k}px)`; g.fillText('57%', x, y); g.restore(); }
       g.drawImage(face, 0, 0, w, h);
       if (lights) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .5; g.filter = `blur(${5 * k}px)`; g.drawImage(face, 0, 0, w, h); g.restore(); }
-      // the quay and the water
-      const deep = h - ground; g.fillStyle = '#0b0d1d'; g.fillRect(0, ground, w, deep); g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
-      for (let d = 0; d < deep; d += 2) { const sway = Math.sin(d * .9) * (1 + d * .05) + Math.sin(d * .23) * d * .05, from = ground - 4 - (d + 2) * 1.5; if (from < 0) break; g.globalAlpha = .95 * (1 - d / deep) ** .7 * (.72 + .28 * Math.sin(d * 1.7)); g.drawImage(c, 0, from * k, w * k, 3 * k, sway * k, (ground + 8 + d) * k, w * k, 2 * k + 1); } g.restore();
-      const dim = g.createLinearGradient(0, ground, 0, h); dim.addColorStop(0, 'rgba(7,11,24,.08)'); dim.addColorStop(.6, 'rgba(7,11,24,.45)'); dim.addColorStop(1, NIGHT); g.fillStyle = dim; g.fillRect(0, ground, w, deep);
-      g.fillStyle = '#3b3247'; g.fillRect(0, ground - 3, w, 10); g.fillStyle = 'rgba(255,196,172,.4)'; g.fillRect(0, ground - 3, w, 1);
-      for (let a = 20, i = 0; a < w; a += 46 + hash(i, 96) * 40, i++) { const glow = g.createRadialGradient(a, ground - 7, 0, a, ground - 7, 11); glow.addColorStop(0, 'rgba(255,250,235,1)'); glow.addColorStop(.2, 'rgba(255,236,205,.8)'); glow.addColorStop(1, 'rgba(255,220,180,0)'); g.fillStyle = glow; g.fillRect(a - 11, ground - 18, 22, 22); }
+      quay(c, g, s, ground);
       return c;
     }
     const canvas = $('teens'), view = stage(canvas, (s, now) => {
@@ -447,6 +451,58 @@
     });
     whenSeen(canvas, () => { began = performance.now(); view.ask(); }, .4);
     document.fonts.ready.then(() => { on = null; view.ask(); });
+
+    // 100 summaries of trials, one window each: 51 give the starting risk, 28 don't but Baseline can be used, and 21 stay dark
+    const GIVEN = '#ffdfa4', BACK = '#ffbe4a'; let dark = null, lamps = null, studied = 0;
+    function street(s) {
+      const { w, h } = s, small = w < 1000, side = small ? Math.max(16, w * .05) : Math.max(64, (w - 1600) / 2), wide = w - 2 * side, cols = small ? [5, 4, 3] : [17, 4, 3], gap = small ? .7 : 1.3, ground = h - (small ? 74 : 112), ratio = small ? 1.14 : 1.16;
+      const u = Math.min(wide / (cols[0] + cols[1] + cols[2] + 2 * gap), h * (small ? .5 : .55) / ((small ? 12.5 : 7) * ratio)), ch = u * ratio, spare = wide - u * (cols[0] + cols[1] + cols[2]); let x = side;
+      return { small, ground, u, ch, blocks: [51, 28, 21].map((n, i) => { const b = { n, i, x, w: cols[i] * u, cols: cols[i], floors: Math.floor(n / cols[i]), win: [] }; for (let j = 0; j < n; j++) { const f = Math.floor(j / b.cols), last = f === b.floors, c = last ? (b.cols - n % b.cols) / 2 + j % b.cols : j % b.cols; b.win.push([x + c * u, ground - (f + 1) * ch - u * .12, hash(i * 100 + j, 31)]); } b.win.slice().sort((p, q) => p[2] - q[2]).forEach((p, j) => { p[3] = j; }); b.top = ground - Math.ceil(n / b.cols) * ch - u * .3; b.wall = ground - b.floors * ch - u * .3; x += b.w + (i ? 0 : spare * .5) + (i ? spare * .5 : 0); return b; }) };
+    }
+    function night(s, lights) {
+      const c = document.createElement('canvas'), g = c.getContext('2d'), { w, h, k } = s, { small, ground, u, ch, blocks } = street(s); c.width = s.g.canvas.width; c.height = s.g.canvas.height; g.setTransform(k, 0, 0, k, 0, 0);
+      const sky = g.createLinearGradient(0, 0, 0, ground); for (const [p, v] of [[0, '#070b18'], [.3, '#0e1330'], [.66, '#242250'], [1, '#54406f']]) sky.addColorStop(p, v); g.fillStyle = sky; g.fillRect(0, 0, w, ground);
+      for (let i = 0; i < w / 7; i++) { g.fillStyle = `rgba(255,244,226,${.1 + .5 * hash(i, 41) ** 4})`; const r = .7 + 1.1 * hash(i, 42) ** 5; g.fillRect(hash(i, 43) * w, hash(i, 44) ** 1.4 * ground * .7, r, r); }
+      const tall = 7 * ch; for (let a = -20, i = 0; a < w; i++) { const b = (small ? 26 : 46) + hash(i, 51) * (small ? 26 : 56); tower(g, ground, a, ground - tall * (.22 + hash(i, 52) * .46), b, ['#35305c', '#292751', '#201f43'], false, u, 0); a += b + hash(i, 53) * 12; }
+      const haze = g.createLinearGradient(0, ground - tall * .5, 0, ground); haze.addColorStop(0, 'rgba(112,84,140,0)'); haze.addColorStop(1, 'rgba(140,96,140,.28)'); g.fillStyle = haze; g.fillRect(0, ground - tall * .5, w, tall * .5);
+      const shine = [];
+      for (const b of blocks) {
+        const walls = [['#6d4a58', '#4c3446', '#35263a'], ['#7a5142', '#563a3c', '#3c2933'], ['#3d3a5e', '#2c2a49', '#211f38']][b.i], x = b.x - u * .22, bw = b.w + u * .44, f = g.createLinearGradient(x, 0, x + bw, 0); f.addColorStop(0, walls[0]); f.addColorStop(Math.min(.5, u / bw), walls[1]); f.addColorStop(1, walls[2]);
+        g.fillStyle = 'rgba(5,7,18,.4)'; g.fillRect(x + bw, b.wall + 8, u * .22, ground - b.wall - 8); g.fillStyle = f; g.fillRect(x, b.wall, bw, ground - b.wall);
+        if (b.top < b.wall) { const m = b.x + b.w / 2; g.fillRect(m - u * .7, b.top, u * 1.4, b.wall - b.top); g.fillStyle = walls[0]; g.fillRect(m - u * .78, b.top - 4, u * 1.56, 5); }
+        // brick courses, a cornice with its teeth, and the ledge under each floor
+        g.fillStyle = 'rgba(0,0,0,.1)'; for (let y = b.wall + 4; y < ground; y += small ? 4 : 6) g.fillRect(x, y, bw, 1);
+        g.fillStyle = walls[0]; g.fillRect(x - u * .1, b.wall - u * .16, bw + u * .2, u * .17); g.fillStyle = 'rgba(255,214,190,.35)'; g.fillRect(x - u * .1, b.wall - u * .16, bw + u * .2, 1.2); g.fillStyle = 'rgba(0,0,0,.3)'; for (let a = x; a < x + bw - 3; a += u * .2) g.fillRect(a, b.wall + 1, u * .1, u * .07);
+        for (const [wx, wy, v, n] of b.win) {
+          const X = wx + u * .15, Y = wy + ch * .12, W = u * .7, H = ch * .66, on = lights && b.i < 2 || b.i === 0, hue = b.i ? BACK : GIVEN; g.fillStyle = 'rgba(8,8,20,.6)'; g.fillRect(X - 2, Y - 2, W + 4, H + 4);
+          if (on) {
+            const t = g.createRadialGradient(X + W * (.3 + .4 * v), Y + H * .22, 0, X + W / 2, Y + H * .4, H); t.addColorStop(0, b.i ? '#fff0bd' : '#fffaf0'); t.addColorStop(.4, hue); t.addColorStop(1, b.i ? '#d97f1e' : '#d9a773'); g.fillStyle = t; g.fillRect(X, Y, W, H); shine.push([X, Y, W, H, hue]);
+            const z = hash(n + b.i * 60, 61), ink = b.i ? 'rgba(120,58,16,.75)' : 'rgba(110,70,60,.6)'; g.save(); g.beginPath(); g.rect(X, Y, W, H); g.clip(); g.fillStyle = ink;
+            if (z < .26) { g.globalAlpha = .7; g.beginPath(); g.moveTo(X, Y); g.lineTo(X + W * .34, Y); g.quadraticCurveTo(X + W * .26, Y + H * .6, X + W * .12, Y + H); g.lineTo(X, Y + H); g.moveTo(X + W, Y); g.lineTo(X + W * .66, Y); g.quadraticCurveTo(X + W * .74, Y + H * .6, X + W * .88, Y + H); g.lineTo(X + W, Y + H); g.fill(); }
+            else if (z < .42) { g.globalAlpha = .45; for (let a = Y; a < Y + H * (.2 + v * .4); a += H * .07) g.fillRect(X, a, W, H * .035); }
+            else if (z < .6) { const m = X + W * (.3 + .4 * v), r = W * .11; g.beginPath(); g.arc(m, Y + H * .5, r, 0, 7); g.fill(); g.beginPath(); g.moveTo(m - r * 1.9, Y + H); g.quadraticCurveTo(m - r * 1.9, Y + H * .64, m, Y + H * .63); g.quadraticCurveTo(m + r * 1.9, Y + H * .64, m + r * 1.9, Y + H); g.fill(); }
+            else if (z < .74) { const m = X + W * (.25 + .5 * v); g.fillRect(m - W * .15, Y + H * .78, W * .3, H * .22); for (const d of [-.5, 0, .5]) { g.beginPath(); g.ellipse(m + d * W * .2, Y + H * .64, W * .06, H * .17, d, 0, 7); g.fill(); } }
+            g.restore();
+          } else { const t = g.createLinearGradient(X, Y, X + W, Y + H); t.addColorStop(0, '#141733'); t.addColorStop(.5, '#0c0e22'); t.addColorStop(1, '#090a19'); g.fillStyle = t; g.fillRect(X, Y, W, H); g.fillStyle = 'rgba(150,164,214,.13)'; g.beginPath(); g.moveTo(X + W * .5, Y); g.lineTo(X + W * .8, Y); g.lineTo(X + W * .4, Y + H); g.lineTo(X + W * .1, Y + H); g.fill(); }
+          g.fillStyle = on ? 'rgba(74,40,34,.8)' : 'rgba(120,120,160,.25)'; g.fillRect(X + W / 2 - .7, Y, 1.4, H); if (!small) g.fillRect(X, Y + H * .36, W, 1.4); g.fillStyle = walls[0]; g.fillRect(X - 3, Y + H + 1, W + 6, small ? 2 : 3.5);
+        }
+      }
+      g.save(); g.globalCompositeOperation = 'lighter'; g.filter = `blur(${u * .3 * k}px)`; g.globalAlpha = .3; for (const [X, Y, W, H, hue] of shine) { g.fillStyle = hue; g.fillRect(X, Y, W, H); } g.restore();
+      // the count stands on each roof
+      const say = (text, x, y, size, color, weight) => { g.font = `${weight} ${size}px ${FONT}`; g.letterSpacing = weight > 800 ? -size * .035 + 'px' : '0px'; g.textAlign = 'center'; g.fillStyle = color; g.fillText(text, x, y); };
+      blocks.forEach((b, i) => { const m = b.x + b.w / 2, lines = small ? [['give it'], ['Baseline can', 'be used'], ['it can’t']][i] : [['give the starting risk'], ['Baseline can be used'], ['it can’t be']][i], size = small ? clamp(u * .5, 15, 20) : clamp(u * .4, 17, 21), y = b.top - (small ? 16 : 24), up = (lines.length - 1) * size * 1.15, color = ['#fff1d2', '#ffc861', '#c9cfe4'][i];
+        lines.forEach((t, n) => say(t, m, y - up + n * size * 1.15, size, color, 650)); g.save(); if (i < 2 && (lights || !i)) { g.shadowColor = i ? 'rgba(255,170,60,.75)' : 'rgba(255,214,150,.6)'; g.shadowBlur = 22 * k; } say(String(b.n), m, y - up - size * 1.25, small ? clamp(u * 1.5, 44, 64) : clamp(u * 1.35, 54, 84), color, 850); g.restore(); });
+      quay(c, g, s, ground); return c;
+    }
+    const studies = $('studies'), later = stage(studies, (s, now) => {
+      if (s.fresh || !dark) { dark = night(s, false); lamps = night(s, true); s.fresh = false; }
+      const g = s.g, k = s.k, t = !studied ? 0 : still.matches ? 9 : (now - studied) / 1000; g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+      if (t > 3.4) g.drawImage(lamps, 0, 0);
+      else { g.drawImage(dark, 0, 0); const { u, ch, blocks } = street(s), many = 28 * clamp((t - .7) / 2, 0, 1); for (const [x, y, , n] of blocks[1].win) if (n < many) g.drawImage(lamps, x * k, y * k, u * k, ch * k, x * k, y * k, u * k, ch * k); if (t > 2.8) { g.globalAlpha = clamp((t - 2.8) / .6, 0, 1); g.drawImage(lamps, 0, 0); } }
+      g.restore(); return studied && t < 3.4;
+    });
+    whenSeen(studies, () => { studied = performance.now(); later.ask(); }, .45);
+    document.fonts.ready.then(() => { dark = null; later.ask(); });
 
     // Each story is a clipping. Where the starting risk should be, there's a hole
     const rough = (i, n, d) => { // paper cut by hand: a few points along each side, a little off the line
