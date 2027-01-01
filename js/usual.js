@@ -98,6 +98,13 @@
     const than = against(text), young = /\b(?:girls|boys)\b/.test(rate.group), name = { w: young ? 'girls' : 'women', m: young ? 'boys' : 'men' };
     return than && than.both && sexOf(rate) === than.from ? { from: name[than.from], to: name[than.from === 'm' ? 'w' : 'm'] } : null;
   }
+  // When there's a usual rate for the other group too, the headline can be checked against it
+  function twin(rate, got, text) {
+    const two = sides(rate, text), other = two && B.usual.find(r => r.kind && r.kind === rate.kind && String(r.ages) === String(rate.ages) && sexOf(r) && sexOf(r) !== sexOf(rate));
+    if (!other) return '';
+    const has = other.count.map(n => n / other.per * got.per);
+    return Math.abs(has[0] - got.after[0]) <= .15 * has[0] ? '' : 'Baseline\u2019s own usual rate for ' + two.to + ' is ' + span(has) + (games(rate) ? '' : ' in every ' + whole(got.per)) + ', so this study may have counted a special group.';
+  }
   function named(text) {
     const s = text || '', list = offered(s).filter(r => !/^(?:none|who)$/.test(role(r, s))), who = about(s);
     let women = WOMEN.test(s), men = MEN.test(s);
@@ -198,7 +205,7 @@
     return b < 1 ? 'In this city of 10,000 that\u2019s less than one window.' : Math.floor(a + 1e-9) === Math.ceil(b - 1e-9) ? 'That\u2019s ' + whole(a) + ' of the city\u2019s 10,000 windows.'
       : 'That\u2019s ' + whole(Math.floor(a + 1e-9)) + (Math.ceil(b - 1e-9) - Math.floor(a + 1e-9) === 1 ? ' or ' : ' to ') + whole(Math.ceil(b - 1e-9)) + ' of the city\u2019s 10,000 windows.';
   }
-  const api = B.usually = { work: usually, named, offered, question, plainly, cautions, windows, span, shown, about, otherAge, clear, role, other, sides, STORY };
+  const api = B.usually = { work: usually, named, offered, question, plainly, cautions, windows, span, shown, about, otherAge, clear, role, other, sides, twin, STORY };
   if (typeof document === 'undefined') return;
 
   /* ---------- the step on the page ---------- */
@@ -296,7 +303,7 @@
     const unit = !two ? outOf(rate, got.per) : games(rate) ? outOf(rate, got.per) + ', in ' + two.to + ' than in ' + two.from : 'in every ' + whole(got.per) + ' ' + two.to + ' than in every ' + whole(got.per) + ' ' + rate.group + time(rate);
     text('usual-if', 'If ' + (rate.only ? 'women on older pills had this rate' : (two ? two.from : 'the study\u2019s people') + ' had the usual rate for ' + rate.illness));
     text('usual-unit', unit + '.');
-    const care = cautions(rate, now.text, now.trial, /odds/.test(now.direction));
+    const care = [twin(rate, got, now.text), cautions(rate, now.text, now.trial, /odds/.test(now.direction))].filter(Boolean).join(' ');
     text('usual-care', care); $('usual-care').hidden = !care;
     text('usual-before', say.before); text('usual-after', say.after);
     text('usual-usually', usual); text('usual-with', then);
