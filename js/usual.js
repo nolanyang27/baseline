@@ -58,7 +58,7 @@
   const VERB = new RegExp('\\b(?:cuts?|cutting|lower(?:s|ed|ing)?|reduc(?:e|es|ed|ing)|slash(?:es|ed)?|halv(?:e|es|ed)|doubl(?:e|es|ed|ing)|tripl(?:e|es|ed|ing)|rais(?:e|es|ed|ing)|increas(?:e|es|ed|ing)|boosts?|prevent(?:s|ed|ing)?|ward(?:s|ed)? off|caus(?:e|es|ed|ing)|trigger(?:s|ed)?|linked (?:to|with)|tied to|associated with|leads? to|against|develop(?:s|ed|ing)?|get|have|suffer(?:ed|ing)?|fewer|more|less)' + KIND, 'i');
   const DEAD = /\b(?:deaths?|dying|die[sd]?|killed|mortality|fatalit\w+) (?:from|of|by|due to|caused by)(?: (?:an?|the))* $/i;
   // The right word for the wrong thing: an illness that came back or got worse, or another one with the same name
-  const LATER = /^(?:['\u2019]s)?[\s-]*(?:recurr\w+|relaps\w+|return\w*|com(?:es?|ing) back|complications?|spread\w*|metasta\w+|progress\w*|hospitali[sz]\w+|hospital (?:stays?|visits?|admissions?)|flare\w*|symptoms?|severity)\b/i;
+  const LATER = /^(?:['\u2019]s)?[\s-]*(?:recurr\w+|relaps\w+|return\w*|com(?:es?|ing) back|complications?|spread\w*|metasta\w+|progress\w*|hospitali[sz]\w+|hospital (?:stays?|visits?|admissions?)|flare\w*|symptoms?|severity|(?<!heart )attacks?|days)\b/i;
   const ELSE = /\b(?:(?:recurrence|recurring|recurrent|relapse|return|complications?|spread|progression|symptoms?) (?:of|from) (?:the |an? )?|hemorrhagic |adult |recurrent |second |another |repeat |type 1 |type one |type I |gestational |mini[- ]|heat[- ]?|bird |avian |swine |stomach |keto )$/i;
   const HABIT = /\b(?:cuts?|cutting|lower(?:s|ed)?|reduc(?:e|es|ed|ing)|rais(?:e|es|ed)|increas(?:e|es|ed)|boosts?|prevent(?:s|ed)?|less|more|(?:risk|odds|chances?|likelihood|rates?) of)(?: (?:teens?|teenagers?|youth|student|underage|school|high school|middle school))* $/i;
   const STAYS = /\b(?:cuts?|lowers?|reduces?|prevents?|fewer|less)\b.*\bhospital/i;
@@ -85,13 +85,24 @@
     }
     return found.has('dead') ? 'dead' : found.has('changed') ? 'changed' : found.has('') ? '' : 'who';
   }
+  const WOMEN = /\b(?:wom[ae]n|girls?|mothers?|moms?|females?|pregnan\w+)\b/i, MEN = /\b(?:m[ae]n|boys?|fathers?|dads?|males?)\b/i;
+  const sexOf = r => /\b(?:women|girls|pregnancies)\b/.test(r.group) ? 'w' : /\b(?:men|boys)\b/.test(r.group) ? 'm' : '';
+  // "Than boys" makes boys the starting point. So does "ACL tears are 3 times more common in girls". both: girls against boys
+  function against(text) {
+    const s = text || '', than = /\bthan (?:in |for |among )?(?:\w+ )?(?:(boys|men|males?)|girls|women|females?)\b/i.exec(s);
+    if (than) return { from: than[1] ? 'm' : 'w', both: (than[1] ? WOMEN : MEN).test(s.slice(0, than.index) + s.slice(than.index + than[0].length)) };
+    return /\bACL/i.test(s) && WOMEN.test(s) && !MEN.test(s) && /\b(?:(?:more|less) (?:common|likely|often)|times)\b/i.test(s) && !/\b(?:who|cuts?|lowers?|reduces?|linked)\b/i.test(s) ? { from: 'm', both: true } : null;
+  }
+  // The two groups, when the headline compares women with men and the rate is for the ones it starts from
+  function sides(rate, text) {
+    const than = against(text), young = /\b(?:girls|boys)\b/.test(rate.group), name = { w: young ? 'girls' : 'women', m: young ? 'boys' : 'men' };
+    return than && than.both && sexOf(rate) === than.from ? { from: name[than.from], to: name[than.from === 'm' ? 'w' : 'm'] } : null;
+  }
   function named(text) {
     const s = text || '', list = offered(s).filter(r => !/^(?:none|who)$/.test(role(r, s))), who = about(s);
-    let women = /\b(?:wom[ae]n|girls?|mothers?|moms?|female|pregnan\w+)\b/i.test(s), men = /\b(?:m[ae]n|boys?|fathers?|dads?|male)\b/i.test(s);
-    // "Than boys" makes boys the starting point. So does "ACL tears are 3 times more common in girls"
-    const than = /\bthan (?:in |for |among )?(?:\w+ )?(?:(boys|men|males?)|girls|women|females?)\b/i.exec(s), acl = /\bACL/i.test(s) && !than && women && !men && /\b(?:(?:more|less) (?:common|likely|often)|times)\b/i.test(s) && !/\b(?:who|cuts?|lowers?|reduces?|linked)\b/i.test(s);
-    if (than || acl) { men = acl || !!than[1]; women = !men; }
-    const sexOf = r => /\b(?:women|girls|pregnancies)\b/.test(r.group) ? 'w' : /\b(?:men|boys)\b/.test(r.group) ? 'm' : '';
+    let women = WOMEN.test(s), men = MEN.test(s);
+    const than = against(s);
+    if (than) { men = than.from === 'm'; women = !men; }
     const fits = r => {
       const [a, b] = r.ages, sex = sexOf(r);
       return (r.only ? 100 : 0) + (role(r, s) === 'changed' ? 50 : 0) + (r.id === 'clot-older-pill-now' ? NEWER.test(s) ? 20 : -20 : 0) + (women !== men && sex ? sex === (women ? 'w' : 'm') ? 3 : -10 : 0) +
@@ -138,7 +149,7 @@
     const s = String(headline || '').trim().replace(/[.\s]+$/, '');
     const now = shown(got);
     return said(s) + 'The usual rate I found for ' + rate.illness + ' is ' + now.before + ' ' + outOf(rate, got.per).replace(', in', ' in') +
-      ', so that would be ' + now.after + '. What is the risk for someone like me?' + stop(s);
+      ', so that would be ' + now.after + (sides(rate, s) ? ' in ' + sides(rate, s).to : '') + '. What is the risk for someone like me?' + stop(s);
   }
   const stop = s => /\b(?:drugs?|pills?|medicines?|medications?|meds|statins?|hormones?|hormone therapy|treatments?|tablets?|inhalers?|antidepressants?|antibiotics?|painkillers?|birth control|contracepti\w+|injections?|aspirin|ibuprofen|tylenol|\w+(?:mab|tide|pril|statin|sartan|prazole|ozempic))\b/i.test(s || '') ? ' If I take this medicine, what happens if I stop?' : '';
   const said = s => s && s.length < 200 ? 'I read \u201c' + s + '.\u201d ' : '';
@@ -171,6 +182,7 @@
       rate.kind === DEATH && (/\b(?:patients?|survivors?|diagnosed|(?:people|adults|those|women|men) (?:with|who have|living with))\b/i.test(s) || B.usual.some(r => role(r, s) === 'who')) && 'The headline is about people who are already ill. Their risk of dying is likely higher than this rate.',
       !/^death/.test(rate.illness) && /\b(?:deaths?|deadly|dies?|dying|died|fatal|mortality|kills?)\b/i.test(s) && 'The headline mentions deaths. This rate counts people who get it, not people who die.',
       rate.kind !== DEATH && SICK.test(s) && 'The headline is about people who may already be at higher risk, so the real numbers could be larger.',
+      against(s) && against(s).both && !sexOf(rate) && 'The headline compares women with men, and this rate counts both.',
       also(rate, s),
       rate.lifetime && /\b(?:vaccin\w*|shots?|jabs?)\b/i.test(s) && 'A vaccine can protect for many years, so one year shows only a small part of it.',
       rate.habit !== 'smoke' && /\bsmok(?:ers?|ing|ed?)\b/i.test(s) && !/\b(?:quit\w*|stop\w*|giving up)\b/i.test(s) && 'The usual rate already counts people who smoke, so the real numbers could be quite different.',
@@ -186,7 +198,7 @@
     return b < 1 ? 'In this city of 10,000 that\u2019s less than one window.' : Math.floor(a + 1e-9) === Math.ceil(b - 1e-9) ? 'That\u2019s ' + whole(a) + ' of the city\u2019s 10,000 windows.'
       : 'That\u2019s ' + whole(Math.floor(a + 1e-9)) + (Math.ceil(b - 1e-9) - Math.floor(a + 1e-9) === 1 ? ' or ' : ' to ') + whole(Math.ceil(b - 1e-9)) + ' of the city\u2019s 10,000 windows.';
   }
-  const api = B.usually = { work: usually, named, offered, question, plainly, cautions, windows, span, shown, about, otherAge, clear, role, other, STORY };
+  const api = B.usually = { work: usually, named, offered, question, plainly, cautions, windows, span, shown, about, otherAge, clear, role, other, sides, STORY };
   if (typeof document === 'undefined') return;
 
   /* ---------- the step on the page ---------- */
@@ -280,12 +292,14 @@
     const say = shown(got);
     text('usual-n', say.gap); text('usual-more', got.higher ? 'more' : 'fewer');
     $('usual-ends').style.setProperty('--n', say.gap.length + 4);
-    text('usual-unit', outOf(rate, got.per) + '.');
-    text('usual-if', 'If ' + (rate.only ? 'women on older pills had this rate' : 'the study\u2019s people had the usual rate for ' + rate.illness));
+    const two = sides(rate, now.text), usual = two ? 'in ' + two.from : 'usually', then = two ? 'in ' + two.to + ', ' + now.change + '% ' + (got.higher ? 'more' : 'less') : 'with ' + by(got);
+    const unit = !two ? outOf(rate, got.per) : games(rate) ? outOf(rate, got.per) + ', in ' + two.to + ' than in ' + two.from : 'in every ' + whole(got.per) + ' ' + two.to + ' than in every ' + whole(got.per) + ' ' + rate.group + time(rate);
+    text('usual-if', 'If ' + (rate.only ? 'women on older pills had this rate' : (two ? two.from : 'the study\u2019s people') + ' had the usual rate for ' + rate.illness));
+    text('usual-unit', unit + '.');
     const care = cautions(rate, now.text, now.trial, /odds/.test(now.direction));
     text('usual-care', care); $('usual-care').hidden = !care;
     text('usual-before', say.before); text('usual-after', say.after);
-    text('usual-with', 'with ' + by(got));
+    text('usual-usually', usual); text('usual-with', then);
     const city = games(rate) ? 'This counts practices and games, not people, so no windows are lit.' : windows(got.city.gap);
     text('usual-city', city);
     text('usual-life', rate.lifetime ? 'That\u2019s one year. ' + rate.lifetime : ''); $('usual-life').hidden = !rate.lifetime;
@@ -295,7 +309,7 @@
     $('usual-source').href = rate.url;
     text('usual-question', question(rate, got, now.text));
     const tiny = games(rate) || got.city.gap[1] < .95, whose = rate.who.replace(/\. .*$/, '.');
-    card = { title: 'At the usual rate for ' + rate.illness + ', that means', number: say.gap + (got.higher ? ' more' : ' fewer'), unit: outOf(rate, got.per) + (rate.only ? ', by the 1995 estimate' : '') + '.', pair: say.before + ' usually, ' + say.after + ' with ' + by(got) + '.',
+    card = { title: 'At the usual rate for ' + rate.illness + ', that means', number: say.gap + (got.higher ? ' more' : ' fewer'), unit: unit + (rate.only ? ', by the 1995 estimate' : '') + '.', pair: say.before + ' ' + usual + ', ' + say.after + ' ' + then + '.',
       tiny, city: games(rate) ? city : 'Each window is one person. ' + (tiny ? 'Here it\u2019s less than one window.' : windows(got.city.gap)),
       small: (rate.lifetime ? rate.lifetime + ' ' : '') + 'Counted: ' + (/^[A-Z]{2}/.test(whose) ? whose : whose[0].toLowerCase() + whose.slice(1)) + ' Source: ' + rate.source + '. ' + care, last: 'The usual rate, not this study\u2019s. About groups of people, not about you.' };
     const [low, high] = got.city.gap, one = high - low < 1e-9 && low >= 3, sure = one ? Math.round(low) : Math.floor(low + 1e-9), top = one ? sure : Math.ceil(high - 1e-9), even = got.higher ? got.city.before[0] : got.city.before[0] - low;
