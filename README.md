@@ -28,7 +28,7 @@ That's the SPRINT blood pressure trial. Its interval leaves 150 to 196 people he
 
 ## The proof
 
-**20 new trials. One run. 16 landed inside.** A rule fixed in advance picked them. The goals were published first. Five of the 20 got two ranges, and counting those as misses it's 12. Three were outside, and one was turned down. The standard formulas get 11 of the same 20, or 9 counted the same way, with narrower ranges. Every trial, hit or miss, is in [results/second.md](results/second.md). To work the 16 out again, run `node results/compare/compare.js`.
+**20 new trials. One run. 16 landed inside.** A rule fixed in advance picked them. The goals were published first. Five of the 20 got two ranges, and counting those as misses it's 12. Three were outside, and one was turned down. That score is for the starting risk. The number of people helped or harmed was inside for 14 of the 20. The standard formulas get 11 of the same 20, or 9 counted the same way, with narrower ranges. Every trial, hit or miss, is in [results/second.md](results/second.md). To work the 16 out again, run `node results/compare/compare.js`.
 
 **Summaries that leave the number out.** Baseline's answers for 16 of them were published before any of the papers was opened. 10 could be checked, and 9 of those were inside. Four of the 9 answers are wide, spanning 30 points or more. The other 6 couldn't be checked: 4 papers and one supplement have terms that bar text and data mining, and one paper printed no count. The miss was a krill oil pilot with 40 people. The standard formulas get 4 of the same 10. It's a small set, only the ones with a free paper. [All 16, with the miss](results/left-out/README.md).
 
