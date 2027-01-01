@@ -33,7 +33,7 @@
   // Numbers roll to their new value
   const rolls = new Map();
   function roll(id, to, ms) {
-    const el = $(id), from = rolls.has(id) ? rolls.get(id) : 0, t0 = performance.now(), dur = calm.matches ? 1 : ms || 900, mine = Symbol();
+    const el = $(id), from = rolls.has(id) ? rolls.get(id) : 0, t0 = performance.now(), dur = calm.matches ? 1 : ms || 1300, mine = Symbol();
     el.rolling = mine;
     (function go(now) { if (el.rolling !== mine) return; const t = Math.max(0, Math.min(1, (now - t0) / dur)), v = from + (to - from) * (1 - Math.pow(1 - t, 3)); rolls.set(id, v); el.textContent = whole(v); if (t < 1) requestAnimationFrame(go); })(t0);
   }
@@ -47,7 +47,7 @@
     $('her').dataset.step = n;
     for (let i = 0; i < 3; i++) $('her-' + i).inert = i !== n;
     if (!City.her) return;
-    const tall = innerWidth < innerHeight * .9, me = City.her(), home = [me, 0, 0, n ? 3.2 : 1.1, 1], lit = [[-.15, .30], [.235, .34], [-.005, .44], [.34, .18], [-.11, .13], [.13, .50]].map(p => tall ? City.near(p[0] * 1.3, p[1] * (n > 1 && innerHeight < 800 ? .46 : .62)) : City.near(...p));
+    const tall = innerWidth < innerHeight * .9, me = City.her(), home = [me, 0, 0, n ? 3.2 : 1.1, 1], lit = [[-.15, .30], [.235, .34], [-.005, .44], [.34, .18], [-.11, .13], [.13, .50]].map(p => tall ? City.near(p[0] * 1.3, p[1] * (innerHeight < (n > 1 ? 800 : 720) ? .46 : .62)) : City.near(...p));
     const red = (i, k) => [i, 0, 12 * (k || 1), 0, 0], tag = (key, i, words) => { mark(key + 'g', '', pinTo(() => City.at(i), .5, .5, 0, 3), 'mark glow' + (/hers/.test(key) ? ' is-hers' : '')); mark(key, words, pinTo(() => City.at(i), .5, 1, 0, -12), 'mark mid'); };
     // where the city isn't 3D her window is a picture, and it shrinks back into its place
     const spot = City.at(me); $('her-pic').style.setProperty('--x', spot[0] * 100 + '%'); $('her-pic').style.setProperty('--y', spot[1] * 100 + '%');
@@ -70,7 +70,7 @@
       });
     }
   }
-  const herTo = n => { const s = $('her'); scrollTo({ top: s.offsetTop + (s.offsetHeight - innerHeight) * [0, .5, .97][n], behavior: calm.matches ? 'auto' : 'smooth' }); };
+  const herTo = n => { const s = $('her'); moveTo(s.offsetTop + (s.offsetHeight - innerHeight) * [0, .5, .97][n]); };
   $('her-what').addEventListener('click', () => herTo(1));
   $('her-then').addEventListener('click', () => herTo(2));
   $('her-guess').addEventListener('click', () => jump('guess'));
@@ -144,6 +144,12 @@
   let madeDots = null, real = null;
   const dotsOf = claim => B.points(claim) || B.sample(claim, 600000);
 
+  // Where the words of a scene end, so the stars start below them
+  function clearOf(id, more) {
+    const words = $(id).querySelector('.under'), high = $('city').clientHeight || innerHeight;
+    City.clearTop = (words.offsetTop + words.offsetHeight + (more || 14)) / high; City.lineRoom = high < 720 ? .2 : .27;
+    City.arch('');
+  }
   function arcEnds(low, high, unit, ends) {
     mark('low', `<b>${whole(low)}</b>${unit}${ends ? `<span>${ends[0]}</span>` : ''}`, pinTo(() => City.skyPoint(low, 0), .5, 0, 0, 26));
     mark('high', `<b>${whole(high)}</b>${unit}${ends ? `<span>${ends[1]}</span>` : ''}`, pinTo(() => City.skyPoint(high, 0), .5, 0, 0, 26));
@@ -175,8 +181,8 @@
   }
   function showTrial() {
     const r = trial();
-    City.go('sky'); City.dark(); City.sky(r.dots);
-    roll('trial-n', r.all.total, 1400);
+    City.go('sky'); City.dark(); clearOf('trial'); City.sky(r.dots);
+    roll('trial-n', r.all.total, 1900);
     later(900, () => arcEnds(r.all.least.helped, r.all.most.helped, 'helped'));
   }
   $('trial-go').addEventListener('click', () => jump('back'));
@@ -198,11 +204,12 @@
       text('left-head', `One clue puts out ${whole(r.all.total - r.left.total)} stars.`);
       text('left-body', `${whole(r.left.total)} are left, and each has an interval as wide as the study’s.`);
       text('left-note', 'These all fit what the study printed. Counts have luck in them too, so the true number could be about 75 to 245.');
+      clearOf('left', 76);
       later(700, () => { City.keep(r.gone); roll('left-n', r.left.total, 2400); });
       later(3200, () => { City.unroll(135, 211); City.go('line', 1.8); });
       later(4900, () => { $('left-n').rolling = null; text('left-n', `${whole(lo)} to ${whole(hi)}`); text('left-of', 'people helped in every 10,000, over about 3 years'); City.people({ changed: lo, maybe: hi - lo, still }); scale(); });
     } else {
-      const c = 319 / 4683 * 10000, t = 243 / 4678 * 10000, own = c - t, top = () => City.skyPoint(own, 0)[1] - .102;
+      const c = 319 / 4683 * 10000, t = 243 / 4678 * 10000, own = c - t, top = () => City.skyPoint(own, 0)[1] - (innerHeight < 720 && innerWidth < innerHeight ? .06 : .102);
       City.keep(r.gone); City.unroll(135, 211); City.go('line', 1); scale();
       mark('pin', '', (m, w, h) => { m.style.left = x(own) * w - 1 + 'px'; m.style.top = top() * h + 'px'; m.style.height = (floor() - top()) * h + 46 + 'px'; }, 'pinpoint');
       later(700, () => { mark('own', `<b>${whole(own)}</b>`, pinTo(() => [x(own), floor()], .5, 0, 0, 52)); City.people({ changed: own, still: t }); });
@@ -228,7 +235,7 @@
   const cut = v => v < .995 ? `${Math.round((1 - v) * 100)}%` : v > 1.005 ? `${Math.round((v - 1) * 100)}% more` : 'no change';
   const fit = (() => { const f = B.recover({ nc: NC, nt: NT }, clue); return { low: f.risk[0], high: f.risk[1] }; })();
   const two = v => v.toFixed(2);
-  function tryCount(c, keep) {
+  function tryCount(c, keep, quick) {
     const w = wouldPrint(c), lo = cut(w.low), hi = cut(w.high), same = Math.abs(w.width - printed) < .018;
     const el = $('axis-try'), a = Math.max(-4, axisX(w.low)), b = Math.min(104, axisX(w.high));
     el.style.left = a + '%'; el.style.width = b - a + '%';
@@ -236,7 +243,7 @@
     el.children[0].textContent = lo; el.children[1].textContent = hi;
     if (keep) { const k = document.createElement('i'); k.style.cssText = `left:${a}%;width:${b - a}%`; $('axis-tries').prepend(k); while ($('axis-tries').children.length > 9) $('axis-tries').lastChild.remove(); }
     text('back-n', whole(c)); text('back-of', `of ${whole(NC)} on standard treatment got sick?`);
-    text('back-body', same ? 'Same width. This could be it.' : w.width < printed ? 'Too narrow. Fewer people must have gotten sick.' : 'Too wide. More people must have gotten sick.');
+    text('back-body', same ? 'Same width. This could be it.' : quick ? 'Getting closer to the printed width.' : w.width < printed ? 'Too narrow. Fewer people must have gotten sick.' : 'Too wide. More people must have gotten sick.');
     $('back-sum').innerHTML = `width <b>${w.width.toFixed(3)}</b> = 3.92 × √( 1/<b>${whole(c)}</b> + 1/<b>${whole(w.t)}</b>${whole4 ? ` − 1/${whole(NC)} − 1/${whole(NT)}` : ''} )<span>printed width ${printed.toFixed(3)}</span>`;
     $('back-range').value = sliderAt(c); fill($('back-range'));
     $('back-range').setAttribute('aria-valuetext', `${whole(c)} of ${whole(NC)} people`);
@@ -251,7 +258,7 @@
     whole4 = true;
     const go = () => {
       if (mine !== solving || went !== turn) return;
-      const w = tryCount(c, true);
+      const w = tryCount(c, true, n > 3); // past the third try the steps are quicker than the words could be read
       if (Math.abs(w.width - printed) < .002 || n++ > 18) {
         if (!whole4) { setTimeout(done, calm.matches ? 0 : 1300); return; }
         setTimeout(() => { if (mine !== solving || went !== turn) return; whole4 = false; lo = c * .7; hi = c * 1.1; n = 8; text('back-body', 'Some studies use a shorter formula. Trying that too.'); setTimeout(go, calm.matches ? 0 : 900); }, calm.matches ? 0 : 1300);
@@ -302,7 +309,7 @@
     const fmt = x => v === 'found' ? whole(x) : x ? x.toFixed(1) + '%' : '0%';
     text('luck-n', v === 'found' ? `${whole(a)} to ${whole(b)}` : `${a.toFixed(1)} to ${b.toFixed(1)}%`);
     text('luck-head', v === 'found' ? 'Luck moves the result.' : 'The starting risk moves far less.');
-    text('luck-body', v === 'found' ? 'Each window is now a simulated trial with SPRINT’s size and starting risk, and a true 25% cut. The printed interval’s 75 to 245 is close to what this finds.' : 'These are the same 10,000 simulated trials, showing the starting risk that each one’s interval gives away.');
+    text('luck-body', v === 'found' ? 'Each window is now one simulated trial, as big as SPRINT and with the same starting risk, where treatment truly cuts the risk by 25%. Luck alone spreads the results about as far as SPRINT’s own interval does, which is 75 to 245.' : 'These are the same 10,000 simulated trials, now showing the starting risk that each one’s interval gives away. That’s how many people had a problem on standard treatment.');
     text('luck-of', v === 'found' ? 'people helped in every 10,000, in 19 of 20 trials' : 'the middle of each trial’s range, in 19 of 20 trials');
     // the truth as a line from above, and a bracket under the middle 19 of 20
     later(1400, () => {
@@ -352,7 +359,7 @@
     same() { City.day(1); City.hideSky(); City.home(); City.go('story'); text('same-you', !touched ? '' : guessed() < 12 ? `You said ${whole(guessed())}. The headline can’t mean that few.` : guessed() > 5049 ? `You said ${whole(guessed())}. The headline can’t mean that many.` : `You said ${whole(guessed())}. That fits the headline too.`); onScroll(); },
     sky() {
       City.day(1); City.home(); City.go('sky'); City.dark();
-      later(500, () => { if (!madeDots) { const t0 = performance.now(); madeDots = dotsOf(made); text('sky-time', `Your browser just found the ${whole(all.total)} that fit “cuts risk by 50%”, in ${Math.max(1, Math.round(performance.now() - t0))} milliseconds.`); } City.sky(madeDots); roll('sky-n', all.total, 2200); });
+      later(500, () => { if (!madeDots) { const t0 = performance.now(); madeDots = dotsOf(made); text('sky-time', `Your browser just found the ${whole(all.total)} that fit “cuts risk by 50%”, in ${Math.max(1, Math.round(performance.now() - t0))} milliseconds.`); } clearOf('sky'); City.sky(madeDots); roll('sky-n', all.total, 2200); });
       later(1700, () => arcEnds(all.least.helped, all.most.helped, 'helped', ['almost nobody', 'about half']));
     },
     trial() { City.day(1); City.home(); showTrial(); },
@@ -373,14 +380,21 @@
     if (SCENES[name]) SCENES[name]();
   }
   const onHer = fast => { const s = $('her'), p = (scrollY - s.offsetTop) / Math.max(1, s.offsetHeight - innerHeight); showHer(p < .25 ? 0 : p < .75 ? 1 : 2, fast); };
+  const lows = [...document.querySelectorAll('.low:not(.foot)')], bar = 64, foot = document.querySelector('.foot');
+  const footed = () => document.body.style.setProperty('--foot', foot.offsetHeight + 'px');
+  if (foot) { footed(); new ResizeObserver(footed).observe(foot); }
+  const dip = $('dip'); let gliding = null, goal = 0;
   function onScroll() {
     const h = innerHeight, mid = scrollY + h * .5;
     let now = null, over = false;
     for (const s of scenes) { const t = s.offsetTop, b = t + s.offsetHeight; if (mid >= t && mid < b) now = s; }
+    if (gliding && now && now.dataset.scene !== at && !(goal >= now.offsetTop - h * .5 && goal < now.offsetTop + now.offsetHeight - h * .5)) return; // only passing through
     over = !now;
     if (now) enter(now.dataset.scene);
     over ? City.pause() : City.resume();
     document.body.classList.toggle('is-low', over);
+    // the top bar is solid whenever a lower section is passing under it
+    document.body.classList.toggle('is-over', !over && lows.some(e => { const r = e.getBoundingClientRect(); return r.top < bar && r.bottom > 0; }));
     if (at === 'her') onHer();
     if (inside && Math.abs(scrollY - held) > 40) outside();
     if (at === 'same' && !inside && Math.abs(scrollY - held) > (byHand ? h * .3 : 6)) {
@@ -401,14 +415,14 @@
     return found && !$(found).classList.contains('scene') ? found : null;
   };
   const topOf = (el, p) => el.offsetTop + (el.offsetHeight - innerHeight) * p;
-  function rest(end) { scrollTo({ top: topOf($('same'), end ? .9 : .05), behavior: calm.matches ? 'auto' : 'smooth' }); }
+  function rest(end) { moveTo(topOf($('same'), end ? .9 : .05)); }
   function walk(by) {
     const now = STEPS[stepAt][0], low = lower();
     if (performance.now() - stepped > 1500 && low && low !== now) stepAt = STEPS.findIndex(s => s[0] === low);
     else if (now !== at && !$(now).matches('.page, section:not(.scene), #together, #limits')) stepAt = Math.max(0, STEPS.findIndex(s => s[0] === at));
     stepped = performance.now();
     const to = STEPS[stepAt = Math.min(STEPS.length - 1, Math.max(0, stepAt + by))], moved = to[0] !== at;
-    if (moved && to[0] !== 'same' && to[0] !== 'her') { const el = $(to[0]); scrollTo({ top: el.classList.contains('scene') ? topOf(el, .5) : el.id === 'together' || el.id === 'limits' ? el.getBoundingClientRect().top + scrollY - innerHeight * .2 : el.offsetTop, behavior: calm.matches ? 'auto' : 'smooth' }); }
+    if (moved && to[0] !== 'same' && to[0] !== 'her') { const el = $(to[0]); moveTo(el.classList.contains('scene') ? topOf(el, .5) : el.id === 'together' || el.id === 'limits' ? el.getBoundingClientRect().top + scrollY - innerHeight * .2 : el.offsetTop); }
     if (to[1]) moved && to[0] !== 'same' && to[0] !== 'her' ? whenThere(to[0], to[1]) : to[1]();
   }
   function whenThere(name, f) { const t0 = performance.now(); (function look() { if (at === name) f(); else if (performance.now() - t0 < 3000) requestAnimationFrame(look); })(); }
@@ -417,7 +431,37 @@
     if (e.key === 'ArrowRight') walk(1); else if (e.key === 'ArrowLeft') walk(-1); else return;
     e.preventDefault();
   });
-  function jump(id) { $(id).scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); }
+  function jump(id, then) { const e = $(id); moveTo(id === 'top' ? 0 : e.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(e).scrollMarginTop) || 0), then); }
+
+  /* A button moves the page at a pace the eye can follow. A short way is one slow glide. Anything farther would
+     rush past, so the page dims, moves and comes back. A wheel, a touch or a key takes over at once. */
+  function moveTo(y, then) {
+    y = Math.max(0, Math.min(y, document.documentElement.scrollHeight - innerHeight));
+    const from = scrollY, far = Math.abs(y - from), mine = gliding = Symbol(), put = v => scrollTo({ top: v, behavior: 'instant' });
+    goal = y; dip.classList.remove('is-on');
+    if (calm.matches || far < 2) { gliding = null; put(y); if (then) requestAnimationFrame(then); return; }
+    const t0 = performance.now(), leap = far > innerHeight * 3.2, time = leap ? 420 : Math.min(1400, 700 + far * .5);
+    if (leap) dip.classList.add('is-on');
+    (function go() {
+      if (gliding !== mine) return;
+      const t = Math.min(1, (performance.now() - t0) / time), e = t < .5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2;
+      if (t === 1) gliding = null;
+      if (!leap) put(from + (y - from) * e); else if (t === 1) { put(y); dip.classList.remove('is-on'); }
+      if (t < 1) requestAnimationFrame(go); else { onScroll(); if (then) then(); }
+    })();
+  }
+  const letGo = () => { if (gliding) { gliding = null; dip.classList.remove('is-on'); onScroll(); } };
+  for (const type of ['wheel', 'touchstart']) addEventListener(type, letGo, { passive: true });
+  addEventListener('keydown', e => { if (/^(Page|Home|End|Arrow(Up|Down)| )/.test(e.key)) letGo(); });
+  addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || !/^#[\w-]+$/.test(a.hash) || a.id === 'own-mark') return;
+    const to = $(a.hash.slice(1)); if (!to) return;
+    e.preventDefault();
+    if (location.hash !== a.hash) history.pushState(null, '', a.hash);
+    if (!to.hasAttribute('tabindex')) to.tabIndex = -1;
+    jump(to.id, () => to.focus({ preventScroll: true })); // the next Tab starts from there
+  });
 
   /* ---------- start ---------- */
   // A link to one part opens there, without scrolling past the rest

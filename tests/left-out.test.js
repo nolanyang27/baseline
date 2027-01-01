@@ -9,7 +9,7 @@ test('the page shows the 16 summaries as the result files have them', () => {
   assert.deepEqual(known.filter(r => !r.inside).map(r => r.place), [64]);
   const page = fs.readFileSync(at('index.html'), 'utf8').split('id="left-out"')[1].split('</section>')[0].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
   assert.match(page, /Baseline answered 16 summaries like that before any of the papers was opened\. 10 could be checked, and 9 were inside\. The other 6 couldn’t be checked\./);
-  assert.match(page, /Four of those 9 ranges are wide, at 30 points or more/);
+  assert.match(page, /Four of those 9 ranges are wide, spanning 30 percentage points or more/);
   assert.match(page, /No class, student or reporter has tried Baseline yet/);
   assert.match(page, /no person has reviewed the marks in any of these tests/);
 });

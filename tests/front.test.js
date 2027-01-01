@@ -14,7 +14,7 @@ function open() {
       dataset: {}, attributes: {}, children: [], heard: {}, style: { setProperty() {} },
       classList: { add: c => on.add(c), remove: c => on.delete(c), contains: c => on.has(c), toggle: (c, v) => (v ? on.add(c) : on.delete(c)) },
       setAttribute(k, v) { el.attributes[k] = String(v); }, addEventListener(k, f) { (el.heard[k] = el.heard[k] || []).push(f); },
-      append(x) { el.children.push(x); }, prepend(x) { el.children.unshift(x); }, replaceChildren() { el.children = []; }, remove() {}, get lastChild() { return { remove: () => el.children.pop() }; }, focus() {}, scrollIntoView() {}, closest: () => null, getBoundingClientRect: () => ({ width: 1440, height: 900 }),
+      append(x) { el.children.push(x); }, prepend(x) { el.children.unshift(x); }, replaceChildren() { el.children = []; }, remove() {}, get lastChild() { return { remove: () => el.children.pop() }; }, focus() {}, offsetTop: 0, offsetHeight: 0, querySelector: () => el, scrollIntoView() {}, closest: () => null, getBoundingClientRect: () => ({ width: 1440, height: 900 }),
       press(k) { for (const f of el.heard[k || 'click'] || []) f({ preventDefault() {}, target: el }); }
     };
     return el;
@@ -29,7 +29,7 @@ function open() {
   const world = {
     window, Map, Set, Promise, Math, Number, Object, Float64Array, Symbol, URLSearchParams, isFinite, NaN, console, scrollY: 0, innerHeight: 900, innerWidth: 1440, location: { search: '' },
     matchMedia: () => ({ matches: true }), addEventListener() {}, performance: { now: () => 0 }, requestAnimationFrame: f => f(1e9), setTimeout: f => { timers.push(f); },
-    document: { getElementById: id => ids[id] || assert.fail('the page has no #' + id), createElement: t => make(t), querySelectorAll: () => scenes, body: make('body'), fonts: { load: () => Promise.resolve() }, addEventListener() {} }
+    document: { getElementById: id => ids[id] || assert.fail('the page has no #' + id), createElement: t => make(t), querySelector: () => null, querySelectorAll: s => /^\.low/.test(s) ? [] : scenes, body: make('body'), fonts: { load: () => Promise.resolve() }, addEventListener() {} }
   };
   vm.runInNewContext(fs.readFileSync(at('city/story.js'), 'utf8'), world);
   const settle = () => { while (timers.length) timers.shift()(); };

@@ -27,6 +27,6 @@ test('the 97 headlines: the page and the write-up say what the marks say', () =>
   for (const f of ['headlines.json', 'notes.md']) assert.ok(lock.includes(hash(f)), f + ' is not the file that was locked');
   const answers = JSON.parse(read('results/headlines-100/answers.json')); assert.deepStrictEqual(answers.map(a => a.headline), made.rows.map(r => r.headline)); assert.deepStrictEqual(answers.filter(a => a.tapped).map(a => a.id), [6, 20, 54]);
   const page = read('index.html').split('id="real"')[1].split('id="together"')[0].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-  assert.match(page, /It gave a useful answer on 42 of the 97 and was wrong on 17/); assert.match(page, /9 a number of people 33 a question that fits 38 no help, mostly amounts and counts 17 wrong, 5 of them with a number/); assert.match(page, /missed all four goals/);
+  assert.match(page, /It gave a useful answer on 42 of the 97 and was wrong on 17/); assert.match(page, /9 a number of people 33 a question that fits 38 no help, mostly on headlines about an amount or a count 17 wrong, 5 of them with a number/); assert.match(page, /missed all four goals/);
   const risk = made.rows.filter(r => r.kind === 'risk'), of = (...m) => risk.filter(r => m.includes(r.mark)).length; assert.deepStrictEqual([risk.length, of('people', 'question'), of('wrong')], [35, 24, 10]); assert.match(page, /There were 35 of those, and it was useful on 24 and wrong on 10/);
 });

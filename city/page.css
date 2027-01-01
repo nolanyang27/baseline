@@ -118,7 +118,7 @@
 .low .limits{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px clamp(28px,5vw,88px);align-items:baseline;padding-top:22px}.low .limits h3{font-weight:800;font-size:clamp(24px,2.2vw,34px);letter-spacing:-.025em;line-height:1.05}.low .limits p{max-width:48em;font-size:clamp(18px,1.4vw,21px);line-height:1.45;color:#e3e2ee}
 /* an opened window */
 .low .opened{scroll-margin:80px 0 16px;position:absolute;z-index:5;width:min(392px,calc(100vw - 32px));perspective:1400px;filter:drop-shadow(0 30px 50px rgba(0,0,0,.65))}
-.low .opened-room{position:relative;padding:22px 24px 20px;border:5px solid #46547f;border-bottom-width:10px;border-radius:4px;background:radial-gradient(120% 90% at 50% 0,#ffdc92,#f9bb52 62%,#dd9230);color:#231603;animation:low-lit .35s both}
+.low .opened-room{position:relative;padding:22px 24px 20px;border:5px solid #46547f;border-bottom-width:10px;border-radius:4px;background:radial-gradient(120% 90% at 50% 0,#ffdc92,#f9bb52 62%,#dd9230);color:#231603;animation:low-lit .6s both}
 .low .opened.is-dark .opened-room{background:linear-gradient(#171b36,#0c1022);color:var(--paper);border-color:#6a5a80}.low .opened.is-dark .scale i{background:#8b93b8}
 .low .opened.is-out .opened-room,.low .opened.is-shut .opened-room{background:linear-gradient(#111a33,#0a1021);color:var(--paper);border-color:var(--red)}
 .low .opened h4{margin:0;padding-right:36px;font-weight:800;font-size:24px;line-height:1.1;letter-spacing:-.02em}
@@ -136,7 +136,7 @@
 .low .opened .shut{position:absolute;right:10px;top:10px;width:36px;height:36px;display:grid;place-items:center;border-radius:6px}
 .low .opened :focus-visible{outline-color:currentColor}
 .low .leaf{position:absolute;top:0;bottom:0;width:50%;border:5px solid #46547f;border-radius:3px;background:linear-gradient(115deg,rgba(190,210,255,.28),rgba(120,150,220,.06) 40%,rgba(190,210,255,.16) 60%,rgba(10,16,36,.35));pointer-events:none}
-.low .leaf-l{left:0;transform-origin:0 50%;animation:low-swing-l .75s cubic-bezier(.3,.7,.2,1) both}.low .leaf-r{right:0;transform-origin:100% 50%;animation:low-swing-r .75s cubic-bezier(.3,.7,.2,1) both}
+.low .leaf-l{left:0;transform-origin:0 50%;animation:low-swing-l 1s cubic-bezier(.3,.7,.2,1) both}.low .leaf-r{right:0;transform-origin:100% 50%;animation:low-swing-r 1s cubic-bezier(.3,.7,.2,1) both}
 .low .is-out .leaf,.low .is-shut .leaf{border-color:#a23e39}
 @keyframes low-swing-l{from{transform:rotateY(0)}to{transform:rotateY(-101deg)}}@keyframes low-swing-r{from{transform:rotateY(0)}to{transform:rotateY(101deg)}}
 @keyframes low-lit{from{filter:brightness(.35)}}

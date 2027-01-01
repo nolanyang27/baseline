@@ -21,7 +21,7 @@
    */
   const FLU = {
     title: 'Do flu shots keep kids from catching flu?',
-    lead: 'These are five results from four trials. Baseline sees only each one\u2019s ratio, interval and group sizes, works out from those how common flu was, and then puts them together.',
+    lead: 'These are five results from four trials. Baseline sees only each one\u2019s ratio, interval and group sizes. The ratio compares the two groups, so 0.40 means 60% less flu with the vaccine. From those numbers, Baseline works out how common flu was, and then puts the results together.',
     had: 'caught flu', treated: 'vaccinated', without: 'without the shot', review: [0.36, 0.28, 0.48],
     notes: on => [
       on[1] && on[2] && 'The two family results aren\u2019t separate trials: about 70% of the 1986\u201387 families were also in the 1985\u201386 one, with the same vaccine or placebo.',
@@ -41,7 +41,7 @@
 
   /* ---------- the boxes ---------- */
 
-  const FIELDS = [['name', 'Trial'], ['measure', 'Kind of ratio'], ['ratio', 'Ratio'], ['low', '95% low'], ['high', '95% high'], ['nt', 'People treated'], ['nc', 'Comparison group']];
+  const FIELDS = [['name', 'Trial'], ['measure', 'Kind of ratio'], ['ratio', 'Ratio'], ['low', 'Low end'], ['high', 'High end'], ['nt', 'People treated'], ['nc', 'Comparison group']];
   const KINDS = [['risk', 'Risk ratio'], ['odds', 'Odds ratio'], ['hazard', 'Hazard ratio']];
   const sets = () => [...$('st-inputs').children], field = (set, key) => set.querySelector('[data-key="' + key + '"]');
   const choose = (key, options, value) => {

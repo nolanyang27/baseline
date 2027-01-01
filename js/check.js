@@ -9,7 +9,7 @@
   const $ = id => document.getElementById(id);
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const MOST_ROWS = 8, COLUMNS = 50, ROWS = 200;
-  const FIELDS = [['name', 'Outcome'], ['ratio', 'Ratio'], ['low', '95% low'], ['high', '95% high'], ['p', 'P-value']];
+  const FIELDS = [['name', 'Outcome'], ['ratio', 'Ratio'], ['low', 'Low end'], ['high', 'High end'], ['p', 'P-value']];
   const text = (id, s) => { $(id).textContent = s; };
 
   /* ---------- the boxes ---------- */
@@ -254,3 +254,6 @@
   const brought = B.link.read(location.hash);
   if (brought && brought.headline) paste(brought.headline); else { load(B.printedExamples[1]); check(); }
 })();
+
+// A page change that the browser cuts short isn't an error
+for (const type of ['pageswap', 'pagereveal']) addEventListener(type, e => { const v = e.viewTransition; if (v) for (const p of [v.ready, v.finished]) p.catch(() => {}); });

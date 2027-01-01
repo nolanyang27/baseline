@@ -9,7 +9,7 @@
 .own-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 :where(.own) :where(p, h2, h3, blockquote, fieldset, legend) { margin: 0; padding: 0; border: 0; }
 .own-step > * + * { margin-top: 16px; }
-.own-step:not([hidden]) { animation: own-in .45s cubic-bezier(.2, .7, .2, 1); }
+.own-step:not([hidden]) { animation: own-in .7s cubic-bezier(.2, .7, .2, 1); }
 @keyframes own-in { from { opacity: 0; transform: translateY(8px); } }
 
 .own-title { font-size: 40px; line-height: 1.04; font-weight: 800; letter-spacing: -.02em; text-wrap: balance; }
@@ -119,6 +119,10 @@
   .own-ends { font-size: clamp(44px, calc(118vw / var(--n, 8)), 84px); }
   .own-step .own-go { flex: 1 1 auto; }
   .own-step > .own-go { width: 100%; }
+}
+@media (min-width: 761px) and (max-aspect-ratio: 9/10) { /* an upright tablet: the card goes under the sky here too */
+  .own { align-items: flex-end; padding: 42svh 0 0; overflow-anchor: none; } .own[data-step=answer] { padding-top: 34svh; } .own[data-step=usual] { padding-top: 25svh; }
+  .own .own-card { width: 100%; padding: 26px max(24px, calc(50vw - 300px)) 32px; border-width: 1px 0 0; border-radius: 0; background: rgba(7, 11, 24, .95); }
 }
 @media (min-width: 761px) and (max-height: 800px) {
   .own-paper:not([hidden]) ~ #own-left { display: none; }
