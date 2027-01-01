@@ -165,8 +165,8 @@
   function unsure(reading, checked) {
     if (reading.unsure) return true;
     const k = carried(reading) && B.readInterval(carried(reading), { sign: checked.claim.sign, change: Number(reading.change), direction: reading.direction });
-    if (!k || reading.nt == null) return false;
-    const spread = Math.pow(Math.log(k.high / k.low) / 3.92, 2), { nt, nc } = reading;
+    if (!k) return false;
+    const spread = Math.pow(Math.log(k.high / k.low) / 3.92, 2), { nt, nc } = checked.claim;
     return (1 / (nt * k.ratio) + 1 / nc) / (spread + 1 / nt + 1 / nc) > 0.5;
   }
 

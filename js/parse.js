@@ -38,8 +38,10 @@
     .replace(new RegExp('\\b(an?|' + WORDS + ')\\s+(hundred\\s+)?(thousand|million)\\b', 'gi'), (all, n, hundred, unit, at, s) =>
       /half\s$/i.test(s.slice(0, at)) ? all : (/^an?$/i.test(n) ? 1 : SMALL[n.toLowerCase()]) * (hundred ? 100 : 1) + ' ' + unit)
     .replace(/(?<![\d.,])(\d{1,2}),(\d{1,2})(?=\s?(?:%|per\s?cent))/gi, '$1.$2')
-    .replace(new RegExp('(?<![\\d.,])[1-9]\\d{0,2}(?:[. ]\\d{3})+(?=\\s+(?:[a-z\'-]+\\s+){0,2}(?:' + PEOPLE + ')\\b)', 'gi'), n => n.replace(/[. ]/g, ','))
-    .replace(/(\b(?:study|trial|survey) of )([1-9]\d{0,2}(?:\.\d{3})+)\b/gi, (all, of, n) => of + n.replace(/\./g, ','));
+    .replace(new RegExp('(?<!\\b(?:ratio|risk|HR|RR|OR|CI)\\s*(?:of|was|[=:,(])?\\s*|\\d\\s*(?:to|-)\\s*)(?<![\\d.,])[1-9]\\d{0,2}(?:[. ]\\d{3})+(?=\\s+(?:[a-z\'-]+\\s+){0,2}(?:' + PEOPLE + ')\\b)', 'gi'), n => n.replace(/[. ]/g, ','))
+    .replace(/(\b(?:study|trial|survey) of )([1-9]\d{0,2}(?:\.\d{3})+)\b/gi, (all, of, n) => of + n.replace(/\./g, ','))
+    // "4.678 patients and 4.683 controls": once one size is written with a point, so is the other
+    .replace(/(?<=\d,\d{3}\b[^.;]{0,40}\b(?:and|vs|versus|against|or)\s+)[1-9]\d{0,2}\.\d{3}(?![\d.%]|\s?(?:%|to\b))|(?<![\d.,])[1-9]\d{0,2}\.\d{3}(?=\s+(?:[a-z'-]+\s+){0,4}(?:and|vs|versus|against|or)\s+[1-9]\d{0,2},\d{3}\b)/gi, n => n.replace('.', ','));
 
   // "0.750" and ".75" as people would print them, without losing decimals
   const percentFromRatio = text => {
@@ -317,7 +319,7 @@
    * with the outcome: the 8 in "8 of 145" and the 50 in "50 children (7.7%)".
    */
   // "243 strokes", "243 people had a stroke": how many got sick
-  const SICK = '(?:[a-z]+\\s+){0,2}(?:events?|deaths?|cases|strokes?|attacks?|infections?|cancers?|problems?|died|falls?|fractures?|tumou?rs?)\\b(?!\\s+(?:patients?|survivors?))|(?:people |patients )?(?:got|fell) (?:sick|ill)|(?:people |patients )?(?:had|got|developed) (?:an? |the )?(?:[a-z]+ )?(?:stroke|attack|problem|infection|cancer|event|disease|fall|fracture)s?';
+  const SICK = '(?:(?!with\\b)[a-z]+\\s+){0,2}(?:events?|deaths?|cases|strokes?|attacks?|infections?|cancers?|problems?|died|falls?|fractures?|tumou?rs?)\\b(?!\\s+(?:patients?|survivors?))|(?:people |patients )?(?:got|fell) (?:sick|ill)|(?:people |patients )?(?:had|got|developed) (?:an? |the )?(?:[a-z]+ )?(?:stroke|attack|problem|infection|cancer|event|disease|fall|fracture)s?';
   const EVENT = new RegExp('^[\\s-]?(?:' + SICK + ')\\b', 'i');
   const NOT_SIZE = new RegExp('^[\\s-]?(?:m?c?g|\\u00b5g|kg|m?l|iu|units?|mm|cm|km|doses?|times|fold|(?:hour|day|week|month|year|minute|decade)s?|hospitals?|clinics?|sites?|cent(?:er|re)s?|countries|schools?|villages?|cities|states|towns|studies|trials|foods?|genes?|calories|kcal|steps|points?|degrees?|pounds?|miles?|' +
     SICK + '|(?:people |patients )?(?:of (?:them|whom) (?:were |are )?|(?:were|are) )(?:women|men|girls|boys|female|male|sick|ill))\\b', 'i');
@@ -354,6 +356,13 @@
   const clause = f => f.after.split(/[,.;:()]|\b(?:cut|lower|reduc|rais|prevent|against|for)/i)[0];
   const GOT_SICK = /\b(?:strokes?|attacks?|cancers?|infections?|died|deaths?|events?|falls?|fractures?|problems?)\b(?!\s+(?:patients?|survivors?))/i;
   const ALL = new RegExp('^\\s*(?:[a-z-]+\\s+)?(?:(?:' + PEOPLE + ')\\s*)?(?:took part|enrol\\w*|in all|in total|randomi[sz]ed|and|with|\\s)*$', 'i'); // "9,361 people", "3,000 adults took part"
+  // Two sizes with no labels have to stand side by side: "4,678 and 4,683 people", not "9,361 people, 8,900 after exclusions"
+  const BARE = new RegExp('^\\s*(?:(?:' + PEOPLE + ')\\b)?\\s*(?:in (?:the|each|an)?\\s?(?:other|second|group|arm)\\b.*|each)?\\s*$', 'i');
+  const DONE = /\b(?:complet|finish|stay(?:ed|ing)|remain|analy[sz]|includ|eligib|drop|withdr|left)\w*/i; // some of the same people
+  // "1,319 people with a stroke", when strokes are what the headline is about
+  const WITH = /^\s+(?:[a-z]+\s+){0,2}?(?:with|who (?:had|got|suffered))\s+(?:an? |the )?(?:[a-z]+ )?(stroke|attack|infection|cancer|fall|fracture|death|disease|migraine)s?\b/i;
+  const sickOnes = (f, text) => { const m = WITH.exec(f.after); return !!m && new RegExp('\\b' + m[1], 'i').test(text.replace(f.after, ' ')); };
+  const TITLE = new RegExp('\\b(?:events?|deaths?|cases|strokes?|attacks?|infections?|cancers?|falls?|fractures?)\\s*:\\s*$', 'i'); // "strokes: 243 on the drug"
   const STOPPED = /\b(?:did(?: not|n['\u2019]?t)|(?:were|was) not)\s+(?!(?:get|have|take|use|receive|try|given|treated|vaccinated)\b)[a-z]/i; // "900 did not finish"
   function pairOf(list) {
     const near = (a, b) => Math.max(a, b) <= 1.25 * Math.min(a, b);
@@ -367,8 +376,9 @@
       const named = f => { const m = LABEL.exec(f.before); return !!m && (CONTROL.test(m[1]) || TREATED.test(m[1])); }, labels = named(a) && named(b);
       const ra = role(a, labels), rb = role(b, labels), clear = (ra === 'control') !== (rb === 'control');
       if (!(clear && (ra && rb || near(a.n, b.n)) || near(a.n, b.n) || total && clear)) continue;
-      const sick = !total && !(a.whole && b.whole) && (GOT_SICK.test(clause(a)) || GOT_SICK.test(clause(b))), both = clear && !!ra && !!rb;
-      return Object.assign(ra === 'control' && rb !== 'control' ? { nc: a.n, nt: b.n } : { nt: a.n, nc: b.n }, { clear, both, sick, sure: true });
+      if (!total && !(ra && rb) && DONE.test(clause(b))) continue;
+      const sick = !total && !(a.whole && b.whole) && (TITLE.test(a.before) || GOT_SICK.test(clause(a)) || GOT_SICK.test(clause(b))), both = clear && !!ra && !!rb;
+      return Object.assign(ra === 'control' && rb !== 'control' ? { nc: a.n, nt: b.n } : { nt: a.n, nc: b.n }, { clear, both, sick, sure: both || !!total || a.whole && b.whole || ra === 'control' || rb === 'control' || BARE.test(clause(b)) });
     }
     // "3,000 adults, 1,500 on placebo" and "9,361 people, 4,678 of them treated": the rest are the other group
     const [whole, part] = list, kind = list.length === 2 && !role(whole) && !ILL.test(whole.after) && !STOPPED.test(part.after) && role(part);
@@ -419,7 +429,7 @@
     ];
     for (const t of tries) {
       const m = t.exec(text);
-      if (!m) continue;
+      if (!m || !m[2] && /\.\d/.test(m[1] || '')) continue; // "1.234 in patients" isn't a number of people
       if (/half a million/i.test(m[2] || '')) return 500000;
       const people = scaled(m[1], m[2]);
       if (/^\d+-year/i.test(text.slice(m.index).replace(/^\D+/, ''))) continue;
@@ -520,7 +530,7 @@
       const two = groups && groups.nt ? [groups.nt, groups.nc] : null, all = two ? two[0] + two[1] : out.people;
       const people = groups && groups.people && list.length === 2 ? list : null, only = !two && !people && list.length === 1 ? armOf(list[0]) : null;
       const extra = list.some(f => !(two && two.includes(f.n)) && !(people && people.includes(f)) && Math.abs(f.n - all) > 0.02 * all);
-      if (groups && groups.sick || two && list.some(f => f.n > 1.5 * all) || list.events.length && (extra || two && two.some(n => list.events.includes(n)) || !two && list.length > 1 || only)) {
+      if (groups && groups.sick || list.events.includes(out.people) || list.length && TITLE.test(list[0].before) || list.length === 1 && sickOnes(list[0], counts) || two && list.some(f => f.n > 1.5 * all) || list.events.length && (extra || two && two.some(n => list.events.includes(n)) || !two && list.length > 1 || only)) {
         out.people = out.nc = out.nt = null; // these may be the people who got sick, so the boxes stay empty
         out.spare = true;
       } else if (only === 'nt' || only === 'nc') out.arm = only;
