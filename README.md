@@ -34,6 +34,8 @@ That's the SPRINT blood pressure trial. Its interval leaves 150 to 196 people he
 
 **Several trials at once.** [studies.html](studies.html) takes two to five trials of the same question, works out each starting risk, and combines them. Its second version matched 9 of 10 published reviews. The first got 7 of 10 on other reviews and missed its goal. Results: [results/studies-2](results/studies-2/README.md) and [results/studies](results/studies/README.md).
 
+**Ordinary headlines.** Most health stories print no interval. So 97 real headlines from five news sites went through the page once, with the goals published first. It gave a useful answer on 46: a number of people for 9 and a question that fits for 37. It couldn't help with 39, mostly amounts and counts. It read 12 wrong, 5 of them with a number of people. All four goals were missed. The 12 have been fixed since, and the score stays. [All 97, with both marks](results/headlines-100/README.md).
+
 **What went wrong.** Version 1 got 17 of 18 well-known trials, but only 8 of the next 20, because it turned down 11 that printed odds ratios, and one was outside. It read 15 of 20 real headlines right, and one of the others was confident and wrong. Reading whole pasted summaries got 24 of 63 results wrong, so it was removed. A second reader, a small neural network trained from scratch, was tested once on 60 new summaries. It read 16 of the 51 results that print both group sizes, short of its goal of 24, so it isn't on the site. [Its full test](results/reader/README.md).
 
 These sets are never added together. No person has reviewed the marks in any of them. Every goal, met or missed, is in [docs/testing.md](docs/testing.md), with the math.

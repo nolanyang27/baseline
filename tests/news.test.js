@@ -94,3 +94,20 @@ test('people and groups a rate can\u2019t stand for', () => {
   assert.match(kind('Report demands action on tobacco, as mouth cancer cases rise by 40%'), /a change over time/);
   for (const s of ['To Live Longer, Women Need Half as Much Exercise as Men', 'Swapping meat for Quorn lowers bad cholesterol by 10-percent']) assert.match(kind(s), /an amount/, s);
 });
+
+test('the 12 answers that were wrong in the test on real headlines are right now', () => {
+  const ALZ = /counts every kind of dementia, not only Alzheimer\u2019s/, notes = (s, id) => U.cautions(U.offered(s).find(r => r.id === id), s), words = s => B.words.problem(B.parse(s));
+  const adhd = notes('ADHD Linked To More Than 4 Times The Risk Of Dementia Or Mild Cognitive Impairment After 50', 'dementia');
+  assert.match(adhd, /also names mild cognitive impairment/); assert.match(adhd, /says \u201cmore than,\u201d/); assert.match(adhd, /about people 50 and older, and this rate is only for people 66 and older/);
+  assert.match(notes('Together, Two Everyday Health Factors Double Death Risk In Midlife And Beyond', 'death-45-54'), /covers older people too, and this rate is only for people 45 to 54/);
+  for (const s of ['Lifelong cognitive enrichment is linked to a 38 percent lower risk of Alzheimer\u2019s disease', 'Eating at least five eggs a week is associated with a 27 percent lower risk of Alzheimer\u2019s', 'Depressed elderly adults are almost 5 times more likely to develop Alzheimer\u2019s']) assert.match(notes(s, 'dementia'), ALZ, s);
+  assert.match(notes('Depressed elderly adults are almost 5 times more likely to develop Alzheimer\u2019s', 'dementia'), /says \u201calmost,\u201d/);
+  assert.doesNotMatch(notes('Walking cuts risk of Alzheimer\u2019s and other dementias by 20%', 'dementia'), ALZ); assert.doesNotMatch(notes('Eating at least five eggs a week cuts dementia risk by 27%', 'dementia'), /exact/);
+  assert.match(kind('Over half the risk for postpartum psychosis is tied to genetics, large study finds'), /how much of the risk comes from one cause/); assert.equal(kind('Half the risk of stroke with new pill'), 'none');
+  assert.match(words('Foundation Fights Medical Errors That Claim 200,000 U.S. Lives A Year'), /^This counts people/); assert.match(words('Vaping could take 5 years off lives'), /amount of time/);
+  assert.doesNotMatch(U.plainly('Spirituality is associated with a 13% lower risk of harmful alcohol and other drug use'), /medicine/); assert.match(U.plainly('New drug cuts stroke risk by 13%'), /If I take this medicine/);
+  assert.equal(B.parse('U.S. sees 5.7 million more childless women than expected, fueling a \u201cdemographic cliff\u201d').people, null);
+  assert.match(words('Singapore smoking ban may have prevented 20K heart attacks'), /^This counts heart attacks, and one person can have more than one/);
+  assert.match(kind('Covid Cases Plummet 83% Among Nursing Home Staffers Despite Vaccine Hesitancy'), /change over time/);
+  assert.match(words('Nuevos casos de Covid caen un 25% o m\u00e1s a medida que cambian conductas'), /only reads English/); assert.notEqual(B.parse('Salmon en papillote, y m\u00e1s: diet cuts stroke risk 20%').problem, 'language');
+});

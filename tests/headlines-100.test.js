@@ -25,4 +25,6 @@ test('the 97 headlines: the page and the write-up say what the marks say', () =>
   const hash = f => require('node:crypto').createHash('sha256').update(fs.readFileSync(at('results/headlines-100/' + f))).digest('hex'), lock = read('results/rules/headlines-100-lock.md');
   for (const f of ['headlines.json', 'notes.md']) assert.ok(lock.includes(hash(f)), f + ' is not the file that was locked');
   const answers = JSON.parse(read('results/headlines-100/answers.json')); assert.deepStrictEqual(answers.map(a => a.headline), made.rows.map(r => r.headline)); assert.deepStrictEqual(answers.filter(a => a.tapped).map(a => a.id), [6, 20, 54]);
+  const page = read('index.html').split('id="real"')[1].split('id="together"')[0].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  assert.match(page, /It gave a useful answer on 46, and read 12 wrong/); assert.match(page, /9 a number of people 37 a question that fits 39 no help, mostly amounts and counts 12 wrong, 5 of them with a number/); assert.match(page, /missed all four goals/);
 });

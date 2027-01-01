@@ -646,7 +646,7 @@
     const n = '(' + NUMBER + ')\\s?(k|m|thousand|million)?';
     const tries = [
       new RegExp('\\bn\\s*=\\s*' + n + '\\b', 'i'),
-      new RegExp('(?:^|[^\\d.,-])' + n + '(?!\\s?(?:%|per\\s?cent|percentage|times\\b|fold\\b))[- ](?:[a-z\'-]+ ){0,3}(?:' + PEOPLE + ')\\b', 'i'),
+      new RegExp('(?:^|[^\\d.,-])' + n + '(?!\\s?(?:%|per\\s?cent|percentage|times\\b|fold\\b))[- ](?!(?:more|fewer|extra|additional|excess) )(?:[a-z\'-]+ ){0,3}(?:' + PEOPLE + ')\\b', 'i'),
       new RegExp('\\b(?:study|trial|survey|analysis|review) of (?:about |some |nearly |more than |over |around )?' + n + '\\b(?!-year)', 'i'),
       new RegExp('(?:^|[^\\d.,-])()(half a million)()', 'i'),
       // "enrolled 800 tots", whatever they're called
@@ -723,10 +723,13 @@
   const HURT = '(?:sent|struck|send|kill|affect|injure|hospitali[sz]e|sicken|strike|infect|harm|claim|hurt|poison)(?:s|ed|d)?', MANY_OF = '(?:about |nearly |almost |around |over |more than |some |up to |an estimated )*\\d[\\d,.]*(?:\\s?(?:k|thousand|million))?\\s+(?:[a-z]+\\s+)?(' + PEOPLE + ')\\b';
   const COUNTED = [new RegExp('\\b' + HURT + '\\s+' + MANY_OF, 'i'), new RegExp('^\\W*' + MANY_OF + '\\s+.*\\b(?:(?:each|every|a|per) year|annually|yearly)\\W*$', 'i')];
   const SAVED = new RegExp('\\b(?:prevent|avert|avoid|sav|caus)(?:es?|ed|s)\\s+' + MANY_OF.replace('(' + PEOPLE + ')', '(deaths|lives|infections|strokes|heart attacks|cancers)'), 'i');
+  // "Claim 200,000 U.S. lives a year"
+  const LIVES = new RegExp('\\b' + HURT + '\\s+(?:about |nearly |almost |around |over |more than |some |up to |an estimated )*\\d[\\d,.]*(?:\\s?(?:k|thousand|million))?\\s+(?:[a-z.]+\\s+)?lives\\b', 'i');
   function plainCount(text) {
     if (/\b(?:study|trial|survey|review|analysis|poll)\b/i.test(text)) return null;
     const m = COUNTED.map(p => p.exec(text)).find(Boolean);
-    return m ? m[1] : SAVED.test(text) ? 'people' : null;
+    const saved = SAVED.exec(text);
+    return m ? m[1] : saved ? (/^(?:deaths|lives)$/i.test(saved[1]) ? 'people' : saved[1].toLowerCase()) : LIVES.test(text) ? 'people' : null;
   }
 
   /*
@@ -739,6 +742,8 @@
    *   spare                           true when it gives more numbers of people than were understood
    *   problem                         null, or why it can't be counted
    */
+  // Spanish, mostly: several of its small words and none of the English ones
+  const foreign = s => !/\b(?:the|of|and|with|to|in|for|by|risk|study)\b/i.test(s) && (s.match(/(?<![\p{L}])(?:de|del|los|las|el|la|un|una|que|por|para|con|según|más|en|y|al|se|su)(?![\p{L}])/giu) || []).length >= 3;
   function parse(input) {
     const whole = tidy(input);
     // "Up to", "as much as": the best case, not the usual one
@@ -751,6 +756,7 @@
       assumed: {}, problem: null, points: null
     };
     if (!whole) { out.problem = 'empty'; return out; }
+    if (foreign(whole)) { out.problem = 'language'; return out; }
 
     const sig = findSignificance(text);
     out.significance = sig.value;
@@ -857,7 +863,7 @@
     if (one && !directionWords(clear).length) { out.problem = 'one-rate'; out.rate = (SMALL[one[1].toLowerCase()] || one[1]) + ' in every ' + (SMALL[one[2].toLowerCase()] || one[2]); return out; }
     if ((!change || change.direction === 'unsure' || !(Number(change.change) > 0)) && ZERO.test(clear)) { out.problem = 'zero'; return out; }
     if (!change && !/\d\s?(?:%|per\s?cent)/i.test(clear)) {
-      const counted = plainCount(text), life = LIFE.exec(text), score = SCORE.exec(text);
+      const counted = plainCount(text), life = !/\blives (?:an?|per|each|every) year\b/i.test(text) && LIFE.exec(text), score = SCORE.exec(text);
       if (life) { out.problem = 'life-time'; out.amount = (life[1] || life[2] || life[3]).trim(); }
       else if (score) { out.problem = 'score'; out.amount = (score[1] || score[2]).trim(); }
       else if (counted) { out.problem = 'plain-count'; out.who = counted; }

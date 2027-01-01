@@ -53,6 +53,12 @@ Seven showed no number, but said something false:
 - **90.** A fall in cases over time was read as the effect of a shot.
 - **91.** A Spanish headline says cases fell. It said the direction wasn't clear.
 
+## After the run
+
+The rules allow a change after the run only for a clear error, and the score stays what it was. All 12 wrong answers were clear errors, so each was fixed, and the fixes are [tests](../../tests/news.test.js) now. The other 85 answers weren't tuned. Two of them changed anyway: for the two other Spanish headlines, Baseline now says it only reads English. To see the code that was tested, open commit 1073d37.
+
+Nothing was done about the 39 it couldn't help with. Reading amounts and counts is the next thing to build.
+
 ## How it was marked
 
 Every answer was marked twice, the second time without the first marks, apart from the work on the code. The two agreed on 94 of 97. They differed on 39, 48 and 78, and each got the worse of its two marks, as [the rules](../rules/headlines-100-goals.md) say. No person has reviewed the marks.
