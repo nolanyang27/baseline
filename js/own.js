@@ -91,13 +91,16 @@
     $('own-edit').setAttribute('aria-expanded', open && !only);
     text('own-edit', open && !only ? 'Done' : 'Change');
   }
+  const pickable = () => !!(reading && reading.figures);
   function how() {
     const s = O.how(typed(), reading);
     $('own-how').hidden = !s;
     text('own-nt-name', $('own-trial').checked ? 'People treated' : 'Group in the headline'); // no one is "treated" with coffee
     text('own-how-text', s);
     const f = typed();
-    $('own-usual').hidden = !(f.change && !f.nt && !f.nc); // no number of people, so nothing to count
+    const lost = !f.change && !pickable() && (reading.text || '').length > 12;
+    $('own-usual').hidden = !(f.change && !f.nt && !f.nc || lost); // no number of people, or no percentage, so nothing to count
+    text('own-usual', lost ? 'What to ask instead' : 'Use the usual rate');
     // Two percentages in one headline: a button for each
     const pick = !typed().change && reading.figures || [];
     $('own-figures').hidden = !pick.length;
@@ -390,7 +393,7 @@
     city('hideSky');
     go('usual');
     B.usually.open({
-      change: f.change, direction: f.direction, text: reading.text, people: rare,
+      change: f.change, direction: f.direction, text: reading.text, trial: f.trial, people: rare,
       back: () => { if (!ranged) { home(); return; } city('sky', points); range(); },
       ask: ranged && (() => { city('sky', points); ask(); })
     });
