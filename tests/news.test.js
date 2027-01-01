@@ -211,4 +211,13 @@ test('a rare kind, a few days, a denied claim and an age', () => {
   assert.equal(B.parse('Married men 2.8 times less likely to be obese? No, study says').problem, 'rejected');
   assert.equal(B.parse('Dads over 45 have babies with 14% greater odds of premature birth').people, null);
   assert.equal(B.parse('Drug cut deaths 20% in over 900 patients').people, 900);
+  assert.equal(B.parse('Long work hours raise stroke death risk 35%').change, '35'); assert.equal(B.parse('Work hours cut 20%').problem, 'not-risk');
+  assert.equal(B.parse('Radon raises lung cancer risk 16% per 100 Bq').problem, 'per-step');
+  assert.equal(U.offered('Air fryer cooking cuts cancer chemical by 90%').filter(r => U.role(r, 'Air fryer cooking cuts cancer chemical by 90%') === 'changed').length, 0);
+  assert.match(U.other('Sepsis twice as deadly as heart attack')[0], /die once they have it/);
+});
+test('people at much higher risk never get everyone\u2019s rate', () => {
+  const worse = s => U.offered(s).filter(r => U.role(r, s) !== 'none').some(r => U.worse(r, s));
+  for (const s of ['Blood thinner cuts stroke risk by 64% in atrial fibrillation patients', 'Losing just 7% of body weight cuts diabetes risk by 58% in people with prediabetes', 'Tamoxifen halves breast cancer risk in high-risk women', 'Aspirin cuts colorectal cancer risk by half in people with Lynch syndrome', 'Atrial fibrillation patients on blood thinners have 64% lower stroke risk', 'People with atrial fibrillation who take blood thinners 64% less likely to have a stroke']) assert.ok(worse(s), s);
+  for (const s of ['Stroke risk 5 times higher in people with irregular heartbeat', 'People with diabetes 50% more likely to have a stroke', 'Dementia risk 30% lower in people with arthritis', 'Semaglutide cuts heart attack risk by 20% in people with obesity', 'Depression raises stroke risk by 46% in Black women', 'People with more friends 20% less likely to get dementia', 'Women on the pill have a 40% higher stroke risk']) assert.ok(!worse(s), s);
 });
