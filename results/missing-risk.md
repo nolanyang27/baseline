@@ -6,7 +6,7 @@ The question for each page: **does it say how often the outcome happened in the 
 
 **At least 11 of the 20 never say. 7 do, all of them below the opening lines. For 2, the full text wouldn't open, so they aren't counted either way.**
 
-An AI tool collected the pages in December. Every page marked "no" or "can't tell" was opened again on January 1, 2027, by AI reading tools. The count was 13 at first. It dropped to 11 because two of those pages only ever showed a summary.
+The pages were collected in December with automated tools, which also opened every page marked "no" or "can't tell" again on January 1, 2027. The count was 13 at first. It dropped to 11 because two of those pages only ever showed a summary.
 
 | | Page | What it claims | Comparison group's risk on the page? |
 |---|---|---|---|
