@@ -1,0 +1,22 @@
+{
+ "9": {
+  "mark": "wrong",
+  "confident": false,
+  "why": "Says Baseline has no usual rate for what the headline names, but it has one for high blood pressure."
+ },
+ "14": {
+  "mark": "wrong",
+  "confident": false,
+  "why": "Says Baseline has no usual rate for what the headline names, but it has one for eczema in children."
+ },
+ "53": {
+  "mark": "wrong",
+  "confident": false,
+  "why": "Says Baseline has no usual rate for what the headline names, but it has one for depression in teenagers."
+ },
+ "97": {
+  "mark": "wrong",
+  "confident": false,
+  "why": "Turns 'nearly twice' into '100% more', dropping 'nearly'."
+ }
+}

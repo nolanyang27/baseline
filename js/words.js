@@ -117,6 +117,7 @@
   const everyone = n => 'Is ' + whole(n) + ' everyone in the study, or one group? Type the size of each group. If it\u2019s everyone, put half in each.';
   const sure = 'Are these the group sizes? If not, fix them. Then press \u201cSee what could fit\u201d.';
   const clash = 'Type the real size of each group if you can find it, or press \u201cSee what could fit\u201d to go on.';
+  const EVENTS = /^(?:infections|strokes|heart attacks|cancers)$/;
   function problem(reading) {
     if (reading.problem === 'points') {
       return 'This headline gives the number of people itself: about ' + reading.points + ' in every 100, or ' + whole(Math.round(reading.points * 100)) + ' in every 10,000. Ask over how long.';
@@ -134,6 +135,8 @@
       return reading.side === 'group' ? 'This gives only one group\u2019s number, ' + reading.share + '%. Ask how many of every 100 it happens to in a group to compare.'
         : 'This gives the number for only one group, ' + reading.share + '%. Ask how many of every 100 ' + (reading.side === 'helped' ? 'do as well' : 'have this') + ' without it.';
     }
+    if (reading.problem === 'plain-count' && EVENTS.test(reading.who)) return 'This counts ' + reading.who + ', and one person can have more than one. Ask: out of how many people, and over how long?';
+    if (reading.problem === 'language') return 'Baseline only reads English. Ask: out of every 10,000 people, how many does this happen to, with it and without it?';
     if (reading.problem === 'plain-count') return 'This counts people, but doesn\u2019t say out of how many. Ask: out of how many ' + reading.who + '?';
     if (reading.problem === 'life-time') return 'This gives an amount of time, ' + reading.amount + ', not how many people get ill. Ask: is that an average, and how was it worked out?';
     if (reading.problem === 'score') return 'This is a change in a score, ' + reading.amount + ', not how many people get ill. Ask: ' + reading.amount + ' on what scale, and would anyone notice?';
