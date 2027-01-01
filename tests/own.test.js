@@ -34,7 +34,7 @@ test('every refusal names a sentence and the box to fix', () => {
   assert.deepEqual(no(DRUG, { nc: '1', nt: '1' }), ['too-few', undefined]);
   assert.deepEqual(no('', {}), ['empty', undefined]);
   assert.deepEqual(no('Coffee is good for you', {}), ['no-change', undefined]);
-  assert.deepEqual(no('The drug cut deaths by 9% (95% CI 3% to 15%) in 20,127 patients'), ['study', undefined]);
+  assert.deepEqual(no('Deaths fell 9% (95% CI 3% to 15%) and strokes 20% (95% CI 8% to 30%) in 20,127 patients'), ['study', undefined]);
   assert.equal(O.check(B.parse('Death rate fell from 4% to 2%, 900 people'), typed('Death rate fell from 4% to 2%, 900 people')).problem, 'absolute');
 });
 
@@ -264,10 +264,51 @@ test('more harm is red in the city and the key, also when it wasn\u2019t a rando
 test('a frightening top end says what it would take to be true', () => {
   const top = s => { const r = ready(s); return O.topEnd(r, B.count(r.claim)); };
   const s = top('Birth control shot raises brain tumor risk by 50%, study of 20,000 women'), n = Number(/about (\d+) in every 100/.exec(s)[1]);
-  assert.match(s, /^The top end is what the arithmetic allows, not a sign that it\u2019s likely\. It would mean about \d+ in every 100 people in the comparison group got a brain tumor\.$/);
+  assert.match(s, /^The top end is arithmetic, not what\u2019s likely\. It would mean about \d+ in every 100 people in the comparison group got a brain tumor\.$/);
   assert.equal(O.happened('New pill doubles risk of blood clots, 9,000 women'), 'had a blood clot');
   const c = ready('Birth control shot raises brain tumor risk by 50%, study of 20,000 women').claim, most = B.count(c).most;
   assert.equal(n, Math.round(most.c / c.nc * 100));
   assert.match(top('Pill cuts risk of stroke by 50% in trial of 20,000 people'), /nearly everyone in the comparison group had a stroke\.$/);
   assert.equal(top(DRUG), ''); // 949 at most
+});
+
+/* ---------- a headline that carries its study's numbers ---------- */
+const ASTHMA = 'School asthma program lowered emergency visits by 32% in a trial of 2,400 students (risk ratio 0.68, 95% CI 0.52 to 0.89)';
+test('one result with its interval is read as a headline, and the interval is typed in', () => {
+  const r = ready(ASTHMA);
+  assert.deepEqual([r.claim.change, r.claim.direction, r.claim.nt, r.claim.nc, r.kind, r.names.had], [32, 'lower', 1200, 1200, 'helped', 'had an emergency visit']);
+  for (const [s, clue] of [
+    [ASTHMA, '0.52 to 0.89'],
+    ['The drug cut deaths by 9% (95% CI 3% to 15%) in 20,127 patients', '3% to 15%'],
+    ['The drug lowered stroke risk (hazard ratio, 0\u00b775; 95% CI, 0\u00b764\u20130\u00b789) in a trial of 9,361 people', '0.64 to 0.89'],
+    ['Pill raised odds of clots by 45%, OR 1.45 (95% CI: 1.10-1.91; P=0.01), trial of 8,000 women', '1.10 to 1.91'],
+    ['Pill cut strokes by 25% in 9,000 people, 95% confidence interval 0.64 to 0.89', '0.64 to 0.89']
+  ]) {
+    assert.equal(O.carried(B.parse(s)), clue, s);
+    const got = O.interval(clue, ready(s));
+    assert.equal(got.problem, undefined, s);
+  }
+  assert.equal(O.carried(B.parse(DRUG)), '');
+});
+test('anything with more than one result, or numbers that disagree, is still a study', () => {
+  for (const s of [
+    'Strokes fell (HR 0.75, 95% CI 0.64 to 0.89) and deaths fell (HR 0.80, 95% CI 0.70 to 0.92) in 9,000 people',
+    'Strokes fell (HR 0.75, 95% CI 0.64 to 0.89), deaths did not (HR 0.98) in 9,000 people',
+    'Pill cut strokes by 40% in 9,000 people (HR 0.75, 95% CI 0.64 to 0.89)', // 40% and 0.75 aren't the same result
+    'Pill cut strokes by 25% in 9,000 people (HR 0.75, 90% CI 0.64 to 0.89)', // Baseline works from 95% intervals
+    'Pill cut strokes by 25% in 9,000 people (HR 0.75, 95% CI 0.80 to 0.89)', // the ratio is outside it
+    'Pill cut strokes by 25% in 9,000 people (HR 0.75, 95% CI not given)',
+    ASTHMA + ' ' + 'More about the study. '.repeat(30)
+  ]) {
+    const r = O.check(B.parse(s), typed(s));
+    assert.equal(r.problem, 'study', s);
+    assert.equal(O.carried(B.parse(s)), '', s);
+  }
+});
+test('hospital stays and emergency visits are named, other visits aren\u2019t guessed', () => {
+  assert.equal(O.happened('Jab cuts hospital admissions by 30%, 9,000 people'), 'were admitted to the hospital');
+  assert.equal(O.happened('Jab cuts hospitalizations by 30%, 9,000 people'), 'were admitted to the hospital');
+  assert.equal(O.happened('App cuts emergency room visits by 30%, 9,000 people'), 'had an emergency visit');
+  assert.equal(O.happened('App cuts visits by 30%, 9,000 people'), null);
+  assert.equal(O.happened('App cuts hospital admission costs by 30%, 9,000 people'), null);
 });

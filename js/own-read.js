@@ -64,13 +64,15 @@
     [/asthma/, () => 'got asthma'],
     [/depression/, () => 'got depression'],
     [/malaria/, () => 'got malaria'],
+    [/emergency (?:room |department )?visits?/, () => 'had an emergency visit'],
+    [/hospital admissions?|hospitali[sz]ations?/, () => 'were admitted to the hospital'],
     [/blood clots?/, () => 'had a blood clot'],
     [/brain tumou?rs?/, () => 'got a brain tumor'],
     [/heart disease/, () => 'got heart disease'],
     [/heart failure/, () => 'got heart failure']
   ];
   const ANY = new RegExp('\\b(?:' + OUTCOMES.map(o => o[0].source).join('|') + ')\\b', 'g');
-  const TESTED_ON = /^(?:[- ]\w+)?[- ](?:patients?|survivors?|drugs?|pills?|medicines?|medications?|treatments?|jabs?|vaccines?|shots?|screening|tests?|sufferers?|care)\b/;
+  const TESTED_ON = /^(?:[- ]\w+)?[- ](?:patients?|survivors?|drugs?|pills?|medicines?|medications?|treatments?|jabs?|vaccines?|shots?|screening|tests?|sufferers?|care|program(?:me)?s?|classes|clinics?|nurses?)\b/;
   const ABOUT = /(?:\b(?:risks?|chances?|odds|likelihood|rates?|cases) of(?: an?| having an?| getting| developing)?|\blikely to(?: (?:have|get|develop|suffer)(?: an?)?)?|\b(?:cut|reduc|lower|slash|halv|prevent|rais|increas|doubl|tripl)(?:e|es|s|ed|d|ing)?|\b(?:fewer|more)) $/;
   // After the outcome's name, anything but these could change what it means: "cancer spreading", "depression relapse"
   const ENDS = /^(?:$|[^\w\s-]| [^\w\s]| (?:risks?|rates?|cases|chances?|odds|in|by|among|amongst|for|from|of|due|with|within|after|over|during|when|than|at|per|vs|versus|compared|on|to|while|but|if|and|or|stud(?:y|ies)|trials?|fall|falls|fell|falling|drop\w*|cut|halved|down|up|rise|rises|rose|rising|early|earlier|sooner|young|prematurely|\d)\b)/;
@@ -96,6 +98,24 @@
 
   const STUDY = /9\d(?:\.\d+)?\s?(?:%|per\s?cent)\s*(?:CI\b|confidence|credible)/i;
   const isStudy = text => STUDY.test(text) || text.length > 600;
+
+  /*
+   * A reporter's sentence can carry one result with its 95% interval: "lowered visits by 32% (risk
+   * ratio 0.68, 95% CI 0.52 to 0.89)". That's still a headline. Returns the interval as printed, or ''
+   * for anything with a second result, another kind of interval, or numbers that don't belong together.
+   */
+  const ANY_CI = /\b\d\d(?:\.\d+)?\s?(?:%|per\s?cent)\s*(?:CI\b|C\.I\.|confidence|credible)/gi;
+  const RATIO = /\b(?:relative risk|(?:risk|rate|hazards?|odds) ratio|a?[RHO]R)\b[^\d.;]{0,24}\d*\.\d+/gi;
+  const ENDS_OF = /\b95\s?(?:%|per\s?cent)\s*(?:CI\b|C\.I\.|confidence intervals?|credible intervals?)[^\d.;]{0,12}(\d*\.?\d+\s?%?)\s*(?:to|-|,|and)\s*(\d*\.?\d+\s?%?)(?![\d.]*\d)/i;
+  function carried(reading) {
+    const s = reading.text || '', m = ENDS_OF.exec(s), ratios = s.match(RATIO) || [];
+    if (!m || s.length > 400 || (s.match(ANY_CI) || []).length !== 1 || ratios.length > 1 || !reading.change) return '';
+    // The sentence without them has to say the same thing
+    const rest = B.parse(s.replace(m[0], ' ').replace(RATIO, ' '));
+    if (rest.figures || rest.problem === 'two-figures' || rest.change && ratios.length && Math.abs(rest.change - reading.change) > (rest.loose ? 5 : 1)) return '';
+    const sign = reading.direction === 'higher' ? 1 : -1, k = B.readInterval(m[1] + ' to ' + m[2], { sign, change: Number(reading.change), direction: reading.direction });
+    return k && k.low < k.high && k.ratio >= k.low && k.ratio <= k.high ? m[1].trim() + ' to ' + m[2].trim() : '';
+  }
   const NO_NUMBER = ['points', 'absolute'], CHANGE = ['change', 'direction'];
 
   /*
@@ -106,7 +126,7 @@
    */
   function check(reading, typed) {
     const r = reading, story = r.text || '';
-    if (isStudy(story)) {
+    if (isStudy(story) && !carried(r)) {
       return { problem: 'study', words: 'This looks like part of a study, not a headline. Check its printed numbers instead, so nothing gets misread.' };
     }
     const change = plain(typed.change) >= 0 ? typed.change.replace(/[^\d.]/g, '') : '';
@@ -190,7 +210,7 @@
   function topEnd(read, all) {
     if (!(all.most.helped > 1000)) return '';
     const risk = all.most.c / read.claim.nc;
-    return 'The top end is what the arithmetic allows, not a sign that it\u2019s likely. It would mean ' + (risk > 0.95 ? 'nearly everyone' : 'about ' + Math.round(risk * 100) + ' in every 100 people') +
+    return 'The top end is arithmetic, not what\u2019s likely. It would mean ' + (risk > 0.95 ? 'nearly everyone' : 'about ' + Math.round(risk * 100) + ' in every 100 people') +
       ' in the comparison group ' + read.names.had + '.';
   }
 
@@ -318,5 +338,5 @@
     };
   }
 
-  B.own = { counted, plain, fields, how, happened, happenedTo, unit, isStudy, check, look, topEnd, stops, ends, people, interval, solve, fitting, doubts, chance, key, last, sentence, answer, sampleAnswer };
+  B.own = { counted, plain, fields, how, happened, happenedTo, unit, isStudy, carried, check, look, topEnd, stops, ends, people, interval, solve, fitting, doubts, chance, key, last, sentence, answer, sampleAnswer };
 })(typeof window !== 'undefined' ? window : globalThis);
