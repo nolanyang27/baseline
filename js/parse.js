@@ -186,10 +186,14 @@
   const LEVEL = new RegExp('\\b' + MOVES + '\\s+(?:[a-z]+\\s+){0,2}?(?:to|below|under|above)\\s+(?:about |around |nearly |almost |just )?(?:' + NUMBER + ')\\s?(?:%|per\\s?cent)', 'i');
 
   // A percentage tied to the change: "by 30%", "cuts deaths 30%", "30% lower"
-  const TIED_BEFORE = new RegExp('(?:\\bby|\\b' + MOVES + '(?:\\s+(?!(?:to|from|at|had|in|were|was|below|under|above|between|and)\\b)[a-z-]+){0,5})\\s+(?:about |around |nearly |almost |roughly |some |as high as |at least |more than |over )?$', 'i');
+  const TIED_BEFORE = new RegExp('(?:\\bby|\\b(?:up|down)|\\b' + MOVES + '(?:\\s+(?!(?:to|from|at|had|in|were|was|below|under|above|between|and)\\b)[a-z-]+){0,5})\\s+(?:about |around |nearly |almost |roughly |some |as high as |at least |more than |over )?$', 'i');
   const TIED_AFTER = /^\s+(?:[a-z]+\s+){0,2}(?:lower|less|fewer|smaller|higher|more|greater|extra|reduction|decrease|increase|rise|drop|cut|fall|decline|jump|effective|efficacy)\b/i;
 
   // "20% and deaths 30%": a second change in the same breath
+  // "by 30% in men and 20% in women": the second is a change too
+  const AND_IN = /(?:%|per\s?cent)[^.;%]{0,60}?(?:,|\b(?:and|but|while|versus|vs\.?))\s*(?:and\s+|but\s+)?(?:by\s+|about\s+|only\s+|just\s+|nearly\s+)*$/i;
+  const rival = (text, p) => AND_IN.test(text.slice(0, p.at)) && /^\s*(?:$|[,.;]|(?:in|for|among)\s+[a-z])/i.test(text.slice(p.at + p.length));
+  const GROUP = /^\s+(?:in|for|among)\s+(?:(?!and\b|but\b|while\b|versus\b)[a-z-]+\s?){1,3}(?=\s*(?:$|[,.;]|and\b|but\b|while\b|versus\b))/i;
   const TIED_NEXT = /(?:%|per\s?cent)(?:\s+[a-z-]+){0,4}?\s*(?:,|\band\b|\bor\b|\bbut\b)\s*(?:and\s+)?(?:[a-z-]+\s+){1,4}$/i;
 
   // "OR 0.75", in capitals only, and sayings that have nothing to do with a ratio
@@ -214,7 +218,7 @@
       return { change: percentFromRatio(m[1]), direction: r < 1 ? 'lower' : 'higher', loose: false, at: m.index, length: m[0].length, ratio: true };
     }
     // Percentages, skipping the one in "95% confidence interval"
-    const percents = [], values = new Set();
+    const all = [], values = new Set();
     const pattern = new RegExp('(' + NUMBER + '|\\b(?:' + WORDS + ')(?:-(?:' + WORDS + '))?)\\s?(?:%|per\\s?cent\\b)', 'gi');
     while ((m = pattern.exec(text))) {
       const after = text.slice(m.index + m[0].length);
@@ -223,27 +227,40 @@
       const value = /[a-z]/.test(raw) ? String(raw.split('-').reduce((n, w) => n + SMALL[w], 0)) : raw.replace(/,/g, '');
       const near = directionNear(text, m.index, m[0].length);
       values.add(Number(value));
-      if (near) percents.push({ change: value, direction: near, loose: LOOSE.test(text.slice(0, m.index)), at: m.index, length: m[0].length });
+      all.push({ change: value, direction: near || 'unsure', near, loose: LOOSE.test(text.slice(0, m.index)), at: m.index, length: m[0].length });
     }
-    if (percents.length && values.size > 1) {
-      const tied = percents.filter(p => TIED_BEFORE.test(text.slice(0, p.at)) || TIED_NEXT.test(text.slice(0, p.at)) || TIED_AFTER.test(text.slice(p.at + p.length)));
-      if (new Set(tied.map(p => Number(p.change))).size === 1) return tied[0];
+    const percents = all.filter(p => p.near);
+    const found = multiples(text);
+    if (percents.length > 1) {
+      const tied = all.filter(p => p.near && (TIED_BEFORE.test(text.slice(0, p.at)) || TIED_NEXT.test(text.slice(0, p.at)) || TIED_AFTER.test(text.slice(p.at + p.length))) || rival(text, p));
+      tied.forEach((p, i) => { if (i && p.direction === 'unsure' && AND_IN.test(text.slice(0, p.at))) p.direction = tied[i - 1].direction; });
+      if (values.size > 1 && new Set(tied.map(p => Number(p.change))).size === 1) return clash(tied[0], found);
       // Each one that has a clear direction, so the visitor can pick
       // "cuts strokes by 20% but raises bleeding by 30%": each one reads from where the last one ended
       tied.forEach((p, i) => {
         const from = i ? tied[i - 1].at + tied[i - 1].length : 0;
         if (p.direction === 'unsure') p.direction = directionNear(text.slice(from), p.at - from, p.length) || 'unsure';
       });
-      const figures = tied.filter((p, i) => p.direction !== 'unsure' && tied.findIndex(q => q.change === p.change) === i).map(({ change, direction, at, length }) => {
+      const words = [];
+      tied.forEach((p, i) => {
         // The words that go with this one: what comes after "20% lower", or what led up to "by 38%"
-        const i = tied.findIndex(q => q.at === at), last = i ? tied[i - 1] : null, next = tied[i + 1], start = last ? last.at + last.length : 0;
-        const after = TIED_AFTER.test(text.slice(at + length)), lead = i ? at : 0;
-        const about = after ? text.slice(lead, next ? next.at : text.length).replace(next ? /\s*(?:,|\b(?:and|but|while)\b)[^,]*$/i : /$^/, '') : text.slice(start, at + length).replace(/^\s*(?:[,;.]\s*)?(?:(?:and|but|while)\s+)?/i, '');
-        return { change, direction, about };
+        const last = tied[i - 1], next = tied[i + 1], end = p.at + p.length, before = text.slice(last ? last.at + last.length : 0, p.at), rest = text.slice(end), group = (GROUP.exec(rest) || [''])[0];
+        if (TIED_AFTER.test(rest)) {
+          const lead = last ? before.split(/,|\b(?:and|but|while)\b/i).pop().trim() : before;
+          words.push((lead && lead + (last ? ' ' : '')) + text.slice(p.at, next ? next.at : text.length).replace(next ? /\s*(?:,|\b(?:and|but|while)\b)[^,]*$/i : /$^/, ''));
+        } else if (last && rival(text, p)) { // the same outcome in another group
+          words.push((words[i - 1].slice(0, words[i - 1].lastIndexOf(last.change)) + text.slice(p.at, end) + group).trim());
+        } else words.push(text.slice(last ? last.at + last.length : 0, end).replace(/^\s*(?:[,;.]\s*)?(?:(?:and|but|while)\s+)?/i, '') + group);
       });
-      return { several: true, figures: figures.length === values.size ? figures : undefined };
+      // "by 30% and raises bleeding by 30%": the same number about something else is another change
+      const same = (p, q) => Number(p.change) === Number(q.change) && (p.direction === q.direction || [p, q].some(f => f.direction === 'unsure')) && (!p.ill || !q.ill || p.ill === q.ill);
+      const each = tied.map((p, i) => ({ change: p.change, direction: p.direction, about: words[i], ill: ((ILLNESS.exec(words[i]) || [''])[0]).toLowerCase().replace(/s$/, '') })).filter((p, i, list) => list.findIndex(q => same(p, q)) === i);
+      if (values.size > 1 || each.length > 1) {
+        const figures = each.filter(p => p.direction !== 'unsure').map(({ change, direction, about }) => ({ change, direction, about }));
+        return { several: true, figures: figures.length === each.length && new Set(figures.map(f => Number(f.change))).size === values.size ? figures : undefined };
+      }
     }
-    if (percents.length) return percents[0];
+    if (percents.length) return clash(percents[0], found);
 
     // "one in five fewer heart attacks", "prevents 1 in 5 strokes", "cut by one in four"
     for (const [pattern2, fixed] of ONE_IN) {
@@ -254,33 +271,70 @@
       if (n < of && direction) return { change: String(Math.round(100 * n / of)), direction, loose: true, at, length };
     }
 
-    // "3 times the risk", "2.5-fold"
-    m = new RegExp('(\\d+(?:\\.\\d+)?|\\b(?:' + WORDS + '))[- ]?(?:times|fold)\\b', 'i').exec(text);
-    if (m) {
-      const raw = m[1].toLowerCase(), times = SMALL[raw] || Number(raw);
-      const decimals = (String(times).split('.')[1] || '').length;
-      if (times === 2 && !decimals) return { change: '100', direction: 'higher', loose: true, at: m.index, length: m[0].length }; // the same as "twice"
-      if (times > 1) return { change: String(Math.round((times - 1) * 1000) / 10), direction: 'higher', loose: false, within: 50 / Math.pow(10, decimals), at: m.index, length: m[0].length };
-    }
-    // Words
-    const phrases = [
-      [/\b(doubl\w*|twice)\b/i, '100', 'higher'],
-      [/\b(?:tripl|trebl)\w*\b/i, '200', 'higher', 50], [/\bquadrupl\w*\b/i, '300', 'higher', 50], [/\bquintupl\w*\b/i, '400', 'higher', 50], // as wide as "three times"
-      [/\bhalv\w*\b/i, '50', 'lower'],
-      [/\btwo[- ]thirds\b/i, '67'], [/\bthree[- ]quarters\b/i, '75'],
-      [/\btwo[- ]fifths\b/i, '40'], [/\bthree[- ]fifths\b/i, '60'], [/\bfour[- ]fifths\b/i, '80'],
-      [/\b(?:a|one)[- ]third\b/i, '33'], [/\b(?:a|one)[- ]quarter\b/i, '25'],
-      [/\b(?:a|one)[- ]fifth\b/i, '20'], [/\b(?:a|one)[- ]sixth\b/i, '17'], [/\b(?:a|one)[- ]tenth\b/i, '10'],
-      [/\bhalf\b/i, '50']
-    ];
-    for (const [pattern2, change, fixed, within] of phrases) {
-      m = pattern2.exec(text);
-      if (!m) continue;
-      const direction = fixed || directionNear(text, m.index, m[0].length);
-      if (direction) return { change, direction, loose: !within, within, at: m.index, length: m[0].length };
-    }
-    return null;
+    if (!found.length) return null;
+    if (new Set(found.map(f => f.change + f.direction)).size > 1) return { several: true };
+    // "Lowers" in the same story as "twice": one of them is about something else
+    if (found[0].direction === 'higher' && found[0].change >= 100 && directionWords(text).some(w => w.name === 'lower' && !/ing$/i.test(w.word))) return { several: true };
+    return found[0];
   }
+  const ILLNESS = /\b(?:strokes?|heart attacks?|heart failure|cancers?|dementia|diabetes|asthma|depression|infections?|deaths?|dying|bleeding|blood clots?|fractures?|falls|flu|pneumonia|migraines?|malaria)\b/i;
+  // "Cuts cancer risk by 30% but doubles stroke risk" gives two changes. "Halves risk (52% lower)" gives one
+  const clash = (p, found) => found.some(f => p.direction !== 'unsure' && f.direction !== p.direction || Math.abs(f.change - p.change) > 10) ? { several: true } : p;
+
+  // "3 times the risk", "doubles", "by a third". Every one that's about the risk, in case two disagree
+  function multiples(text) {
+    const found = [];
+    for (const m of text.matchAll(new RegExp('(\\d+(?:\\.\\d+)?|\\b(?:' + WORDS + '))[- ]?(?:times|fold)\\b', 'gi'))) {
+      const raw = m[1].toLowerCase(), times = SMALL[raw] || Number(raw), decimals = (String(times).split('.')[1] || '').length;
+      if (!(times > 1) || !timesTheRisk(text, m.index, m[0].length)) continue;
+      const at = m.index, length = m[0].length;
+      found.push(times === 2 && !decimals ? { change: '100', direction: 'higher', loose: true, at, length } // the same as "twice"
+        : { change: String(Math.round((times - 1) * 1000) / 10), direction: 'higher', loose: false, within: 50 / Math.pow(10, decimals), at, length });
+    }
+    for (const [pattern2, change, fixed, within] of PHRASES) {
+      for (const m of text.matchAll(pattern2)) {
+        const at = m.index, length = m[0].length, word = m[0].toLowerCase();
+        const about = /^(?:doubl|tripl|trebl|quadrupl|quintupl|halv)\w*(?:es|ed|ing)$|^(?:doubles|triples|trebles|halves)$/.test(word) ? movesTheRisk(text, at, length) : fixed ? timesTheRisk(text, at, length) : partOfTheRisk(text, at, length);
+        // "A third as likely" is two-thirds lower
+        const left = about && !fixed && LEFT.test(text.slice(at + length)) && !STOPS.test(text.slice(0, at));
+        const direction = about && (fixed || left && 'lower' || directionNear(text, at, length));
+        if (direction) found.push({ change: left ? String(100 - change) : change, direction, loose: !within, within, at, length });
+      }
+    }
+    return found;
+  }
+
+  /*
+   * "Double-blind", "triple therapy", "twice a day" and "half a cup" aren't about the risk. A word like
+   * these counts when it's the verb, or when the risk comes right after it with no other verb between.
+   */
+  const RISK = '(?:risks?|chances?|odds|likelihood|probability|rates?|incidence|prevalence|number|cases|deaths|strokes|cancers?|infections?|heart attacks?)';
+  const NO_VERB = '(?:(?!(?:' + MOVES + '|had|ha[sv]e?|was|were|is|are|with|finds?|found|shows?|may|can|could|who|that|in|on|for|a|an|per)\\b)[a-z\'-]+\\s+)';
+  const TIMES_RISK = new RegExp('^\\s+(?:as\\s+(?:likely|high|great|common|many|often|much|prone|deadly|big|large)\\b|(?:the|their|your|a|an|his|her|its)?\\s*' + NO_VERB + '{0,3}?' + RISK + '\\b|(?:more|higher|greater|likelier)\\b|(?:increase|rise|jump)\\b)', 'i');
+  const ROSE = /\b(?:rose|risen|rises?|rising|increas\w*|rais\w*|jump\w*|grew|up|soar\w*|climb\w*|went up|higher)\s+(?:by\s+)?(?:about |around |nearly |almost |roughly |more than |over )*(?:an?\s+)?$/i;
+  const timesTheRisk = (text, at, length) => TIMES_RISK.test(text.slice(at + length)) || ROSE.test(text.slice(0, at));
+  const AMOUNTS = '(?:doses?|dosage|intake|steps|speed|time|amount|size|servings?|portions?|exercise|sleep|therapy|sugar|salt|fib(?:er|re))';
+  // "Doubled dose lowers risk": what was doubled is the subject of another verb
+  const SUBJECT = new RegExp('^\\s+(?:(?:the|their|your|a|an|his|her|its)\\s+)?' + NO_VERB + '{0,4}?(?:' + MOVES + ')\\b', 'i'), NOT_RISK = new RegExp('^\\s+' + NO_VERB + '{0,3}?' + AMOUNTS + '\\b', 'i');
+  const movesTheRisk = (text, at, length) => { const after = text.slice(at + length); return !/^-/.test(after) && !SUBJECT.test(after) && !NOT_RISK.test(after); };
+  const ALMOST = '(?:about |around |nearly |almost |roughly |some |up to |as much as |more than |over |at least |just |only )*';
+  const BY = new RegExp('\\b(?:by|in)\\s+' + ALMOST + '$|\\b' + RISK + '\\s+' + ALMOST + '$', 'i'), STOPS = new RegExp('\\b(?:prevent|avoid|avert|stop|cut|cuts|reduce|eliminate)(?:s|ed|ing|d)?\\s+' + ALMOST + '$', 'i');
+  const PART_RISK = new RegExp('^\\s+(?:as\\s+(?:likely|high|great|common|many|often|much)\\b|(?:of\\s+)?(?:the|their|your)\\s+' + NO_VERB + '{0,3}?' + RISK + '\\b|(?:fewer|less|lower|more|higher|greater|reduction|drop|increase|cut|decrease|rise|fall|decline)\\b)', 'i');
+  const LEFT = new RegExp('^\\s+(?:as\\s+(?:likely|high|great|common|many|often|much)\\b|(?:of\\s+)?(?:the|their|your)\\s+' + NO_VERB + '{0,3}?(?:risks?|chances?|odds|likelihood|rates?)\\b)', 'i');
+  const partOfTheRisk = (text, at, length) => {
+    const before = text.slice(0, at), after = text.slice(at + length);
+    return BY.test(before) && !/^\s+(?:an?\s+(?:cup|hour|day|mile)|(?:cup|dose|hour|mile)\b)/i.test(after) || PART_RISK.test(after) || STOPS.test(before) && /^\s+(?:of|the|all)\b/i.test(after);
+  };
+  const PHRASES = [
+    [/\b(?:doubl\w*|twice)\b/gi, '100', 'higher'],
+    [/\b(?:tripl|trebl)\w*\b/gi, '200', 'higher', 50], [/\bquadrupl\w*\b/gi, '300', 'higher', 50], [/\bquintupl\w*\b/gi, '400', 'higher', 50], // as wide as "three times"
+    [/\bhalv\w*\b/gi, '50', 'lower'],
+    [/\btwo[- ]thirds\b/gi, '67'], [/\bthree[- ]quarters\b/gi, '75'],
+    [/\btwo[- ]fifths\b/gi, '40'], [/\bthree[- ]fifths\b/gi, '60'], [/\bfour[- ]fifths\b/gi, '80'],
+    [/\b(?:a|one)[- ]third\b/gi, '33'], [/\b(?:a|one)[- ]quarter\b/gi, '25'],
+    [/\b(?:a|one)[- ]fifth\b/gi, '20'], [/\b(?:a|one)[- ]sixth\b/gi, '17'], [/\b(?:a|one)[- ]tenth\b/gi, '10'],
+    [/\bhalf\b/gi, '50']
+  ];
 
   const OTHER = /\b(placebo|control|comparison|dummy|didn'?t|did not|untreated|unvaccinated|standard|usual care|without)\b/i;
   function twoCounts(text) {
@@ -454,7 +508,7 @@
   const ONE_GROUP = new RegExp('(?<!\\b(?:of|in|with|involving|among)\\s+)(?<![\\d.,])(' + NUMBER + ')\\s+(?:(?:' + PEOPLE + ')\\s+)?(?:(?:were|was)\\s+)?treated(?=\\s*(?:$|[,.;]))', 'i');
 
   // A number with no word for people after it has to stand by itself, or sit where only people can: "in 5,000", "5,000 were randomized"
-  const ALONE = new RegExp('(?:(?:^|[,.;:(%]|\\b(?:in|among|(?:study|trial|survey|analysis|review|samples?|total|groups?|cohort) of|after|involving|enrolled|recruited|followed|tested))\\s*(?:about |some |nearly |more than |over |around )?)(\\d{1,3}(?:,\\d{3})+|\\d+(?:\\.\\d+)?(?=\\s?(?:k|thousand|million)\\b))(?:\\s?(k|thousand|million)\\b)?(?=\\s*(?:$|[,.;:)(]|\\b(?:and|but|finds?|found|shows?|says?|suggests?)\\b))', 'i');
+  const ALONE = new RegExp('(?:(?:^|[,.;:(%]|\\b(?:in|among|(?:study|trial|survey|analysis|review|samples?|total|groups?|cohort) of|involving|enrolled|recruited|followed|tested))\\s*(?:about |some |nearly |more than |over |around )?)(\\d{1,3}(?:,\\d{3})+|\\d+(?:\\.\\d+)?(?=\\s?(?:k|thousand|million)\\b))(?:\\s?(k|thousand|million)\\b)?(?=\\s*(?:$|[,.;:)(]|\\b(?:and|but|finds?|found|shows?|says?|suggests?)\\b))', 'i');
   const JOINED = new RegExp('(?<![\\d.,])(\\d{1,3}(?:,\\d{3})+|\\d+(?:\\.\\d+)?(?=\\s?(?:k|thousand|million)\\b))(?:\\s?(k|thousand|million)\\b)?\\s+(?:were|was|who|had|got|given|took|on|in|enrol\\w*|follow\\w*|randomi[sz]ed|joined|volunteer\\w*|recruited|treated|vaccinated|assigned|completed|studied|tested)\\b', 'i');
   const PEOPLE_OF = /\b(?:in|among|of)\s+(\d{1,3}(?:,\d{3})+)()\s+[A-Z][a-z]+(?:s|ese|ish)\b/; // "in 5,000 Icelanders"
   function findPeople(text) {

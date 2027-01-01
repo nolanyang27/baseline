@@ -106,3 +106,54 @@ test('two outcomes with two percentages: pick one, and only its words go on', ()
   assert.equal(c.names.had, 'died early');
   assert.equal(O.about(B.parse('Pill cuts strokes by 30%'), { change: '30', direction: 'lower' }), 'Pill cuts strokes by 30%');
 });
+
+test('double, twice, triple and half count only when they describe the risk', () => {
+  for (const s of ['Double-blind trial finds lower stroke risk', 'Double blind trial finds lower stroke risk', 'Triple therapy lowers stroke risk', 'Triple vaccine lowers flu risk', 'Twice-daily pill lowers stroke risk', 'Twice a week exercise lowers stroke risk', 'Eating fish two times a week lowers risk of stroke', 'Eating fish 3 times a week lowers risk of stroke', 'Double mastectomy lowers breast cancer risk',
+    'Half a cup of nuts lowers stroke risk', 'Half of adults could lower stroke risk', 'Double dose raises stroke risk', 'Doubling your steps lowers stroke risk', 'Doubling fiber intake cuts cancer risk', 'Half-hour walk lowers stroke risk', 'Two-thirds of adults could lower stroke risk', 'A third of people with lower stroke risk ate nuts', 'Third dose lowers flu risk', 'A third dose lowers flu risk', 'A quarter cup of nuts lowers stroke risk',
+    'Halving salt lowers stroke risk', 'Tripled dose lowers stroke risk', 'Drug given twice lowers stroke risk', 'Patients on double therapy had higher stroke risk', 'People who walked twice as far had lower stroke risk', 'Drug is twice as good at lowering stroke risk']) {
+    const c = check(s);
+    assert.equal(c.r.change, null, s + ' ' + c.r.change);
+    assert.ok(['no-change', 'direction'].includes(c.problem), s + ' ' + c.problem);
+  }
+  for (const [s, change, direction] of [['Pill doubles risk of stroke', '100', 'higher'], ['Pill doubles the risk of stroke', '100', 'higher'], ['Stroke risk doubled in pill users', '100', 'higher'], ['Smokers have double the risk of stroke', '100', 'higher'], ['Smokers face twice the risk of stroke', '100', 'higher'], ['Smokers are twice as likely to have a stroke', '100', 'higher'], ['Stroke risk is two times higher in smokers', '100', 'higher'],
+    ['Smokers are 3 times more likely to have a stroke', '200', 'higher'], ['Smoking triples stroke risk', '200', 'higher'], ['Triple the risk of stroke in smokers', '200', 'higher'], ['Pill halves stroke risk', '50', 'lower'], ['Pill cuts stroke risk in half', '50', 'lower'], ['Pill cuts strokes by half', '50', 'lower'], ['Half the risk of stroke in walkers', '50', 'lower'], ['Walkers are half as likely to have a stroke', '50', 'lower'],
+    ['Pill cuts stroke risk by a third', '33', 'lower'], ['Pill cuts strokes by two-thirds', '67', 'lower'], ['A third fewer strokes with pill', '33', 'lower'], ['Stroke risk fell by a quarter', '25', 'lower'], ['Double-blind trial finds pill halves stroke risk', '50', 'lower'], ['Double-blind trial finds 20% lower stroke risk', '20', 'lower'], ['Twice-daily pill doubles stroke risk', '100', 'higher'], ['Breast cancer risk is doubled by pill', '100', 'higher'], ['Strokes doubled in pill users', '100', 'higher'], ['Smoking leads to a threefold risk of stroke', '200', 'higher'], ['Pill more than doubles risk of stroke', '100', 'higher']]) {
+    const r = B.parse(s);
+    assert.deepEqual([r.change, r.direction], [change, direction], s);
+  }
+});
+test('one of two different percentages is never dropped', () => {
+  const list = s => { const c = check(s); return [c.problem, (c.r.figures || []).map(O.label)]; };
+  assert.deepEqual(list('Stroke risk down 20%, dementia risk down 30%'), ['two-figures', ['20% lower, stroke', '30% lower, dementia']]);
+  assert.deepEqual(list('Pill cuts heart attacks by 30% in men and 20% in women'), ['two-figures', ['30% lower, heart attacks in men', '20% lower, heart attacks in women']]);
+  assert.deepEqual(list('Long sleepers had 30% higher risk of dementia, stroke risk 20% higher in short sleepers'), ['two-figures', ['30% higher, dementia', '20% higher, stroke']]);
+  assert.equal(check('Fish cuts strokes by 20% in women and 30% in men').problem, 'two-figures');
+  assert.equal(check('Stroke risk dropped 20 percent and dementia 30 percent').problem, 'two-figures');
+  // a percentage that isn't about the change is not a second change
+  for (const s of ['Pill cuts strokes by 30%, 45% of patients were women', 'Pill cuts strokes by 30% in a trial where 90% finished']) assert.equal(check(s).r.change, '30', s);
+  assert.equal(check('Pill cuts strokes by 20% after 7,000').r.people, null);
+});
+test('one percentage given to two outcomes asks which', () => {
+  const list = s => { const c = check(s); return [c.problem, (c.r.figures || []).map(O.label)]; };
+  assert.deepEqual(list('Pill cuts heart attacks by 30% and raises bleeding by 30%'), ['two-figures', ['30% lower, heart attacks', '30% higher, bleeding']]);
+  assert.deepEqual(list('Pill cuts stroke risk by 30% and dementia risk by 30%'), ['two-figures', ['30% lower, stroke', '30% lower, dementia']]);
+  const r = B.parse('Pill cuts stroke risk by 30% and dementia risk by 30%');
+  r.picked = r.figures[1];
+  assert.equal(O.happened(O.about(r, { change: '30', direction: 'lower' })), 'got dementia');
+  r.picked = null; // a link says 30% lower but not which one
+  assert.equal(O.happened(O.about(r, { change: '30', direction: 'lower' })), null);
+  assert.equal(B.words.problem(r), 'This gives 30% twice. Pick one to check.');
+  // said twice about the same thing is one change
+  for (const s of ['Pill cuts strokes by 30%. Stroke risk fell 30% in the trial', 'Stroke risk 30% lower: pill cuts strokes by 30%']) assert.equal(check(s).r.change, '30', s);
+});
+test('a multiple and a percentage that disagree ask which', () => {
+  for (const s of ['Pill doubles stroke risk but cuts cancer risk by 30%', 'Pill cuts cancer risk by 30% but doubles stroke risk', 'Pill halves stroke risk and doubles bleeding risk']) assert.ok(['two-figures', 'direction'].includes(check(s).problem), s);
+  for (const [s, c] of [['Pill halves stroke risk, with a 52% lower risk in a trial', '52'], ['Pill cuts strokes by a third (35% lower risk)', '35']]) assert.equal(check(s).r.change, c, s);
+});
+test('a third of the risk is two-thirds lower', () => {
+  for (const [s, c] of [['Walkers are a third as likely to have a stroke', '67'], ['Walkers have a quarter of the risk of stroke', '75'], ['Walkers have half the risk of stroke', '50'], ['Walkers are two-thirds as likely to have a stroke', '33']]) {
+    const r = B.parse(s); assert.deepEqual([r.change, r.direction], [c, 'lower'], s);
+  }
+  assert.equal(B.parse('Pill cuts stroke risk by a quarter').change, '25');
+  assert.equal(B.parse('Pill cuts a quarter of the risk of stroke').change, '25');
+});

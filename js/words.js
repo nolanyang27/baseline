@@ -103,7 +103,7 @@
   };
 
   // "two percentages, 30% and 20%"
-  const figures = list => (['', '', 'two', 'three', 'four', 'five'][list.length] || 'several') + ' percentages, ' + list.map(f => f.change + '%').join(', ').replace(/, (?=[^,]*$)/, ' and ');
+  const figures = list => list.length === 2 && list[0].change === list[1].change ? list[0].change + '% twice' : (['', '', 'two', 'three', 'four', 'five'][list.length] || 'several') + ' percentages, ' + list.map(f => f.change + '%').join(', ').replace(/, (?=[^,]*$)/, ' and ');
   // One number of people, with words beside it that say it may be one group
   const everyone = n => 'Is ' + whole(n) + ' everyone in the study, or one group? Type the size of each group. If it\u2019s everyone, put half in each.';
   const sure = 'Are these the group sizes? If not, fix them. Then press \u201cSee what could fit\u201d.';
