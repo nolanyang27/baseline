@@ -67,6 +67,7 @@
     [/asthma/, () => 'got asthma'],
     [/depression/, () => 'got depression'],
     [/malaria/, () => 'got malaria'],
+    [/(?:major |serious |internal )?bleeding/, m => 'had ' + m],
     [/emergency (?:room |department )?visits?/, () => 'had an emergency visit'],
     [/hospital admissions?|hospitali[sz]ations?/, () => 'were admitted to the hospital'],
     [/blood clots?/, () => 'had a blood clot'],
@@ -100,7 +101,8 @@
   }
   // With two percentages, only the words that go with the one picked
   function about(reading, picked) {
-    const f = (reading.figures || []).find(f => f.change === picked.change && f.direction === picked.direction.split(' ')[0]);
+    const fits = (reading.figures || []).filter(f => f.change === picked.change && f.direction === picked.direction.split(' ')[0]);
+    const f = fits.includes(reading.picked) ? reading.picked : fits.length === 1 && fits[0]; // "strokes by 30% and dementia by 30%": the one whose button was pressed
     return f ? f.about : reading.text || '';
   }
   // "47% lower, early death"
@@ -108,7 +110,8 @@
     const s = B.tidy(f.about).toLowerCase(), kind = /\b(?:all|heart|cancer|cardiovascular|infant|covid) deaths?\b/.exec(s); // not all deaths are the same
     if (kind) return f.change + '% ' + f.direction + ', ' + kind[0];
     const found = [...new Set([...s.matchAll(ANY)].filter(m => !TESTED_ON.test(s.slice(m.index + m[0].length))).map(m => m[0]))];
-    return f.change + '% ' + f.direction + (found.length === 1 ? ', ' + found[0] : '');
+    const group = (/\d\s?(?:%|per\s?cent)( (?:in|for|among) [a-z0-9 -]+)$/.exec(s) || ['', ''])[1];
+    return f.change + '% ' + f.direction + (found.length === 1 ? ', ' + found[0] + group : group && ',' + group);
   }
   // The same for an outcome given as a name, such as "Breast cancer"
   function happenedTo(name) {

@@ -251,7 +251,7 @@
     const tiny = got.city.gap[1] < .95, whose = rate.who.replace(/\. .*$/, '.');
     card = { number: say.gap + (got.higher ? ' more' : ' fewer'), unit: 'in every ' + whole(got.per) + ' ' + rate.group + time(rate) + (rate.only ? ', by the 1995 estimate' : '') + '.', pair: say.before + ' usually, ' + say.after + ' with ' + by(got) + '.',
       tiny, city: 'Each window is one person. ' + (tiny ? 'Here it\u2019s less than one window.' : windows(got.city.gap)),
-      small: (rate.lifetime ? rate.lifetime + ' ' : '') + 'Counted: ' + whose[0].toLowerCase() + whose.slice(1) + ' Source: ' + rate.source + '. ' + care, last: 'The usual rate, not this study\u2019s. About groups of people, not about you.' };
+      small: (rate.lifetime ? rate.lifetime + ' ' : '') + 'Counted: ' + (/^[A-Z]{2}/.test(whose) ? whose : whose[0].toLowerCase() + whose.slice(1)) + ' Source: ' + rate.source + '. ' + care, last: 'The usual rate, not this study\u2019s. About groups of people, not about you.' };
     const [low, high] = got.city.gap, one = high - low < 1e-9 && low >= 3, sure = one ? Math.round(low) : Math.floor(low + 1e-9), top = one ? sure : Math.ceil(high - 1e-9), even = got.higher ? got.city.before[0] : got.city.before[0] - low;
     const red = got.higher && !!rate.over; // red is for getting ill. Having autism or ADHD isn't that
     Object.assign(card, { red, still: tiny ? 0 : Math.round(even), changed: tiny ? 0 : sure, maybe: tiny ? 0 : top - sure, higher: got.higher });

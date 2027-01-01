@@ -109,7 +109,7 @@
       b.type = 'button';
       b.className = 'own-btn';
       b.textContent = O.label(f);
-      b.addEventListener('click', () => { $('own-change').value = f.change; $('own-direction').value = f.direction; how(); $('own-read').requestSubmit(); });
+      b.addEventListener('click', () => { reading.picked = f; $('own-change').value = f.change; $('own-direction').value = f.direction; how(); $('own-read').requestSubmit(); });
       return b;
     }));
     if (!points) spell();
