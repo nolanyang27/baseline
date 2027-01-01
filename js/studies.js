@@ -21,7 +21,7 @@
    */
   const FLU = {
     title: 'Do flu shots keep kids from catching flu?',
-    lead: 'Five results from four trials. Baseline sees only each one\u2019s ratio, interval and group sizes. From those it works out how common flu was, then puts them together.',
+    lead: 'These are five results from four trials. Baseline sees only each one\u2019s ratio, interval and group sizes, works out from those how common flu was, and then puts them together.',
     had: 'caught flu', treated: 'vaccinated', without: 'without the shot', review: [0.36, 0.28, 0.48],
     notes: on => [
       on[1] && on[2] && 'The two family results aren\u2019t separate trials: about 70% of the 1986\u201387 families were also in the 1985\u201386 one, with the same vaccine or placebo.',
@@ -190,7 +190,7 @@
     let s = each(main) + (main.length === 1 ? ' finds ' : ' find ') + (a === b ? a : a + '% to ' + b) + '% ' + (down.length ? 'less' : 'more') + (r.scale === 'odds' ? ' in odds' : '') + (r.converted ? ', once they\u2019re all risk ratios' : '') + '.';
     if (not.length) {
       const rare = not.length === 1 && not[0].start && main.length > 1 && r.trials.every(t => t === not[0] || (t.start && t.start[0] > 3 * not[0].start[1]));
-      s += rare ? ' The other can\u2019t tell. ' + (story.review ? 'In that winter, the mildest, only about ' : 'In that trial only about ') + Math.max(1, Math.round(not[0].start[0] * 100)) + ' in 100 ' + story.had + ' ' + story.without + ', so there was far less to prevent.'
+      s += rare ? ' The other can\u2019t tell. ' + (story.review ? 'It ran in the mildest winter, when only about ' : 'In that trial only about ') + Math.max(1, Math.round(not[0].start[0] * 100)) + ' in 100 ' + story.had + ' ' + story.without + ', so there was far less to prevent.'
         : not.length === 1 ? ' The other can\u2019t tell either way.' : ' The other ' + NUMBERS[not.length] + ' can\u2019t tell either way.';
     }
     return s;
