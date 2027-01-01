@@ -86,9 +86,27 @@ test('the illness that changed is told from who took part and what a drug treats
     ['Concussions up 40% among high school athletes', 'concussion-teens changed true'], ['A stroke doubles the risk of dementia', 'dementia changed true'],
     ['Asthma inhaler halves risk of severe attacks', 'none'], ['The pill doubles the risk of blood clots', 'clot-older-pill-now changed true']
   ]) assert.equal(at(s), want, s);
+  for (const s of ['Exercise cuts risk of breast cancer recurrence by 30%', 'Aspirin cuts stroke recurrence 20%', 'Diet cuts diabetes complications by 30%', 'New drug slows melanoma spread by 40%', 'Walking cuts dementia progression by 20%', 'Drug cuts heart failure hospitalization by 30%', 'Virus raises risk of type 1 diabetes by 60%',
+    'Gestational diabetes risk up 30%', 'Pill cuts risk of a mini-stroke by 20%', 'Heat stroke risk doubles', 'Bird flu risk doubles', 'Stomach flu cases up 50%', 'Sunscreen cuts skin cancer risk by 40%', 'Breast cancer risk 20% lower in men'])
+    assert.equal(at(s), 'none', s);
+  assert.equal(at('Zinc cuts flu risk by 20%'), 'flu-hospital  false');
+  assert.equal(at('Shot cuts flu hospitalizations by 40%'), 'flu-hospital changed true');
+  assert.match(U.cautions(rate('heart-attack'), 'New pill cuts heart attack risk by 20% in people with diabetes', true), /already be at higher risk/);
   assert.match(U.cautions(rate('death-65-74'), 'Heart failure drug cuts risk of death by 20%', true), /already ill.*likely higher/);
   assert.match(U.cautions(rate('lung-cancer'), 'Lung cancer risk 20 times higher in smokers', true), /already counts people who smoke/);
   assert.doesNotMatch(U.cautions(rate('breast-cancer'), 'Breast cancer up 20% in young women', true), /teens/);
+});
+test('the newest rates answer only the headlines they fit', () => {
+  const at = s => { const n = U.named(s)[0]; return n ? [n.id, U.role(n, s), U.clear(n, s)].join(' ') : 'none'; };
+  for (const [s, want] of [
+    ['Alcohol raises cancer risk by 20%', 'any-cancer changed true'], ['Olive oil cuts risk of cancer by 10%', 'any-cancer changed true'], ['Soda raises pancreatic cancer risk by 20%', 'none'],
+    ['Aspirin cuts cancer deaths by 20%', 'any-cancer dead false'], ['Cancer patients live 20% longer with exercise', 'none'], ['Soda raises prostate cancer risk 20%', 'prostate-cancer changed true'],
+    ['Salt raises heart disease deaths by 30%', 'heart-disease-death changed true'], ['Nuts cut risk of heart disease by 20%', 'none'], ['Tylenol in pregnancy linked to 30% higher autism risk', 'autism changed true'],
+    ['Aspirin raises risk of stomach bleeding by 50%', 'stomach-bleed changed true'], ['Blood thinner doubles risk of brain bleeds', 'brain-bleed changed true'], ['Risk of dementia falls in adults who walk, down 20%', 'dementia changed true'],
+    ['Tai chi cuts risk of falling by 30% in older adults', 'fall-older changed true'], ['Screens raise insomnia risk 50%', 'none'], ['Blood cancer risk up 20%', 'none'], ['Stimulants raise adult ADHD risk 20%', 'none'], ['Heart attack deaths up 20%', 'heart-attack dead false'], ['Binge drinking raises risk of atrial fibrillation by 30%', 'atrial-fibrillation changed true']
+  ]) assert.equal(at(s), want, s);
+  assert.doesNotMatch(U.cautions(rate('dementia'), 'Common heartburn pills linked to 44% higher risk of dementia', true), /higher risk/);
+  assert.match(U.question(rate('autism'), U.work(rate('autism'), '30', 'higher'), 'x'), /322 in every 10,000 8-year-olds, so/);
 });
 test('the three numbers shown always add up', () => {
   const n = s => s.split(' to ').map(x => Number(x.replace(/,/g, '')));
@@ -100,9 +118,9 @@ test('the three numbers shown always add up', () => {
   }
 });
 test('every rate has a source, a link, a group, a time and how serious it is', () => {
-  assert.equal(new Set(B.usual.map(r => r.id)).size, B.usual.length); assert.equal(B.usual.length, 35);
+  assert.equal(new Set(B.usual.map(r => r.id)).size, B.usual.length); assert.equal(B.usual.length, 46);
   for (const r of B.usual) {
-    for (const k of ['name', 'who', 'over', 'source'].concat(r.kind === 'Death from any cause' ? [] : 'serious')) assert.ok(r[k], r.id + ' ' + k);
+    for (const k of ['name', 'who', 'source'].concat(/^(?:death|having a|trouble)/.test(r.illness) && !r.serious ? [] : 'serious', /^(?:autism|adhd|trouble)/.test(r.id) ? [] : 'over')) assert.ok(r[k], r.id + ' ' + k);
     assert.ok(r.group && r.illness, r.id + ' needs its group and illness for the question');
     assert.match(r.url, /^https:\/\//); assert.ok(r.count.length === 2 && r.count[0] > 0 && r.count[0] <= r.count[1] && r.count[1] < r.per, r.id);
     assert.ok(r.only || r.words, r.id);

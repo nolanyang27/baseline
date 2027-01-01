@@ -399,12 +399,12 @@
   function people(p) {
     const still = clamp(Math.round(p.still || 0), 0, N), changed = clamp(Math.round(p.changed || 0), 0, N - still), maybe = clamp(Math.round(p.maybe || 0), 0, N - still - changed);
     state = { type: 'people', still, changed, maybe, kind: p.kind || 'helped' }; dirty = true;
-    const few = n => 1 + 3.2 * Math.exp(-n / 260), harmed = state.kind === 'harmed', plain = state.kind === 'neutral', g = 1.05 * few(changed + maybe);
+    const few = n => 1 + 3.2 * Math.exp(-n / 260), harmed = state.kind === 'harmed', plain = state.kind === 'neutral' || state.kind === 'have', g = 1.05 * few(changed + maybe);
     for (let k = 0; k < N; k++) {
       const i = order[k];
       if (k < changed) harmed ? set(i, 0, 1.5 * few(changed), 0, 0) : plain ? set(i, 0, 0, .9 * few(changed), 0) : set(i, g, 0, 0, 0);
       else if (k < changed + maybe) harmed ? set(i, 0, .32, 0, 0) : plain ? set(i, 0, 0, .22, 0) : set(i, .24, 0, 0, 0);
-      else if (k < changed + maybe + still) harmed ? set(i, .10, .17, 0, 0) : set(i, 0, .62 * few(still), 0, 0);
+      else if (k < changed + maybe + still) harmed || state.kind === 'have' ? set(i, .10, .17, 0, 0) : set(i, 0, .62 * few(still), 0, 0);
       else set(i, 0, 0, 0, .085);
     }
   }
