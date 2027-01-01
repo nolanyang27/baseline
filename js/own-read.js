@@ -16,12 +16,12 @@
 
   // What a headline puts in the boxes
   function fields(reading) {
-    const r = reading, equal = r.people != null && r.nc == null;
+    const r = reading, equal = r.people != null && r.nc == null && !r.arm, [nt, nc] = r.pair || [r.nt, r.nc];
     return {
       change: r.change || '',
       direction: (r.direction || 'lower') + (r.measure === 'odds' ? ' odds' : ''),
-      nc: r.nc != null ? W.whole(r.nc) : equal ? W.whole(Math.ceil(r.people / 2)) : '',
-      nt: r.nt != null ? W.whole(r.nt) : equal ? W.whole(Math.floor(r.people / 2)) : '',
+      nc: r.arm === 'nc' ? W.whole(r.people) : nc != null ? W.whole(nc) : equal ? W.whole(Math.ceil(r.people / 2)) : '',
+      nt: r.arm === 'nt' ? W.whole(r.people) : nt != null ? W.whole(nt) : equal ? W.whole(Math.floor(r.people / 2)) : '',
       trial: B.isTrial(r.text || ''), rough: !!(r.loose || r.adjusted && !carried(r)) // an exact ratio printed with its interval isn't rough
     };
   }
@@ -35,7 +35,7 @@
     const within = reading && reading.change === change ? reading.within : null, reach = typed.rough || within ? reaches(change, within) : '';
     const start = change ? 'Read as ' + (reach && 'about ') + change + '% ' + typed.direction + (typed.direction.includes('odds') ? '' : ' risk') + reach
       : reading && reading.figures ? 'This gives ' + W.figures(reading.figures) : 'No size for the change yet';
-    if (!nt && !nc) return start + '. It doesn\u2019t say how many people were in the study.';
+    if (!nt && !nc) return start + (reading && reading.spare ? '. It gives more than one number of people.' : '. It doesn\u2019t say how many people were in the study.');
     if (!nt || !nc) return start + ', ' + (nt || nc) + ' people in one group. It doesn\u2019t say how many were in the other.';
     if (typed.trial) return start + ', ' + nt + ' people treated and ' + nc + ' not, in a randomized trial.';
     return start + (nt === nc ? ', in two groups of ' + nt : ', in groups of ' + nt + ' and ' + nc) + ' people. It doesn\u2019t say it was a randomized trial.';
@@ -142,7 +142,8 @@
     else if (!problem) problem = 'no-change';
     if (problem) {
       const box = ['two-figures', 'direction', 'level'].includes(problem) ? 'change' : problem === 'no-people' || problem === 'which-sizes' ? 'nt' : problem === 'one-group' ? (given(nt) ? 'nc' : 'nt') : undefined;
-      return { problem, words: W.problem(Object.assign({}, r, { problem })), box, opens: box === 'change' ? CHANGE : box ? ['nt', 'nc'] : [] };
+      const words = problem === 'one-group' && r.arm && (nt || nc) === r.people ? W.everyone(r.people) : W.problem(Object.assign({}, r, { problem }));
+      return { problem, words, box, opens: box === 'change' ? CHANGE : box ? ['nt', 'nc'] : [] };
     }
 
     const claim = B.makeClaim({
@@ -154,6 +155,19 @@
     const good = B.isGood(story), names = Object.assign({}, B.groupNames[typed.trial ? 'own' : 'other'], good ? { neutral: true } : {});
     names.had = happened(story) || names.had;
     return { claim, names, text: story, adjusted: !!r.adjusted, rough: !!typed.rough, kind: !typed.trial || good ? 'neutral' : direction === 'higher' ? 'harmed' : 'helped' };
+  }
+
+  /*
+   * Were the group sizes a guess? Then the page shows them in the boxes and asks, before it answers.
+   * One more sign: the narrower an interval, the more people had the outcome. When these groups could
+   * only give it if most of them did, the sizes may be something else, such as the number of strokes.
+   */
+  function unsure(reading, checked) {
+    if (reading.unsure) return true;
+    const k = carried(reading) && B.readInterval(carried(reading), { sign: checked.claim.sign, change: Number(reading.change), direction: reading.direction });
+    if (!k || reading.nt == null) return false;
+    const spread = Math.pow(Math.log(k.high / k.low) / 3.92, 2), { nt, nc } = reading;
+    return (1 / (nt * k.ratio) + 1 / nc) / (spread + 1 / nt + 1 / nc) > 0.5;
   }
 
   /* ---------- the slider ---------- */
@@ -344,5 +358,5 @@
     };
   }
 
-  B.own = { counted, plain, fields, how, happened, happenedTo, unit, isStudy, carried, check, look, topEnd, stops, ends, people, interval, solve, fitting, doubts, chance, key, last, sentence, answer, sampleAnswer };
+  B.own = { counted, plain, fields, how, happened, happenedTo, unit, isStudy, carried, check, unsure, look, topEnd, stops, ends, people, interval, solve, fitting, doubts, chance, key, last, sentence, answer, sampleAnswer };
 })(typeof window !== 'undefined' ? window : globalThis);

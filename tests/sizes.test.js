@@ -64,3 +64,45 @@ test('an interval with no study size asks for the sizes', () => {
   const r = B.parse(START), c = O.check(r, O.fields(r));
   assert.deepEqual([c.problem, O.carried(r)], ['no-people', '0.64 to 0.89']);
 });
+
+// What the page does with a headline when the boxes are still closed: a range, or a question and what it puts in the boxes
+const RISK = '25% lower risk of stroke (95% CI 0.64 to 0.89) ';
+const first = text => {
+  const r = B.parse(text), f = O.fields(r), c = O.check(r, f);
+  return c.problem ? [c.problem, f.nt, f.nc] : O.unsure(r, c) ? ['ask', f.nt, f.nc] : O.ends(O.interval(O.carried(r), c).helped).join(' to ');
+};
+test('one arm is never taken for the whole study', () => {
+  for (const s of ['in 4,678 people on the drug', 'after 4,678 people received the vaccine', 'in 4,678 given the vaccine', 'among 4,678 vaccinated people', 'in 4,678 drug users', 'in the vaccine group (n=4,678)', 'when 4,678 people took it', 'in 4,678 people who drank tea', 'in 4,678 treated patients', 'in a drug group of 4,678']) assert.deepEqual(first(RISK + s), ['one-group', '4,678', ''], s);
+  assert.deepEqual(first(RISK + 'against 4,683 people on placebo'), ['one-group', '', '4,683']);
+  const r = B.parse(RISK + 'in 4,678 people on the drug');
+  assert.match(O.check(r, O.fields(r)).words, /^Is 4,678 everyone/);
+});
+test('a small arm is filled in, and the page asks', () => {
+  assert.deepEqual(first(RISK + 'in 9,000 people, 1,000 on the drug'), ['ask', '1,000', '8,000']);
+  assert.deepEqual(first(RISK + 'in 9,000 people, 1,000 on placebo'), ['ask', '8,000', '1,000']);
+  assert.deepEqual(first(RISK + 'in 9,361 people, and 50 left'), ['ask', '4,680', '4,681']);
+});
+test('uneven groups are never split evenly', () => {
+  assert.deepEqual(first(RISK + 'among 3,000 non-smokers and 6,000 smokers'), ['ask', '3,000', '6,000']);
+  assert.equal(first(RISK + 'in 4,678 women and 4,683 men'), '150 to 196');
+});
+test('a split that isn\u2019t half and half is asked about', () => {
+  for (const s of ['in 9,361 people, a third on placebo', 'in 9,361 people: 2 in 3 got the drug', 'in 9,361 people randomized 2:1', 'in 9,361 people who jogged', 'in 6,000 people jabbed, 3,000 not']) assert.equal(first(RISK + s)[0], 'ask', s);
+  assert.equal(first(RISK + 'in 9,361 people randomized 1:1'), '150 to 196');
+});
+test('groups aren\u2019t swapped', () => {
+  for (const s of ['3,000 people got nothing and 6,000 got the drug', '3,000 people took nothing, 6,000 took the drug', '3,000 had a placebo and 6,000 had the drug']) assert.deepEqual(sizes(', ' + s), [6000, 3000, 9000], s);
+});
+test('strokes are never taken for group sizes', () => {
+  for (const s of ['243 strokes on the drug, 319 on placebo', 'in 9,361 people: 243 had strokes on the drug and 319 on placebo', '243 versus 319 strokes, in 9,361 people', '243 people on the drug had a stroke and 319 on placebo did', '243 in the drug group and 319 in the placebo group had strokes', '319 strokes on placebo and 243 on the drug', '243 on the drug died against 319 on placebo', 'of 9,361 people, 243 on the drug and 319 on placebo']) assert.deepEqual(first(RISK + '(' + s + ')'), ['which-sizes', '', ''], s);
+  // and when the word for it is one the page doesn\u2019t know, the interval says the groups are too small
+  assert.equal(first('25% lower risk of migraine (95% CI 0.64 to 0.89), 243 on the drug, 319 on placebo')[0], 'ask');
+});
+test('plain sizes still answer at once', () => {
+  for (const s of ['in 9,361 people', 'in a trial of 9,361 adults aged 50 to 75', 'in 9,361 people given the drug or a placebo', 'in 9,361 people, 562 strokes', '. The drug was tested in 9,361 people', 'in 9,361 people randomized to the drug or usual care', ', 4,678 stroke patients on the drug and 4,683 on placebo', ', 4,678 on the drug and 4,683 on placebo, 562 strokes in all']) assert.equal(first(RISK + s), '150 to 196', s);
+  for (const end of BOTH) assert.equal(first(START + end), '150 to 196', end);
+});
+test('a line about sizes never says there were none when there were several', () => {
+  const r = B.parse(START + ', 9,361 people enrolled, 6,200 finished');
+  assert.equal(O.how(O.fields(r), r), 'Read as 25% lower risk. It gives more than one number of people.');
+});
