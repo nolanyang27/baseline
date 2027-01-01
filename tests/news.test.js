@@ -186,3 +186,14 @@ test('studies aren\u2019t people, a day isn\u2019t a year, and a cause isn\u2019
   for (const s of ['Childhood abuse raises risk of heart disease in later life by 50%', 'Older fathers\u2019 babies 14% more likely to be born premature', 'Binge drinking raises irregular heartbeat risk by 50%', 'Caesarean babies face 21% higher risk of asthma']) assert.ok(U.named(s).length, s);
   assert.equal(B.parse('Footballers three and a half times more likely to get dementia').change, '250');
 });
+test('a usual rate that may already be the first group\u2019s own gives no number', () => {
+  const notes = (s, id) => U.cautions(U.offered(s).find(r => r.id === id), s), mixed = s => U.mixed(U.offered(s).find(r => U.role(r, s) !== 'none'), s);
+  for (const s of ['Older adults 65 and up are 5 times more likely to be hospitalized with flu than younger adults', 'Babies are 10 times more likely to be hospitalized with RSV than older children', 'Americans twice as likely to die of heart disease as the Japanese', 'Americans 40% more likely to get breast cancer than Europeans']) assert.ok(mixed(s), s);
+  for (const s of ['Teens who sleep less 30% more likely to have asthma than teens who sleep well', 'Coffee drinkers 20% less likely to have a stroke than people who drink tea', 'Adults who walk 20% less likely to have a stroke than adults who sit']) assert.ok(!mixed(s), s);
+  assert.deepEqual(U.named('Depo-Provera jab linked to fivefold risk of brain tumour'), []);
+  assert.match(kind('Peanut allergies drop 43% after new feeding advice'), /change over time/); assert.match(kind('Gas stoves blamed for 12.7% of childhood asthma in the US'), /share of cases/);
+  assert.doesNotMatch(notes('People with degrees 35% less likely to get dementia', 'dementia'), /higher risk/); assert.match(notes('People with diabetes 50% more likely to have a stroke', 'stroke-adults'), /higher risk/);
+  for (const [s, n] of [['Zero-sugar drinks up liver disease risk by 60%, new research warns', '60'], ['Stroke risk goes up by 20% with poor sleep', '20'], ['Chronic constipation raises risk of Parkinson\u2019s threefold', '200']]) { const r = B.parse(s); assert.equal(r.change, n, s); assert.equal(r.direction, 'higher', s); }
+  assert.deepEqual(B.parse('Ibuprofen users face 20% to 50% greater heart attack risk').figures.map(f => f.change), ['20', '50']);
+  assert.equal(U.named('Tall women 37% more likely to get cancer than short women')[0].id, 'any-cancer');
+});

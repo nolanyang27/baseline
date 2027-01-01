@@ -430,7 +430,7 @@
   const timesTheRisk = (text, at, length) => THAT_OF.test(text.slice(at + length)) && NAMED_RISK.test(text.slice(0, at)) || TIMES_RISK.test(text.slice(at + length)) && !(/^\s+as\s+(?:much|many|often)\b/i.test(text.slice(at + length)) && SUBJECT.test(text.slice(at + length))) || ROSE.test(text.slice(0, at));
   // "No longer doubled", "does not double", but not "not only doubles" or "not sleeping doubles"
   const NOT = /(?:\b(?:no longer|never|not|cannot|without|fail(?:s|ed|ing)? to)|n['\u2019]t)\s+(?:(?:have|has|had|face|at|an?|the|be|been|being|to|found|shown|seen|even|quite|really|actually|significantly|likely)\s+)*$/i;
-  const FOLD = new RegExp('\\b' + RISK + '\\b(?:\\s+(?:of|from|for)(?:\\s+[a-z-]+){1,4}?)?\\s+(?:(?:by|about|around|nearly|almost|roughly|over|more than|at least|as high as|up to|up|rises?|rose|increased)\\s+)*$|\\b' + RISK + '\\b\\s+(?:of|from|for)(?:\\s+[a-z-]+){0,2}?\\s+type [12] diabetes\\s+(?:by\\s+)?$', 'i'); // "raises the risk of death twofold"
+  const FOLD = new RegExp('\\b' + RISK + '\\b(?:\\s+(?:of|from|for)(?:\\s+[a-z\'\u2019-]+){1,4}?)?\\s+(?:(?:by|about|around|nearly|almost|roughly|over|more than|at least|as high as|up to|up|rises?|rose|increased)\\s+)*$|\\b' + RISK + '\\b\\s+(?:of|from|for)(?:\\s+[a-z\'\u2019-]+){0,2}?\\s+type [12] diabetes\\s+(?:by\\s+)?$', 'i'); // "raises the risk of death twofold", "risk of Parkinson's threefold"
   const NOT_RAISED = new RegExp('(?:\\b(?:not|never|cannot|fail(?:s|ed)? to)|n[\'\u2019]t)\\s+(?:[a-z]+\\s+)?' + MOVES + '\\s+(?:(?!' + MOVES + ')[a-z-]+\\s+)*$', 'i');
   // "Raises stroke risk 2.4x", but not "5 times a week", "cuts risk 3 times" or "measured risk 3 times"
   const timesAfter = (text, at, length) => !NOT_RAISED.test(text.slice(0, at)) && FOLD.test(text.slice(0, at)) && /^\s*(?:$|[.,;:!?)]|(?:in|for|among|when|if|compared|vs|versus|over|study|finds?)\b)/i.test(text.slice(at + length)) &&
@@ -752,7 +752,8 @@
     // "Up to", "as much as": the best case, not the usual one
     const best = new RegExp('\\b(?:up to|as (?:much|many|high) as|at most|no more than|a maximum of)(?=\\s+(?:(?:about |around |nearly )?(?:' + NUMBER + '|' + WORDS + ')\\s?(?:%|per\\s?cent|pc\\b|times\\b|fold\\b)|an?\\b|one\\b|half\\b|two[- ]thirds|three[- ]quarters))', 'gi');
     const upTo = best.test(whole);
-    let text = american(unquoted(whole).replace(best, 'as high as').replace(new RegExp('\\b(\\d|' + WORDS + ') and a half(?=[- ]times\\b)', 'gi'), (m, n) => (SMALL[n.toLowerCase()] || n) + '.5').replace(/\b(?:push|driv|bring)e?s? (up|down)(?= (?:your |the |their |his |her )?(?:risks?|odds|chances?)\b)/gi, (m, way) => /^up$/i.test(way) ? 'raises' : 'lowers')).replace(MADE_OF, m => ' '.repeat(m.length));
+    let text = american(unquoted(whole).replace(best, 'as high as').replace(new RegExp('\\b(\\d|' + WORDS + ') and a half(?=[- ]times\\b)', 'gi'), (m, n) => (SMALL[n.toLowerCase()] || n) + '.5').replace(/(?<!\b(?:is|are|was|were|be|goes|go|went|gone|speeds?|ends?|signs?|grow|growing|made|backs?|wakes?|stands?|sit|gets?|got|moves?|crops?|creeps?|shoots?|shot|risks?|rates?|cases|deaths?|up|and|jump\w*|climb\w*|push\w*|drive\w*|bring\w*|clean\w*|clear\w*|tak\w*|following|\d|%),?) up (?=(?:your |the )?(?:[\w'\u2019-]+ ){0,3}risks?(?: of (?:[\w'\u2019-]+ ){1,4}?)? ?by (?:about |nearly |almost |up to )?\d)/gi, ' raises ')
+      .replace(/\b(?:push|driv|bring)e?s? (up|down)(?= (?:your |the |their |his |her )?(?:risks?|odds|chances?)\b)/gi, (m, way) => /^up$/i.test(way) ? 'raises' : 'lowers')).replace(MADE_OF, m => ' '.repeat(m.length));
     const out = {
       text: whole, change: null, direction: null, people: null, nc: null, nt: null,
       measure: null, significance: 'yes', loose: false, within: null, adjusted: false, upTo,
@@ -847,7 +848,7 @@
       const falls = !run[1] && Number(run[3]) < Number(run[2]) && directionNear(clear, run.index, run[0].length) === 'lower';
       out.problem = falls ? 'absolute' : 'two-figures';
       if (falls) out.pair = [Number(run[2]), Number(run[3])];
-      else if (run[1]) Object.assign(out, percentSpan(clear));
+      else if (run[1] || /^\s*(?:higher|greater|lower|less|more|increased|reduced|increase|reduction)\b/i.test(clear.slice(run.index + run[0].length))) Object.assign(out, percentSpan(clear));
       return out;
     }
     if (pair) {
