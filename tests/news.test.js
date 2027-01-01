@@ -54,8 +54,8 @@ test('a headline that names neither sex gets both, and one that names an age get
 test('a test that finds more, certain days and short times never get a whole year\u2019s rate', () => {
   for (const s of ['AI spots 20% more breast cancers', '3D mammograms detect 40% more breast cancers', 'Blood test catches 30% more colon cancers', '20% more breast cancers found with AI']) assert.match(kind(s), /a test finding more/, s);
   for (const s of ['Study finds 20% more strokes in smokers', 'Blood pressure drug cuts strokes 20%, study of AI records finds']) assert.equal(kind(s), 'none', s);
-  for (const s of ['Heart attack risk jumps 24% on the Monday after clocks change', 'Stroke risk up 30% on hot days', 'Stroke Risk Jumps 72% During These 3 Hours of the Day']) assert.match(kind(s), /certain days or hours/, s);
-  for (const s of ['Coffee in the morning cuts stroke risk 20%', 'Exercising on weekends cuts stroke risk by 30%', 'Walking on weekends lowers risk of stroke 30%']) assert.equal(kind(s), 'none', s);
+  for (const s of ['Heart attack risk jumps 24% on the Monday after clocks change', 'Stroke risk up 30% on hot days', 'Stroke Risk Jumps 72% During These 3 Hours of the Day', 'Heart attack risk 40% higher in the morning', 'Stroke risk 50% higher in the early morning', 'Heart attack risk rises 15% at Christmas', 'Heart attacks 20% more common in winter', 'Winter raises heart attack risk 20%']) assert.match(kind(s), /certain hours, days or seasons/, s);
+  for (const s of ['Coffee in the morning cuts stroke risk 20%', 'Exercising on weekends cuts stroke risk by 30%', 'Walking on weekends lowers risk of stroke 30%', 'Stroke risk 40% higher for those who eat at night', 'Stroke risk rises 30% when you eat at night', 'Stroke risk 20% higher with work at night', 'Stroke risk 30% higher within a year of Covid', 'Diabetes risk 40% higher within a year of Covid']) assert.equal(kind(s), 'none', s);
   const r = B.usual.find(x => x.id === 'stroke-adults'), over = s => (U.brief(r, s) || {}).over;
   assert.deepEqual(['Risk of stroke 42% higher within a week of Covid', 'Stroke risk doubles within 3 months of surgery', 'Stroke risk 3 times higher in the week after Covid', 'Stroke risk up 30% in the week of the trial'].map(over), ['1 week', '3 months', '1 week', undefined]);
 });
@@ -67,12 +67,14 @@ test('people and groups a rate can\u2019t stand for', () => {
   for (const s of ['Drug cuts risk of death by 58% in first-line SCLC', 'Galinpepimut-S Cuts Risk of Death by 41% in Phase 3 REGAL Trial']) assert.ok(U.ill(U.named(s)[0], s), s);
   assert.equal(first('Risk of death from pregnancy is 44 times higher than that from abortion'), 'none');
   assert.deepEqual(U.against('Women develop Alzheimer\u2019s at twice the rate of men'), { from: 'm', both: true });
+  for (const s of ['Women who do yoga have 20% lower risk of stroke than women who don\u2019t', 'Men who nap have 20% higher risk of stroke than men who don\u2019t', 'Teen girls who vape are twice as likely to have asthma than girls who don\u2019t', 'Women with diabetes have 40% higher risk of stroke than women without it']) assert.equal(U.alike(s), false, s);
+  for (const s of ['Women who smoke have 25% higher risk of heart disease than men who smoke', 'Women with migraine have higher stroke risk than men with migraine, up 30%']) assert.equal(U.alike(s), true, s);
   assert.equal(U.against('Doubles the risk of women developing breast cancer'), null);
   for (const s of ['Nearly 30% of U.S. adolescents and young adults spend nine or more hours a day on screens', 'Fewer than half of U.S. children received flu vaccine last season']) assert.match(kind(s), /a share of one group/, s);
   assert.equal(kind('Nearly half of dementia cases may be linked to risks you can change'), 'none');
   assert.match(kind('59% of People With This Serious Heart Health Risk Don\u2019t Even Know They Have It'), /a share of one group/);
   assert.equal(first('Study finds flu vaccine reduces pediatric hospitalizations by 51%'), 'flu-hospital-5-17 ');
-  for (const s of ['Cancer Vaccine Sustains 49 Percent Melanoma Reduction After 5 Years', 'Exercise reduces atrial fibrillation burden by 45% in trial']) assert.equal(first(s), 'none', s);
+  for (const s of ['Cancer Vaccine Sustains 49 Percent Melanoma Reduction After 5 Years', 'Exercise reduces atrial fibrillation burden by 45% in trial', 'Drug cuts breast cancer risk of recurrence by 25%', 'Vaccine cuts melanoma risk of recurrence or death by 49%']) assert.equal(first(s), 'none', s);
   assert.equal(first('HPV vaccine cuts cervical cancer by 87%').split(' ')[1], 'changed');
   assert.equal(read('Flu Vaccine Effectiveness Reaches 38 percent'), '38 lower');
 });
