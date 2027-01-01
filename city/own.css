@@ -48,6 +48,8 @@
 .own :focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }
 .own [tabindex="-1"]:focus-visible { outline: none; } /* focus lands here between steps, but it isn't a control */
 .own-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; align-items: center; }
+.own-care { padding-left: 14px; border-left: 3px solid var(--paper); font-size: 17px; line-height: 1.4; text-wrap: pretty; }
+.own-figures:not([hidden]) ~ :is(.own-real, .own-examples) { display: none; } /* one choice at a time */
 .own-message { padding: 4px 0 4px 14px; border-left: 3px solid var(--gold); }
 
 /* The two ends, as big as the card allows. --n is how many characters have to fit. */

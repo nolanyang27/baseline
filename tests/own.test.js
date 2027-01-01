@@ -59,7 +59,7 @@ test('what the headline leaves out is said in words, and only the boxes that fix
 test('a refusal isn\u2019t joined by a line about what was read', () => {
   const how = (s, more) => O.how(typed(s, more), B.parse(s));
   for (const s of ['Processed meat raises bowel cancer risk 18% per 50g a day, 500,000 people', 'Pill cuts risk from 4% to 2% in 20,000 people', 'Weekly shot cuts body weight by 15% in trial of 1,961 adults', '35% of teens say they sleep less than eight hours. 5,000 teens']) assert.equal(how(s), '', s);
-  assert.match(how('Drug cuts deaths by 20% and stroke by 35%, 900 people'), /^Read as no clear change/); // this one can be fixed in the boxes
+  assert.match(how('Drug cuts deaths by 20% and stroke by 35%, 900 people'), /^This gives two percentages, 20% and 35%/); // this one can be fixed in the boxes
   assert.match(how('Weekly shot cuts body weight by 15% in trial of 1,961 adults', { change: '15' }), /^Read as 15% lower risk/);
 });
 
@@ -173,7 +173,7 @@ test('the key to the city says who each window is', () => {
 
 test('the answer always says how far chance reaches', () => {
   const r = ready(DRUG), got = O.interval('0.85 to 0.97', r);
-  assert.match(O.doubts(r, got), /^This range covers rounding and the formulas, not chance\. Across these starting risks, the study.s own interval allows 41 to 330 helped\./);
+  assert.match(O.doubts(r, got), /^This range doesn.t count luck\. By the study.s own interval, the true number could be anywhere from 41 to 330 helped\./);
 });
 
 test('the people who had it anyway are given as a range, because the windows can only show its middle', () => {
@@ -192,7 +192,7 @@ test('two ends that round to one number are shown as that number everywhere', ()
 });
 
 test('what chance allows is wider than the answer for the vaccine too', () => {
-  const r = ready('Vaccine 95% effective in trial of 36,523 people'), got = O.interval('90.3% to 97.6%', r), [, low, high] = /allows (\d+) to (\d+) helped/.exec(O.doubts(r, got));
+  const r = ready('Vaccine 95% effective in trial of 36,523 people'), got = O.interval('90.3% to 97.6%', r), [, low, high] = /from (\d+) to (\d+) helped/.exec(O.doubts(r, got));
   assert.ok(Number(low) < got.helped[0] && Number(high) > got.helped[1], low + ' to ' + high + ' against ' + got.helped);
 });
 
@@ -222,4 +222,42 @@ test('what happened to people is said in the headline’s own terms, when it’s
 test('no one is called treated unless it was a trial', () => {
   assert.equal(O.how(typed('Coffee drinkers 20% less likely to die, study of 12,000 people finds')), 'Read as 20% lower risk, in two groups of 6,000 people. It doesn\u2019t say it was a randomized trial.');
   assert.equal(O.how(typed('Coffee drinkers 20% less likely to die, study of 12,000 people finds', { nt: '7,000', nc: '5,000' })), 'Read as 20% lower risk, in groups of 7,000 and 5,000 people. It doesn\u2019t say it was a randomized trial.');
+});
+
+/* ---------- what a first-time visitor tripped on ---------- */
+
+test('two percentages are both named and offered, instead of "no clear change"', () => {
+  const s = 'Statin cuts heart attacks by 30% and strokes by 20% in 12,000 patients', r = B.parse(s);
+  assert.deepEqual(r.figures, [{ change: '30', direction: 'lower' }, { change: '20', direction: 'lower' }]);
+  assert.match(O.how(typed(s), r), /^This gives two percentages, 30% and 20%, in two groups of 6,000 people\./);
+  assert.match(O.check(r, O.fields(r)).words, /two percentages, 30% and 20%\. Pick one/);
+  assert.deepEqual(B.parse('Pill cuts strokes by 20% but raises bleeding by 30%, 9,000 people').figures.map(f => f.direction), ['lower', 'higher']);
+  // once one is picked it reads like any other headline
+  assert.match(O.how(Object.assign(O.fields(r), { change: '20', direction: 'lower' }), r), /^Read as 20% lower risk/);
+  // a spread is one figure with two ends, so there's nothing to pick
+  assert.equal(B.parse('Coffee lowers risk by 20% to 30% in 9,000 people').figures, undefined);
+});
+test('a headline with no figure never sounds like a study that found nothing', () => {
+  const t = 'New pill helps hearts, trial of 9,000 people', s = O.how(typed(t), B.parse(t));
+  assert.doesNotMatch(s, /no clear change/);
+  assert.match(s, /^No size for the change yet/);
+});
+test('the visitor is told how big the group difference is in numbers that differ', () => {
+  const r = ready('Hormone pills raise breast cancer risk 26%, trial of 16,608 women');
+  const s = O.sentence(r, { parts: [{ risk: [0.0022, 0.0029], treated: [0.0028, 0.0034] }], helped: [5, 6] });
+  assert.match(s, /about 22 to 29 in every 10,000 .* about 28 to 34 in every 10,000/);
+  // they already differ here, so the smaller base stays
+  assert.match(O.sentence(r, { parts: [{ risk: [0.14, 0.22], treated: [0.12, 0.2] }], helped: [107, 209] }), /14 to 22 in every 100 .* 12 to 20 in every 100/);
+});
+test('more harm is red in the city and the key, also when it wasn\u2019t a randomized trial', () => {
+  const look = s => O.look(ready(s)), bacon = ready('Daily bacon raises bowel cancer risk by 18%, study of 90,000 adults');
+  assert.equal(bacon.kind, 'neutral');
+  assert.equal(O.look(bacon), 'harmed');
+  const p = O.people(bacon, { c: 600, t: 708 });
+  assert.equal(p.kind, 'harmed');
+  assert.deepEqual(O.key(bacon, p).map(r => r.text), ['24 more', '133 got bowel cancer either way']); // the words still claim no cause
+  assert.equal(look('Hormone pills raise breast cancer risk 26%, trial of 16,608 women'), 'harmed');
+  assert.equal(look(DRUG), 'helped');
+  assert.equal(look('Coffee lowers risk of death by 20%, study of 90,000 adults'), 'neutral');
+  assert.equal(look('Therapy raises survival by 20% in trial of 900 patients'), 'neutral'); // more of a good thing
 });

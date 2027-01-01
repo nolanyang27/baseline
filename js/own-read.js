@@ -33,7 +33,8 @@
     const { change, nt, nc } = typed;
     if (!change && (!nt && !nc || reading && TURNED_DOWN.includes(reading.problem))) return '';
     const within = reading && reading.change === change ? reading.within : null, reach = typed.rough || within ? reaches(change, within) : '';
-    const start = 'Read as ' + (change ? (reach && 'about ') + change + '% ' + typed.direction + (typed.direction.includes('odds') ? '' : ' risk') + reach : 'no clear change');
+    const start = change ? 'Read as ' + (reach && 'about ') + change + '% ' + typed.direction + (typed.direction.includes('odds') ? '' : ' risk') + reach
+      : reading && reading.figures ? 'This gives ' + W.figures(reading.figures) : 'No size for the change yet';
     if (!nt && !nc) return start + '. It doesn\u2019t say how many people were in the study.';
     if (!nt || !nc) return start + ', ' + (nt || nc) + ' people in one group. It doesn\u2019t say how many were in the other.';
     if (typed.trial) return start + ', ' + nt + ' people treated and ' + nc + ' not, in a randomized trial.';
@@ -168,13 +169,19 @@
     return Math.round(low) === Math.round(high) ? W.whole(low) : few(a) + ' to ' + W.whole(b);
   }
 
+  /*
+   * The colors: gold is people helped, red is extra harm. A study that only watched people can't say
+   * "harmed", so its words stay neutral, but more of something bad still looks like more of something bad.
+   */
+  const look = read => read.kind === 'neutral' && read.claim.direction === 'higher' && !read.names.neutral ? 'harmed' : read.kind;
+
   // For one result { c, t }, or for a range { risk, treated, helped }. Out of 10,000 people treated.
   function people(read, r) {
     const { nc, nt, direction } = read.claim, more = direction === 'higher', middle = s => (s[0] + s[1]) / 2;
     const even = more ? (r.risk ? middle(r.risk) : r.c / nc) : (r.treated ? middle(r.treated) : r.t / nt);
     const [low, high] = r.helped && r.helped.length ? r.helped : Array(2).fill(B.per10k(r.c, nc, r.t, nt));
     const [changed, top = changed] = ends([low, high]), maybe = top - changed;
-    return { still: Math.max(0, Math.min(Math.round(even * 10000), 10000 - changed - maybe)), changed, maybe, kind: read.kind };
+    return { still: Math.max(0, Math.min(Math.round(even * 10000), 10000 - changed - maybe)), changed, maybe, kind: look(read) };
   }
 
   /* ---------- the interval ---------- */
@@ -218,7 +225,7 @@
   function chance(read, got) {
     const found = Object.assign({}, got.found, { risks: got.parts.map(p => p.risk) }); // the starting risks on the page
     const m = /from (.+?) to (.+?) in every/.exec(W.say.chance(found, got.k, read.claim, got.helped));
-    return 'This range covers rounding and the formulas, not chance. Across these starting risks, the study\u2019s own interval allows ' + m[1] + ' to ' + m[2] + ' ' + word(read) + '.';
+    return 'This range doesn\u2019t count luck. By the study\u2019s own interval, the true number could be anywhere from ' + m[1] + ' to ' + m[2] + ' ' + word(read) + '.';
   }
   const word = read => ({ helped: 'helped', harmed: 'harmed' })[read.kind] || (read.claim.direction === 'higher' ? 'more' : 'fewer');
 
@@ -233,8 +240,8 @@
   function key(read, p, r) {
     const more = read.claim.direction === 'higher', had = read.names.had, even = r && (more ? r.risk : r.treated), about = even && rough(even.map(v => v * 10000));
     const rows = [{ part: 'changed', text: few(p.changed, true) + ' ' + word(read) }];
-    if (p.maybe) rows.push({ part: 'maybe', text: 'Up to ' + W.whole(p.maybe) + ' more ' + (p.kind === 'neutral' ? 'on top' : word(read)) });
-    if (p.still != null) rows.push({ part: 'still', text: (about && about.includes(' to ') ? 'About ' + about : W.whole(p.still)) + ' ' + had + (p.kind === 'neutral' ? ' either way' : more ? ' anyway' : ' even so') });
+    if (p.maybe) rows.push({ part: 'maybe', text: 'Up to ' + W.whole(p.maybe) + ' more ' + (read.kind === 'neutral' ? 'on top' : word(read)) });
+    if (p.still != null) rows.push({ part: 'still', text: (about && about.includes(' to ') ? 'About ' + about : W.whole(p.still)) + ' ' + had + (read.kind === 'neutral' ? ' either way' : more ? ' anyway' : ' even so') });
     return rows;
   }
 
@@ -254,7 +261,7 @@
     if (got.parts.length > 1) {
       return start + 'either ' + W.eitherShare(got.parts.map(p => p.risk)) + ' ' + names.comparison + ' ' + had + '. Whichever it was, ' + band + '.';
     }
-    const base = W.baseFor(Math.min(...[one.risk[0], one.treated[0], 1].filter(v => v > 0))); // one base for both, so they compare
+    const base = W.baseForTwo(one.risk, one.treated);
     return start + about + W.share(one.risk[0], one.risk[1], base) + ' ' + names.comparison + ' ' + had + ', and ' + about + W.share(one.treated[0], one.treated[1], base) + ' ' + names.treated + ' did. So ' + band + '.';
   }
 
@@ -301,5 +308,5 @@
     };
   }
 
-  B.own = { counted, plain, fields, how, happened, happenedTo, unit, isStudy, check, stops, ends, people, interval, solve, fitting, doubts, chance, key, last, sentence, answer, sampleAnswer };
+  B.own = { counted, plain, fields, how, happened, happenedTo, unit, isStudy, check, look, stops, ends, people, interval, solve, fitting, doubts, chance, key, last, sentence, answer, sampleAnswer };
 })(typeof window !== 'undefined' ? window : globalThis);

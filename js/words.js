@@ -18,6 +18,13 @@
 
   // "6 to 8 in every 100", with a base that keeps small risks readable.
   const baseFor = low => low >= 0.02 ? 100 : low >= 0.002 ? 1000 : low >= 0.0002 ? 10000 : 1000000;
+  // One base for two groups, big enough that groups that differ don't round to the same numbers
+  function baseForTwo(a, b) {
+    let base = baseFor(Math.min(...[a[0], b[0], 1].filter(v => v > 0)));
+    const same = end => a[end] !== b[end] && Math.round(a[end] * base) === Math.round(b[end] * base);
+    while (base < 100000 && (same(0) || same(1))) base *= 10;
+    return base;
+  }
   function outOf(low, high, base = baseFor(low)) {
     const a = Math.round(low * base), b = Math.round(high * base);
     return { a, b, base, range: a === b ? whole(a) : whole(a) + ' to ' + whole(b) };
@@ -94,6 +101,8 @@
     'none-left': 'No result fits both the headline and this clue. It may belong to a different result, or the study may have adjusted its figure.'
   };
 
+  // "two percentages, 30% and 20%"
+  const figures = list => (['', '', 'two', 'three', 'four', 'five'][list.length] || 'several') + ' percentages, ' + list.map(f => f.change + '%').join(', ').replace(/, (?=[^,]*$)/, ' and ');
   function problem(reading) {
     if (reading.problem === 'points') {
       const n = Math.ceil(100 / reading.points - 1e-9);
@@ -102,6 +111,7 @@
     if (reading.problem === 'absolute') {
       return 'Nothing is missing. This story gives both numbers: ' + reading.pair[0] + '% and ' + reading.pair[1] + '%. Ask how long the study ran.';
     }
+    if (reading.problem === 'two-figures' && reading.figures) return 'This gives ' + figures(reading.figures) + '. Pick one to check.';
     return problems[reading.problem] || problems['no-change'];
   }
 
@@ -259,7 +269,7 @@
         return 'In a study of ' + whole(o.people) + ' people, ' + outcome + ' happened to either ' + eitherShare(o.parts.map(p => p.risk)) + ' ' + o.names.comparison +
           '. Whichever it was, ' + say.band({ helped: o.helped }, o.claim, o.names) + '.';
       }
-      const base = baseFor(Math.min(...[o.risk[0], o.treated[0], 1].filter(v => v > 0))); // one base for both, so they compare
+      const base = baseForTwo(o.risk, o.treated);
       const a = share(o.risk[0], o.risk[1], base), b = share(o.treated[0], o.treated[1], base);
       return 'In a study of ' + whole(o.people) + ' people, ' + outcome + ' happened to ' + (o.exact ? '' : 'about ') + a + ' ' + o.names.comparison +
         ', and ' + (o.exact ? '' : 'about ') + b + ' ' + o.names.treated + '.';
@@ -268,8 +278,8 @@
 
   B.words = {
     say,
-    whole, up, people, outOf, baseFor, share, risk, risks, eitherShare, counts, treatedPer, changeText, notClear,
-    problem, problems, lessCertain, agreeNote, printed, mine, soft
+    whole, up, people, outOf, baseFor, baseForTwo, share, risk, risks, eitherShare, counts, treatedPer, changeText, notClear,
+    problem, problems, figures, lessCertain, agreeNote, printed, mine, soft
   };
 
   B.groupNames = {
