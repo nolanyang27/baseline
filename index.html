@@ -229,7 +229,7 @@
     <section class="results" id="results" aria-labelledby="results-title" hidden>
       <h2 id="results-title">Then eighteen trials it had never seen</h2>
       <p class="wall-score" id="results-score"></p>
-      <p class="section-lead">They were picked by a fixed rule and locked away before the code was written. Baseline got one run, on December 30, 2026. <span id="results-first"></span></p>
+      <p class="section-lead">They were picked by a fixed rule and locked away before the code was written. Baseline got one run, on December 30, 2026, at 11:57 pm Pacific. <span id="results-first"></span></p>
       <ul class="results-tiles" id="results-tiles"></ul>
       <div id="results-extra" hidden>
         <h3>And twenty more, chosen by a rule fixed in advance</h3>
@@ -241,12 +241,12 @@
     </section>
 
     <section class="why" id="why" aria-labelledby="why-title">
-      <h2 id="why-title">In a sample of 20 health stories, 13 never gave the number that matters</h2>
+      <h2 id="why-title">In a sample of 20 health stories, more than half never gave the number that matters</h2>
       <p class="why-reason" id="why-reason" hidden></p>
       <ul class="why-figures">
         <li><strong>57%</strong> of US teens say something on social media influenced a health decision. <a href="https://www.norc.org/research/library/nearly-6-in-10-teens-say-social-media-influenced-health-related-decision.html" rel="noopener">NORC, 1,017 teens, 2026</a></li>
-        <li><strong>13 of 20</strong> recent health stories never gave the comparison group’s risk anywhere on the page. <a class="why-source" href="https://github.com/nolanyang27/baseline/blob/main/results/headlines.json" rel="noopener">A sample made for this project, November and December 2026</a></li>
-        <li><strong>68%</strong> of journal articles that gave a ratio in their summary left the plain risks out of the summary. About half of those gave them nowhere in the article. <a href="https://www.scilit.com/publications/91363720d41a313e12ea72ba8fb0c5b7" rel="noopener">BMJ 2006, 222 articles from 2003 and 2004</a></li>
+        <li><strong>At least 11 of 20</strong> recent health stories never gave the comparison group’s risk anywhere on the page. For 2 more, the full text wouldn’t open. <a class="why-source" href="https://github.com/nolanyang27/baseline/blob/main/results/missing-risk.md" rel="noopener">A sample made for this project, November and December 2026</a></li>
+        <li><strong>68%</strong> of journal articles that gave a ratio in their summary left the plain risks out of the summary. About half of those gave them nowhere in the article. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1702463/" rel="noopener">BMJ 2006, 222 articles from 2003 and 2004</a></li>
       </ul>
       <p class="why-class"><a href="class.html">A 20-minute class activity</a>, with a student card to print.</p>
     </section>
@@ -265,6 +265,7 @@
           <li>The test is the two-sided two-proportion z-test at p below 0.05. With Fisher’s exact test the example would run from 2 to 715 treated for each one helped, instead of 2 to 834.</li>
           <li>Groups are taken as equal unless the story says otherwise. Studies often adjust their figures for age or other differences, which plain counts can’t show.</li>
           <li>Intervals are worked back with two standard formulas, one for <a href="https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/technical-supplement-chapter-10-statistical-algorithms" rel="noopener">risk ratios</a> and one for <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1920534" rel="noopener">hazard ratios</a>. The range covers both, and the rounding of the printed figures. A similar idea is <a href="https://doi.org/10.1002/sim.2287" rel="noopener">known for odds ratios</a>.</li>
+          <li>Baseline’s range covers rounding and the two formulas, not chance. SPRINT’s own interval, 0.64 to 0.89, means the true effect could be about 75 to 245 helped of every 10,000.</li>
           <li><a href="https://realrisk.wintoncentre.uk/" rel="noopener">RealRisk</a> explains a result well once you have the baseline risk. Baseline starts when you don’t.</li>
         </ul>
       </details>

@@ -193,6 +193,13 @@
     published: (helped, inside) => 'The study\u2019s own counts say ' + whole(helped) + ' helped. ' + (inside ? 'Inside Baseline\u2019s range.' : 'Outside Baseline\u2019s range.'),
     publishedNote: (trial, s, names) => 'Baseline said ' + outer(s.helped[0], s.helped[1]) +
       '. In the study, ' + counts(trial, trial, names) + '.',
+    // Two things a careful reader would ask, below the picture
+    checkNote(trial, k, claim) {
+      const risk = trial.c / trial.nc, far = end => whole(5 * Math.round(risk * Math.abs(1 - end) * 2000));
+      const cut = (100 * Math.abs(1 - trial.t / trial.nt / risk)).toFixed(1);
+      return 'Baseline\u2019s range covers rounding and the two formulas, not chance. By the study\u2019s own interval, the true effect could be about ' + far(k.high) + ' to ' + far(k.low) +
+        ' helped. Its plain counts give ' + cut + '% ' + claim.direction + '. The ' + claim.change + '% also takes timing into account.';
+    },
     // What the clue is, said before it's used
     clueHint: own => (own ? 'Look for this range in the study\u2019s summary.' : 'The study\u2019s summary prints this range around its result.') + ' The more people had the problem, the narrower it gets.',
     people: (r, names) => (r && r.each > 1 ? 'Each mark is ' + r.each + ' people. ' : '') + 'Orange marks the people who ' + names.had + '. Where each person stands is random. The counts are exact.',
@@ -225,7 +232,7 @@
 
   B.groupNames = {
     example: { comparison: 'without the treatment', treated: 'with the treatment', had: 'got sick', trial: true },
-    sprint: { comparison: 'with standard treatment', treated: 'with intensive treatment', had: 'had a major heart problem', trial: true },
+    sprint: { comparison: 'with standard treatment', treated: 'with intensive treatment', had: 'had a major heart or blood vessel problem', trial: true },
     own: { comparison: 'in the comparison group', treated: 'in the treated group', had: 'had the outcome', trial: true },
     other: { comparison: 'in the comparison group', treated: 'in the other group', had: 'had the outcome', trial: false }
   };
