@@ -35,7 +35,7 @@
   function roll(id, to, ms) {
     const el = $(id), from = rolls.has(id) ? rolls.get(id) : 0, t0 = performance.now(), dur = calm.matches ? 1 : ms || 900, mine = Symbol();
     el.rolling = mine;
-    (function go(now) { if (el.rolling !== mine) return; const t = Math.min(1, (now - t0) / dur), v = from + (to - from) * (1 - Math.pow(1 - t, 3)); rolls.set(id, v); el.textContent = whole(v); if (t < 1) requestAnimationFrame(go); })(t0);
+    (function go(now) { if (el.rolling !== mine) return; const t = Math.max(0, Math.min(1, (now - t0) / dur)), v = from + (to - from) * (1 - Math.pow(1 - t, 3)); rolls.set(id, v); el.textContent = whole(v); if (t < 1) requestAnimationFrame(go); })(t0);
   }
 
   /* ---------- 0. one woman, October 1995 ---------- */

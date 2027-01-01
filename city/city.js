@@ -350,7 +350,7 @@
     const p = panes[i], tall = shapeOf(p[5])[1], back = tall / (wide < .9 ? .34 : clamp(.49 + .23 * tall, .6, .74)) / 2 / Math.tan(plan.fov * Math.PI / 360);
     u.uPick.value = i; u.uPickZ.value = p[2]; u.uPickAt.value.set(p[0], p[1], ...shapeOf(p[5]));
     if (who(i) === 'fine') aim[i * 4 + 3] = 1;                 // leave a light on
-    go({ x: p[0] / plan.width, y: p[1] / plan.tall, z: (p[2] + back) / plan.distance, shift: wide < .9 ? -.22 : -.02, side: wide < .9 ? 0 : aside || .30, sway: .012 }, seconds == null ? 2.6 : seconds);
+    go({ x: p[0] / plan.width, y: p[1] / plan.tall, z: (p[2] + back) / plan.distance, shift: wide < .9 ? -.22 : -.02, side: wide < .9 ? 0 : aside || .30, sway: .012, closer: back * .09 / plan.distance, held: 0 }, seconds == null ? 2.6 : seconds);
   }
   // Who lives there: 'changed', 'still' or 'fine'
   function who(i) { const a = i * 4; return aim[a] > .2 || aim[a] < 0 || state.kind === 'harmed' && aim[a + 1] > .5 ? 'changed' : aim[a + 1] > 0 ? 'still' : 'fine'; }
@@ -622,6 +622,7 @@
   function step(dt, now) {
     u.uTime.value = now % 1000;
     if (camT < 1) { camT = Math.min(1, camT + dt / camFor); const k = camT < .5 ? 4 * camT ** 3 : 1 - (-2 * camT + 2) ** 3 / 2; for (const a of ['x', 'y', 'z', 'shift', 'side', 'sway']) cam[a] = mix(camFrom[a], camTo[a], k); }
+    else if (camTo && camTo.closer && !calm.matches && camTo.held < 12) { camTo.held = Math.min(12, camTo.held + dt); const k = camTo.held / 12; cam.z = camTo.z - camTo.closer * k * k * (3 - 2 * k); } // a slow step closer to a window
     tiltX += (aimX - tiltX) * (1 - Math.exp(-dt * 2)); tiltY += (aimY - tiltY) * (1 - Math.exp(-dt * 2));
     const jump = calm.matches ? 99 : 1;
     for (const k in skyWant) su[k].value = near(su[k].value, skyWant[k], dt * skyRate[k] * jump);
