@@ -164,7 +164,7 @@
     const fits = r => {
       const [a, b] = r.ages, sex = sexOf(r);
       return (r.only ? 100 : 0) + (role(r, s) === 'changed' ? 50 : 0) + (r.kind === 'Asthma' ? HAS.test(s) === !r.over ? 20 : -20 : 0) + (r.id === 'clot-older-pill-now' ? NEWER.test(s) ? 20 : -20 : 0) + (women !== men && sex ? sex === (women ? 'w' : 'm') ? 3 : -10 : 0) +
-        (who ? 5 * overlap(r.ages, who[0]) : 0) + (who ? 0 : r.id === 'depression-60' ? 0 : (b - a) / 120);
+        (who ? 5 * overlap(r.ages, who[0]) : 0) + (who ? 0 : /^(?:depression|blood-pressure)-60$/.test(r.id) ? 0 : (b - a) / 120);
     };
     // When what changed is named and no rate fits it, the cause or the people studied must not stand in for it
     const only = r => /^(?:changed|dead)$/.test(role(r, s)) || /hospital/.test(r.illness) && /hospital/i.test(s) || !aim(s) && !offered(s).some(x => role(x, s) === 'changed' && apart(x, s));
@@ -178,7 +178,7 @@
   // One clear match can be answered at once. A rate for only ten years of life can't stand for everyone.
   const clear = (rate, text) => {
     const who = about(text), kinds = new Set(named(text).map(r => r.kind || r.id));
-    return !!rate.only || kinds.size === 1 && role(rate, text) === 'changed' && (who ? sameAges(rate, who[0]) : rate.always || rate.ages[1] - rate.ages[0] >= 30 && rate.kind !== 'Depression');
+    return !!rate.only || kinds.size === 1 && role(rate, text) === 'changed' && (who ? sameAges(rate, who[0]) : rate.always || rate.ages[1] - rate.ages[0] >= 30 && !/^(?:depression|blood-pressure)-/.test(rate.id));
   };
 
   // Who was counted, as ages, and who the headline is about. A usual rate for everyone can be far off for one age group.

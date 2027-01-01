@@ -397,6 +397,18 @@
     { id: "car-crash-death", name: "Death in a car crash, all ages", group: "people", illness: "death in a car crash",
       count: [11.5, 11.5], per: 100000, over: "1 year", ages: [0, 120], kind: "Death in a car crash",
       who: "Everyone, US, 2024. It counts drivers, passengers, people walking and others, with and without seat belts.", serious: "",
-      source: "Insurance Institute for Highway Safety, from federal crash records", url: "https://www.iihs.org/topics/fatality-statistics/detail/state-by-state", words: /\b(?:(?:(?:car|auto|traffic|road|vehicle)[- ]?(?:crash |accident )?|crash )(?:deaths?|fatalit\w+)|(?:deaths?|dying|die|dies|killed) in (?:an? )?(?:(?:car|traffic|road|auto|motor[- ]vehicle) )?(?:crash(?:es)?|accidents?)|(?:seat ?belts?|air ?bags?)(?=.*\b(?:deaths?|dying|die|dies|fatal\w*|killed|lives)\b))\b/i, self: true }
+      source: "Insurance Institute for Highway Safety, from federal crash records", url: "https://www.iihs.org/topics/fatality-statistics/detail/state-by-state", words: /\b(?:(?:(?:car|auto|traffic|road|vehicle)[- ]?(?:crash |accident )?|crash )(?:deaths?|fatalit\w+)|(?:deaths?|dying|die|dies|killed) in (?:an? )?(?:(?:car|traffic|road|auto|motor[- ]vehicle) )?(?:crash(?:es)?|accidents?)|(?:seat ?belts?|air ?bags?)(?=.*\b(?:deaths?|dying|die|dies|fatal\w*|killed|lives)\b))\b/i, self: true },
+    { id: "blood-pressure-18-39", name: "High blood pressure, adults 18 to 39", group: "adults 18 to 39", illness: "high blood pressure",
+      count: [23.4, 23.4], per: 100, over: "", ages: [18, 39], kind: "High blood pressure",
+      who: "Adults 18 to 39, US, August 2021 to August 2023. It counts 130/80 or above, and everyone taking medicine to lower it, not only new cases.", serious: "Raises the risk of a heart attack or stroke later.",
+      source: "CDC, National Center for Health Statistics, Data Brief 511", url: "https://www.cdc.gov/nchs/products/databriefs/db511.htm", words: /\b(?:(?:high|raised) blood pressure|hypertension)\b/i },
+    { id: "blood-pressure-40-59", name: "High blood pressure, adults 40 to 59", group: "adults 40 to 59", illness: "high blood pressure",
+      count: [52.5, 52.5], per: 100, over: "", ages: [40, 59], kind: "High blood pressure",
+      who: "Adults 40 to 59, US, August 2021 to August 2023. It counts 130/80 or above, and everyone taking medicine to lower it, not only new cases.", serious: "Raises the risk of a heart attack or stroke later.",
+      source: "CDC, National Center for Health Statistics, Data Brief 511", url: "https://www.cdc.gov/nchs/products/databriefs/db511.htm", words: /\b(?:(?:high|raised) blood pressure|hypertension)\b/i },
+    { id: "blood-pressure-60", name: "High blood pressure, adults 60 and older", group: "adults 60 and older", illness: "high blood pressure",
+      count: [71.6, 71.6], per: 100, over: "", ages: [60, 120], kind: "High blood pressure",
+      who: "Adults 60 and older, US, August 2021 to August 2023. It counts 130/80 or above, and everyone taking medicine to lower it, not only new cases.", serious: "Raises the risk of a heart attack or stroke later.",
+      source: "CDC, National Center for Health Statistics, Data Brief 511", url: "https://www.cdc.gov/nchs/products/databriefs/db511.htm", words: /\b(?:(?:high|raised) blood pressure|hypertension)\b/i }
   ];
 })(typeof window !== 'undefined' ? window : globalThis);
