@@ -7,7 +7,7 @@
   const B = root.Baseline = root.Baseline || {};
 
   const LOWER = /\b(cut|cuts|cutting|reduc\w*|lower(?! (?:back|legs?|limbs?|body|respiratory))\w*|less|fewer|decreas\w*|drop\w*|fall|falls|fell|fallen|sank|sunk|slump\w*|prevent\w*|protect\w*|slash\w*|halv\w*|effective|efficacy|down|shrink\w*|curb\w*|declin\w*|trim\w*|smaller|avoid\w*|plung\w*|plummet\w*|tumbl\w*|dipped|knock(?:s|ed)|shav(?:es|ed)|chopped)\b/gi;
-  const HIGHER = /\b(rais\w*|increas\w*|higher|more|greater|(?<!-)up(?!-)|jump\w*|(?:doubl|tripl|trebl|quadrupl|quintupl)(?:es|ed|ing)|hikes?|hiked|ups|upped|bump(?:s|ed)|heighten\w*|soar\w*|skyrocket\w*|balloon(?:s|ed)|boost\w*|elevat\w*|climb\w*|surg(?:e|es|ed|ing)|spik\w*|grow\w*|rise|rises|risen|rose|extra|worse|likelier|riskier|deadlier)\b/gi;
+  const HIGHER = /\b(rais\w*|increas\w*|higher|more|greater|(?<!-)up(?!-)|jump\w*|(?:doubl|tripl|trebl|quadrupl|quintupl)(?:es|ed|ing)|hikes?|hiked|ups|upped|bump(?:s|ed)|heighten\w*|soar\w*|skyrocket\w*|balloon(?:s|ed)|boost(?!er)\w*|elevat\w*|climb\w*|surg(?:e|es|ed|ing)|spik\w*|grow\w*|rise|rises|risen|rose|extra|worse|likelier|riskier|deadlier)\b/gi;
   const LOOSE = /\b(about|around|nearly|almost|roughly|approximately|approx\.?|some|over|more than|at least|close to|as much as)\s+(a\s+|an\s+)?$/i;
   const PEOPLE = 'people|persons?|adults|women|woman|men|man|patients?|participants?|volunteers?|subjects|students|children|kids|babies|infants|teens|teenagers|adolescents|nurses|workers|americans|britons|individuals|users|smokers|cases|girls|boys|mothers|veterans|residents|seniors|pensioners|toddlers|youngsters|newborns|pupils|schoolchildren|mums|moms|dads|males|females|employees|athletes|twins|volunteers|(?:health|medical|patient|hospital) records|drivers|runners|doctors|health\\s?workers|births|pregnancies|nuns|soldiers|firefighters|pilots|cyclists|teachers|retirees|vegetarians|vegans|diabetics|members|recruits|respondents|survivors|sufferers|swedes|danes|finns|norwegians|germans|canadians|australians|koreans|europeans|asians';
 
@@ -108,7 +108,7 @@
 
   // A change in a measurement ("blood pressure fell 10%") isn't a change in how many people had something.
   const MEASURE = '(?:blood pressure|weight|BMI|body mass index|muscle mass|strength|fitness|stamina|endurance|bone density|stress|loneliness|happiness|acne|wrinkles|body fat|cholesterol|blood sugar|glucose|scores?|levels?|symptoms?|pain|heart rate|(?:waiting )?times?|waits?|delays?|temperatures?|appetite|intake|melatonin|cortisol|testosterone|(?:o?estrogen|insulin|dopamine|serotonin|hormone) levels?|inflammation|metabolism|plaques?|amyloid(?: plaques?)?|viral load|calories|income|wages|speed|size|tumou?rs?|volume|memory|mood|performance|sleep|spending|costs?|prices?|sales)';
-  const MOVES = '(?:improv|f[ae]ll|drop|r[io]se|risen|s[au]nk|slump|increas|decreas|declin|shr[aiu]nk|went (?:up|down)|c[ul]t|slash|halv|plung|plummet|tumbl|soar|skyrocket|hik(?=es?\\b|ed\\b)|low(?!er (?:back|legs?|limbs?|body|respiratory))|reduc|rais|boost|jump|climb)\\w*';
+  const MOVES = '(?:improv|f[ae]ll|drop|r[io]se|risen|s[au]nk|slump|increas|decreas|declin|shr[aiu]nk|went (?:up|down)|c[ul]t|slash|halv|plung|plummet|tumbl|soar|skyrocket|hik(?=es?\\b|ed\\b)|low(?!er (?:back|legs?|limbs?|body|respiratory))|reduc|rais|boost(?!er)|jump|climb)\\w*';
   const AMOUNT = '(?:by\\s+)?(?:about |around |nearly |almost |up to |as high as )?(?:' + NUMBER + ')\\s?(?:%|per\\s?cent)';
   const MEASURED = new RegExp('\\b' + MEASURE + '\\s+(?:(?:was|were|had|has|have)\\s+)?' + MOVES + '\\s+' + AMOUNT + '|\\b' + MOVES + '\\s+(?:(?!risks?\\b|chances?\\b|likelihood\\b|odds\\b)[a-z]+\\s+){0,2}?' + MEASURE + '(?:\\s+(?:levels?|scores?|size))?(?:\\s+of(?:\\s+[a-z-]+){1,4}?)?\\s+' + AMOUNT +
     '|(?:' + NUMBER + ')\\s?(?:%|per\\s?cent)\\s+(?:of\\s+(?:(?:their|the|its|your|his|her)\\s+)?)?(?:(?:body|total|average|initial|starting|original|less|more|lower|higher|better|worse)\\s+){0,2}' + MEASURE + '\\b(?![- ](?:loss|risk|gain|drug))', 'i');
@@ -129,6 +129,17 @@
   const PER_STEP = /\b(?:each|every|per)\s+(?:additional|extra|added|further|\d+(?:\.\d+)?[- ]?(?:g|mg|grams?|minutes?|hours?|points?|years?|cups?|calories|kcal|units?|steps|servings?|drinks?|kg|pounds?|degrees?)\b|(?:hour|cup|serving|drink|gram|unit|degree) (?:of|a|per)\b)/i;
   // "per 100 mGy", "each 10 mmHg rise", "per standard deviation": any measured step, with or without "extra"
   const PER_UNIT = new RegExp('\\b(?:each|every|per)\\s+(?:(?:' + NUMBER + '|' + WORDS + ')[- ]?(?:[mk]?Gy|[m\u00b5]?Sv|mm ?Hg|[mn\u00b5]?mol|[mn\u00b5p]g|mcg|kg|g|grams?|m?l|lit(?:er|re)s?|dB|decibels?|km|kilomet\\w+|miles?|ppb|ppm|kcal|calories|kilojoules|kJ|steps|units?|points?|percentage points?|servings?|cups?|drinks?|cigarettes?|pounds?|inch(?:es)?|cm|degrees?|\u00b0C|\u00b0F|SDs?|MET\\w*)\\b|(?:\\d+[- ])?standard deviations?\\b|SD\\b|(?:quartile|quintile|tertile|decade|unit|doubling)\\b)', 'i');
+  // "1.5 times more effective than medication": two things people try, not the risk of anything
+  const VERSUS = new RegExp('(?:(?:%|per\\s?cent|times|fold|x)\\s+(?:as|more|less)|\\b(?:twice|half)\\s+as|\\b(?:is|are|was|were)\\s+(?:more|less))\\s+effective\\s+(?:than|as)\\b|\\bas effective as\\b', 'i');
+  const COMPARED = new RegExp('(?:(?:' + NUMBER + '|\\b(?:' + WORDS + '))[- ]?(?:%|per\\s?cent|times|fold|x)\\s+|\\b(?:twice|half)\\s+)?(?:as|more|less)\\s+effective\\s+(?:than|as)\\b[^,;:.]*', 'gi');
+  // "Gas stoves linked to 12.7% of asthma cases": worked out from other studies, not counted in anyone
+  const PART = '(?:\\d[\\d.]*\\s?(?:%|per\\s?cent)|(?:\\d+|' + WORDS + ')\\s+in\\s+(?:every\\s+)?(?:\\d+|' + WORDS + ')|(?:a|one)[- ](?:third|quarter|fifth|sixth|tenth)|half)', OF_CASES = PART + '\\s+(?:of\\s+)?(?:(?:all|the|us|u\\.s\\.|global)\\s+)*(?:(?!(?:in|on|with|lower|higher|fewer|more|less|risk)\\b)[a-z-]+\\s+){0,3}?(?:cases|deaths|cancers|strokes|heart attacks|infections)\\b';
+  const BLAMED_FOR = '(?:linked to|tied to|behind|caus(?:es?|ed|ing)|responsible for|account(?:s|ed)? for|(?:to )?blamed? for|explains?|drives?|drove)';
+  const BLAMED = new RegExp('\\b' + BLAMED_FOR + '\\s+(?:about |around |nearly |almost |roughly |over |more than |as high as )*' + OF_CASES + '|' + OF_CASES + '\\s+(?:(?:is|are|was|were|may be|could be)\\s+)?(?:linked to|tied to|caused by|due to|blamed on|attribut\\w+ to|down to|explained by|come from)\\b', 'i');
+  // "The real difference is 1%", "2% in absolute terms"
+  const REAL = new RegExp('\\b(?:real|actual|true|absolute)\\s+(?:risk\\s+)?(?:difference|change|reduction|drop|decrease|increase|benefit|effect)(?:\\s+(?:in|for)\\s+(?:[a-z]+\\s+){1,3}?(?=(?:is|was|of|by|about|only|just|\\d)))?\\s*(?:(?:is|was|of|only|just|about|around|by|under|[:=(,])\\s*)*(' + NUMBER + ')\\s?(?:%|per\\s?cent)|(' + NUMBER + ')\\s?(?:%|per\\s?cent)\\s+(?:in absolute (?:terms|risk)|absolute\\b)', 'i');
+  // "0% increase", "0% change"
+  const ZERO = /(?<![\d.,])0(?:\.0+)?\s?(?:%|per\s?cent)\s+(?:[a-z]+\s+)?(?:change|difference|effect|increase|decrease|reduction|rise|drop|higher|lower|more|less|fewer)\b|\bby\s+0(?:\.0+)?\s?(?:%|per\s?cent)/i;
   // "35% of teens say", a share of one group with nobody to compare
   const SHARE = new RegExp('(?:%|per\\s?cent|\\bhalf|\\bthirds?|\\bquarters?|\\bfifths?|\\btenths?)\\s+of\\s+(?:all\\s+|the\\s+)?(?:[a-z-]+\\s+){0,2}(?:' + PEOPLE + ')\\b', 'i');
 
@@ -339,7 +350,7 @@
     const m = new RegExp('(?<![\\d.,])(\\d+(?:\\.\\d+)?|\\b(?:' + WORDS + '))-?\\s?(?:x|times|fold)?\\s*(?:-|\u2013|to|and|or)\\s*(\\d+(?:\\.\\d+)?|(?:' + WORDS + '))[- ]?(?:times|fold|x)\\b', 'i').exec(text);
     if (!m) return null;
     const ends = [m[1], m[2]].map(w => SMALL[w.toLowerCase()] || Number(w)), rest = text.slice(m.index + m[0].length), less = LESS.test(rest);
-    if (!(ends[0] >= 1 && ends[1] > ends[0]) || !less && !timesTheRisk(text, m.index, m[0].length) || NOT.test(text.slice(0, m.index))) return null;
+    if (!(ends[0] >= 1 && ends[1] > ends[0]) || !less && !timesTheRisk(text, m.index, m[0].length) && !timesAfter(text, m.index, m[0].length) || NOT.test(text.slice(0, m.index))) return null;
     const figures = ends.filter(n => n > 1).map(n => ({ change: less ? String(timesLess(n, .5).change) : String(Math.round((n - 1) * 1000) / 10), direction: less ? 'lower' : 'higher', about: text, times: n + (less ? ' times less' : ' times the risk') }));
     return { several: true, figures: figures.length > 1 ? figures : undefined, span: ends };
   }
@@ -361,7 +372,7 @@
     for (const [pattern2, change, fixed, within] of PHRASES) {
       for (const m of text.matchAll(pattern2)) {
         const at = m.index, length = m[0].length, word = m[0].toLowerCase();
-        const about = /^(?:doubl|tripl|trebl|quadrupl|quintupl|halv)\w*(?:es|ed|ing)$|^(?:doubles|triples|trebles|halves)$/.test(word) ? movesTheRisk(text, at, length) : fixed ? timesTheRisk(text, at, length) : partOfTheRisk(text, at, length);
+        const about = /^(?:doubl|tripl|trebl|quadrupl|quintupl|halv)\w*(?:es|ed|ing)$|^(?:doubles|triples|trebles|halves)$/.test(word) ? movesTheRisk(text, at, length) : fixed ? PLAIN_VERB.test(word) ? doublesIt(text, at, length) || itDoubles(text, at, length) : timesTheRisk(text, at, length) : partOfTheRisk(text, at, length);
         // "A third as likely" is two-thirds lower
         const left = about && !fixed && LEFT.test(text.slice(at + length)) && !STOPS.test(text.slice(0, at));
         const direction = about && (fixed || left && 'lower' || directionNear(text, at, length));
@@ -398,6 +409,15 @@
   const partOfTheRisk = (text, at, length) => {
     const before = text.slice(0, at), after = text.slice(at + length);
     return BY.test(before) && !/^\s+(?:of\s+)?(?:(?:the|all|our|their|older|younger|these|those)\s+)*(?:patients?|people|adults?|women|men|children|kids|users|cases|time|trials?|studies|participants|volunteers)\b|^\s+(?:an?\s+(?:cup|hour|day|mile)|(?:cup|dose|hour|mile)\b)/i.test(after) || PART_RISK.test(after) || STOPS.test(before) && /^\s+(?:of|the|all)\b/i.test(after);
+  };
+  // "ER visits by teens double after legalization", "Strokes double in heat waves"
+  const PLAIN_VERB = /^(?:double|triple|treble|quadruple)$/;
+  const itDoubles = (text, at, length) => new RegExp('^(?:(?!' + MOVES + ')[^.;:,])*\\b(?:strokes|heart attacks|cancers|infections|deaths|cases|visits|overdoses|poisonings|admissions|hospitali[sz]ations|diagnoses|injuries|rates|risks|attacks|fractures|births|crashes|suicides)\\s+(?:(?:in|by|among)\\s+(?:[a-z]+\\s+){1,3})?$', 'i').test(text.slice(0, at)) &&
+    /^\s*(?:$|[.,;:]|(?:after|since|in|over|as(?!\s+(?:long|much|many|fast|quick|often|well|big|large|expensive|costly|hard|far|good|effective|slow)\b)|when|if|among|during|with|for|within|on|near)\b)/i.test(text.slice(at + length));
+  // "Double the risk", but not "double their steps after strokes"
+  const doublesIt = (text, at, length) => {
+    const after = text.slice(at + length).replace(/\b(?:after|before|since|when|while|despite|following|during|until)\b.*$/i, '');
+    return !NOT_RISK.test(after) && timesTheRisk(text.slice(0, at + length) + after, at, length);
   };
   const PHRASES = [
     [/\b(?:doubl\w*|twice)\b/gi, '100', 'higher'],
@@ -662,7 +682,7 @@
     // "Up to", "as much as": the best case, not the usual one
     const best = new RegExp('\\b(?:up to|as (?:much|many|high) as|at most|no more than|a maximum of)(?=\\s+(?:(?:about |around |nearly )?(?:' + NUMBER + ')\\s?(?:%|per\\s?cent|pc\\b|times\\b|fold\\b)|an?\\b|one\\b|half\\b|two[- ]thirds|three[- ]quarters))', 'gi');
     const upTo = best.test(whole);
-    const text = american(whole.replace(best, 'as high as'));
+    let text = american(whole.replace(best, 'as high as'));
     const out = {
       text: whole, change: null, direction: null, people: null, nc: null, nt: null,
       measure: null, significance: 'yes', loose: false, within: null, adjusted: false, upTo,
@@ -713,10 +733,22 @@
     const given = difference(text), rates = twoRates(text);
     if (given) { out.problem = 'difference'; out.difference = given; return out; }
     if (rates) { out.problem = 'absolute'; Object.assign(out, rates); return out; }
+    const real = REAL.exec(text);
+    // "The real reduction was 30%" may still be a share of the risk. Beside a much larger percentage it isn't
+    const larger = n => [...withoutCI(text).matchAll(new RegExp('(' + NUMBER + ')\\s?(?:%|per\\s?cent)', 'gi'))].some(m => Number(m[1]) >= 2 * n);
+    if (real && real[1] && !/^absolute/i.test(real[0]) && !(Number(real[1]) <= 10 && larger(Number(real[1])))) { out.problem = 'real'; out.real = real[1]; return out; }
+    if (real && Number(real[1] || real[2]) > 0) { out.problem = 'points'; out.points = Number(real[1] || real[2]); return out; }
     if (points) { out.problem = 'points'; out.points = SMALL[points[1].toLowerCase()] || Number(points[1]); return out; }
     if (/\bodds\b/i.test(text.replace(IDIOM, ' ')) || ODDS.test(text)) out.measure = 'odds';
     if (PER_STEP.test(text) || PER_UNIT.test(text)) { out.problem = 'per-step'; return out; }
     if (isAmount(text)) { out.problem = 'not-risk'; return out; }
+    if (VERSUS.test(text)) {
+      // "As effective as drugs, cuts depression 30%": the second part is a risk of its own
+      const rest = text.replace(COMPARED, m => ' '.repeat(m.length)), own = findChange(withoutCI(rest));
+      if (!own || own.several || own.direction === 'unsure' || isAmount(rest)) { out.problem = 'versus'; return out; }
+      text = rest;
+    }
+    if (BLAMED.test(text) && !/\b(?:risk|likely|chances?)\b/i.test(text)) { out.problem = 'blamed'; return out; }
     // "cuts deaths by 30%, 45% of patients were women" has its own change, so the share doesn't matter
     const changes = /\bby\s+(?:[a-z]+\s+){0,2}\d[\d.,]*\s?(?:%|per\s?cent)|(?:%|per\s?cent)\s+(?:lower|less|fewer|higher|more|greater|reduction|increase|drop|cut|rise)\b/i;
     const clear = withoutCI(text), amount = '(\\d+(?:\\.\\d+)?)\\s?(?:%|per\\s?cent)';
@@ -749,6 +781,7 @@
     const change = findChange(clear);
     const one = !change && ONE_RATE.exec(clear);
     if (one && !directionWords(clear).length) { out.problem = 'one-rate'; out.rate = (SMALL[one[1].toLowerCase()] || one[1]) + ' in every ' + (SMALL[one[2].toLowerCase()] || one[2]); return out; }
+    if ((!change || change.direction === 'unsure' || !(Number(change.change) > 0)) && ZERO.test(clear)) { out.problem = 'zero'; return out; }
     if (!change) { out.problem = /\d\s?(?:%|per\s?cent)(?!\s*(?:confidence|credible|CI\b))/i.test(clear) ? 'direction' : 'no-change'; return out; }
     if (change.several) { out.problem = 'two-figures'; if (change.figures) out.figures = change.figures; if (change.span) out.span = change.span; return out; }
     if (DENIED.test(clear.slice(0, change.at))) { out.problem = 'denied'; return out; }
