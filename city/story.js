@@ -388,12 +388,14 @@
       const all = City.field && City.field();
       if (!all || !r.n) return r;
       if (r.n === all.n) { later(700, () => arcEnds(r.low, r.high, 'of 10,000')); return r; }
-      later(1500, () => { const room = Math.max((r.high - r.low) * .1, .5); City.unroll(r.low - room, r.high + room); });
+      // the answer also covers results between the whole counts the stars stand for, so the scale is the answer's own
+      const ends = () => { const said = ($('own-result').textContent.replace(/,/g, '').match(/\d+(\.\d+)?/g) || []).map(Number); return said.length === 2 && said[0] <= r.high && said[1] >= r.low ? said : [r.low, r.high]; };
+      later(1500, () => { const [a, b] = ends(), lo = Math.min(a, r.low), hi = Math.max(b, r.high), room = Math.max((hi - lo) * .08, .5); City.unroll(lo - room, hi + room); });
       later(3000, () => {
-        const x = v => City.skyPoint(v, 0)[0], y = () => City.skyPoint(r.low, 1)[1] + .035;
-        mark('range', '', (m, w, h) => { m.style.cssText = `left:${x(r.low) * w}px;width:${(x(r.high) - x(r.low)) * w}px;top:${y() * h}px`; }, 'range');
-        mark('low', `<b>${whole(r.low)}</b>of 10,000`, pinTo(() => [x(r.low), y()], .5, 0, 0, 52));
-        mark('high', `<b>${whole(r.high)}</b>of 10,000`, pinTo(() => [x(r.high), y()], .5, 0, 0, 52));
+        const [lo, hi] = ends(), x = v => City.skyPoint(v, 0)[0], y = () => City.skyPoint(lo, -1)[1] - .02;
+        mark('range', '', (m, w, h) => { m.style.cssText = `left:${x(lo) * w}px;width:${(x(hi) - x(lo)) * w}px;top:${y() * h}px`; }, 'range');
+        mark('low', `<b>${whole(lo)}</b>of 10,000`, pinTo(() => [x(lo), y()], .5, 0, 0, 52));
+        mark('high', `<b>${whole(hi)}</b>of 10,000`, pinTo(() => [x(hi), y()], .5, 0, 0, 52));
       });
       return r;
     };

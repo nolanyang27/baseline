@@ -422,7 +422,7 @@
       archLeft = left == null ? archLeft : Math.min(left, .5);
       const from = Math.max(archLeft, -.205), half = (.925 - from) / 2.26;
       su.uArch.value.set(tall ? 0 : (from + .925) / 2, tall ? .36 : -.34, tall ? .84 : half, tall ? .42 : .98); su.uAngles.value.set(.16, Math.PI - .16, tall ? .15 : .145, 0);
-      su.uLine.value.set(tall ? -.84 : from + .045, tall ? .84 : .9, .4, .2);
+      su.uLine.value.set(tall ? -.84 : from + .045, tall ? .84 : .9, tall ? .64 : .46, tall ? .12 : .2);
       return;
     }
     su.uArch.value.set(0, tall ? -.34 : -.58, tall ? .84 : .87, tall ? .50 : 1.20);
@@ -463,7 +463,7 @@
     let lo = Infinity, hi = -Infinity, n = 0;
     for (let i = 0; i < field.n; i++) { const gone = bytes ? bytes[i] > 0 : false; g.array[i] = gone ? 1 : 0; if (!gone) { n++; const h = field.pos[i * 2]; if (h < lo) lo = h; if (h > hi) hi = h; } }
     g.needsUpdate = true;
-    skyWant.uSweep = bytes ? 1 : 0; skyWant.uFew = bytes && n < 5000 ? 1 : 0;
+    skyWant.uSweep = bytes ? 1 : 0; skyWant.uFew = !bytes || n === field.n ? 0 : n < 5000 ? 1 : .75 * Math.sqrt(5000 / n); // the fewer are left, the brighter each one
     if (!bytes) { su.uSweep.value = 0; skyWant.uFlat = 0; }
     return { n, low: lo, high: hi };
   }

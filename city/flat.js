@@ -317,7 +317,7 @@
   // Each star adds its light to the pixel it falls on
   function addStars(from, to, sign, only) {
     // the more stars share a pixel, the less light each one brings
-    const room = Math.PI / 2 * A[2] * A[3] * 4 * G[2] * W * H * ratio * ratio / 4, lum = clamp(.62 * room / field.n, .012, .8);
+    const room = Math.PI / 2 * A[2] * A[3] * 4 * G[2] * W * H * ratio * ratio / 4, lum = clamp(.62 * room / field.n * (1 + (clamp(Math.sqrt(field.n / (field.left || 1)) * 1.3, 1, 9) - 1) * flat), .012, .8);
     const { place, pos, seed, gone } = field, w = dots.c.width, h = dots.c.height, out = [0, 0], few = gone && field.left < 5000 && wantSweep;
     for (let j = from; j < to; j++) {
       const i = place[j];
