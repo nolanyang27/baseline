@@ -71,14 +71,14 @@
     const words = rate.kind === 'A blood clot' ? /\b(?:(?:blood )?clots?|clotting|thrombosis|DVT)\b/gi : new RegExp(rate.words.source, 'gi'), found = new Set();
     if (!rate.words.test(text)) return 'none';
     // One flu rate counts hospital stays and the other counts children who got ill
-    if (/^flu-/.test(rate.id) && /hospital/i.test(text) !== (rate.id === 'flu-hospital')) return 'who';
+    if (/^flu-/.test(rate.id) && /hospital/i.test(text) !== /^flu-hospital/.test(rate.id)) return 'who';
     for (const m of text.matchAll(words)) {
       const before = text.slice(0, m.index), after = text.slice(m.index + m[0].length);
       if (rate.self) { found.add(/^[\s-]*(?:deaths?|mortality)\b/i.test(after) ? 'dead' : LATER.test(after) || AFTER_WHO.test(after) || /^ in remission/i.test(after) ? 'who' : 'changed'); continue; }
       if (/^[\s-]*(?:deaths?|mortality|fatalit\w+)\b/i.test(after) || DEAD.test(before)) found.add('dead');
       // A habit such as vaping is mostly what raises a risk. It's what changed only when the headline says it went up or down
       else if (rate.habit) found.add(MOVED.test(after) && !AFTER_WHO.test(after) || HABIT.test(before) ? 'changed' : 'who');
-      else if (/^(?:flu-hospital|rsv-babies)$/.test(rate.id) && !ELSE.test(before)) found.add(/^[\s-]*hospital/i.test(after) || /hospitali[sz]\w+ (?:for|from|with)(?: the)? $/i.test(before) ? 'changed' : AFTER_WHO.test(after) && !STAYS.test(after) ? 'who' : '');
+      else if (/^(?:flu-hospital.*|rsv-babies)$/.test(rate.id) && !ELSE.test(before)) found.add(/^[\s-]*hospital/i.test(after) || /hospitali[sz]\w+ (?:for|from|with)(?: the)? $/i.test(before) ? 'changed' : AFTER_WHO.test(after) && !STAYS.test(after) ? 'who' : '');
       else if (BEFORE_WHO.test(before) || LATER.test(after) || ELSE.test(before)) found.add('who');
       else if (/^ (?:risks?|rates?|cases|odds|chances?|danger|incidence)\b/i.test(after) || RISK_OF.test(before)) found.add('changed');
       else if (AFTER_WHO.test(after)) found.add('who');
@@ -91,8 +91,8 @@
   const sexOf = r => /\b(?:women|girls|pregnancies)\b/.test(r.group) ? 'w' : /\b(?:men|boys)\b/.test(r.group) ? 'm' : '';
   // "Than boys" makes boys the starting point. So does "ACL tears are 3 times more common in girls". both: girls against boys
   function against(text) {
-    const s = text || '', than = /\b(?:than|as (?:likely|common|often|frequent) (?:as|in \w+ as)) (?:in |for |among )?(?:\w+ )?(?:(boys|men|males?)|girls|women|females?)\b/i.exec(s);
-    if (than) return { from: than[1] ? 'm' : 'w', both: (than[1] ? WOMEN : MEN).test(s.slice(0, than.index) + s.slice(than.index + than[0].length)) };
+    const s = text || '', than = /\b(?:than|as (?:likely|common|often|frequent)(?: (?:to|in|for) [^,;:]{2,60}?)? as) (?:in |for |among )?(?:\w+ )?(?:(boys|men|males?)|girls|women|females?)\b/i.exec(s);
+    if (than) return { from: than[1] ? 'm' : 'w', both: (than[1] ? WOMEN : MEN).test(s.slice(0, than.index) + than[0].replace(/\S+$/, '') + s.slice(than.index + than[0].length)) };
     return /\bACL/i.test(s) && WOMEN.test(s) && !MEN.test(s) && /\b(?:(?:more|less) (?:common|likely|often)|times)\b/i.test(s) && !/\b(?:who|cuts?|lowers?|reduces?|linked)\b/i.test(s) ? { from: 'm', both: true } : null;
   }
   // "Black women are three times more likely to die in childbirth than white women" starts from white women. The rate for
@@ -166,7 +166,7 @@
 
   // Who was counted, as ages, and who the headline is about. A usual rate for everyone can be far off for one age group.
   const AGES = [[/\bmiddle[- ]aged?\b|\bmidlife\b/i, [45, 64], 'middle-aged people'], [/\byoung(?:er)? (?:adults?|people|men|women)\b|\bcollege students?\b/i, [18, 39], 'young adults'], [/\b(?:teen\w*|adolescen\w+|high school\w*|youth)\b/i, [13, 19], 'teenagers'], [/\b(?:babies|baby|infants?|newborns?|toddlers?)\b/i, [0, 2], 'babies'],
-    [/\b(?:(?:school)?(?:child(?:ren)?|kids?))\b/i, [3, 12], 'children'], [/\b(?:seniors|elderly|older (?:adults?|people|men|women))\b/i, [65, 120], 'older adults']];
+    [/\b(?:(?:school)?(?:child(?:ren|hood)?|kids?))\b/i, [3, 12], 'children'], [/\b(?:seniors|elderly|older (?:adults?|people|men|women))\b/i, [65, 120], 'older adults']];
   function about(text) {
     const s = text || '', over = /\b(?:over|aged?|older than|above)[- ](?:the age of )?(\d\d)s?\b(?! ?(?:%|percent|to\b|years of follow|weeks|days|months))(?: (?:and|or) (?:older|over|up))?/i.exec(s), under = /\bunder[- ]?(?:the age of )?(\d\d)s?\b(?! ?(?:%|percent|years of follow|minutes|hours|weeks|days|months|calories))/i.exec(s), run = /\b(?:aged?|ages) (\d\d?) ?(?:to|-|\u2013|and) ?(\d\d?)\b/i.exec(s), decade = /\bin their (\d)0s\b/i.exec(s);
     if (run && +run[1] < +run[2]) return [[+run[1], +run[2]], 'people ' + run[1] + ' to ' + run[2]];
@@ -343,7 +343,7 @@
     $('usual-not').hidden = !bad;
     if (bad) {
       text('usual-not', got.problem === 'mixed' ? 'This compares two groups, and the usual rate for ' + rate.illness + ' counts both together. So it isn\u2019t the starting number for either one.' : got.problem === 'own-rates' ? 'Baseline has a usual rate for each group: ' + span(got.got.before) + ' in ' + got.own.from + ' and ' + span(got.own.has) + ' in ' + got.own.to + ', ' + (rate.each ? 'for every ' + whole(got.got.per) + ' ' + rate.each : 'in every ' + whole(got.got.per)) + '. That\u2019s about ' + plain(Number((got.own.has[0] / got.got.before[0]).toFixed(1))) + ' times, not ' + plain(Number((got.got.after[0] / got.got.before[0]).toFixed(1))) + '. This study may have counted a special group, so ask who was in it. Source: ' + rate.source + '.' : got.problem === 'too-low' ? 'This study probably didn\u2019t have the usual rate. In a study this size, ' + now.change + '% ' + (/^higher/.test(now.direction) ? 'more' : 'less') + ' would need at least ' + whole(now.least) + ' in every 10,000 to pass the usual test for chance. The usual rate would give ' + (got.gap[1] < 1 ? 'less than 1' : 'about ' + span(got.gap.map(n => n >= 10 ? Math.round(n) : n))) + '. So its people were likely at higher risk, or it ran for longer than a year. Ask for its 95% interval, or its count.' : got.problem === 'smoking' ? (rate.kind === DEATH ? 'Early death' : 'Lung cancer') + ' is far more common in people who smoke, and the usual rate counts people who do and people who never did. So it can\u2019t stand in for either group. Ask for the number in people who never smoked, and in people who do.' : got.problem === 'deaths' ? 'The headline is about deaths from it. Baseline\u2019s rate counts people who get it, so it would give a wrong number here. Ask how many die of it, with and without.' : got.problem === 'change' ? 'Baseline can\u2019t work with that percentage. Check it in the headline.' :
-        got.problem === 'already-common' ? /pregnancy/.test(rate.over) ? 'About ' + span(rate.count.map(n => n / rate.per * 100)) + ' in every 100 pregnancies already end this way. Raising a rate this common could overstate it, so ask for the study\u2019s own two numbers. ' + rate.serious : 'About ' + span(rate.count.map(n => n / rate.per * 100)) + ' in every 100 ' + rate.group + (rate.habit ? ' already ' + rate.habit : ' have this') + (rate.over ? ' in ' + rate.over.replace(/^(1|one|a) year$/, 'any one year') : '') + ', and that counts the people the headline is warning about. Raising a rate this common could overstate it, so ask for the study\u2019s own two numbers. ' + rate.serious : 'At this rate the headline would mean more people than there are, so the study\u2019s rate must be lower.');
+        got.problem === 'already-common' ? /pregnancy/.test(rate.over) ? 'About ' + span(rate.count.map(n => n / rate.per * 100)) + ' in every 100 ' + rate.group + ' already end this way. Raising a rate this common could overstate it, so ask for the study\u2019s own two numbers. ' + rate.serious : 'About ' + span(rate.count.map(n => n / rate.per * 100)) + ' in every 100 ' + rate.group + (rate.habit ? ' already ' + rate.habit : ' have this') + (rate.over ? ' in ' + rate.over.replace(/^(1|one|a) year$/, 'any one year') : '') + ', and that counts the people the headline is warning about. Raising a rate this common could overstate it, so ask for the study\u2019s own two numbers. ' + rate.serious : 'At this rate the headline would mean more people than there are, so the study\u2019s rate must be lower.');
       for (const el of $('usual-out').parentNode.querySelectorAll('[data-always]')) el.hidden = false; // the question still helps
       text('usual-question', /^(?:mixed|own-rates)$/.test(got.problem) ? said(String(now.text).trim().replace(/[.\s]+$/, '')) + 'Out of every 10,000 people in each group, how many does this happen to? Over how long?' : plainly(now.text));
       now.people(DARK);

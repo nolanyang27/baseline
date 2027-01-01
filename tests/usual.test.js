@@ -100,7 +100,7 @@ test('the illness that changed is told from who took part and what a drug treats
 test('the newest rates answer only the headlines they fit', () => {
   const at = s => { const n = U.named(s)[0]; return n ? [n.id, U.role(n, s), U.clear(n, s)].join(' ') : 'none'; };
   for (const [s, want] of [
-    ['Alcohol raises cancer risk by 20%', 'any-cancer changed true'], ['Olive oil cuts risk of cancer by 10%', 'any-cancer changed true'], ['Soda raises pancreatic cancer risk by 20%', 'none'],
+    ['Alcohol raises cancer risk by 20%', 'any-cancer changed true'], ['Olive oil cuts risk of cancer by 10%', 'any-cancer changed true'], ['Soda raises pancreatic cancer risk by 20%', 'pancreatic-cancer changed true'], ['Soda raises gallbladder cancer risk by 20%', 'none'], ['Coffee cuts liver cancer risk by 40%', 'liver-cancer changed true'], ['Tattoos raise lymphoma risk by 21%', 'lymphoma changed true'], ['Talc raises ovarian cancer risk by 30%', 'ovarian-cancer changed true'], ['Pill raises risk of Hodgkin lymphoma by 20%', 'none'], ['Pill raises risk of non-Hodgkin lymphoma by 20%', 'lymphoma changed true'], ['Drug shrinks tumors in leukemia patients', 'none'], ['Walking cuts death risk 26%', 'death-15-24 changed false'],
     ['Aspirin cuts cancer deaths by 20%', 'any-cancer dead false'], ['Cancer patients live 20% longer with exercise', 'none'], ['Soda raises prostate cancer risk 20%', 'prostate-cancer changed true'],
     ['Salt raises heart disease deaths by 30%', 'heart-disease-death changed true'], ['Nuts cut risk of heart disease by 20%', 'none'], ['Tylenol in pregnancy linked to 30% higher autism risk', 'autism changed true'],
     ['Aspirin raises risk of stomach bleeding by 50%', 'stomach-bleed changed true'], ['Blood thinner doubles risk of brain bleeds', 'brain-bleed changed true'], ['Risk of dementia falls in adults who walk, down 20%', 'dementia changed true'],
@@ -127,9 +127,9 @@ test('the three numbers shown always add up', () => {
   }
 });
 test('every rate has a source, a link, a group, a time and how serious it is', () => {
-  assert.equal(new Set(B.usual.map(r => r.id)).size, B.usual.length); assert.equal(B.usual.length, 64);
+  assert.equal(new Set(B.usual.map(r => r.id)).size, B.usual.length); assert.equal(B.usual.length, 83);
   for (const r of B.usual) {
-    for (const k of ['name', 'who', 'source'].concat(/^(?:death|having a|trouble|vaping|smoking|sleeping|a sports|maternal)/.test(r.illness) && !r.serious ? [] : 'serious', /^(?:autism|adhd|trouble|anxiety|obesity-teens|vaping|smoking|short-sleep)/.test(r.id) ? [] : 'over')) assert.ok(r[k], r.id + ' ' + k);
+    for (const k of ['name', 'who', 'source'].concat(/^(?:death|having a|trouble|vaping|smoking|sleeping|a sports|maternal)/.test(r.illness) && !r.serious ? [] : 'serious', /^(?:autism|adhd|trouble|anxiety|obesity|eczema|food-allergy|hay-fever|vaping|smoking|short-sleep)/.test(r.id) ? [] : 'over')) assert.ok(r[k], r.id + ' ' + k);
     assert.ok(r.group && r.illness, r.id + ' needs its group and illness for the question');
     assert.match(r.url, /^https:\/\//); assert.ok(r.count.length === 2 && r.count[0] > 0 && r.count[0] <= r.count[1] && r.count[1] < r.per, r.id);
     assert.ok(r.only || r.words, r.id);
@@ -224,7 +224,8 @@ test('survival and amounts get a question that fits them', () => {
 test('the copied question says when the rate is for another age', () => {
   const mid = 'Pill cuts risk of stroke by 20% in adults under 50', r = U.named(mid)[0];
   if (r && U.otherAge(r, mid)) assert.match(U.question(r, U.work(r, '20', 'lower'), mid), /But the headline is about adults under 50\. What is the risk for them\?/);
-  assert.deepEqual(U.named("Flu shot cuts kids' risk of hospitalization by 41%"), []); // the only such rate is for 65 and older
+  assert.deepEqual(U.named("Flu shot cuts kids' risk of hospitalization by 41%").map(r => r.id), ['flu-hospital-5-17', 'flu-hospital-under-5']); // never the rate for 65 and older
+  assert.deepEqual(U.named('Pill cuts risk of a broken hip in kids by 20%'), []);
   const rsv = 'RSV shot 80% effective at keeping babies out of the hospital'; assert.equal(U.named(rsv)[0].id, 'rsv-babies');
 });
 
@@ -232,6 +233,8 @@ test('one rate for both sexes is split before it is multiplied', () => {
   const h = 'Boys are 4 times more likely to be diagnosed with autism than girls', whole = U.named(h)[0], half = U.split(whole, h, '300', 'higher');
   const g = U.work(half, '300', 'higher'); near(g.before[0], 2 * whole.count[0] / whole.per * 10000 / 5); near(g.after[0] + g.before[0], 2 * whole.count[0] / whole.per * 10000);
   assert.deepEqual(U.sides(half, h), { from: 'girls', to: 'boys' }); assert.match(U.question(half, g, h), /counting both together.*in girls and .* in boys/);
+  for (const w of ['Women twice as likely to get dementia as men', 'Dementia is twice as common in women as men']) assert.deepEqual(U.split(rate('dementia'), w, '100', 'higher').sexes, { from: 'men', to: 'women' }, w);
+  assert.deepEqual(U.split(whole, 'Boys 4 times as likely to have autism as girls', '300', 'higher').sexes, { from: 'girls', to: 'boys' });
   for (const s of ['Coffee cuts autism risk by 20%', 'Boys with autism are 20% more likely to fall']) assert.equal(U.split(whole, s, '20', 'higher'), null, s);
   for (const s of ['Black teens are twice as likely to have asthma as white teens', 'Obese teens 4 times more likely to get type 2 diabetes than normal weight teens']) assert.ok(U.mixed(rate('asthma') || whole, s), s);
   assert.ok(!U.mixed(whole, 'Coffee drinkers 20% less likely to get diabetes than people who drink none'));
