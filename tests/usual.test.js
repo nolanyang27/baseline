@@ -199,13 +199,17 @@ test('women against men starts from men, and says so', () => {
 test('a named way of dying never gets the any-cause rate, and a yearly rise is a trend', () => {
   for (const s of ['Black women are three times more likely to die in childbirth than white women', 'Risk of dying during pregnancy tripled', 'Weekend surgery raises risk of death 20%']) assert.ok(!U.named(s).some(r => /^death-/.test(r.id)), s);
   assert.ok(U.named('Walking cuts risk of dying early by 20%').some(r => /^death-/.test(r.id)));
-  for (const s of ['Breast cancer up 1.4% a year in women under 50', 'Measles cases triple in 2025', 'Colon cancer in young adults rising 2% per year']) assert.ok(U.other(s), s);
-  for (const s of ['Flu shot every year cuts heart attack risk 20%', 'Walking cuts dementia risk 20%', 'Two CT scans a year raise cancer risk 10%']) assert.equal(U.other(s), null, s);
+  for (const s of ['Breast cancer up 1.4% a year in women under 50', 'Measles cases triple in 2025', 'Colon cancer in young adults rising 2% per year', 'Maternal deaths up 50% in Texas', 'Heart attack deaths down 20%', 'Teen vaping cut in half since 2019']) assert.ok(U.other(s), s);
+  for (const s of ['Flu shot every year cuts heart attack risk 20%', 'Walking cuts dementia risk 20%', 'Two CT scans a year raise cancer risk 10%', 'Heart attack deaths up 20% in people who vape', 'Maternal mortality up 40% after cuts', 'Statins: deaths down 13%']) assert.equal(U.other(s), null, s);
   const q = 'Quitting smoking before 40 cuts risk of dying early by 90%'; assert.doesNotMatch(U.cautions(U.named(q)[0], q, false, false), /already ill/);
 });
 test('maternal deaths start from the right women and count births', () => {
   const s = 'Black women are three times more likely to die in childbirth than white women', r = U.named(s)[0], g = U.work(r, '200', 'higher');
   assert.deepEqual(U.named(s).map(r => r.id), ['maternal-death-white']); assert.ok(U.clear(r, s));
   assert.match(U.question(r, g, s), /is 14 for every 100,000 babies born alive, so that would be 42 in Black women/); assert.doesNotMatch(U.question(r, g, s), /in every/);
+  const back = 'White women are 66% less likely to die in childbirth than Black women', b = U.named(back)[0];
+  assert.equal(b.id, 'maternal-death-black'); assert.deepEqual(U.sides(b, back), { from: 'Black women', to: 'white women' }); assert.match(U.question(b, U.work(b, '66', 'lower'), back), /45 for every 100,000 babies born alive, so that would be 15 in white women/);
+  const h = 'Hispanic women half as likely as Black women to die in pregnancy'; assert.equal(U.named(h)[0].id, 'maternal-death-black'); assert.deepEqual(U.sides(U.named(h)[0], h), { from: 'Black women', to: 'Hispanic women' });
+  for (const s of ['Black women 2 times more likely to die in childbirth than Hispanic women', 'Native American women twice as likely to die in pregnancy', 'Black babies twice as likely to die as white babies']) assert.deepEqual(U.named(s), [], s);
   for (const [s, id] of [['Risk of dying during pregnancy tripled', 'maternal-death'], ['Doula care cuts maternal deaths 30% among Black women', 'maternal-death-black'], ['Maternal mortality 40% higher after cuts', 'maternal-death']]) assert.deepEqual(U.named(s).map(r => r.id), [id], s);
 });

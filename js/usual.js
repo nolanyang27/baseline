@@ -62,7 +62,7 @@
   const ELSE = /\b(?:(?:recurrence|recurring|recurrent|relapse|return|complications?|spread|progression|symptoms?) (?:of|from) (?:the |an? )?|hemorrhagic |adult |recurrent |second |another |repeat |type 1 |type one |type I |gestational |mini[- ]|heat[- ]?|bird |avian |swine |stomach |keto )$/i;
   const HABIT = /\b(?:cuts?|cutting|lower(?:s|ed)?|reduc(?:e|es|ed|ing)|rais(?:e|es|ed)|increas(?:e|es|ed)|boosts?|prevent(?:s|ed)?|less|more|(?:risk|odds|chances?|likelihood|rates?) of)(?: (?:teens?|teenagers?|youth|student|underage|school|high school|middle school))* $/i;
   const STAYS = /\b(?:cuts?|lowers?|reduces?|prevents?|fewer|less)\b.*\bhospital/i;
-  const CAUSE = /\b(?:childbirth|giving birth|pregnan\w+|labou?r|maternal|postpartum|new mothers|surgery|surgical|operations?|in hospitals?|crib|drown\w*|overdos\w+|gun\w*|shooting\w*|heat ?waves?)\b/i;
+  const CAUSE = /\b(?:childbirth|giving birth|pregnan\w+|labou?r|maternal|postpartum|new mothers|surgery|surgical|operations?|in hospitals?|crib|bab(?:y|ies)|infants?|newborns?|child(?:ren)?|kids?|toddlers?|drown\w*|overdos\w+|gun\w*|shooting\w*|heat ?waves?)\b/i;
   const SICK = /\b(?:high-risk|at (?:high|higher|increased) risk|(?:people|adults|patients|wom[ae]n|m[ae]n|those) (?:with|who (?:have|had)|living with)|patients|survivors?|family history)\b/i;
   function role(rate, text) {
     if (rate.only) return 'changed';
@@ -98,13 +98,22 @@
   // "Black women are three times more likely to die in childbirth than white women" starts from white women. The rate for
   // Black women already has that difference in it
   const RACE = /^maternal-death-(white|black)$/;
+  const RACES = { black: 'Black', 'african american': 'Black', white: 'white', hispanic: 'Hispanic', latina: 'Latina', asian: 'Asian', 'native american': 'Native American', indigenous: 'Indigenous', 'american indian': 'American Indian' };
+  const ANY = '(' + Object.keys(RACES).join('|') + ')';
   function race(text) {
-    const s = text || '', black = /\bblack\b/i.test(s), white = /\bwhite\b/i.test(s);
-    return black && (white || /\b(?:(?:more|less) (?:likely|common)|as likely|times|(?:higher|greater) risk)\b/i.test(s)) ? { start: 'white', both: true } : { start: black ? 'black' : white ? 'white' : '' };
+    const s = text || '', seen = [...new Set([...s.matchAll(new RegExp('\\b' + ANY + '\\b', 'gi'))].map(m => RACES[m[1].toLowerCase()]))];
+    const than = new RegExp('\\b(?:than|versus|vs\\.?|compared (?:with|to)|as)(?: (?:in|for|among|that of|those of))? ' + ANY + '\\b', 'i').exec(s);
+    const from = than ? RACES[than[1].toLowerCase()] : seen.includes('Black') && /\b(?:(?:more|less) (?:likely|common)|as likely|times|(?:higher|greater) risk)\b/i.test(s) ? 'white' : '';
+    const to = from && seen.find(r => r !== from);
+    // Only these two have a rate. Starting another group's headline from one of them would be wrong
+    const start = from || (seen.length > 1 ? 'none' : seen[0] || '');
+    return { start: /^(?:Black|white|)$/.test(start) ? start.toLowerCase() : 'none', from, to };
   }
   // The two groups, when the headline compares women with men and the rate is for the ones it starts from
   function sides(rate, text) {
-    if (rate.id === 'maternal-death-white' && race(text).both) return { from: 'white women', to: 'Black women' };
+    const r = RACE.test(rate.id) && race(text);
+    if (r && r.to) return { from: r.from + ' women', to: r.to + ' women' };
+    if (r) return null;
     const than = against(text), young = /\b(?:girls|boys)\b/.test(rate.group), name = { w: young ? 'girls' : 'women', m: young ? 'boys' : 'men' };
     return than && than.both && sexOf(rate) === than.from ? { from: name[than.from], to: name[than.from === 'm' ? 'w' : 'm'] } : null;
   }
@@ -183,8 +192,10 @@
   function other(text) {
     const s = text || '';
     if (/\bslow(?:s|ed|er|ing)?\b.{0,60}\b(?:decline|progress\w*|growth|spread|aging|ageing|loss|worsening)\b|\b(?:decline|progress\w*|growth|aging|ageing) (?:is |was )?slow\w*/i.test(s)) return ['This is about how fast something gets worse, not about how many people get it.', 'How much slower is that, in months? Would someone notice the difference?'];
-    if (/\b(?:since (?:the )?(?:19|20)\d\ds?|between (?:19|20)\d\d and (?:19|20)\d\d|from (?:19|20)\d\d to (?:19|20)\d\d|(?:over|in) the (?:past|last) (?:\w+ )?(?:years?|decades?|months?)|in (?:a|one|just a|two|three|five|ten|\d+) (?:years?|decades?|months?)|(?:this|last) year|year over year|(?:a|per|each|every) (?:year|decade))\b/i.test(s) && !/\b(?:cups?|times|servings?|hours?|days?|drinks?|visits?|shots?) (?:a|per|each|every) year\b/i.test(s) && !/\b(?:study|trial|linked|cuts?|lowers?|raises?|reduces?|tied)\b/i.test(s)) return TREND;
+    if (/\b(?:since (?:the )?(?:19|20)\d\ds?|between (?:19|20)\d\d and (?:19|20)\d\d|from (?:19|20)\d\d to (?:19|20)\d\d|(?:over|in) the (?:past|last) (?:\w+ )?(?:years?|decades?|months?)|in (?:a|one|just a|two|three|five|ten|\d+) (?:years?|decades?|months?)|(?:this|last) year|year over year|(?:a|per|each|every) (?:year|decade))\b/i.test(s) && !/\b(?:cups?|times|servings?|hours?|days?|drinks?|visits?|shots?) (?:a|per|each|every) year\b/i.test(s) && !/\b(?:study|trial|linked|cuts?(?! (?:in|by) half)|lowers?|raises?|reduces?|tied)\b/i.test(s)) return TREND;
     if (/\b(?:cases|infections|deaths|rates?|outbreaks?|diagnoses)\b (?:\w+ ){0,2}?(?:doubl\w+|tripl\w+|quadrupl\w+|surg\w+|soar\w*|spik\w+|jump\w*|hit)\b/i.test(s) && /\b(?:in|since|from) (?:19|20)\d\d\b/i.test(s)) return TREND;
+    // "Deaths up 50% in Texas" names nothing that did it, and no second group
+    if (/^[^:,;]*\b(?:deaths?|mortality|cases|infections|diagnoses)(?: rates?| numbers)? (?:is |are |has |have )?(?:up|down|rose|ris(?:e|es|en|ing)|fell|fall(?:s|en|ing)?|climb(?:s|ed)?|jump(?:s|ed)?|surge[sd]?|soar(?:s|ed)?|drop(?:s|ped)?|plunge[sd]?|doubled?|tripled?)\b/i.test(s) && !/\b(?:after|thanks|due|from|linked|tied|with|without|than|versus|vs|who|whose|study|trial|risk|on|when|where|among|users?|takers?|drinkers?|eaters?|smokers?|vaccinated|treated|patients?)\b/i.test(s)) return TREND;
     // A habit or a count of cases that went up or down, with nothing named that did it
     if (/\b(?:vaping|smoking)\b(?: rates?| use)? (?:is |has |have )?(?:up|down|fall(?:s|en)?|fell|ris(?:es|en|ing)|rose|drop(?:s|ped)?|climb(?:s|ed)?|jump(?:s|ed)?|surg(?:es|ed)|plung(?:es|ed))\b/i.test(s) && !/\b(?:after|ban\w*|law|tax\w*|program|thanks|linked|risk|when|where|with)\b/i.test(s)
       || /\b(?:rates?|cases|deaths?|numbers)\b (?:\w+ ){0,3}?(?:up|down|fell|fall(?:s|en)?|rose|ris(?:es|en)|drop(?:s|ped)?|climb(?:s|ed)?|jump(?:s|ed)?)\b.*\bover (?:\w+ )?(?:years?|decades?)\b/i.test(s)) return TREND;
