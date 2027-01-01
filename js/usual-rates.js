@@ -1,0 +1,102 @@
+/*
+ * How common some illnesses usually are, each from an official or peer-reviewed source, checked on
+ * January 1, 2027. These are people in general. They're never a study's own starting risk.
+ *
+ *   count, per, over   [5, 7] in every 10,000 in 1 year. Both ends, when the source gives a range
+ *   group, illness     for a sentence: "in every 10,000 adults", "the usual rate for a first stroke"
+ *   who                the people the source counted, where and when
+ *   words              how a headline names it
+ *   teen               counted in teenagers
+ *   only               offered only with the 1995 headline that opens the page
+ */
+(function (root) {
+  'use strict';
+  const B = root.Baseline = root.Baseline || {};
+
+  B.usual = [
+    { id: "clot-older-pill-1995", name: "A blood clot, on an older birth control pill (1995 estimate)", group: "women on older pills", illness: "a blood clot on an older pill",
+      count: [15, 15], per: 100000, over: "1 year",
+      who: "Women on second-generation pills, Britain, estimate dated October 1995.", serious: "Can be deadly.",
+      source: "UK Parliament, written answer, June 5, 1996", url: "https://api.parliament.uk/historic-hansard/written-answers/1996/jun/05/oral-contraceptives", only: '1995' },
+    { id: "clot-no-pill", name: "A blood clot, not on the pill and not pregnant", group: "women not on the pill or pregnant", illness: "a blood clot",
+      count: [2, 2], per: 10000, over: "1 year",
+      who: "Women not using a combined pill, patch or ring and not pregnant, Europe, 2014 review.", serious: "Can be deadly.",
+      source: "European Medicines Agency, January 16, 2014", url: "https://www.ema.europa.eu/en/documents/referral/benefits-combined-hormonal-contraceptives-chcs-continue-outweigh-risks_en.pdf", words: /\b(?:clots?|thrombosis|DVT)\b/i },
+    { id: "clot-older-pill-now", name: "A blood clot, on an older birth control pill (newer estimate)", group: "women on older pills", illness: "a blood clot on an older pill",
+      count: [5, 7], per: 10000, over: "1 year",
+      who: "Women using a pill with levonorgestrel, norethisterone or norgestimate, Europe, 2014 review.", serious: "Can be deadly.",
+      source: "European Medicines Agency, January 16, 2014", url: "https://www.ema.europa.eu/en/documents/referral/benefits-combined-hormonal-contraceptives-chcs-continue-outweigh-risks_en.pdf", words: /\b(?:(?:the pill|birth control|contracepti\S*)\b(?=.*\b(?:clots?|thrombosis|DVT)\b)|(?:clots?|thrombosis|DVT)\b(?=.*\b(?:the pill|birth control|contracepti)))\b/i },
+    { id: "asthma-teens", name: "Asthma, new cases, ages 15 to 19", group: "people 15 to 19", illness: "new asthma",
+      count: [12.9, 12.9], per: 1000, over: "1 year",
+      who: "Young people 15 to 19 in US studies, 1980 to 2017.", serious: "Long-lasting. An attack can be deadly.",
+      source: "Johnson and others, Journal of Allergy and Clinical Immunology, 2021", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8631308", words: /\b(?:asthma)\b/i, teen: true },
+    { id: "depression-teens", name: "A major depressive episode, ages 12 to 17", group: "young people 12 to 17", illness: "having a major depressive episode",
+      count: [17.7, 17.7], per: 100, over: "1 year",
+      who: "Adolescents 12 to 17, US, yearly average for 2022 to 2024. It counts everyone who had one in the past year, not only new cases.", serious: "Serious, and treatable. If you feel this way, tell an adult you trust. In the US, you can call or text 988.",
+      source: "SAMHSA, National Survey on Drug Use and Health", url: "https://www.samhsa.gov/data/sites/default/files/reports/rpt56770/2024-nsduh-psr6-adol-mde-suicide.pdf", words: /\b(?:depressi(?:on|ve)|depressed)\b/i, teen: true },
+    { id: "concussion-teens", name: "A sports or exercise concussion, high school students", group: "high school students", illness: "having a sports concussion",
+      count: [14.3, 14.3], per: 100, over: "1 year",
+      who: "High school students in nine US states, 2019. It counts everyone who had one in the past year, not only new cases.", serious: "A brain injury.",
+      source: "CDC, Youth Risk Behavior Survey, 2019", url: "https://stacks.cdc.gov/view/cdc/124823/cdc_124823_DS1.pdf", words: /\b(?:concussions?)\b/i, teen: true },
+    { id: "kidney-stones-girls", name: "Kidney stones treated in a hospital or emergency room, girls and women 15 to 19", group: "girls and women 15 to 19", illness: "kidney stones treated in a hospital or emergency room",
+      count: [155, 155], per: 100000, over: "1 year",
+      who: "Girls and women 15 to 19, South Carolina, US, 2012.", serious: "Very painful. Treatable.",
+      source: "Tasian and others, Clinical Journal of the American Society of Nephrology, 2016", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4791823", words: /\b(?:kidney stones?)\b/i, teen: true },
+    { id: "kidney-stones-boys", name: "Kidney stones treated in a hospital or emergency room, boys and men 15 to 19", group: "boys and men 15 to 19", illness: "kidney stones treated in a hospital or emergency room",
+      count: [95, 95], per: 100000, over: "1 year",
+      who: "Boys and men 15 to 19, South Carolina, US, 2012.", serious: "Very painful. Treatable.",
+      source: "Tasian and others, Clinical Journal of the American Society of Nephrology, 2016", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4791823", words: /\b(?:kidney stones?)\b/i, teen: true },
+    { id: "type-2-diabetes-teens", name: "Type 2 diabetes, ages 10 to 19", group: "people 10 to 19", illness: "type 2 diabetes",
+      count: [17.9, 17.9], per: 100000, over: "1 year",
+      who: "Young people 10 to 19 in parts of Colorado, Ohio, South Carolina, Washington and Southern California, 2017 to 2018.", serious: "Long-lasting. Can be managed.",
+      source: "Wagenknecht and others, Lancet Diabetes & Endocrinology, 2023", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10091237/", words: /\b(?:diabetes)\b/i, teen: true },
+    { id: "stroke-women", name: "First stroke, women", group: "women 20 and older", illness: "a first stroke",
+      count: [174, 174], per: 100000, over: "1 year",
+      who: "Women 20 and older, Greater Cincinnati and Northern Kentucky, US, 2015.", serious: "Serious. Can kill or leave lasting disability.",
+      source: "Madsen and others, Stroke, 2020", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7286565", words: /\b(?:strokes?)\b/i },
+    { id: "stroke-men", name: "First stroke, men", group: "men 20 and older", illness: "a first stroke",
+      count: [211, 211], per: 100000, over: "1 year",
+      who: "Men 20 and older, Greater Cincinnati and Northern Kentucky, US, 2015.", serious: "Serious. Can kill or leave lasting disability.",
+      source: "Madsen and others, Stroke, 2020", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7286565", words: /\b(?:strokes?)\b/i },
+    { id: "heart-attack", name: "First heart attack treated in a hospital", group: "adults 30 and older", illness: "a first heart attack",
+      count: [208, 208], per: 100000, over: "1 year",
+      who: "Adults 30 and older in one health system, Northern California, US, 2008.", serious: "Serious. Can kill.",
+      source: "Yeh and others, New England Journal of Medicine, 2010", url: "https://pubmed.ncbi.nlm.nih.gov/20558366/", words: /\b(?:heart attacks?)\b/i },
+    { id: "breast-cancer", name: "Breast cancer, women", group: "women", illness: "breast cancer",
+      count: [132.5, 132.5], per: 100000, over: "1 year",
+      who: "Women, all ages, US, 2019 to 2023. It\u2019s one rate for all ages together, and much higher in older people.", serious: "Can be deadly. Often treatable when found early.",
+      source: "National Cancer Institute, SEER", url: "https://seer.cancer.gov/statfacts/html/breast.html", words: /\b(?:breast cancer)\b/i },
+    { id: "bowel-cancer", name: "Bowel cancer", group: "people", illness: "bowel cancer",
+      count: [37.6, 37.6], per: 100000, over: "1 year",
+      who: "Men and women, all ages, US, 2019 to 2023. It\u2019s one rate for all ages together, and much higher in older people.", serious: "Can be deadly. Often treatable when found early.",
+      source: "National Cancer Institute, SEER", url: "https://seer.cancer.gov/statfacts/html/colorect.html", words: /\b(?:(?:bowel|colon|colorectal|rectal) cancer)\b/i },
+    { id: "lung-cancer", name: "Lung cancer", group: "people", illness: "lung cancer",
+      count: [47.2, 47.2], per: 100000, over: "1 year",
+      who: "Men and women, all ages, US, 2019 to 2023. It\u2019s one rate for all ages together, and much higher in older people.", serious: "Often deadly.",
+      source: "National Cancer Institute, SEER", url: "https://seer.cancer.gov/statfacts/html/lungb.html", words: /\b(?:lung cancer)\b/i },
+    { id: "brain-cancer", name: "Brain cancer", group: "people", illness: "brain cancer",
+      count: [6.1, 6.1], per: 100000, over: "1 year",
+      who: "Men and women, all ages, US, 2019 to 2023. It\u2019s one rate for all ages together, and much higher in older people.", serious: "Often deadly.",
+      source: "National Cancer Institute, SEER", url: "https://seer.cancer.gov/statfacts/html/brain.html", words: /\b(?:brain (?:cancer|tumou?rs?))\b/i },
+    { id: "melanoma", name: "Melanoma (skin cancer)", group: "people", illness: "melanoma",
+      count: [22.3, 22.3], per: 100000, over: "1 year",
+      who: "Men and women, all ages, US, 2019 to 2023. It\u2019s one rate for all ages together, and much higher in older people.", serious: "Can be deadly. Often treatable when found early.",
+      source: "National Cancer Institute, SEER", url: "https://seer.cancer.gov/statfacts/html/melan.html", words: /\b(?:melanoma|skin cancer)\b/i },
+    { id: "diabetes", name: "Diabetes, newly diagnosed", group: "adults", illness: "newly diagnosed diabetes",
+      count: [5.9, 5.9], per: 1000, over: "1 year",
+      who: "Adults 18 and older, US, 2021.", serious: "Long-lasting. Can be managed.",
+      source: "CDC, National Diabetes Statistics Report", url: "https://stacks.cdc.gov/view/cdc/148231/cdc_148231_DS1.pdf", words: /\b(?:diabetes)\b/i },
+    { id: "hip-fracture", name: "Hospital stay for a broken hip, older adults", group: "adults 65 and older", illness: "a hospital stay for a broken hip",
+      count: [564.5, 564.5], per: 100000, over: "1 year",
+      who: "Adults 65 and older, US, 2019, hospital stays.", serious: "Serious. Often means surgery.",
+      source: "Moreland and others, Journal of Aging and Health", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10083185", words: /\b(?:hip fractures?|broken hips?)\b/i },
+    { id: "flu-hospital", name: "Flu that needs a hospital, older adults", group: "adults 65 and older", illness: "flu that needs a hospital",
+      count: [407.6, 407.6], per: 100000, over: "1 flu season",
+      who: "Adults 65 and older, US, October 1, 2024 to April 30, 2025.", serious: "Serious.",
+      source: "CDC, flu activity summary", url: "https://www.cdc.gov/flu/whats-new/2025-2026-influenza-activity.html", words: /\b(?:flu|influenza)\b/i },
+    { id: "dementia", name: "Dementia, newly diagnosed, older adults", group: "people 66 and older", illness: "newly diagnosed dementia",
+      count: [2.8, 2.8], per: 100, over: "1 year",
+      who: "People 66 and older on traditional Medicare, US, 2021.", serious: "Serious and lasting.",
+      source: "Blass and others, BMJ, 2025", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12089987", words: /\b(?:dementia|alzheimer\S*)\b/i }
+  ];
+})(typeof window !== 'undefined' ? window : globalThis);

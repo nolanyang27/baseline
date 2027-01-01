@@ -65,3 +65,11 @@ body { margin: 0; background: var(--night); }
   .check-street li { flex: 0 0 calc((100% - 28px) / 3); max-width: none; }
   .check-tower canvas { aspect-ratio: 50 / 130; }
 }
+
+/* A study brought over: each number is a button that fills the box being asked for */
+.check-paste { margin-top: 26px; border-top: 1px solid var(--line); padding-top: 20px; }
+.check-paste .own-label { margin: 4px 0 12px; color: var(--gold); }
+.check-text { max-width: 68ch; font-size: 19px; line-height: 1.75; overflow-wrap: anywhere; }
+.check .check-text button { padding: 1px 6px; font-weight: 700; color: var(--paper); background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .4); border-radius: 4px; }
+.check .check-text button:hover { background: rgba(255, 255, 255, .24); }
+.check .check-text .is-used, .check .check-text .is-used:hover { color: var(--night); background: var(--gold); border-color: var(--gold); }

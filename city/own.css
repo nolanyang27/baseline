@@ -54,6 +54,9 @@
 .own-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; align-items: center; }
 .own-care { padding-left: 14px; border-left: 3px solid var(--paper); font-size: 17px; line-height: 1.4; text-wrap: pretty; }
 .own-figures:not([hidden]) ~ :is(.own-real, .own-examples) { display: none; } /* one choice at a time */
+.own-next .own-btn { padding: 8px 11px; font-size: 15px !important; }
+.own-study { text-align: center; display: block; width: fit-content; text-decoration: none; line-height: 30px; }
+.own-study:not([hidden]) ~ :is(.own-real, .own-examples, .own-how, .own-row, .own-aside) { display: none; }
 .own-message { padding: 4px 0 4px 14px; border-left: 3px solid var(--gold); }
 
 /* The two ends, as big as the card allows. --n is how many characters have to fit. */
@@ -64,7 +67,7 @@
 #own-result { justify-content: flex-start; gap: .16em; flex-wrap: wrap; }
 #own-result.is-words { font-size: 40px; letter-spacing: -.02em; line-height: 1.05; }
 .own[data-kind=helped] .own-big { color: var(--gold); }
-.own[data-kind=harmed] .own-big { color: var(--red); }
+/* Extra harm stays in the plain text color here: a large red number frightens before it's explained. Red is for the windows and the key. */
 
 .own-real { font-size: 15px; }
 .own-step.is-open .own-real { display: none; }
@@ -170,3 +173,16 @@
   .own .own-row { margin-top: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .own-step:not([hidden]) { animation: none; } .own * { transition: none !important; } .study mark.is-new { animation: none; } }
+
+/* the usual rate */
+.usual-list { max-height: 178px; overflow-y: auto; margin-top: 12px; padding: 2px; }
+.usual-list button { text-align: left; }
+#usual-out { margin-top: 18px; display: grid; gap: 10px; }
+#usual-ends .own-to { align-self: baseline; }
+.usual-list button { min-height: 40px; }
+.own-step[data-step=usual] .own-title { font-size: clamp(26px, 2.2vw, 34px); text-wrap: balance; }
+.own #usual-ends { justify-content: flex-start; gap: 14px; }
+.usual-two b { font-size: 24px; letter-spacing: -.02em; } .usual-two span { color: var(--muted); margin-right: 14px; }
+.own-row:has(#own-usual:not([hidden])) .own-go { order: 2; background: transparent; color: var(--paper); border-color: rgba(255, 255, 255, .34); }
+.own-row #own-usual { background: var(--paper); color: var(--night); border-color: var(--paper); font-weight: 750 !important; }
+.usual-care { font-weight: 600; font-size: 17px; line-height: 1.4; } .usual-care[hidden] { display: none; }

@@ -241,3 +241,4 @@
 @media(max-width:1279px){.low .facade-left{grid-template-columns:1fr;gap:36px}}
 @media(max-width:999px){.low .limits{grid-template-columns:1fr}}
 @media(max-width:620px){.low .facade-left{min-height:0;padding-top:64px}.low .facade-left .wall{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 -8px}.low .facade-left .hole{height:88px;margin:0 16px!important}.low .facade-left .wall li:nth-child(n+3) .hole{margin-top:22px!important}}
+.low .lesson-go{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}

@@ -22,7 +22,7 @@
   <a class="skip" href="#own">Skip to trying a headline</a>
   <header class="bar">
     <a class="brand" href="#top"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 25V9h7v16M12 25V3h7v22M21 25V13h4v12" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 7h3v3h-3zM14 13h3v3h-3zM5.5 13h2v3h-2z" fill="#FFC861"/></svg>Baseline</a>
-    <nav aria-label="Page"><a href="#trial">A real trial</a><a href="#back">The math</a><a href="#tests">Results</a><a class="try" href="#own">Try it</a></nav>
+    <nav aria-label="Page"><a href="#trial">A real trial</a><a href="#back">The math</a><a href="#tests">Results</a><a href="#lesson" class="nav-teach">For teachers</a><a class="try" href="#own">Try it</a></nav>
   </header>
 
   <canvas id="city" role="img" aria-label="A city at night with 10,000 windows, one for each person"></canvas>
@@ -43,9 +43,9 @@
         </div>
         <div class="her-say" id="her-1">
           <h2>Double what?</h2>
-          <p class="her-count"><b>1 or 2</b> extra clots a year in every 10,000 women.</p>
+          <p class="her-count"><b>1 or 2</b> extra clots a year in every 10,000 women, by the <a href="https://api.parliament.uk/historic-hansard/written-answers/1996/jun/05/oral-contraceptives">1995 estimate</a>.</p>
           <p class="body her-tally"><span id="her-old">Older pills: 1 or 2.</span> <span id="her-new">Newer pills: 3.</span></p>
-          <p class="small">15 in 100,000 a year on older pills, 30 on newer ones, by the <a href="https://api.parliament.uk/historic-hansard/written-answers/1996/jun/05/oral-contraceptives">1995 estimate</a>.</p>
+          <p class="small">15 in 100,000 a year on older pills, 30 on newer ones. Newer European figures are <a href="https://www.ema.europa.eu/en/documents/referral/benefits-combined-hormonal-contraceptives-chcs-continue-outweigh-risks_en.pdf">5 to 7 and 9 to 12 in 10,000</a>.</p>
           <p class="her-go"><button class="go" type="button" id="her-then">What happened next</button></p>
         </div>
         <div class="her-say" id="her-2">
@@ -206,11 +206,12 @@
 
         <form class="own-step" data-step="read" id="own-read" novalidate>
           <h2 class="own-title" id="own-title" tabindex="-1">Try your own headline</h2>
-          <label class="own-label" for="own-text">Paste one that gives a percentage and a number of people.</label>
+          <label class="own-label" for="own-text">Paste one that gives a percentage. A number of people helps.</label>
           <textarea class="own-text" id="own-text" rows="2" maxlength="2000" spellcheck="false" autocomplete="off"></textarea>
           <p class="own-message" data-message role="alert" hidden></p>
           <div class="own-figures" id="own-figures" role="group" aria-labelledby="own-figures-label" hidden><p class="own-ask" id="own-figures-label">Which change do you want to check?</p><div class="own-row" id="own-figures-row"></div></div>
-          <p class="own-label own-real" id="own-real">Or open a real trial. These are examples, mostly from the practice trials, so they don’t count as test results. I wrote the headlines.</p>
+          <a class="own-go own-study" id="own-study" href="check.html" hidden>Check its printed numbers</a>
+          <p class="own-label own-real" id="own-real">Or open her headline from 1995, or a real trial. The trials are examples, mostly from the practice trials, so they don’t count as test results. I wrote the headlines.</p>
           <div class="own-examples" id="own-examples" role="group" aria-labelledby="own-real"></div>
           <p class="own-how" id="own-how"><span id="own-how-text" role="status"></span> <button class="own-link" id="own-edit" type="button" aria-expanded="false" aria-controls="own-fields">Change</button></p>
           <fieldset class="own-fields" id="own-fields" hidden>
@@ -222,7 +223,7 @@
             <label class="own-check"><input type="checkbox" id="own-trial"><span>A randomized trial: each person was put in a group by chance</span></label>
             <label class="own-check"><input type="checkbox" id="own-rough"><span>A rough or adjusted figure: allow 5 points either way</span></label>
           </fieldset>
-          <button class="own-go" type="submit">See what could fit</button>
+          <div class="own-row"><button class="own-go" type="submit">See what could fit</button><button class="own-btn" id="own-usual" type="button" hidden>Use the usual rate</button></div>
           <a class="own-link own-aside" id="own-check-link" href="check.html">Check a study’s printed numbers</a>
           <p class="own-aside own-keep" id="own-keep"><span>Keep it in your browser: drag</span> <a class="own-mark" id="own-mark" href="#own" draggable="true">Check with Baseline</a> <span>to your bookmarks bar. Then select a headline on any page and press it.</span></p>
         </form>
@@ -235,11 +236,11 @@
           <p class="own-unit" id="own-unit"></p>
           <input class="own-slider" id="own-slider" type="range" min="0" max="300" step="1" value="150" aria-label="Move through the results that fit">
           <ul class="own-key" id="own-key"></ul>
-          <p class="own-care" id="own-top" hidden></p>
+          <p class="own-care"><span id="own-top"></span> Don’t start or stop a medicine because of this. Ask a doctor or pharmacist.</p>
           <p class="own-note" id="own-count"></p>
           <div class="own-next">
             <p class="own-ask" id="own-narrow">The headline alone can’t narrow this. The study’s 95% interval can.</p>
-            <div class="own-row"><button class="own-go" id="own-yes" type="button">Add the interval</button><button class="own-btn" id="own-no" type="button">I don’t have it</button></div>
+            <div class="own-row"><button class="own-go" id="own-yes" type="button">Add the interval</button><button class="own-btn" id="own-no" type="button">No interval? Use the usual rate</button></div>
           </div>
         </div>
 
@@ -275,6 +276,28 @@
           <p class="own-note" id="own-printed" hidden></p>
           <p class="own-note" id="own-doubts"></p>
           <div class="own-row" id="own-end"><button class="own-go" id="own-again" type="button">Try another headline</button><button class="own-btn" id="own-copy" type="button" data-copy="own-full-text">Copy sentence</button><button class="own-btn" id="own-link" type="button">Copy link</button></div>
+        </div>
+
+        <div class="own-step" data-step="usual" hidden>
+          <button class="own-link own-back" type="button" id="usual-back">Back</button>
+          <p class="own-quote" data-quote></p>
+          <h3 class="own-title" id="usual-title" tabindex="-1">How common is it normally?</h3>
+          <p class="own-label" id="usual-say"></p>
+          <div class="own-examples usual-list" id="usual-list" role="group" aria-labelledby="usual-say"></div>
+          <button class="own-link" type="button" id="usual-other" hidden>Pick something else</button>
+          <div id="usual-out" role="status" hidden>
+            <p class="own-message" id="usual-not" hidden></p>
+            <p class="own-ask" id="usual-if" data-works></p>
+            <p class="own-ends" id="usual-ends" data-works><span class="own-big" id="usual-n"></span><span class="own-to" id="usual-more"></span></p>
+            <p class="own-unit" id="usual-unit" data-works></p>
+            <p class="usual-two" data-works><b id="usual-before"></b> <span>usually</span> <b id="usual-after"></b> <span id="usual-with"></span></p>
+            <p class="usual-care" id="usual-care" data-works></p>
+            <p class="own-note" data-works><span id="usual-city"></span> <span id="usual-who"></span> <a id="usual-source" rel="noopener"></a></p>
+            <p class="own-note" data-works>This is the usual rate, not this study’s. Trials often pick people at high risk, and people who join studies are often healthier, so the study’s own rate could be higher or lower.</p>
+            <p class="own-care" data-works data-always>This is about groups of people, not about you. Don’t start or stop a medicine because of it. Ask a doctor or pharmacist.</p>
+            <div class="own-full" data-works data-always><p class="own-ask">What to ask them</p><p id="usual-question"></p></div>
+          </div>
+          <div class="own-row"><button class="own-go" type="button" data-copy="usual-question" data-works data-always>Copy the question</button><button class="own-btn" id="usual-ask" type="button">Ask for the study’s count</button></div>
         </div>
 
         <form class="own-step" data-step="ask" id="own-ask" novalidate hidden>
@@ -437,15 +460,15 @@
 <section class="low lesson" id="lesson" aria-labelledby="lesson-title">
   <div class="lesson-top">
     <h2 id="lesson-title">Teach it in 20 minutes</h2>
-    <div><p>For health classes, ages 14 to 18. One screen per pair, or one at the front. No accounts, and nothing typed is saved or sent.</p>
-    <a class="quiet" href="class.html">Open the lesson and student card</a></div>
+    <div><p>For health classes, ages 14 to 18. One screen per pair, or one at the front. No accounts, and nothing typed is saved or sent. Six real stories, a student card, a before-and-after check and an answer key are ready to print.</p>
+    <p class="lesson-go"><a class="quiet" href="class.html">Open the lesson</a><a class="quiet" href="answers.html">Answer key</a></p></div>
   </div>
   <canvas id="dawn" aria-hidden="true"></canvas>
   <ol class="lesson-steps">
     <li style="--m:3"><b>0 to 3</b><h3>Guess</h3><p>“Cuts risk by 50%.” Of 10,000 people, how many did it help?</p></li>
     <li style="--m:4"><b>3 to 7</b><h3>Open it</h3><p>Enter the guess. Anywhere from 12 to 5,049 fits the headline.</p></li>
     <li style="--m:4"><b>7 to 11</b><h3>Find the number</h3><p>Add a real trial’s interval, get a range, and check it.</p></li>
-    <li style="--m:6"><b>11 to 17</b><h3>Your own headline</h3><p>Pairs pick a story that gives a percentage and hunt the page for the missing number. If it isn’t there, they copy the question Baseline writes.</p></li>
+    <li style="--m:6"><b>11 to 17</b><h3>Hunt for it</h3><p>Each pair opens one of six real stories and hunts for the missing number. If it isn’t there, they write the question they’d ask.</p></li>
     <li style="--m:3"><b>17 to 20</b><h3>Share</h3><p>“The story said this. It didn’t say that.”</p></li>
   </ol>
 </section>
@@ -483,6 +506,8 @@
   <script defer src="city/city.js"></script>
   <script defer src="city/flat.js"></script>
   <script defer src="js/own-link.js"></script>
+  <script defer src="js/usual-rates.js"></script>
+  <script defer src="js/usual.js"></script>
   <script defer src="js/own.js"></script>
   <script defer src="js/study.js"></script>
   <script defer src="city/story.js"></script>

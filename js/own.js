@@ -70,6 +70,7 @@
     if (top < (stars ? innerHeight * .4 : 0) || !phone && top > 96 && bottom > innerHeight) scrollBy({ top: top - (stars ? innerHeight * .42 : phone ? innerHeight * .3 : 88), behavior: still.matches ? 'instant' : 'smooth' });
   }
   function message(s, input) {
+    $('own-study').hidden = true;
     for (const f of box.querySelectorAll('[aria-invalid]')) f.removeAttribute('aria-invalid');
     for (const m of box.querySelectorAll('[data-message]')) { m.hidden = !s || m.closest('.own-step').hidden; m.textContent = s || ''; }
     if (input) { input.setAttribute('aria-invalid', 'true'); input.focus(); }
@@ -90,11 +91,16 @@
     $('own-edit').setAttribute('aria-expanded', open && !only);
     text('own-edit', open && !only ? 'Done' : 'Change');
   }
+  const pickable = () => !!(reading && reading.figures);
   function how() {
     const s = O.how(typed(), reading);
     $('own-how').hidden = !s;
     text('own-nt-name', $('own-trial').checked ? 'People treated' : 'Group in the headline'); // no one is "treated" with coffee
     text('own-how-text', s);
+    const f = typed();
+    const lost = !f.change && !pickable() && (reading.text || '').length > 12;
+    $('own-usual').hidden = !(f.change && !f.nt && !f.nc || lost); // no number of people, or no percentage, so nothing to count
+    text('own-usual', lost ? 'What to ask instead' : 'Use the usual rate');
     // Two percentages in one headline: a button for each
     const pick = !typed().change && reading.figures || [];
     $('own-figures').hidden = !pick.length;
@@ -130,6 +136,12 @@
   another.textContent = 'Another trial';
   another.addEventListener('click', () => { load(EXAMPLES[next]); next = next + 1 < EXAMPLES.length ? next + 1 : BUTTONS; });
   $('own-examples').append(another);
+  const story = document.createElement('button');
+  story.type = 'button';
+  story.textContent = 'October 1995, double';
+  story.dataset.text = B.usually.STORY;
+  story.addEventListener('click', () => { load({ text: B.usually.STORY }); usual(false); });
+  $('own-examples').prepend(story);
   $('own-text').addEventListener('input', () => { linked(false); readIt(); openFields(false); });
   $('own-text').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('own-read').requestSubmit(); } });
   $('own-edit').addEventListener('click', () => { message(''); openFields($('own-edit').getAttribute('aria-expanded') === 'false'); });
@@ -139,6 +151,13 @@
     e.preventDefault();
     const r = O.check(reading, typed());
     if (r.problem === 'study' && window.Study) { window.Study.open($('own-text').value); return; }
+    if (r.problem === 'study') { // its text goes along, and each number is picked there by hand
+      message(r.words);
+      $('own-study').href = L.make(new URL('check.html', location.href).href, { headline: $('own-text').value });
+      $('own-study').hidden = false;
+      $('own-study').focus();
+      return;
+    }
     if (r.problem === 'two-figures' && reading.figures) { message(r.words); $('own-figures-row').firstChild.focus(); return; }
     if (r.problem) {
       if (r.box) openFields(true, r.opens);
@@ -207,7 +226,6 @@
     fit($('own-ends'), list);
     text('own-unit', unit() + '.');
     const top = O.topEnd(read, all);
-    $('own-top').hidden = !top;
     text('own-top', top);
     text('own-count', W.whole(all.total) + (all.total === 1 ? ' result fits' : ' results fit') + ' this headline' +
       (points.sampled ? '. The sky shows ' + W.whole(points.n) + ' of them.' : ', one star each. Drag to walk through them.') + (c.significance === 'no' ? ' ' + W.notClear : '') + (c.measure === 'odds' ? ' ' + say.odds : ''));
@@ -243,11 +261,13 @@
   $('own-yes').addEventListener('click', () => {
     const e = example();
     go('interval', $('own-clue'));
-    text('own-clue-label', e ? 'This one is from ' + e.from + '.' : 'Look in the study\u2019s summary for two numbers after \u201c95% CI\u201d.' +
+    const own = !e && O.carried(reading);
+    text('own-clue-label', e ? 'This one is from ' + e.from + '.' : own ? 'This one is from your headline.' : 'Look in the study\u2019s summary for two numbers after \u201c95% CI\u201d.' +
       (read.claim.measure === 'odds' ? '' : ' The more people had the outcome, the narrower they are.'));
-    if (e && !$('own-clue').value) $('own-clue').value = e.clue;
+    if ((e || own) && !$('own-clue').value) $('own-clue').value = e ? e.clue : own;
   });
-  $('own-no').addEventListener('click', ask);
+  $('own-no').addEventListener('click', () => usual(true));
+  $('own-usual').addEventListener('click', () => usual(false));
   $('own-instead').addEventListener('click', ask);
 
   /* ---------- 3. the interval ---------- */
@@ -355,6 +375,29 @@
   $('own-again').addEventListener('click', () => { if (study) { window.Study.open(''); return; } $('own-text').select(); home(); $('own-text').select(); });
 
   /* ---------- 4. the question ---------- */
+
+  // A handful of windows among 10,000 is hard to find, so those shine brighter
+  const SPOTS = [[.06, .34], [.25, .22], [.16, .44], [.34, .36], [.10, .16], [.40, .15], [.30, .48], [.02, .24], [.21, .31], [.37, .25], [.14, .27], [.28, .13]];
+  function rare(p, harm) {
+    people(p);
+    const n = p.changed + p.maybe;
+    if (!n || n > SPOTS.length || !here || !window.City || !City.near) return;
+    const tall = innerWidth < innerHeight * .9;
+    City.few(SPOTS.slice(0, n).map(([x, y], i) => { const v = (i < p.changed ? 1 : .25) * 12; return [tall ? City.near((x - .2) * 1.4, y * .8) : City.near(x, y), 0, harm ? v : 0, harm ? 0 : v, 0]; }));
+  }
+
+  // No interval and no count: what the headline would mean at the usual rate, in usual.js
+  function usual(ranged) {
+    const f = typed();
+    for (const q of box.querySelectorAll('[data-quote]')) q.textContent = reading.text || f.change + '% ' + f.direction;
+    city('hideSky');
+    go('usual');
+    B.usually.open({
+      change: f.change, direction: f.direction, text: reading.text, trial: f.trial, people: rare,
+      back: () => { if (!ranged) { home(); return; } city('sky', points); range(); },
+      ask: ranged && (() => { city('sky', points); ask(); })
+    });
+  }
 
   let from = '';
   function ask() {

@@ -14,6 +14,8 @@
 
 Press **Another trial** for more, or paste a headline of your own.
 
+**No interval in the story?** Many health stories don't print one. Press **I don't have it**, or **Use the usual rate**, and pick what the headline is about. Baseline shows what the percentage would mean at the usual rate for people in general, with the source, and writes a question to take to a pharmacist. There are [21 rates](js/usual-rates.js), 6 of them for teenagers. They're never the study's own number, and the page says so.
+
 **Copy link** makes an address that opens the same answer for someone else. On a laptop, drag **Check with Baseline** to your bookmarks bar, select a headline on any page and press it. The headline sits after the `#` in the address, a part browsers don't send to a server.
 
 For the whole story, start at the top and press the right arrow key. A copy of this folder works too: open `index.html`.
@@ -146,7 +148,7 @@ The eighteen were sealed, not blind: whoever collected them knew the method. The
 
 No class, student or reporter has tried Baseline yet. Every trial in its tests was randomized, so how it does on studies that only observe people is unknown. Its ranges cover rounding and formulas, not chance.
 
-Next test: one health class of about 25 students. It passes if at least 8 in 10 can name the missing number in a headline they haven't seen. The [20-minute activity](class.html) and its student card are ready.
+Next test: one health class of about 25 students. It passes if at least 8 in 10 can name the missing number in a headline they haven't seen. The [20-minute activity](class.html), its before-and-after check and the [answer key](answers.html) are ready.
 
 ## Run it
 
