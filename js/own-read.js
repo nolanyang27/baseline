@@ -138,10 +138,10 @@
         : nc + nt < 4 || nc < 2 || nt < 2 ? 'too-few' : nc + nt > B.MAX_PEOPLE ? 'too-many' : null;
     } else if (typed.change.trim() && !change) {
       return { problem: 'not-a-number', words: W.problems['not-a-number'], box: 'change', opens: CHANGE };
-    } else if (change && ['no-people', 'two-figures', 'direction', 'level', null].includes(problem)) problem = given(nc) || given(nt) ? 'one-group' : 'no-people';
+    } else if (change && ['no-people', 'which-sizes', 'two-figures', 'direction', 'level', null].includes(problem)) problem = given(nc) || given(nt) ? 'one-group' : r.spare ? 'which-sizes' : 'no-people';
     else if (!problem) problem = 'no-change';
     if (problem) {
-      const box = ['two-figures', 'direction', 'level'].includes(problem) ? 'change' : problem === 'no-people' ? 'nt' : problem === 'one-group' ? (given(nt) ? 'nc' : 'nt') : undefined;
+      const box = ['two-figures', 'direction', 'level'].includes(problem) ? 'change' : problem === 'no-people' || problem === 'which-sizes' ? 'nt' : problem === 'one-group' ? (given(nt) ? 'nc' : 'nt') : undefined;
       return { problem, words: W.problem(Object.assign({}, r, { problem })), box, opens: box === 'change' ? CHANGE : box ? ['nt', 'nc'] : [] };
     }
 

@@ -99,7 +99,7 @@
     text('own-how-text', s);
     const f = typed();
     const lost = !f.change && !pickable() && (reading.text || '').length > 12;
-    $('own-usual').hidden = !(f.change && !f.nt && !f.nc || lost); // no number of people, or no percentage, so nothing to count
+    $('own-usual').hidden = !(f.change && !f.nt && !f.nc && !reading.spare || lost); // no number of people, or no percentage, so nothing to count
     text('own-usual', lost ? 'What to ask instead' : 'Use the usual rate');
     // Two percentages in one headline: a button for each
     const pick = !typed().change && reading.figures || [];
@@ -160,7 +160,7 @@
       return;
     }
     if (r.problem === 'two-figures' && reading.figures) { message(r.words); $('own-figures-row').firstChild.focus(); return; }
-    if (r.problem === 'no-people' && $('own-fields').hidden) { usual(false); return; } // most headlines: nothing to count, so the usual rate
+    if (r.problem === 'no-people' && $('own-fields').hidden && !O.carried(reading)) { usual(false); return; } // most headlines: no interval and nothing to count, so the usual rate
     if (r.problem) {
       if (r.box) openFields(true, r.opens);
       message(r.words, r.box ? $(BOXES[r.box]) : $('own-text'));
@@ -173,6 +173,8 @@
     sky(B.points(read.claim) || B.sample(read.claim, B.EACH_LIMIT));
     stops = O.stops(points, all, STOPS);
     for (const q of box.querySelectorAll('[data-quote]')) q.textContent = reading.text || read.claim.change + '% ' + typed().direction;
+    // What was read, sizes and all, so a misread can be seen. The page's own trials were checked against their papers.
+    readAs(example() ? '' : O.how(typed(), reading).split(/(?<=\.)\s+(?=It doesn)/)[0]); // the answer says further down when it wasn't a randomized trial
     $('own-clue').value = ''; $('own-count-in').value = ''; $('own-count-of').value = W.whole(read.claim.nc); used = {};
     fromStudy(false);
     city('go', 'own');
@@ -187,7 +189,9 @@
 
   // The answer leads back to where its numbers came from
   let study = false;
+  const readAs = s => { for (const p of box.querySelectorAll('[data-read-as]')) { p.textContent = s; p.hidden = !s; } };
   function fromStudy(yes) {
+    if (yes) readAs('');
     study = yes;
     box.classList.toggle('is-study', yes); // more to say, so a wider card
     $('own-link').hidden = yes; // a link holds a headline, not a pasted study

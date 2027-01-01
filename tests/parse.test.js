@@ -307,11 +307,14 @@ test('both group sizes are read, or the page asks', () => {
   for (const text of ['500 adults had the spray; 480 did not', '500 adults had the spray, 480 did not', '500 adults had the spray. Another 480 did not.', '500 adults had the spray while 480 had a dummy']) {
     assert.deepEqual(groups(text), [null, 500, 480, 980], text);
   }
-  assert.equal(groups('500 adults were followed closely at home for two whole years, unlike 480 in a control group')[0], 'no-people');
+  assert.deepEqual(groups('500 adults were followed closely at home for two whole years, unlike 480 in a control group'), [null, 500, 480, 980]);
+  for (const text of ['3,000 adults, 1,500 on placebo', '3,000 adults took part, 1,500 on placebo']) assert.deepEqual(groups(text), [null, 1500, 1500, 3000], text);
   // Part of the study, not a second group
-  for (const text of ['3,000 adults, 1,500 on placebo', '3,000 adults took part, 1,500 on placebo', '3,000 adults and 40 had side effects', '3,000 adults took the pill; 900 did not finish', '3,000 adults, 1,600 were women', '3,000 adults had a stroke; 2,800 did not']) {
+  for (const text of ['3,000 adults and 40 had side effects', '3,000 adults, 1,600 were women']) {
     assert.deepEqual(groups(text), [null, null, null, 3000], text);
   }
+  // Nothing says what the second number is, so it asks
+  for (const text of ['3,000 adults took the pill; 900 did not finish', '3,000 adults had a stroke; 2,800 did not']) assert.deepEqual(groups(text), ['which-sizes', null, null, null], text);
 });
 
 test('a spread with one percent sign is still two figures', () => {
