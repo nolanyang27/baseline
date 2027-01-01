@@ -258,14 +258,14 @@
    */
   const MYSELF = '(?:him|her|them|my|your|our|one)sel(?:f|ves)', WENT_UP = '(?:rises?|rose|risen|rising|jump(?:s|ed)?|climb(?:s|ed)?|soar(?:s|ed)?|surg(?:es?|ed)|spik(?:es?|ed)|grow(?:s|n)?|grew|doubl(?:es?|ed)|tripl(?:es?|ed)|(?:up|down|falls?|fell|drop(?:s|ped)?|increase[sd]?|decrease[sd]?)\\s+(?:by\\s+)?(?:about |nearly |almost )?\\d+(?:\\.\\d+)?\\s?(?:%|per\\s?cent))';
   const CRISIS = [
-    /\bsuicid|\bself[- ]?(?:harm|injur|inflict|mutilat|poison|cutting)/i,
+    /\b(?:para)?suicid|\bself[- ]?(?:harm|injur|inflict|mutilat|poison|cutting)/i,
     new RegExp('\\b(?:hurt|harm|injur|cut|kill|hang|poison|starv|burn)[a-z]*\\s+' + MYSELF + '\\b', 'i'),
     /\b(?:took|take[sn]?|taking|end(?:s|ed|ing)?)\s+(?:(?:his|her|their|my|your|our)\s+(?:own\s+)?|own\s+)(?:life|lives)\b/i,
-    /\b(?:want|wish|hop)(?:s|es|ed|ing)?\s+(?:to\s+(?:die|be dead)|(?:they|she|he|i) (?:was|were) dead)\b|\b(?:thoughts? (?:of|about)|think(?:s|ing)? (?:of|about)|thought about)\s+(?:dying|death|ending)\b|(?:\bnot|n['\u2019]t)\s+want(?:ing)?\s+to\s+(?:live|be alive)\b|\bbetter off dead\b/i,
+    /\b(?:want|wish|hop)(?:s|es|ed|ing)?\s+(?:to\s+(?:die|be dead)|(?:they|she|he|i) (?:was|were) dead)\b|\b(?:thoughts? (?:of|about)|think(?:s|ing)? (?:of|about)|thought about)\s+(?:dying|death|ending)\b|(?:\bnot|n['\u2019]t)\s+want(?:ing)?\s+to\s+(?:live|be alive)\b|\bbetter off dead\b|\blife (?:is|was)(?: not|n['\u2019]t) worth\b|\bnot worth living\b|\bby (?:(?:his|her|their) )?own hands?\b/i,
     /\b(?:intentional|deliberate|purposeful)(?:ly)?\s+(?:[a-z-]+\s+){0,2}?(?:overdos|poison|injur|harm|hurt)|\b(?:overdos|poison|injur|hurt|harm)[a-z]*\s+(?:[a-z]+\s+){0,2}?(?:on purpose|deliberately|intentionally)\b/i,
     // "Cutting among teens", "Teen cutting jumped 30%", but not "cutting salt" or "cutting falls in older adults"
     new RegExp('(?:^|[:;.]|\\b(?:teens?|teenage|youth|adolescents?|girls?|boys?|students?|kids?)[\'\\u2019]?s?)\\s*cutting\\s+(?:(?:rates?\\s+)?(?:among\\b|' + WENT_UP + '(?![a-z]))|behaviou?rs?\\b|in\\s+(?:teens|teenagers|girls|boys|kids|students)\\b|(?:is|was|has|have)\\b)', 'i'),
-    /\bwho\s+cut\s+(?:are|were|have|had|face|often|also)\b/i
+    /\bwho\s+cut\s+(?:are|were|have|had|face|often|also)\b|\b(?:teens?|teenagers?|youths?|adolescents?|girls?|boys?|students?|kids?|children|women|men|people)\b.*\blikely to cut(?=\s*(?:$|[,.;:(]))/i
   ];
   const crisis = text => { const s = B.tidy(String(text || '')); return CRISIS.some(p => p.test(s)); };
   const NO_NUMBER = ['points', 'difference', 'absolute', 'two-changes', 'versus', 'blamed', 'plain-count'], CHANGE = ['change', 'direction'];
