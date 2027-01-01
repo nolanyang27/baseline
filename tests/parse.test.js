@@ -94,8 +94,6 @@ test('claims it must turn down, each with its own reason', () => {
   assert.equal(parse('Chocolate is good for you').problem, 'no-change');
   assert.equal(parse('Risk was 5 percentage points lower in 4,000 people').problem, 'points');
   assert.equal(parse('Risk fell from 2% to 1% in 20,000 people').problem, 'absolute');
-  assert.equal(parse('Odds of illness were 40% lower in 3,000 people').problem, 'odds');
-  assert.equal(parse('odds ratio 0.60, 3,000 people').problem, 'odds');
   assert.equal(parse('cuts risk by 50% in 3 people').problem, 'too-few');
   assert.equal(parse('cuts risk by 120%, 3,000 people').problem, 'over-100');
 });
@@ -323,4 +321,49 @@ test('a spread with one percent sign is still two figures', () => {
   for (const text of ['Pill cuts risk by 30% in 3,000 adults aged 26 to 32', 'Pill cuts risk by 30% (95% CI 26 to 32%) in 3,000 adults', 'Covid-19 pill cuts risk 30% in 3,000 adults']) {
     assert.deepEqual([B.parse(text).problem, B.parse(text).change], [null, '30'], text);
   }
+});
+
+test('odds are read as odds, and the figure is the change in them', () => {
+  const cases = [
+    ['Odds of illness were 40% lower in 3,000 people', '40', 'lower', 3000],
+    ['odds ratio 0.60, 3,000 people', '40', 'lower', 3000],
+    ['Odds ratio for death was 1.28 in 5,000 adults', '28', 'higher', 5000],
+    ['Pill cuts the odds of a stroke by 30%, 9,000 people', '30', 'lower', 9000],
+    ['Lupus patients had 1.28 times the odds of depression. 14,000 people', '28', 'higher', 14000],
+    ['Vaping doubles the odds of asthma, 6,000 teens', '100', 'higher', 6000],
+    ['OR 0.75 (95% CI 0.60 to 0.93), n = 4,000', '25', 'lower', 4000],
+    ['aOR = 1.50, 2,000 children', '50', 'higher', 2000]
+  ];
+  for (const [text, change, direction, people] of cases) {
+    const r = B.parse(text);
+    assert.deepEqual([r.problem, r.measure, r.change, r.direction, r.people], [null, 'odds', change, direction, people], text);
+  }
+});
+
+test('"against the odds" isn\u2019t an odds ratio', () => {
+  for (const text of ['Against all odds, pill cuts strokes by 30% in 3,000 adults', 'Experts at odds over pill that cuts strokes by 30% in 3,000 adults', 'Cuts risk by 50%, 20,000 people', 'Cuts stroke or heart attack risk by 30% in 3,000 adults']) {
+    const r = B.parse(text);
+    assert.equal(r.problem, null, text);
+    assert.notEqual(r.measure, 'odds', text);
+  }
+});
+
+test('a figure for each step of a dose is refused, whatever the unit', () => {
+  for (const text of [
+    'Risk of death from Parkinson\u2019s more than doubles per 100 mGy of radiation. 180,000 workers',
+    'Each 10 mmHg rise in blood pressure raises stroke risk by 30%. 9,000 adults', 'Risk up 12% for every 5 \u00b5g/m3 of fine particles. 60,000 people',
+    '11% higher risk per 2.5-unit yearly drop in kidney function. 6,000 patients', 'Risk rose 20% per standard deviation. 9,000 adults', '8% higher risk per SD increase, 9,000 adults',
+    'Risk falls 15% for every 2,000 steps. 70,000 adults', 'Risk rises 7% per decade of life in 9,000 people', 'Each 1 mmol/L drop cuts heart attacks by 22%. 90,000 people'
+  ]) assert.equal(B.parse(text).problem, 'per-step', text);
+  for (const text of ['Pill cuts deaths by 30% to 5 per 1,000 people a year in 9,000 adults', 'Two pills per day cut risk by 30% in 3,000 adults', 'A 100 mg pill cuts risk by 30% in 3,000 adults']) {
+    assert.notEqual(B.parse(text).problem, 'per-step', text);
+  }
+});
+
+test('a bare number at the end is the number of people', () => {
+  assert.equal(B.parse('Pill cuts strokes by 30%. 160').people, 160);
+  assert.equal(B.parse('Pill cuts strokes by 30%. 1,160').people, 1160);
+  assert.equal(B.parse('Pill cuts strokes by 30%. 2026').people, null);
+  assert.equal(B.parse('Pill cuts strokes by 30%, 42').people, 42);
+  assert.equal(B.parse('Pill cuts strokes by 30').people, null);
 });

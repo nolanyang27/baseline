@@ -39,7 +39,7 @@
 
   // Tried in order when frames are slow. Grains are never dropped.
   var QUALITY = [
-    { density: 2.0, shadowMap: 2048, shadowEvery: 1, taps: 6 },
+    { density: 2.0, finer: 1.5, shadowMap: 2048, shadowEvery: 1, taps: 6 },
     { density: 1.5, shadowMap: 1024, shadowEvery: 2, taps: 4 },
     { density: 1.0, shadowMap: 1024, shadowEvery: 4, taps: 3 },
     { density: 1.0, shadowMap: 512, shadowEvery: 8, taps: 1 }
@@ -52,7 +52,8 @@
   function smooth(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
   function easeInOut(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
   function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
-  function easeIn(t) { return t * t; }
+  // Falls, then one small bounce
+  function landing(t) { var u = (t - 0.72) / 0.28; return t < 0.72 ? t * t / 0.5184 : 1 - 0.16 * u * (1 - u); }
   function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
   function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
   function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
@@ -160,14 +161,14 @@
 
   // Fills the letters with grains. Writes x, y, z and how close to the surface each one is.
   // The seen surface goes first, in order from left to right, so sorted grains show their colors.
-  function* pourNumber(text, count, width, thickness, seed) {
+  function* pourNumber(text, count, width, thickness, seed, skin) {
     var form = yield* letterform(text), random = seeded(seed), scale = width / (form.right - form.left + 1);
     var cx = (form.left + form.right) / 2, cy = (form.top + form.bottom) / 2, i, n = form.ink.length;
     var xs = new Float32Array(count), ys = new Float32Array(count), zs = new Float32Array(count), near = new Float32Array(count), shell = new Uint8Array(count);
     for (i = 0; i < count; i++) {
       if (!(i & 4095)) yield;
       var p = form.ink[random() * n | 0], edge = clamp((form.soft[p] - 0.42) / 0.5, 0, 1);
-      var top = thickness * (0.18 + 0.82 * Math.sqrt(edge)), up = random() < 0.62 ? 1 - 0.05 * random() : random();
+      var top = thickness * (0.18 + 0.82 * Math.sqrt(edge)), up = random() < (skin || 0.62) ? 1 - 0.05 * random() : random();
       xs[i] = ((p % form.w) + random() - cx) * scale;
       ys[i] = (cy - (p / form.w | 0) - random()) * scale;
       zs[i] = top * up;
@@ -236,7 +237,7 @@
       cx = (x - left) / cell + 1; cy = points.y[i] * deep / cell + 1; fx = cx - (cx | 0); fy = cy - (cy | 0); c = (cy | 0) * wide + (cx | 0);
       var at = function (grid) { return (grid[c] * (1 - fx) + grid[c + 1] * fx) * (1 - fy) + (grid[c + wide] * (1 - fx) + grid[c + wide + 1] * fx) * fy; };
       var piled = at(crowd) / Math.max(0.15, at(room)) * (step / cell) * (step / cell);
-      var z = cloud.size * ((cloud.size > 0.02 ? 0.95 : 0.55) + 1.05 * Math.pow(Math.max(0, piled - 1) * ((i * 0.61803399) % 1), 0.62));
+      var z = cloud.size * ((cloud.size > 0.02 ? 0.95 : 0.55) + 1.05 * Math.pow(Math.max(0, piled - 1) * random(), 0.62));
       if (y < front) front = y; if (y > back) back = y;
       if (z > tallest) tallest = z;
       put(cloud.end, i, x, y, z, 0);
@@ -287,11 +288,11 @@
   function laneY(lane) { return STUDY.first - lane * STUDY.lane * (stacked() ? 1.35 : 1); }
 
   function outcomeCloud(outcome, place, lane, unit_) {
-    var n = STUDY.women, cloud = makeCloud(n), poured = finish(pourNumber(outcome.headline, n, place.width, 0.12 * place.width, 31 + lane));
+    var n = STUDY.women, cloud = makeCloud(n), poured = finish(pourNumber(outcome.headline, n, place.width, 0.12 * place.width, 31 + lane, 0.86));
     var random = seeded(50 + lane), side = sideOf(outcome), i, k;
     var kept = outcome.direction === "unclear" ? 0 : outcome.high, y0 = laneY(lane);
-    var length = STUDY.length, deep = clamp(Math.floor(Math.sqrt(0.2 / unit_)), 1, 24), ball = deep * unit_, columns = Math.round(Math.sqrt(n * length / STUDY.mat)), rows = Math.ceil(n / columns);
-    cloud.size = clamp(place.width * 0.0135, 0.006, 0.019);
+    var length = STUDY.length, deep = clamp(Math.floor(Math.sqrt(0.2 / unit_)), 1, 24), ball = deep * unit_, columns = Math.round(Math.sqrt(n * length / STUDY.mat)), rows = Math.ceil(n / columns), resting = n - kept;
+    cloud.size = clamp(place.width * 0.0118, 0.006, 0.019);
     cloud.colors = outcome.direction; cloud.air = 0.55;
     var chosen = new Set();
     while (chosen.size < kept) chosen.add(random() * n | 0);
@@ -302,10 +303,11 @@
       if (chosen.has(i)) {
         order++;
         put(cloud.end, i, side * (Math.floor((order - 1) / deep) + 0.5) * ball, y0 + 0.043 + ((order - 1) % deep - (deep - 1) / 2) * ball, ball / 2, 0);
-        cloud.look[i * 4 + 2] = order <= outcome.low ? 255 : 90;
+        cloud.look[i * 4 + 2] = order <= outcome.low ? 255 : 90; cloud.look[i * 4 + 3] = 128; cloud.look[i * 4 + 1] = 90 + random() * 76;
       } else {
         k = rest++;
-        put(cloud.end, i, side * ((k % columns) + random()) / columns * length, y0 + 0.043 + ((k / columns | 0) + random() - rows / 2) / rows * STUDY.mat, 0.002, 0);
+var row = Math.floor(k * rows / resting), first = Math.ceil(row * resting / rows), many = Math.ceil((row + 1) * resting / rows) - first;   // full rows, so the strip has straight ends
+        put(cloud.end, i, side * (k - first + 0.4 + 0.2 * random()) / many * length, y0 + 0.043 + (row + 0.4 + 0.2 * random() - rows / 2) / rows * STUDY.mat, 0.002, 0);
         cloud.look[i * 4 + 2] = 255;
         cloud.out[i * 2] = 1;
       }
@@ -322,7 +324,7 @@
     "precision highp float; precision highp int; precision highp sampler2D;",
     "in vec4 aStart, aEnd, aLook; in vec2 aOut;",
     "uniform float uMorph, uSweep, uWave, uShowOut, uSink, uSize, uGrow, uAir, uStudy, uSnug, uTear, uPaleSize, uLift; uniform vec3 uMove; uniform vec4 uNear; uniform int uPick;",
-    "out vec3 vColor; out float vPale;",
+    "out vec3 vColor; out float vPale; float crest;",
     "vec3 flow(vec3 p) { return vec3(sin(p.y * 3.1 + p.z * 2.0) + .6 * sin(p.z * 6.3 + 1.0), sin(p.z * 2.7 + p.x * 2.3) + .6 * sin(p.x * 5.9 + 2.0), sin(p.x * 2.9 + p.y * 3.3) + .6 * sin(p.y * 6.1 + 4.0)); }",
     // uNear: around the answer the ruled-out grains stay, and farther away they fade into the ground
     "float away(float x) { return smoothstep(.22, .55, max(uNear.x - x, x - uNear.y)) * uNear.z; }",
@@ -339,11 +341,12 @@
     "  float out01 = mix(aOut.y, aOut.x, passed) * uShowOut;",
     "  pale = max(out01 * (1. - uStudy), aOut.x * uStudy * smoothstep(.35, .95, t));",
     "  float wave = exp(-pow((uSweep - b.x + .02) / .06, 2.)) * uWave * abs(aOut.x - aOut.y);",
+    "  crest = wave * (1. - pale);",
     "  p.z = mix(p.z, .0016, pale * step(.5, t)) + wave * (.03 + .11 * aLook.y);",
     "  p.z += uSize * max(uGrow, 0.) * .9 * passed * (1. - pale) * (1. - uStudy) * t;",
     "  p.z += uLift * fract(aLook.y * 7.3 + aLook.x) * passed * (1. - pale) * t;",
     "  p.z -= uSink * (.12 + p.z + aLook.y * .2);",
-    "  scale = (.86 + .28 * aLook.w) * mix(uSnug, 1., t) * mix(1., uPaleSize, pale) * (1. + (1. - pale) * uGrow * mix(passed, t, uStudy));",
+    "  scale = (.86 + .28 * aLook.w) * mix(uSnug, 1., t) * mix(1., uPaleSize, pale) * (1. - .9 * away(b.x) * pale) * (1. + (1. - pale) * uGrow * mix(passed, t, uStudy));",
     "  if (gl_VertexID == uPick) { scale *= 2.6; p.z += uSize * 1.4; }",
     "  return p;",
     "}"
@@ -378,15 +381,18 @@
       "  vOpen = mix(.74 + .26 * smoothstep(0., .06, p.z), .42 + .58 * aStart.w, early);",
       "  vec3 c = uColors == 0 ? ramp(aLook.z) : uColors == 1 ? mix(uPlain, uStrong, aLook.z) : mix(mix(uStrong, vec3(1.), .55), uStrong, aLook.z);",
       "  c *= .86 + .28 * aLook.y;",
+      "  c = mix(c, c * 1.5 + vec3(.34, .22, .42), min(crest, 1.) * .7);",
       "  vec3 grey = mix(uPaleColor, uPaleColor * vec3(1.02, .50, .62), uMark.z * step(uMark.x, p.x) * step(p.x, uMark.y));",
       "  float far = away(p.x); if (far * pale > .985) gl_Position = vec4(9., 9., 9., 1.);",
-      "  grey = mix(grey * (.92 + .16 * aLook.y), vec3(.788, .79, .811), far);",
+      "  grey *= .92 + .16 * aLook.y;",
+      "  gl_Position.z -= .0006 * pale / gl_Position.w;",
       "  vColor = mix(c, grey, pale); vPale = pale;",
       "}"].join("\n"),
       ["#version 300 es",
         "precision highp float; uniform vec3 uSun, uRight, uUp, uForward; in vec3 vColor; in float vLit, vOpen, vPale; out vec4 color;",
         "void main() {",
-        "  vec2 p = gl_PointCoord * 2. - 1.; p.y = -p.y; float d = dot(p, p); if (d > 1.) discard;",
+        "  vec2 p = gl_PointCoord * 2. - 1.; p.y = -p.y / mix(1., max(.2, -uForward.z), vPale);",   // ruled-out grains are flat marks on the ground
+        "  float d = dot(p, p); if (d > 1.) discard;",
         "  float z = sqrt(1. - d); vec3 n = uRight * p.x + uUp * p.y - uForward * z;",
         "  n = normalize(mix(n, vec3(0., 0., 1.), .88 * vPale));",   // ruled-out grains lie flat and matte
         "  float sky = .5 + .5 * n.z, sun = max(dot(n, uSun), 0.), gloss = pow(max(dot(n, normalize(uSun - uForward)), 0.), 60.);",
@@ -399,7 +405,7 @@
     ground: ["#version 300 es\nprecision highp float; uniform mat4 uCamera; out vec3 vPlace; void main() { vPlace = vec3(float(gl_VertexID & 1) * 60. - 30., float(gl_VertexID >> 1) * 60. - 30., 0.); gl_Position = uCamera * vec4(vPlace, 1.); }",
       "#version 300 es\nprecision highp float; precision highp int; precision highp sampler2D;\n" + SHADOW_LOOKUP + [
         "",
-        "uniform float uLightSpan, uTurn, uRuler; uniform int uTaps; uniform vec3 uGround, uShade, uInk; uniform vec4 uRule, uBand, uMark; uniform vec2 uMarkY; uniform vec2 uTicks; uniform vec3 uBandColor;",
+        "uniform float uLightSpan, uTurn, uRuler; uniform int uTaps; uniform vec3 uGround, uShade, uInk; uniform vec4 uRule, uBand, uMark; uniform vec2 uMarkY; uniform vec2 uTicks; uniform vec3 uBandColor; uniform vec4 uGlow, uRipple; uniform float uFine;",
         "in vec3 vPlace; out vec4 color;",
         "float bar(float v, float half_, float soft) { return 1. - smoothstep(half_ - soft, half_ + soft, abs(v)); }",
         "void main() {",
@@ -413,10 +419,17 @@
         "    float line = bar(across, half_, w.y) * inside;",
         "    float t = (vPlace.x - uTicks.x) / uTicks.y, near = (fract(t + .5) - .5) * uTicks.y;",
         "    line = max(line, bar(near, max(uRule.w, w.x * .9), w.x) * bar(across + .022, .022, w.y) * inside);",
+        // Every tenth between two whole tens, when the scale is seen from near
+        "    if (uFine > 0.) { float f = fract(t), m = floor(pow(10., f) * 10. + .5) / 10., close = (log(m) / log(10.) - f) * uTicks.y;",
+        "      line = max(line, bar(close, max(uRule.w * .6, w.x * .8), w.x) * bar(across + .011, .011, w.y) * inside * uFine * .6 * smoothstep(4., 9., .0434 / m * uTicks.y / w.x)); }",
         "    c = mix(c, pow(uInk, vec3(2.2)), line * .85);",
         "    float band = bar(vPlace.x - mix(uBand.x, uBand.y, .5), (uBand.y - uBand.x) * .5 * uBand.z, w.x) * bar(across, uBand.w, w.y) * step(.001, uBand.z);",
-        "    c = mix(c, uBandColor * mix(.72, 1., s), band);",
+        "    c = mix(c, uBandColor * mix(.72, 1., s) + vec3(.35) * uRipple.w, band);",
         "  }",
+        // uGlow: where the clue is passing, x, from y, to y, strength. uRipple: x, y, radius, strength
+        "  if (uGlow.w > 0.) { float g = exp(-pow((vPlace.x - uGlow.x) / .05, 2.)) + .35 * exp(-pow(max(uGlow.x - vPlace.x, 0.) / .22, 2.)) * step(vPlace.x, uGlow.x);",
+        "    c = mix(c, c * vec3(.74, .58, 1.02), min(g, 1.) * uGlow.w * smoothstep(uGlow.y - .12, uGlow.y + .06, vPlace.y) * (1. - smoothstep(uGlow.z - .06, uGlow.z + .12, vPlace.y))); }",
+        "  if (uRipple.w > 0.) { float away_ = length(vPlace.xy - uRipple.xy), e = fwidth(away_); c = mix(c, uBandColor, uRipple.w * .75 * bar(away_ - uRipple.z, .0035 + e * .6, e)); }",
         // uMark: the finale's shared range, x from, x to, strength
         "  if (uMark.z > 0.) c = mix(c, c * vec3(1., .80, .86), uMark.z * step(uMark.x, vPlace.x) * step(vPlace.x, uMark.y) * step(uMarkY.x, vPlace.y) * step(vPlace.y, uMarkY.y));",
         "  color = vec4(c, 1.);",
@@ -429,7 +442,7 @@
         "void main() {",
         "  vec2 p = gl_PointCoord * 2. - 1.; p.y = -p.y; float d = dot(p, p); if (d > 1.) discard; if (uFlat > .5) { color = vec4(0.); return; }",
         "  float z = sqrt(1. - d); vec3 n = uRight * p.x + uUp * p.y - uForward * z;",
-        "  float sun = max(dot(n, uSun), 0.); vec3 c = uFill * (mix(vec3(.42, .42, .52), vec3(.62, .66, .78), .5 + .5 * n.z) * .7 + .85 * sun) + pow(max(dot(n, normalize(uSun - uForward)), 0.), 80.) * .5;",
+        "  float sun = max(dot(n, uSun), 0.); vec3 c = uFill * (mix(vec3(.58, .58, .68), vec3(.74, .77, .87), .5 + .5 * n.z) * .78 + .7 * sun) + pow(max(dot(n, normalize(uSun - uForward)), 0.), 80.) * .5;",
         "  c = mix(c, pow(uInk, vec3(2.2)), smoothstep(.62, .68, d));",
         "  color = vec4(c / (1. + c * .13), 1.);",
         "}"].join("\n")],
@@ -448,7 +461,7 @@
   var claim = null, people = null, study = null, stage = "number";
   var camera = null, cameraMove = null;
   // Everything that changes over time and isn't a grain
-  var now = { sweep: 99, wave: 0, showOut: 1, grow: 0, lift: 0, near: 0, ruler: 0, band: 0, drop: 1, showPublished: 0, sink: 0 };
+  var now = { sweep: 99, wave: 0, showOut: 1, grow: 0, lift: 0, near: 0, ruler: 0, band: 0, drop: 1, showPublished: 0, sink: 0, ripple: 0, fine: 0 };
   var moves = [], pickIndex = -1, picked = null, guess = null, band = null, published = null;
   var countListener = null, sweepPlan = null, waiting = [];
   var running = false, forced = false, stillCount = 0, slow = [], lastDraw = 0;
@@ -588,6 +601,7 @@
       return frameBox([-w, w, -h, h, 0, 0.2], tall ? 0.42 : 0.66, tall ? -0.1 : -0.14);
     }
     var x0 = fieldX(claim.low, claim), x1 = fieldX(claim.high, claim), close = 0;
+    if (name === "published" && published !== null && band && frontView()) return landingCamera(tall);
     if ((name === "answer" || name === "published") && band) {
       x0 = Math.max(x0, scaleX(band.low) - 0.36); x1 = Math.min(x1, scaleX(band.high) + 0.26);
       if (name === "published" && published !== null) { x0 = Math.min(x0, scaleX(published) - 0.2); x1 = Math.max(x1, scaleX(published) + 0.2); }
@@ -602,6 +616,17 @@
     return tall ? frameBox(box, 0.72, Math.PI / 2 - 0.12) : frameHigh(box, 0.72, mix(1.04, 1.12, close), mix(0.2, 0.95, close), close > 0.5 ? 26 : 0);
   }
 
+  // The study's own number lands on the range that was worked out. Seen from the front and low down,
+  // so the results that are left stand straight behind the band they make
+  function frontView() { return Math.max(scaleX(band.high), scaleX(published)) - Math.min(scaleX(band.low), scaleX(published)) < 0.7; }
+  function landingCamera(tall) {
+    var low = Math.min(scaleX(band.low), scaleX(published)), high = Math.max(scaleX(band.high), scaleX(published)), room = Math.max(0.12, (high - low) * 0.5);
+    if (!turnBy) { move(now, "ruleFrom", Math.max(low - room - 0.5, fieldX(Math.log2(claim.scale[0]), claim)), TIME.camera); move(now, "ruleTo", Math.min(high + room + 0.5, fieldX(Math.log2(claim.scale[1]), claim)), TIME.camera); }
+    return frameHigh([low - room, high + room, rulerY() - 0.085, claim.back, 0, Math.max(now.lift, 0.03) + 0.02], tall ? 0.9 : 1.0, tall ? 1.24 : 1.3, 0, 46);
+  }
+  function landingSize() { return clamp((scaleX(band.high) - scaleX(band.low)) * 0.13, 0.018, 0.05); }
+
+  var closeUp = false;                  // the clue passes over the whole field first, then the camera moves in
   var framed = "";
   function frameSize() { var f = frame ? frame.getBoundingClientRect() : { top: 0, height: 0 }, c = canvas.getBoundingClientRect(); return Math.round(f.top - c.top) + " " + Math.round(f.height) + " " + Math.round(f.width); }
 
@@ -790,6 +815,9 @@
 
   function nearPlace(cloud) { return band && claim && cloud === claim.cloud ? [scaleX(band.low), scaleX(band.high), now.near, 0] : [0, 0, 0, 0]; }
 
+  function glowPlace() { return claim && claim.cloud.visible && sweepPlan && now.wave > 0 ? [now.sweep - 0.03, claim.front, claim.back, now.wave] : [0, 0, 0, 0]; }
+  function ripplePlace() { return claim && claim.cloud.visible && published !== null && now.ripple > 0 && now.ripple < 1 ? [scaleX(published), rulerY(), landingSize() * (0.8 + 6 * now.ripple), 1 - now.ripple] : [0, 0, 0, 0]; }
+
   // Where the finale's harms all end: from the lowest result to the highest
   function markPlace() { return study && study.visible && study.high ? [study.low * study.unit, study.high * study.unit, study.mark, 0] : [0, 0, 0, 0]; }
 
@@ -797,10 +825,10 @@
     var list = [];
     if (claim && claim.cloud.visible && now.ruler > 0.02 && now.sink < 0.5) {
       if (guess !== null) list.push({ at: [clamp(scaleX(guess), scaleX(1), scaleX(10000)), rulerY(), 0.028], size: 0.028, fill: [0.035, 0.036, 0.09], show: now.ruler });
-      if (published !== null && now.showPublished > 0) list.push({ at: [scaleX(published), rulerY(), 0.05 + now.drop * 0.9], size: 0.05, fill: [1, 1, 1], show: now.showPublished });
+      if (published !== null && now.showPublished > 0) list.push({ at: [scaleX(published), rulerY(), landingSize() + now.drop * 0.7], size: landingSize(), fill: [1, 1, 1], show: now.showPublished });
     }
     if (study && study.visible) study.parts.forEach(function (p, lane) {
-      if (p.ring > 0 && p.outcome.published) list.push({ at: [p.side * p.outcome.published * study.unit, laneY(lane) - 0.09, 0.034 + (1 - p.ring) * 0.6], size: 0.034, fill: [1, 1, 1], show: 1 });
+      if (p.ring > 0 && p.outcome.published) list.push({ at: [p.side * p.outcome.published * study.unit, laneY(lane) - 0.09, (stacked() ? 0.034 : 0.04) + (1 - p.ring) * 0.6], size: stacked() ? 0.034 : 0.04, fill: [1, 1, 1], show: 1 });
     });
     return list;
   }
@@ -838,13 +866,13 @@
     var shared = { uCamera: c.matrix, uLight: light, uLightSpan: span, uShadow: 0, uTurn: turn, uSun: sun, uRight: c.view.right, uUp: c.view.up, uForward: c.view.forward, uInk: LOOK.ink };
 
     p = programs.ground; gl.useProgram(p.program); set(p, shared);
-    set(p, { uGround: LOOK.ground, uShade: LOOK.groundShadow, uTaps: still ? 6 : q.taps, uRuler: 0, uMark: markPlace(), uMarkY: study ? [study.markLow, study.markHigh] : [0, 0] });
+    set(p, { uGround: LOOK.ground, uShade: LOOK.groundShadow, uTaps: still ? 6 : q.taps, uRuler: 0, uFine: 0, uGlow: glowPlace(), uRipple: ripplePlace(), uMark: markPlace(), uMarkY: study ? [study.markLow, study.markHigh] : [0, 0] });
     if (claim && claim.cloud.visible && now.ruler > 0) {
       var b0 = band ? scaleX(band.low) : 0, b1 = band ? scaleX(band.high) : 0, slim = 0.035;
       if (b1 - b0 < slim) { b0 = (b0 + b1 - slim) / 2; b1 = b0 + slim; }
       set(p, {
         uRuler: now.ruler, uRule: [now.ruleFrom, now.ruleTo, rulerY(), 0.0035], uTicks: [scaleX(1), Math.log2(10) * FIELD.perDoubling],
-        uBand: [b0, b1, band ? now.band : 0, 0.026], uBandColor: rampColor(band && band.risk ? band.risk : 0.07)
+        uBand: [b0, b1, band ? now.band : 0, 0.026], uBandColor: rampColor(band && band.risk ? band.risk : 0.07), uFine: now.fine
       });
     }
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -973,9 +1001,9 @@
         else if (cloud.colors === "people") c = tone > 0.5 ? LOOK.ramp[4] : LOOK.person;
         else { c = LOOK[cloud.colors]; if (tone < 0.6) c = c.map(function (e) { return mix(e, 1, 0.5); }); }
         if (pale && nearBy[2] > 0.5) { var far = smooth((Math.max(nearBy[0] - X, X - nearBy[1]) - 0.22) / 0.33); if (far > 0.985) continue; c = [mix(c[0], 0.788, far), mix(c[1], 0.79, far), mix(c[2], 0.811, far)]; }
-        var own = 0.86 + 0.28 * cloud.look[i * 4 + 1] / 255, dots = stamp(r);
+        var own = 0.86 + 0.28 * cloud.look[i * 4 + 1] / 255, dots = stamp(r), flat = pale ? Math.max(0.2, -m.view.forward[2]) * (r + 0.35) : 99;
         for (var j = 0; j < dots.length; j++) {
-          var s = dots[j]; x = cx + s[0]; y = cy + s[1];
+          var s = dots[j]; if (s[1] > flat || s[1] < -flat) continue; x = cx + s[0]; y = cy + s[1];
           if (x < 0 || y < 0 || x >= w || y >= h) continue;
           var at = y * w + x;
           if (depth[at] <= q[2]) continue;
@@ -1055,8 +1083,8 @@
       if (onScreen) { drawOnce(null); present(targets.one, 1); drawLabels(); judgeSpeed(time); }
       stillCount = 0;
     } else {
-      lastDraw = 0;
       if (!onScreen) { running = false; return; }
+      if (stillCount > 2) { var before = level; judgeSpeed(time); if (level !== before) { requestAnimationFrame(tick); return; } } else { lastDraw = time; slow = []; }
       if (stillCount === 0) drawLabels();
       if (floatTargets) drawStill();
       else { drawOnce(null); present(targets.one, 1); stillCount = STILL_FRAMES; }
@@ -1083,14 +1111,15 @@
     if (!w || !h) { width = 0; return; }
     if (!force && w === width && h === height) return;
     width = w; height = h;
-    density = Math.min(window.devicePixelRatio || 1, QUALITY[level].density);
+    var screen_ = window.devicePixelRatio || 1;
+    density = Math.min(screen_ < 1.5 && !window.__sceneStill ? screen_ * (QUALITY[level].finer || 1) : screen_, QUALITY[level].density);
     canvas.width = Math.round(w * density); canvas.height = Math.round(h * density);
     if (mode === "webgl") makeTargets();
     if (!cameraMove || !force) { cameraMove = null; aim(cameraName(), 0); }
     wake();
   }
 
-  function cameraName() { return stage === "study" && study && study.landed ? "landed" : stage; }
+  function cameraName() { return stage === "study" && study && study.landed ? "landed" : stage === "answer" && !closeUp ? "field" : stage; }
 
   // ---------------------------------------------------------------- words on the picture
 
@@ -1124,7 +1153,10 @@
       if (![1, 10, 100, 1000, 10000].some(function (v) { return scaleX(v) >= now.ruleFrom && scaleX(v) <= now.ruleTo; })) [low, high].forEach(function (v, i) {
         if (!tooNear(v)) label("end" + i, words(v), scaleX(v), rulerY() - 0.02, 0, "is-tick");
       });
-      if (guess !== null) label("guess", "Your guess", scaleX(guess), rulerY(), 0.07, "is-guess");
+      if (guess !== null) label("guess", "Your guess", scaleX(guess), rulerY(), 0.028, "is-guess");
+      if (published !== null && now.showPublished > 0.9 && now.drop < 0.05 && band && frontView()) [["low", Math.floor(band.low)], ["high", Math.ceil(band.high)]].forEach(function (end) {
+        if (Math.abs(screenX(end[1]) - screenX(published)) > 46) label("band" + end[0], words(end[1]), scaleX(end[1]), rulerY() - 0.05, 0, "is-tick is-dark is-range");
+      });
       if (published !== null && now.showPublished > 0.9 && now.drop < 0.05) label("published", words(published), scaleX(published), rulerY() - 0.05, 0, "is-published" + (camera.yaw > 0.6 ? " is-beside" : ""));
     }
     // On wide screens the page's buttons name the harms, so only the others need a name here
@@ -1164,6 +1196,8 @@
     var big = published !== null ? scaleX(published) : band && now.band > 0.1 ? (scaleX(band.low) + scaleX(band.high)) / 2 : null;
     return big !== null && Math.abs(scaleX(v) - big) < (published !== null ? 0.1 : 0.16);
   }
+
+  function screenX(helped) { return (project(cameraMatrix(camera).matrix, scaleX(helped), rulerY(), 0)[0] + 1) / 2 * width; }
 
   function inView(x, y) { var q = project(cameraMatrix(camera).matrix, x, y, 0); return Math.abs(q[0]) < 0.97 && Math.abs(q[1]) < 0.97; }
 
@@ -1228,6 +1262,12 @@
     move(now, "ruler", 1, 700, claim.cloud.morph > 0.9 ? 0 : duration - 500, easeOut);
   }
 
+  function stepAside(time) {
+    if (stillOnly) return;
+    var scene_ = canvas.parentNode;
+    scene_.classList.add("is-tearing"); setTimeout(function () { scene_.classList.remove("is-tearing"); }, time);
+  }
+
   function clearStudy() { if (study) { study.parts.forEach(function (p) { discard(p.cloud); }); study = null; } }
 
   var Scene = {
@@ -1269,7 +1309,7 @@
         if (claim) discard(claim.cloud);
         clearPeople(); clearStudy();
         moves = []; sweepPlan = null; pickIndex = -1; picked = null; band = null; published = null; guess = null;
-        now.sweep = 99; now.wave = 0; now.showOut = 1; now.grow = 0; now.lift = 0; now.near = 0; now.ruler = 0; now.band = 0; now.drop = 1; now.showPublished = 0; now.sink = 0;
+        now.sweep = 99; now.wave = 0; now.showOut = 1; now.grow = 0; now.lift = 0; now.near = 0; now.ruler = 0; now.band = 0; now.drop = 1; now.showPublished = 0; now.sink = 0; now.ripple = 0; now.fine = 0;
         claim = next; fade = true;
         // The ruler runs a little past the claim on both sides
         claim.scale = [Math.pow(2, claim.low) * 0.62, Math.min(10800, Math.pow(2, claim.high) * 1.9)];
@@ -1300,13 +1340,15 @@
       if (name === "field") {
         var opening = claim.cloud.morph < 0.5, time = opening ? TIME.open : TIME.camera;
         toField(TIME.open, 0);
+        if (opening) stepAside(1700);
         // The tear starts with the camera still. Then the camera swings as grains settle
         aim("field", opening ? TIME.open - 700 : time, opening ? 700 : 0);
-        move(now, "band", 0, 300); move(now, "near", 0, 600); move(now, "showPublished", 0, 200);
+        move(now, "band", 0, 300); move(now, "near", 0, 600); move(now, "showPublished", 0, 200); move(now, "fine", 0, 200);
         if (claim.pending) return whenStill().then(function () { startSweep(); return whenStill(); });
         return whenStill();
       }
       if (name === "answer") {
+        closeUp = false;
         var ready = Promise.resolve();
         if (claim.cloud.morph < 1 || from === "people") { toField(TIME.open, 0); aim("field", TIME.camera); ready = whenStill(); }
         return ready.then(function () {
@@ -1315,7 +1357,7 @@
           return whenStill();
         }).then(function () {
           if (stage !== "answer") return;
-          move(now, "band", 1, 500, 300, easeOut); move(now, "near", 1, 600, 200); aim("answer", TIME.camera);
+          move(now, "fine", 0, 200); move(now, "band", 1, 500, 300, easeOut); move(now, "near", 1, 600, 200); closeUp = true; aim("answer", TIME.camera);
           return whenStill();
         });
       }
@@ -1323,7 +1365,9 @@
         toField(TIME.open, 0); now.band = 1; move(now, "near", 1, 600); aim("published", TIME.camera);
         now.drop = 1; now.showPublished = 0;
         var first = from === "published" || from === "answer" ? 0 : 500;
-        move(now, "showPublished", 1, 120, first); move(now, "drop", 0, TIME.land, first, easeIn);
+        if (band && published !== null && frontView()) { first += 650; move(now, "fine", 1, 500, first); }
+        move(now, "showPublished", 1, 120, first); move(now, "drop", 0, TIME.land, first, landing);
+        now.ripple = 0; if (!stillOnly) move(now, "ripple", 1, 900, first + TIME.land * 0.72, easeOut);
         return whenStill();
       }
       if (name === "people") {

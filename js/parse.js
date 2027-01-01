@@ -105,6 +105,8 @@
     '|(?:' + NUMBER + ')\\s?(?:%|per\\s?cent)\\s+(?:of\\s+(?:(?:their|the|its|your|his|her)\\s+)?)?(?:(?:body|total|average|initial|starting|original|less|more|lower|higher|better|worse)\\s+){0,2}' + MEASURE + '\\b(?![- ](?:loss|risk|gain|drug))', 'i');
   // "each extra hour", "every additional 10 grams"
   const PER_STEP = /\b(?:each|every|per)\s+(?:additional|extra|added|further|\d+(?:\.\d+)?[- ]?(?:g|mg|grams?|minutes?|hours?|points?|years?|cups?|calories|kcal|units?|steps|servings?|drinks?|kg|pounds?|degrees?)\b|(?:hour|cup|serving|drink|gram|unit|degree) (?:of|a|per)\b)/i;
+  // "per 100 mGy", "each 10 mmHg rise", "per standard deviation": any measured step, with or without "extra"
+  const PER_UNIT = new RegExp('\\b(?:each|every|per)\\s+(?:(?:' + NUMBER + '|' + WORDS + ')[- ]?(?:[mk]?Gy|[m\u00b5]?Sv|mm ?Hg|[mn\u00b5]?mol|[mn\u00b5p]g|mcg|kg|g|grams?|m?l|lit(?:er|re)s?|dB|decibels?|km|kilomet\\w+|miles?|ppb|ppm|kcal|calories|kilojoules|kJ|steps|units?|points?|percentage points?|servings?|cups?|drinks?|cigarettes?|pounds?|inch(?:es)?|cm|degrees?|\u00b0C|\u00b0F|SDs?|MET\\w*)\\b|(?:\\d+[- ])?standard deviations?\\b|SD\\b|(?:quartile|quintile|tertile|decade|unit|doubling)\\b)', 'i');
   // "35% of teens say", a share of one group with nobody to compare
   const SHARE = new RegExp('(?:%|per\\s?cent|\\bhalf|\\bthirds?|\\bquarters?|\\bfifths?|\\btenths?)\\s+of\\s+(?:all\\s+|the\\s+)?(?:[a-z-]+\\s+){0,2}(?:' + PEOPLE + ')\\b', 'i');
 
@@ -139,11 +141,15 @@
   // "20% and deaths 30%": a second change in the same breath
   const TIED_NEXT = /(?:%|per\s?cent)(?:\s+[a-z-]+){0,4}?\s*(?:,|\band\b|\bor\b|\bbut\b)\s*(?:and\s+)?(?:[a-z-]+\s+){1,4}$/i;
 
+  // "OR 0.75", in capitals only, and sayings that have nothing to do with a ratio
+  const ODDS = /\ba?OR\b\s*(?:was|of|=|:|,|\()?\s*(\d*\.\d+)/;
+  const IDIOM = /\b(?:against|beat\w*|defy\w*|defied|despite) (?:all )?(?:of )?(?:the )?odds\b|\bat odds\b|\bodds and ends\b/gi;
+
   // Returns the change, or { several: true } when more than one percentage could be it
   function findChange(text) {
     let m;
     // A printed ratio
-    m = /\b(?:relative risk|risk ratio|rate ratio|hazards? ratio|RR|HR)\b[^\d.]{0,14}(\d*\.\d+|\d+)(?![\d.]*\s?(?:%|per\s?cent))/i.exec(text);
+    m = /\b(?:relative risk|risk ratio|rate ratio|hazards? ratio|odds ratio|RR|HR)\b(?:\s+(?:for|of)(?:\s+[a-z-]+){1,5}?\s+(?:was|is))?[^\d.]{0,14}(\d*\.\d+|\d+)(?![\d.]*\s?(?:%|per\s?cent))/i.exec(text) || ODDS.exec(text);
     if (m && Number(m[1]) > 0) {
       const r = Number(m[1]);
       return { change: percentFromRatio(m[1]), direction: r < 1 ? 'lower' : 'higher', loose: false, at: m.index, length: m[0].length, ratio: true };
@@ -279,7 +285,9 @@
     }
     // Otherwise any large number with a comma or a k, but not a year
     const m = /(?:^|[^\d.,])(\d{1,3}(?:,\d{3})+)\b/.exec(text) || new RegExp('\\b(\\d+(?:\\.\\d+)?)(k|\\s?thousand|\\s?million)\\b', 'i').exec(text);
-    return m ? scaled(m[1], (m[2] || '').trim()) : null;
+    if (m) return scaled(m[1], (m[2] || '').trim());
+    const last = /[.;:,]\s*(\d{2,7})\s*$/.exec(text); // "... by 30%. 160", but not a year
+    return last && !/^(?:19|20)\d\d$/.test(last[1]) ? Number(last[1]) : null;
   }
 
   /*
@@ -320,6 +328,7 @@
   /*
    * parse(text) returns
    *   change ("50"), direction, people, nc, nt, significance
+   *   measure                         'odds' when it compares odds, otherwise null
    *   loose, within, adjusted, upTo   how exactly to read the figure
    *   assumed                         what was filled in rather than read
    *   problem                         null, or why it can't be counted
@@ -332,7 +341,7 @@
     const text = american(whole.replace(best, 'as high as'));
     const out = {
       text: whole, change: null, direction: null, people: null, nc: null, nt: null,
-      significance: 'yes', loose: false, within: null, adjusted: false, upTo,
+      measure: null, significance: 'yes', loose: false, within: null, adjusted: false, upTo,
       assumed: {}, problem: null, points: null
     };
     if (!whole) { out.problem = 'empty'; return out; }
@@ -353,8 +362,8 @@
 
     const points = new RegExp('(' + NUMBER + '|\\b(?:' + WORDS + '))[ -]?(?:percentage|percent|%)[- ]points?', 'i').exec(text);
     if (points) { out.problem = 'points'; out.points = SMALL[points[1].toLowerCase()] || Number(points[1]); return out; }
-    if (/\bodds\b/i.test(text)) { out.problem = 'odds'; return out; }
-    if (PER_STEP.test(text)) { out.problem = 'per-step'; return out; }
+    if (/\bodds\b/i.test(text.replace(IDIOM, ' ')) || ODDS.test(text)) out.measure = 'odds';
+    if (PER_STEP.test(text) || PER_UNIT.test(text)) { out.problem = 'per-step'; return out; }
     if (MEASURED.test(text)) { out.problem = 'not-risk'; return out; }
     // "cuts deaths by 30%, 45% of patients were women" has its own change, so the share doesn't matter
     const changes = /\bby\s+(?:[a-z]+\s+){0,2}\d[\d.,]*\s?(?:%|per\s?cent)|(?:%|per\s?cent)\s+(?:lower|less|fewer|higher|more|greater|reduction|increase|drop|cut|rise)\b/i;
