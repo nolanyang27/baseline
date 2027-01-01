@@ -48,7 +48,8 @@ test('a headline finds its illness, and the rest stay on offer', () => {
   assert.deepEqual(ids('Pill cuts stroke risk by 28%'), ['stroke-women', 'stroke-men']);
   assert.deepEqual(ids('Shot linked to 50% higher risk of brain tumor'), ['brain-cancer']);
   assert.deepEqual(ids('Sleeping pills linked to dementia, up 35%'), ['dementia']);
-  for (const s of ['Something fluent about 20%', 'Broken bones up 20%', 'Cuts heart disease risk 20%']) assert.deepEqual(ids(s), [], s);
+  for (const s of ['Something fluent about 20%', 'Broken bones up 20%']) assert.deepEqual(ids(s), [], s);
+  assert.deepEqual(ids('Cuts heart disease risk 20%'), ['heart-disease-have']);
   assert.deepEqual(ids('Soda raises diabetes risk 20%'), ['diabetes', 'type-2-diabetes-teens']);
   assert.deepEqual(ids('Soda raises diabetes risk 20% in teens'), ['type-2-diabetes-teens', 'diabetes']);
   assert.deepEqual(ids('Energy drinks double the risk of kidney stones in teenagers'), ['kidney-stones-girls', 'kidney-stones-boys']);
@@ -102,7 +103,7 @@ test('the newest rates answer only the headlines they fit', () => {
   for (const [s, want] of [
     ['Alcohol raises cancer risk by 20%', 'any-cancer changed true'], ['Olive oil cuts risk of cancer by 10%', 'any-cancer changed true'], ['Soda raises pancreatic cancer risk by 20%', 'pancreatic-cancer changed true'], ['Soda raises gallbladder cancer risk by 20%', 'none'], ['Coffee cuts liver cancer risk by 40%', 'liver-cancer changed true'], ['Tattoos raise lymphoma risk by 21%', 'lymphoma changed true'], ['Talc raises ovarian cancer risk by 30%', 'ovarian-cancer changed true'], ['Pill raises risk of Hodgkin lymphoma by 20%', 'none'], ['Pill raises risk of non-Hodgkin lymphoma by 20%', 'lymphoma changed true'], ['Drug shrinks tumors in leukemia patients', 'none'], ['Walking cuts death risk 26%', 'death-15-24 changed false'],
     ['Aspirin cuts cancer deaths by 20%', 'any-cancer dead false'], ['Cancer patients live 20% longer with exercise', 'none'], ['Soda raises prostate cancer risk 20%', 'prostate-cancer changed true'],
-    ['Salt raises heart disease deaths by 30%', 'heart-disease-death changed true'], ['Nuts cut risk of heart disease by 20%', 'none'], ['Tylenol in pregnancy linked to 30% higher autism risk', 'autism changed true'],
+    ['Salt raises heart disease deaths by 30%', 'heart-disease-death changed true'], ['Nuts cut risk of heart disease by 20%', 'heart-disease-have changed true'], ['Seat belts cut risk of death by 45%', 'car-crash-death changed true'], ['Motorcycle helmets cut risk of death by 37%', 'none'], ['Exercise cuts depression risk 26% in adults', 'depression-20-39 changed false'], ['Night owls 30% more likely to be obese', 'obesity-adults changed true'], ['Older women 20% more likely to get depression', 'depression-60 changed true'], ['Tylenol in pregnancy linked to 30% higher autism risk', 'autism changed true'],
     ['Aspirin raises risk of stomach bleeding by 50%', 'stomach-bleed changed true'], ['Blood thinner doubles risk of brain bleeds', 'brain-bleed changed true'], ['Risk of dementia falls in adults who walk, down 20%', 'dementia changed true'],
     ['Tai chi cuts risk of falling by 30% in older adults', 'fall-older changed true'], ['Screens raise insomnia risk 50%', 'none'], ['Blood cancer risk up 20%', 'none'], ['Stimulants raise adult ADHD risk 20%', 'none'], ['Heart attack deaths up 20%', 'heart-attack dead false'], ['Binge drinking raises risk of atrial fibrillation by 30%', 'atrial-fibrillation changed true']
   ]) assert.equal(at(s), want, s);
@@ -127,9 +128,9 @@ test('the three numbers shown always add up', () => {
   }
 });
 test('every rate has a source, a link, a group, a time and how serious it is', () => {
-  assert.equal(new Set(B.usual.map(r => r.id)).size, B.usual.length); assert.equal(B.usual.length, 87);
+  assert.equal(new Set(B.usual.map(r => r.id)).size, B.usual.length); assert.equal(B.usual.length, 94);
   for (const r of B.usual) {
-    for (const k of ['name', 'who', 'source'].concat(/^(?:death|having a|trouble|vaping|smoking|sleeping|a sports|maternal)/.test(r.illness) && !r.serious ? [] : 'serious', /^(?:autism|adhd|trouble|anxiety|obesity|eczema|food-allergy|peanut|asthma-have|hay-fever|vaping|smoking|short-sleep)/.test(r.id) ? [] : 'over')) assert.ok(r[k], r.id + ' ' + k);
+    for (const k of ['name', 'who', 'source'].concat(/^(?:death|having a|trouble|vaping|smoking|sleeping|a sports|maternal)/.test(r.illness) && !r.serious ? [] : 'serious', /^(?:autism|adhd|trouble|anxiety|obesity|eczema|food-allergy|peanut|asthma-have|heart-disease-have|depression-\d|hay-fever|vaping|smoking|short-sleep)/.test(r.id) ? [] : 'over')) assert.ok(r[k], r.id + ' ' + k);
     assert.ok(r.group && r.illness, r.id + ' needs its group and illness for the question');
     assert.match(r.url, /^https:\/\//); assert.ok(r.count.length === 2 && r.count[0] > 0 && r.count[0] <= r.count[1] && r.count[1] < r.per, r.id);
     assert.ok(r.only || r.words, r.id);
@@ -160,7 +161,7 @@ test('the teen rates match what changed, not the habit behind it', () => {
     ['Flavor ban cuts teen vaping 20%', 'vaping-high-school', true], ['Vaping doubles the risk of asthma', 'asthma-teens', false],
     ['Higher risk of stroke linked to vaping', 'stroke-women', true], ['RSV shot cuts RSV hospital stays in babies 80%', 'rsv-babies', true], ['RSV shot cuts baby hospital stays 80%', 'rsv-babies', false],
     ['New vaccine cuts whooping cough 80% in teens', undefined, false], ['Cannabis triples the risk of psychosis in young adults', 'psychosis-young', true], ['Cannabis doubles schizophrenia risk', undefined, false],
-    ['Virus raises risk of type 1 diabetes 50% in children', 'type-1-diabetes-young', true], ['Texting raises the risk of dying in a car crash 50%', 'car-crash-death-teens', false], ['Cannabis raises car crash risk 30%', undefined, false],
+    ['Virus raises risk of type 1 diabetes 50% in children', 'type-1-diabetes-young', true], ['Texting raises the risk of dying in a car crash 50%', 'car-crash-death', true], ['Cannabis raises car crash risk 30%', undefined, false],
     ['Warm-ups cut ACL injuries 50% in teen girls', 'acl-girls', true], ['Plain packs cut teen smoking 20%', 'smoking-high-school', true], ['Less sleep raises depression risk 40% in teens', 'depression-teens', true], ['Flu shot cuts hospital stays 40%', 'flu-hospital', false],
     ['New pill cuts chlamydia 60% in young women', 'chlamydia-women-young', true]]) assert.deepEqual(top(s), [id, at], s);
   for (const s of ['Vaping doubles the risk of asthma', 'Asthma 50% more likely among teens who vape']) assert.ok(!U.named(s).some(r => r.habit), s);
