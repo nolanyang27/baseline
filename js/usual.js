@@ -54,7 +54,7 @@
   const MOVED = /^ (?:up|down|ris(?:e|es|ing)|rose|fall(?:s|ing)?|fell|drop(?:s|ped)?|climb(?:s|ed)?|jump(?:s|ed)?|doubl(?:e|es|ed)|tripl(?:e|es|ed)|halv(?:e|es|ed)|(?:by )?\d+(?:%| percent) (?:lower|higher|more|less|fewer)|(?:about |nearly )?(?:twice|half|(?:two|three|four|five) times))\b/i;
   const BEFORE_WHO = /\b(?:(?:people|patients?|adults?|wom[ae]n|m[ae]n|those|kids?|children|teens?|anyone|someone|mothers?|survivors?) (?:with|who (?:have|had|survived)|living with|recovering from)|history of|after|following|treat(?:s|ing|ment for)?|(?:drugs?|pills?|medicines?|shots?|jabs?|vaccines?|screening|tests?) (?:for|against))(?: (?:an?|the|their|type \d|first|early|mild|severe|advanced))* $/i;
   const KIND = '(?: (?:an?|the|new|first|early|serious|severe|major|getting|having|developing|later|future|childhood|late-life|ischemic|type \\d|cases of|dangerous|deadly|fatal|invasive|advanced))* $';
-  const RISK_OF = new RegExp('\\b(?:risks?|odds|chances?|likelihood|danger|threat|rates?|cases|incidence)(?: [\\w%]+){0,3}? (?:of|for|from)' + KIND, 'i');
+  const RISK_OF = new RegExp('\\b(?:risks?|odds|chances?|likelihood|danger|threat|rates?|cases|incidence)(?: [\\w%]+){0,3}? (?:of|for|from)' + KIND + '|\\blikely (?:(?:than|as) [\\w ]{2,20} )?to (?:get|have|develop|catch|suffer(?: from)?|be diagnosed with)' + KIND, 'i');
   const VERB = new RegExp('\\b(?:cuts?|cutting|lower(?:s|ed|ing)?|reduc(?:e|es|ed|ing)|slash(?:es|ed)?|halv(?:e|es|ed)|doubl(?:e|es|ed|ing)|tripl(?:e|es|ed|ing)|rais(?:e|es|ed|ing)|increas(?:e|es|ed|ing)|boosts?|prevent(?:s|ed|ing)?|ward(?:s|ed)? off|caus(?:e|es|ed|ing)|trigger(?:s|ed)?|linked (?:to|with)|tied to|associated with|leads? to|against|develop(?:s|ed|ing)?|get|have|suffer(?:ed|ing)?|fewer|more|less)' + KIND, 'i');
   const DEAD = /\b(?:deaths?|dying|die[sd]?|killed|mortality|fatalit\w+) (?:from|of|by|due to|caused by)(?: (?:an?|the))* $/i;
   // The right word for the wrong thing: an illness that came back or got worse, or another one with the same name
@@ -149,6 +149,8 @@
     if (!who) return rate.ages[1] <= 19 && /\badults?\b/i.test(text);
     return !overlap(rate.ages, who[0]) && !(rate.young && who[0][1] <= 19) || !!rate.lifetime && who[0][1] <= 19 && !vaccine;
   }
+  // "Risk of X", "X risk", "likely to get X": the headline says what changed
+  const aim = text => /\b(?:risks?|odds|chances?|likelihood) (?:of|for) (?!(?:the |an? )?(?:\d|people|women|men|teens|kids|adults|those))[a-z]|\blikely to (?:get|develop|have|suffer|be diagnosed)\b|\b(?!(?:an?|the|this|that|no|any|all|its|their|your|my|at|of|health|higher|lower|high|low|greater|big|bigger|less|more|increased|reduced|added|extra|relative|absolute|overall|double|triple|twice|same|cuts?|cutting|lowers?|lowering|reduces?|reducing|raises?|raising|increases?|increasing|doubles|triples|halves|slashes|ups|boosts|hikes|percent|and|or|as|without|with|about|own|future|lifetime|possible|potential|serious|major|minor|small|slight|slightly) )[a-z]+ risks?\b/i.test(text || '');
   function named(text) {
     const s = text || '', list = offered(s).filter(r => !/^(?:none|who)$/.test(role(r, s))), who = about(s);
     let women = WOMEN.test(s), men = MEN.test(s);
@@ -159,7 +161,10 @@
       return (r.only ? 100 : 0) + (role(r, s) === 'changed' ? 50 : 0) + (r.id === 'clot-older-pill-now' ? NEWER.test(s) ? 20 : -20 : 0) + (women !== men && sex ? sex === (women ? 'w' : 'm') ? 3 : -10 : 0) +
         (who ? 5 * overlap(r.ages, who[0]) : 0) + (who ? 0 : (b - a) / 120);
     };
-    return list.filter(r => !apart(r, s)).filter(r => !/^maternal/.test(r.id) || ((RACE.exec(r.id) || [])[1] || '') === race(s).start).filter(r => r.only || women === men || !sexOf(r) || sexOf(r) === (women ? 'w' : 'm')).map((r, i) => [fits(r), i, r]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map(x => x[2]);
+    // When what changed is named and no rate fits it, the cause or the people studied must not stand in for it
+    const only = r => /^(?:changed|dead)$/.test(role(r, s)) || /hospital/.test(r.illness) && /hospital/i.test(s) || !aim(s) && !offered(s).some(x => role(x, s) === 'changed' && apart(x, s));
+    const sure = list.some(r => role(r, s) === 'changed' && !apart(r, s));
+    return list.filter(r => !apart(r, s) && (sure || only(r))).filter(r => !/^maternal/.test(r.id) || ((RACE.exec(r.id) || [])[1] || '') === race(s).start).filter(r => r.only || women === men || !sexOf(r) || sexOf(r) === (women ? 'w' : 'm')).map((r, i) => [fits(r), i, r]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map(x => x[2]);
   }
   // How much of the counted ages the headline is about, 0 to 1
   const overlap = ([a, b], [c, d]) => a === b ? Number(c <= a && a <= d) : Math.max(0, Math.min(b, d) - Math.max(a, c)) / (b - a);
@@ -175,7 +180,8 @@
   const AGES = [[/\bmiddle[- ]aged?\b|\bmidlife\b/i, [45, 64], 'middle-aged people'], [/\byoung(?:er)? (?:adults?|people|men|women)\b|\bcollege students?\b/i, [18, 39], 'young adults'], [/\b(?:teen\w*|adolescen\w+|high school\w*|youth)\b/i, [13, 19], 'teenagers'], [/\b(?:babies|baby|infants?|newborns?|toddlers?)\b/i, [0, 2], 'babies'],
     [/\b(?:(?:school)?(?:child(?:ren|hood)?|kids?))\b/i, [3, 12], 'children'], [/\b(?:seniors|elderly|older (?:adults?|people|men|women))\b/i, [65, 120], 'older adults']];
   function about(text) {
-    const s = text || '', over = /\b(?:over|aged?|older than|above)[- ](?:the age of )?(\d\d)s?\b(?! ?(?:%|percent|to\b|years of follow|weeks|days|months))(?: (?:and|or) (?:older|over|up))?/i.exec(s), under = /\bunder[- ]?(?:the age of )?(\d\d)s?\b(?! ?(?:%|percent|years of follow|minutes|hours|weeks|days|months|calories))/i.exec(s), run = /\b(?:aged?|ages) (\d\d?) ?(?:to|-|\u2013|and) ?(\d\d?)\b/i.exec(s), decade = /\bin their (\d)0s\b/i.exec(s);
+    // "Who ate meat as kids" and "mothers of young kids" are about adults
+    const s = (text || '').replace(/\bas (?:kids|children|teens|teenagers|babies)\b|\b(?:mothers|moms|fathers|dads|parents|women|men) (?:of|with) (?:young |small )?(?:kids|children|teens|babies|toddlers)\b/gi, ' '), over = /\b(?:over|aged?|older than|above)[- ](?:the age of )?(\d\d)s?\b(?! ?(?:%|percent|to\b|years of follow|weeks|days|months))(?: (?:and|or) (?:older|over|up))?/i.exec(s), under = /\bunder[- ]?(?:the age of )?(\d\d)s?\b(?! ?(?:%|percent|years of follow|minutes|hours|weeks|days|months|calories))/i.exec(s), run = /\b(?:aged?|ages) (\d\d?) ?(?:to|-|\u2013|and) ?(\d\d?)\b/i.exec(s), decade = /\bin their (\d)0s\b/i.exec(s);
     if (run && +run[1] < +run[2]) return [[+run[1], +run[2]], 'people ' + run[1] + ' to ' + run[2]];
     if (decade) return [[decade[1] * 10, decade[1] * 10 + 9], 'people in their ' + decade[1] + '0s'];
     if (over && over[1] >= 40 && over[1] < 100) return [[+over[1], 120], 'people ' + over[1] + ' and older'];
