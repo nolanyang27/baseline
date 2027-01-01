@@ -47,7 +47,7 @@
   // The rates for what a headline names, the closest people first: its ages and sex when it gives them, or else the most people
   const DEATH = 'Death from any cause';
   // Newer pills were compared with older ones. Plain "the pill" is compared with no pill
-  const NEWER = /\b(?:newer|new (?:birth control |contraceptive )?pills?|(?:third|fourth)-generation|(?:than|with|to|versus) (?:the )?older)\b/i;
+  const NEWER = /\b(?:newer|new (?:birth control |contraceptive )?pills?|(?:third|fourth)-generation|(?:than|with|to|versus) (?:the )?older|(?:than|versus|compared with|compared to) (?:(?:women|those|people) )?(?:who (?:take|use) |on |taking |using )?(?:the |birth control )?pills?)\b/i;
   // What an illness is doing in the headline. 'changed' is what went up or down, as in "cuts stroke risk". 'who' is the people
   // or the medicine, as in "diabetes drug" or "stroke survivors". 'dead' is deaths from it. '' can't be told.
   const AFTER_WHO = /^(?:['\u2019]s)?[\s-]*(?:drugs?|inhalers?|injections?|creams?|supplements?|medicines?|medications?|meds?|pills?|shots?|vaccin\w+|jabs?|boosters?|treatments?|therap\w+|patients?|survivors?|sufferers?|screening|tests?|scans?|season|history|clinics?|doctors?|surgery|diagnos\w+|(?:can |may |could |might )?(?:rais|cut|lower|increas|doubl|tripl|reduc|link|tied|leads?|caus)\w*(?=.*\b(?:risks?|odds|chances?|linked|tied|to)\b))\b/i;
@@ -106,10 +106,11 @@
   const AGES = [[/\bmiddle[- ]aged?\b|\bmidlife\b/i, [45, 64], 'middle-aged people'], [/\byoung(?:er)? (?:adults?|people|men|women)\b|\bcollege students?\b/i, [18, 39], 'young adults'], [/\b(?:teen\w*|adolescen\w+|high school\w*|youth)\b/i, [13, 19], 'teenagers'], [/\b(?:babies|baby|infants?|newborns?|toddlers?)\b/i, [0, 2], 'babies'],
     [/\b(?:child(?:ren)?|kids?)\b/i, [3, 12], 'children'], [/\b(?:seniors|elderly|older (?:adults?|people|men|women))\b/i, [65, 120], 'older adults']];
   function about(text) {
-    const s = text || '', over = /\b(?:over|aged?|older than|above) (?:the age of )?(\d\d)\b(?! ?(?:%|percent|to\b|years of follow|weeks|days|months))(?: (?:and|or) (?:older|over|up))?/i.exec(s), run = /\b(?:aged?|ages) (\d\d?) ?(?:to|-|\u2013|and) ?(\d\d?)\b/i.exec(s), decade = /\bin their (\d)0s\b/i.exec(s);
+    const s = text || '', over = /\b(?:over|aged?|older than|above)[- ](?:the age of )?(\d\d)s?\b(?! ?(?:%|percent|to\b|years of follow|weeks|days|months))(?: (?:and|or) (?:older|over|up))?/i.exec(s), under = /\bunder[- ]?(?:the age of )?(\d\d)s?\b(?! ?(?:%|percent|years of follow|minutes|hours|weeks|days|months|calories))/i.exec(s), run = /\b(?:aged?|ages) (\d\d?) ?(?:to|-|\u2013|and) ?(\d\d?)\b/i.exec(s), decade = /\bin their (\d)0s\b/i.exec(s);
     if (run && +run[1] < +run[2]) return [[+run[1], +run[2]], 'people ' + run[1] + ' to ' + run[2]];
     if (decade) return [[decade[1] * 10, decade[1] * 10 + 9], 'people in their ' + decade[1] + '0s'];
     if (over && over[1] >= 40 && over[1] < 100) return [[+over[1], 120], 'people ' + over[1] + ' and older'];
+    if (under && under[1] >= 25 && under[1] <= 80) return [[18, under[1] - 1], 'adults under ' + under[1]];
     const hit = AGES.find(a => a[0].test(s));
     return hit ? [hit[1], hit[2]] : null;
   }
@@ -140,11 +141,15 @@
       .map(r => (r.kind || r.name).replace(/^(?:First|A) /, '').replace(/[,(].*$/, '').trim()).map(n => /^(?:[A-Z]{2}|Parkinson)/.test(n) ? n : n[0].toLowerCase() + n.slice(1)));
     return names.size && !rate.self && 'The headline also names ' + [...names].join(' and ') + ', and this number leaves that out.';
   }
+  const TREND = ['This is a change over time, not a comparison of two groups of people.', 'Out of every 10,000 people, how many was it then, and how many is it now? What else changed in that time?'];
   // Percentages that aren't about how many people get ill, so no usual rate fits them
   function other(text) {
     const s = text || '';
     if (/\bslow(?:s|ed|er|ing)?\b.{0,60}\b(?:decline|progress\w*|growth|spread|aging|ageing|loss|worsening)\b|\b(?:decline|progress\w*|growth|aging|ageing) (?:is |was )?slow\w*/i.test(s)) return ['This is about how fast something gets worse, not about how many people get it.', 'How much slower is that, in months? Would someone notice the difference?'];
-    if (/\b(?:since (?:the )?(?:19|20)\d\ds?|between (?:19|20)\d\d and (?:19|20)\d\d|from (?:19|20)\d\d to (?:19|20)\d\d|(?:over|in) the (?:past|last) (?:\w+ )?(?:years?|decades?|months?)|in (?:a|one|just a|two|three|five|ten|\d+) (?:years?|decades?|months?)|(?:this|last) year|year over year)\b/i.test(s) && !/\b(?:study|trial|linked|cuts?|lowers?|raises?|reduces?|tied)\b/i.test(s)) return ['This is a change over time, not a comparison of two groups of people.', 'Out of every 10,000 people, how many was it then, and how many is it now? What else changed in that time?'];
+    if (/\b(?:since (?:the )?(?:19|20)\d\ds?|between (?:19|20)\d\d and (?:19|20)\d\d|from (?:19|20)\d\d to (?:19|20)\d\d|(?:over|in) the (?:past|last) (?:\w+ )?(?:years?|decades?|months?)|in (?:a|one|just a|two|three|five|ten|\d+) (?:years?|decades?|months?)|(?:this|last) year|year over year)\b/i.test(s) && !/\b(?:study|trial|linked|cuts?|lowers?|raises?|reduces?|tied)\b/i.test(s)) return TREND;
+    // A habit or a count of cases that went up or down, with nothing named that did it
+    if (/\bvaping\b(?: rates?| use)? (?:is |has |have )?(?:up|down|fall(?:s|en)?|fell|ris(?:es|en|ing)|rose|drop(?:s|ped)?|climb(?:s|ed)?|jump(?:s|ed)?|surg(?:es|ed)|plung(?:es|ed))\b/i.test(s) && !/\b(?:after|ban\w*|law|tax\w*|program|thanks|linked|risk|when|where|with)\b/i.test(s)
+      || /\b(?:rates?|cases|deaths?|numbers)\b (?:\w+ ){0,3}?(?:up|down|fell|fall(?:s|en)?|rose|ris(?:es|en)|drop(?:s|ped)?|climb(?:s|ed)?|jump(?:s|ed)?)\b.*\bover (?:\w+ )?(?:years?|decades?)\b/i.test(s)) return TREND;
     return null;
   }
   // What to know before trusting the number, for this headline and this rate
@@ -203,6 +208,7 @@
       $('usual-list').replaceChildren(...chips(list));
       near = few ? [...$('usual-list').children] : [];
       text('usual-say', say);
+      $('usual-list').hidden = false; text('usual-other', 'Pick something else');
       $('usual-other').hidden = !few; $('usual-out').hidden = true; $('usual-say').hidden = false;
       if (pressed) $('usual-list').firstChild.focus({ preventScroll: true });
     }
@@ -223,7 +229,8 @@
     const not = other(now.text);
     if (not) { without(null); text('usual-title', 'This one isn\u2019t a risk'); text('usual-not', not[0]); text('usual-question', said(String(now.text).trim().replace(/[.\s]+$/, '')) + not[1]); return; }
     if (!now.change) { without(null); return; }
-    if (!top || now.fresh) return;
+    if (now.fresh) return;
+    if (!top) { without(null); $('usual-list').hidden = true; $('usual-other').hidden = false; text('usual-other', 'See the illnesses it knows'); text('usual-title', 'Ask for the missing number'); return; }
     // A headline that names its illness gets its answer at once. Other rates for the same illness stay beside it.
     const same = top.only || !top.kind ? [top] : close.filter(r => r.kind === top.kind);
     show(same.map(same.length > 1 ? people : one), same.length > 1 ? (top.kind || top.name) + '. How common it is depends on who you count, so pick the people closest to the headline\u2019s.' : 'Baseline has one rate that might fit. Check who it counts before you use it.', true);
@@ -238,7 +245,7 @@
     only(button);
     for (const el of $('usual-out').parentNode.querySelectorAll('[data-works]')) el.hidden = !el.hasAttribute('data-always');
     $('usual-not').hidden = false;
-    text('usual-not', now.change ? 'Baseline has no usual rate for it. If it\u2019s rare, ' + now.change + '% ' + (/^higher/.test(now.direction) ? 'more' : 'less') + ' can still be rare, so ask how common it is.' : 'This headline gives no percentage that Baseline can work with. You can still ask for the two numbers that matter.');
+    text('usual-not', now.change ? (/\b(?:whooping cough|pertussis)\b/i.test(now.text || '') ? 'Whooping cough swings too much from year to year to have a usual rate.' : button ? 'Baseline has no usual rate for it.' : 'Baseline has no usual rate for what this headline names. It may go by another name in the list.') + ' If it\u2019s rare, ' + now.change + '% ' + (/^higher/.test(now.direction) ? 'more' : 'less') + ' can still be rare, so ask how common it is.' : 'This headline gives no percentage that Baseline can work with. You can still ask for the two numbers that matter.');
     text('usual-question', plainly(now.text));
     now.people(DARK);
   }
@@ -246,13 +253,14 @@
   function pick(rate, button) {
     only(button);
     let got = role(rate, now.text) === 'dead' ? { problem: 'deaths' } : usually(rate, now.change, now.direction);
-    // With the study's size, the headline has a lowest possible answer. A usual rate that gives less can't have been this study's.
+    // With the study's size, the headline has a lowest possible answer. A usual rate that gives less is unlikely to have been this study's.
     if (!got.problem && now.least > 1 && got.city.gap[1] < .9 * now.least) got = { problem: 'too-low', gap: got.city.gap };
+    if (!got.problem && rate.id === 'lung-cancer' && /\b(?:smok\w*|non-?smok\w*|cigarettes?)\b/i.test(now.text || '')) got = { problem: 'smoking' };
     const bad = !!got.problem;
     for (const el of $('usual-out').parentNode.querySelectorAll('[data-works]')) el.hidden = bad;
     $('usual-not').hidden = !bad;
     if (bad) {
-      text('usual-not', got.problem === 'too-low' ? 'This study can\u2019t have had the usual rate. In a study this size, ' + now.change + '% ' + (/^higher/.test(now.direction) ? 'more' : 'less') + ' means at least ' + whole(now.least) + ' in every 10,000. The usual rate would give ' + (got.gap[1] < 1 ? 'less than 1' : 'about ' + span(got.gap.map(n => n >= 10 ? Math.round(n) : n))) + '. So its people were at higher risk, or it ran for longer than a year. Ask for its 95% interval, or its count.' : got.problem === 'deaths' ? 'The headline is about deaths from it. Baseline\u2019s rate counts people who get it, so it would give a wrong number here. Ask how many die of it, with and without.' : got.problem === 'change' ? 'Baseline can\u2019t work with that percentage. Check it in the headline.' :
+      text('usual-not', got.problem === 'too-low' ? 'This study probably didn\u2019t have the usual rate. In a study this size, ' + now.change + '% ' + (/^higher/.test(now.direction) ? 'more' : 'less') + ' would need at least ' + whole(now.least) + ' in every 10,000 to pass the usual test for chance. The usual rate would give ' + (got.gap[1] < 1 ? 'less than 1' : 'about ' + span(got.gap.map(n => n >= 10 ? Math.round(n) : n))) + '. So its people were likely at higher risk, or it ran for longer than a year. Ask for its 95% interval, or its count.' : got.problem === 'smoking' ? 'Lung cancer is far more common in people who smoke, and the usual rate counts people who do and people who never did. So it can\u2019t stand in for either group. Ask how many people who never smoked get it, and how many who do.' : got.problem === 'deaths' ? 'The headline is about deaths from it. Baseline\u2019s rate counts people who get it, so it would give a wrong number here. Ask how many die of it, with and without.' : got.problem === 'change' ? 'Baseline can\u2019t work with that percentage. Check it in the headline.' :
         got.problem === 'already-common' ? /pregnancy/.test(rate.over) ? 'About ' + span(rate.count.map(n => n / rate.per * 100)) + ' in every 100 pregnancies already end this way. Raising a rate this common could overstate it, so ask for the study\u2019s own two numbers. ' + rate.serious : 'About ' + span(rate.count.map(n => n / rate.per * 100)) + ' in every 100 ' + rate.group + (rate.habit ? ' already vape' : ' have this') + (rate.over ? ' in ' + rate.over.replace(/^(1|one|a) year$/, 'any one year') : '') + ', and that counts the people the headline is warning about. Raising a rate this common could overstate it, so ask for the study\u2019s own two numbers. ' + rate.serious : 'At this rate the headline would mean more people than there are, so the study\u2019s rate must be lower.');
       for (const el of $('usual-out').parentNode.querySelectorAll('[data-always]')) el.hidden = false; // the question still helps
       text('usual-question', plainly(now.text));

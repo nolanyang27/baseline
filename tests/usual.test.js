@@ -127,7 +127,7 @@ test('the three numbers shown always add up', () => {
   }
 });
 test('every rate has a source, a link, a group, a time and how serious it is', () => {
-  assert.equal(new Set(B.usual.map(r => r.id)).size, B.usual.length); assert.equal(B.usual.length, 57);
+  assert.equal(new Set(B.usual.map(r => r.id)).size, B.usual.length); assert.equal(B.usual.length, 56);
   for (const r of B.usual) {
     for (const k of ['name', 'who', 'source'].concat(/^(?:death|having a|trouble|vaping)/.test(r.illness) && !r.serious ? [] : 'serious', /^(?:autism|adhd|trouble|anxiety|obesity-teens|vaping)/.test(r.id) ? [] : 'over')) assert.ok(r[k], r.id + ' ' + k);
     assert.ok(r.group && r.illness, r.id + ' needs its group and illness for the question');
@@ -157,10 +157,20 @@ test('with no percentage, or no rate, there is still a question to ask', () => {
 test('the teen rates match what changed, not the habit behind it', () => {
   const top = s => { const n = U.named(s); return [n[0] && n[0].id, !!n[0] && U.clear(n[0], s)]; };
   for (const [s, id, at] of [['Social media doubles teen anxiety risk', 'anxiety-teens', true], ['Sugary drinks raise risk of obesity in teens 20%', 'obesity-teens', true],
-    ['Flavor ban cuts teen vaping 20%', 'vaping-high-school', true], ['Teen vaping falls 30%', 'vaping-high-school', true], ['Vaping doubles the risk of asthma', 'asthma-teens', false],
+    ['Flavor ban cuts teen vaping 20%', 'vaping-high-school', true], ['Vaping doubles the risk of asthma', 'asthma-teens', false],
     ['Higher risk of stroke linked to vaping', 'stroke-women', true], ['RSV shot cuts RSV hospital stays in babies 80%', 'rsv-babies', true], ['RSV shot cuts baby hospital stays 80%', 'rsv-babies', false],
-    ['New vaccine cuts whooping cough 80% in teens', 'whooping-cough-teens', true], ['Cannabis triples the risk of psychosis in young adults', 'psychosis-young', true], ['Cannabis doubles schizophrenia risk', undefined, false],
+    ['New vaccine cuts whooping cough 80% in teens', undefined, false], ['Cannabis triples the risk of psychosis in young adults', 'psychosis-young', true], ['Cannabis doubles schizophrenia risk', undefined, false],
     ['Virus raises risk of type 1 diabetes 50% in children', 'type-1-diabetes-young', false], ['Texting raises the risk of dying in a car crash 50%', 'car-crash-death-teens', false], ['Cannabis raises car crash risk 30%', undefined, false],
     ['New pill cuts chlamydia 60% in young women', 'chlamydia-women-young', true]]) assert.deepEqual(top(s), [id, at], s);
   for (const s of ['Vaping doubles the risk of asthma', 'Asthma 50% more likely among teens who vape']) assert.ok(!U.named(s).some(r => r.habit), s);
+});
+test('a habit going up or down is a trend, unless the headline names what did it', () => {
+  for (const s of ['Teen vaping falls 20%', 'Vaping up 20% among teens', 'Dementia rates fell 20% over 20 years']) assert.ok(U.other(s), s);
+  for (const s of ['Flavor ban cuts teen vaping 30%', 'Teen vaping falls 20% after flavor ban', 'Vaping doubles the risk of asthma', 'Cuts dementia risk 20% over 20 years']) assert.equal(U.other(s), null, s);
+});
+test('under-50s and pill users get the rate for their own group', () => {
+  const ids = s => U.named(s).map(r => r.id);
+  assert.match(ids('Marijuana triples heart attack risk in under-50s')[0], /18-44/); assert.match(ids('Marijuana triples heart attack risk in adults under 50')[0], /18-44/);
+  assert.equal(ids('Birth control patch users have 60% greater clot risk than pill users')[0], 'clot-older-pill-now');
+  assert.deepEqual(U.about('Walking cuts stroke risk 20% in over-60s'), [[60, 120], 'people 60 and older']); assert.equal(U.about('Under 50% of people sleep enough'), null);
 });
