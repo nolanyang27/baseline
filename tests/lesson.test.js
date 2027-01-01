@@ -53,3 +53,9 @@ test('the usual rate in the key is the one the page uses', () => {
   assert.match(plain(key), /66 and older, is about 28 in every 1,000 in one year/);
   assert.match(r.who, /66 and older/);
 });
+test('the key says how far the two stories’ own figures are from their headlines', () => {
+  assert.equal(Math.round(100 * (1 - 9.5 / 12)), 21);
+  assert.equal((72.5 / 61.1).toFixed(2), '1.19');
+  assert.match(plain(key), /is a 21% cut, not 31%/);
+  assert.match(plain(key), /is 1\.19 times, not 1\.25/);
+});
