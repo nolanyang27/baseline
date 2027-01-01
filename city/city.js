@@ -2,7 +2,7 @@
  * The city. Exactly 10,000 windows, one for each person in 10,000, over dark water,
  * and a sky where every star is one result that fits a headline.
  *
- *   City.start(canvas)                     builds it; gives back false when 3D isn't there
+ *   City.start(canvas)                     builds it; gives back false when 3D isn't there or would be drawn in software
  *   City.sign(text)                        the windows spell something
  *   City.people({ still, changed, maybe, kind })   per 10,000: had it even so, helped or harmed, and maybe
  *   City.sky(points), City.keep(bytes)     the results, and the ones a clue leaves
@@ -25,7 +25,7 @@
 
   let gl, renderer, camera, main, wide = 1.6, W = 0, H = 0, ratio = 1, canvas;
   let windows, walls, sky, stars, water, far, lights;
-  let reflect, film, half = [], full, quality = 2;
+  let reflect, film, half = [], full, quality = 2, tired = false;
   const u = {
     uTime: { value: 0 }, uMirror: { value: 0 }, uEye: { value: null }, uDay: { value: 0 }, uHorizon: { value: 0 }, uAspect: { value: 1.6 }, uGlow: { value: 1 },
     uMove: { value: 0 }, uSink: { value: 0 }, uBig: { value: 1 }, uCell: { value: null }, uPower: { value: 1 }, uReflect: { value: null }, uTouch: { value: null }, uBoat: { value: null },
@@ -553,7 +553,7 @@
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return false;
     W = w; H = h;
-    ratio = Math.min([1, 1.25, 2][quality], Math.max(1, (root.devicePixelRatio || 1) * (quality > 1 && (root.devicePixelRatio || 1) < 1.5 ? 1.35 : 1)));
+    ratio = tired ? .7 : Math.min([1, 1.25, 2][quality], Math.max(1, (root.devicePixelRatio || 1) * (quality > 1 && (root.devicePixelRatio || 1) < 1.5 ? 1.35 : 1)));
     renderer.setPixelRatio(1);
     renderer.setSize(Math.round(W * ratio), Math.round(H * ratio), false);
     u.uAspect.value = W / H; u.uHigh.value = H * ratio;
@@ -601,7 +601,7 @@
     draw();
     frames++;
     // step down when frames come late, never back up
-    if (frames > 20 && document.visibilityState === 'visible') { slow = dtReal > .034 && dtReal < .5 ? slow + 1 : Math.max(0, slow - .5); if (slow > 40 && quality > 0 && !City.fixed) { quality--; slow = 0; frames = 0; size(); } }
+    if (frames > 20 && document.visibilityState === 'visible') { slow = dtReal > .034 && dtReal < .5 ? slow + 1 : Math.max(0, slow - .5); if (slow > 40 && (quality > 0 || !tired) && !City.fixed) { if (quality > 0) quality--; else tired = true; slow = 0; frames = 0; size(); } }
     for (const f of City.onframe) f(now);
   }
   function step(dt, now) {
@@ -628,9 +628,17 @@
   }
   let sinkT = 0;
 
+  // Without a graphics chip the browser draws 3D in software, a frame every few seconds: those get the flat city.
+  function noChip() {
+    try {
+      const g = document.createElement('canvas').getContext('webgl2'), x = g && g.getExtension('WEBGL_debug_renderer_info'), name = x ? String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)) : '';
+      const l = g && g.getExtension('WEBGL_lose_context'); if (l) l.loseContext();
+      return !g || /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+    } catch (e) { return true; }
+  }
   function start(c, options) {
     canvas = c;
-    if (!T) return false;
+    if (!T || !(options && options.force) && noChip()) return false;
     try {
       renderer = new T.WebGLRenderer({ canvas: c, antialias: false, alpha: false, powerPreference: 'high-performance' });
     } catch (e) { return false; }

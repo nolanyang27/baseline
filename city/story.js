@@ -374,8 +374,9 @@
   fill(guess); text('guess-out', whole(guessed()));
   const font = Promise.race([document.fonts.load('900 40px "Schibsted Grotesk"'), new Promise(r => setTimeout(r, 1500))]);
   font.then(() => {
-    const q = new URLSearchParams(location.search).get('quality');
-    const ok = City.start($('city'), q == null ? null : { quality: Number(q) });
+    // ?scene=3d and ?scene=flat pick one, ?quality=0 to 2 holds the 3D city at one level
+    const ask = new URLSearchParams(location.search), q = ask.get('quality'), which = ask.get('scene');
+    const ok = City.start($('city'), { quality: q == null ? null : Number(q), force: q != null || which === '3d', flat: which === 'flat' });
     document.body.classList.toggle('no-3d', !ok);
     City.onframe.push(placeMarks);
     const keepOnly = City.keep;
