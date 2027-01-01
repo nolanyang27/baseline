@@ -11,7 +11,7 @@
  *   whenNamed          offered only when the headline names it
  *   young              what to add when the headline is about young people
  *   self               its words already say it's what changed, such as "risk of falling"
- *   habit              more often what does the harm than what changed
+ *   habit              what those people do. More often what does the harm than what changed
  *   always             found in children, so a headline that gives no age still means them
  *   lifetime           shown beside the one-year number, and never multiplied
  *   only               offered only with the 1995 headline that opens the page
@@ -68,11 +68,11 @@
     { id: "vaping-high-school", name: "High school students who vape", group: "high school students", illness: "vaping",
       count: [7.1, 7.1], per: 100, over: "", ages: [14, 18], kind: "Vaping",
       who: "High school students, US, 2025. It counts students who said they vaped in the past 30 days.", serious: "",
-      source: "FDA, National Youth Tobacco Survey, 2025", url: "https://www.fda.gov/tobacco-products/youth-and-tobacco/results-annual-national-youth-tobacco-survey-nyts", words: /\b(?:vaping|e-cigarette use)\b/i, teen: true, habit: true },
+      source: "FDA, National Youth Tobacco Survey, 2025", url: "https://www.fda.gov/tobacco-products/youth-and-tobacco/results-annual-national-youth-tobacco-survey-nyts", words: /\b(?:vaping|e-cigarette use)\b/i, teen: true, habit: "vape" },
     { id: "vaping-middle-school", name: "Middle school students who vape", group: "middle school students", illness: "vaping",
       count: [2.6, 2.6], per: 100, over: "", ages: [11, 14], kind: "Vaping",
       who: "Middle school students, US, 2025. It counts students who said they vaped in the past 30 days.", serious: "",
-      source: "FDA, National Youth Tobacco Survey, 2025", url: "https://www.fda.gov/tobacco-products/youth-and-tobacco/results-annual-national-youth-tobacco-survey-nyts", words: /\b(?:vaping|e-cigarette use)\b/i, teen: true, habit: true },
+      source: "FDA, National Youth Tobacco Survey, 2025", url: "https://www.fda.gov/tobacco-products/youth-and-tobacco/results-annual-national-youth-tobacco-survey-nyts", words: /\b(?:vaping|e-cigarette use)\b/i, teen: true, habit: "vape" },
     { id: "rsv-babies", name: "RSV that needs a hospital, babies, before the newer shots", group: "babies under 1", illness: "RSV that needs a hospital, before the newer shots",
       count: [17.2, 17.2], per: 1000, over: "1 year", ages: [0, 0],
       who: "Babies under 1, US, 2019. It\u2019s from before the newer shots, so it may be lower now.", serious: "Can be serious for babies.",
@@ -97,6 +97,30 @@
       count: [1219.1, 1219.1], per: 100000, over: "1 year", ages: [15, 24], kind: "Chlamydia",
       who: "Men 15 to 24, US, 2023. A person could be counted twice, and cases nobody tested for are missing.", serious: "Often has no symptoms. Treatable with antibiotics.",
       source: "CDC, Sexually Transmitted Infections Surveillance, 2023", url: "https://stacks.cdc.gov/view/cdc/255132/cdc_255132_DS1.pdf", words: /\b(?:chlamydia)\b/i, teen: true },
+    { id: "acl-girls", name: "An ACL tear (a knee ligament), high school girls", group: "high school girls playing soccer, basketball or softball", illness: "an ACL tear",
+      count: [8.9, 8.9], per: 100000, over: "1 practice or game", ages: [14, 18], kind: "ACL tear",
+      who: "High school girls playing soccer, basketball or softball, US, 2007 to 2012. For one practice or game, not a whole season. An older figure.", serious: "Often needs surgery and months of recovery.",
+      source: "Joseph and others, Journal of Athletic Training, 2013", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3867093/", words: /\b(?:ACL (?:tears?|injur\w+|ruptures?)|(?:tears?|tearing|torn|injur(?:e|es|ed|ing)|rupture) (?:their |your |an |the )?ACLs?)\b/i, teen: true },
+    { id: "acl-boys", name: "An ACL tear (a knee ligament), high school boys", group: "high school boys playing soccer, basketball or baseball", illness: "an ACL tear",
+      count: [2.6, 2.6], per: 100000, over: "1 practice or game", ages: [14, 18], kind: "ACL tear",
+      who: "High school boys playing soccer, basketball or baseball, US, 2007 to 2012. For one practice or game, not a whole season. An older figure.", serious: "Often needs surgery and months of recovery.",
+      source: "Joseph and others, Journal of Athletic Training, 2013", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3867093/", words: /\b(?:ACL (?:tears?|injur\w+|ruptures?)|(?:tears?|tearing|torn|injur(?:e|es|ed|ing)|rupture) (?:their |your |an |the )?ACLs?)\b/i, teen: true },
+    { id: "sports-injury-high-school", name: "A sports injury, high school athletes", group: "high school athletes", illness: "a sports injury",
+      count: [2.3, 2.3], per: 1000, over: "1 practice or game", ages: [14, 18],
+      who: "High school athletes in 19 sports, US, 2024 to 2025 school year. For one practice or game, not a whole season. It counts the schools that took part.", serious: "",
+      source: "High School RIO, brief summary report, August 2025", url: "https://www.miaa.net/sites/default/files/2025-11/sports-medicine-2024-25-high-school-rio-brief-summary-report-august-2025-final.pdf", words: /\b(?:(?:sports?|athletic)(?:-related)? injur\w+|injur\w+ (?:in|from|among) (?:youth |high school |teen |school )?(?:sports|athletes))\b/i, teen: true },
+    { id: "smoking-high-school", name: "High school students who smoke cigarettes", group: "high school students", illness: "smoking cigarettes",
+      count: [1.7, 1.7], per: 100, over: "", ages: [14, 18],
+      who: "High school students, US, 2024. It counts students who said they smoked in the past 30 days.", serious: "",
+      source: "CDC, National Youth Tobacco Survey, MMWR, 2024", url: "https://cdc.gov/mmwr/volumes/73/wr/mm7341a2.htm", words: /\b(?:smoking|cigarette use)\b/i, teen: true, habit: "smoke" },
+    { id: "short-sleep-high-school", name: "High school students who sleep less than 8 hours on school nights", group: "high school students", illness: "sleeping less than 8 hours on school nights",
+      count: [76, 76], per: 100, over: "", ages: [14, 18],
+      who: "High school students, US, 2025. It counts students who said so.", serious: "",
+      source: "CDC, Youth Risk Behavior Survey, 2025", url: "https://www.cdc.gov/yrbs/yhif/files/2025/YHIF-2015-2025-Final-508.pdf", words: /\b(?:(?:too little|short|less|lack of|not enough) sleep|sleep(?:ing)? (?:less|too little)|sleep[- ]depriv\w+|sleep loss)\b/i, teen: true, habit: "sleep less than 8 hours" },
+    { id: "flu-children", name: "Flu with symptoms, children", group: "children under 18", illness: "flu with symptoms",
+      count: [9.3, 9.3], per: 100, over: "1 flu season", ages: [0, 17],
+      who: "Children under 18, US, typical season from 2010 to 2016. An estimate for children with and without a flu shot. Seasons differ a lot.", serious: "Usually passes. Can be serious for some children.",
+      source: "Tokars and others, Clinical Infectious Diseases, 2018", url: "https://stacks.cdc.gov/view/cdc/53814/cdc_53814_DS1.pdf", words: /\b(?:flu|influenza)\b/i, teen: true },
     { id: "stroke-women", name: "First stroke, women", group: "women 20 and older", illness: "a first stroke",
       count: [174, 174], per: 100000, over: "1 year", ages: [20, 120], kind: "First stroke",
       who: "Women 20 and older, Greater Cincinnati and Northern Kentucky, US, 2015.", serious: "Serious. Can kill or leave lasting disability.",
