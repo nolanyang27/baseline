@@ -33,7 +33,7 @@
   // Numbers roll to their new value
   const rolls = new Map();
   function roll(id, to, ms) {
-    const el = $(id), from = rolls.has(id) ? rolls.get(id) : 0, t0 = performance.now(), dur = calm.matches ? 1 : ms || 900, mine = Symbol();
+    const el = $(id), from = rolls.has(id) ? rolls.get(id) : 0, t0 = performance.now(), dur = calm.matches ? 1 : ms || 1300, mine = Symbol();
     el.rolling = mine;
     (function go(now) { if (el.rolling !== mine) return; const t = Math.max(0, Math.min(1, (now - t0) / dur)), v = from + (to - from) * (1 - Math.pow(1 - t, 3)); rolls.set(id, v); el.textContent = whole(v); if (t < 1) requestAnimationFrame(go); })(t0);
   }
@@ -70,7 +70,7 @@
       });
     }
   }
-  const herTo = n => { const s = $('her'); scrollTo({ top: s.offsetTop + (s.offsetHeight - innerHeight) * [0, .5, .97][n], behavior: calm.matches ? 'auto' : 'smooth' }); };
+  const herTo = n => { const s = $('her'); moveTo(s.offsetTop + (s.offsetHeight - innerHeight) * [0, .5, .97][n]); };
   $('her-what').addEventListener('click', () => herTo(1));
   $('her-then').addEventListener('click', () => herTo(2));
   $('her-guess').addEventListener('click', () => jump('guess'));
@@ -182,7 +182,7 @@
   function showTrial() {
     const r = trial();
     City.go('sky'); City.dark(); clearOf('trial'); City.sky(r.dots);
-    roll('trial-n', r.all.total, 1400);
+    roll('trial-n', r.all.total, 1900);
     later(900, () => arcEnds(r.all.least.helped, r.all.most.helped, 'helped'));
   }
   $('trial-go').addEventListener('click', () => jump('back'));
@@ -235,7 +235,7 @@
   const cut = v => v < .995 ? `${Math.round((1 - v) * 100)}%` : v > 1.005 ? `${Math.round((v - 1) * 100)}% more` : 'no change';
   const fit = (() => { const f = B.recover({ nc: NC, nt: NT }, clue); return { low: f.risk[0], high: f.risk[1] }; })();
   const two = v => v.toFixed(2);
-  function tryCount(c, keep) {
+  function tryCount(c, keep, quick) {
     const w = wouldPrint(c), lo = cut(w.low), hi = cut(w.high), same = Math.abs(w.width - printed) < .018;
     const el = $('axis-try'), a = Math.max(-4, axisX(w.low)), b = Math.min(104, axisX(w.high));
     el.style.left = a + '%'; el.style.width = b - a + '%';
@@ -243,7 +243,7 @@
     el.children[0].textContent = lo; el.children[1].textContent = hi;
     if (keep) { const k = document.createElement('i'); k.style.cssText = `left:${a}%;width:${b - a}%`; $('axis-tries').prepend(k); while ($('axis-tries').children.length > 9) $('axis-tries').lastChild.remove(); }
     text('back-n', whole(c)); text('back-of', `of ${whole(NC)} on standard treatment got sick?`);
-    text('back-body', same ? 'Same width. This could be it.' : w.width < printed ? 'Too narrow. Fewer people must have gotten sick.' : 'Too wide. More people must have gotten sick.');
+    text('back-body', same ? 'Same width. This could be it.' : quick ? 'Getting closer to the printed width.' : w.width < printed ? 'Too narrow. Fewer people must have gotten sick.' : 'Too wide. More people must have gotten sick.');
     $('back-sum').innerHTML = `width <b>${w.width.toFixed(3)}</b> = 3.92 × √( 1/<b>${whole(c)}</b> + 1/<b>${whole(w.t)}</b>${whole4 ? ` − 1/${whole(NC)} − 1/${whole(NT)}` : ''} )<span>printed width ${printed.toFixed(3)}</span>`;
     $('back-range').value = sliderAt(c); fill($('back-range'));
     $('back-range').setAttribute('aria-valuetext', `${whole(c)} of ${whole(NC)} people`);
@@ -258,7 +258,7 @@
     whole4 = true;
     const go = () => {
       if (mine !== solving || went !== turn) return;
-      const w = tryCount(c, true);
+      const w = tryCount(c, true, n > 3); // past the third try the steps are quicker than the words could be read
       if (Math.abs(w.width - printed) < .002 || n++ > 18) {
         if (!whole4) { setTimeout(done, calm.matches ? 0 : 1300); return; }
         setTimeout(() => { if (mine !== solving || went !== turn) return; whole4 = false; lo = c * .7; hi = c * 1.1; n = 8; text('back-body', 'Some studies use a shorter formula. Trying that too.'); setTimeout(go, calm.matches ? 0 : 900); }, calm.matches ? 0 : 1300);
@@ -383,10 +383,12 @@
   const lows = [...document.querySelectorAll('.low:not(.foot)')], bar = 64, foot = document.querySelector('.foot');
   const footed = () => document.body.style.setProperty('--foot', foot.offsetHeight + 'px');
   if (foot) { footed(); new ResizeObserver(footed).observe(foot); }
+  const dip = $('dip'); let gliding = null, goal = 0;
   function onScroll() {
     const h = innerHeight, mid = scrollY + h * .5;
     let now = null, over = false;
     for (const s of scenes) { const t = s.offsetTop, b = t + s.offsetHeight; if (mid >= t && mid < b) now = s; }
+    if (gliding && now && now.dataset.scene !== at && !(goal >= now.offsetTop - h * .5 && goal < now.offsetTop + now.offsetHeight - h * .5)) return; // only passing through
     over = !now;
     if (now) enter(now.dataset.scene);
     over ? City.pause() : City.resume();
@@ -413,14 +415,14 @@
     return found && !$(found).classList.contains('scene') ? found : null;
   };
   const topOf = (el, p) => el.offsetTop + (el.offsetHeight - innerHeight) * p;
-  function rest(end) { scrollTo({ top: topOf($('same'), end ? .9 : .05), behavior: calm.matches ? 'auto' : 'smooth' }); }
+  function rest(end) { moveTo(topOf($('same'), end ? .9 : .05)); }
   function walk(by) {
     const now = STEPS[stepAt][0], low = lower();
     if (performance.now() - stepped > 1500 && low && low !== now) stepAt = STEPS.findIndex(s => s[0] === low);
     else if (now !== at && !$(now).matches('.page, section:not(.scene), #together, #limits')) stepAt = Math.max(0, STEPS.findIndex(s => s[0] === at));
     stepped = performance.now();
     const to = STEPS[stepAt = Math.min(STEPS.length - 1, Math.max(0, stepAt + by))], moved = to[0] !== at;
-    if (moved && to[0] !== 'same' && to[0] !== 'her') { const el = $(to[0]); scrollTo({ top: el.classList.contains('scene') ? topOf(el, .5) : el.id === 'together' || el.id === 'limits' ? el.getBoundingClientRect().top + scrollY - innerHeight * .2 : el.offsetTop, behavior: calm.matches ? 'auto' : 'smooth' }); }
+    if (moved && to[0] !== 'same' && to[0] !== 'her') { const el = $(to[0]); moveTo(el.classList.contains('scene') ? topOf(el, .5) : el.id === 'together' || el.id === 'limits' ? el.getBoundingClientRect().top + scrollY - innerHeight * .2 : el.offsetTop); }
     if (to[1]) moved && to[0] !== 'same' && to[0] !== 'her' ? whenThere(to[0], to[1]) : to[1]();
   }
   function whenThere(name, f) { const t0 = performance.now(); (function look() { if (at === name) f(); else if (performance.now() - t0 < 3000) requestAnimationFrame(look); })(); }
@@ -429,7 +431,37 @@
     if (e.key === 'ArrowRight') walk(1); else if (e.key === 'ArrowLeft') walk(-1); else return;
     e.preventDefault();
   });
-  function jump(id) { $(id).scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); }
+  function jump(id, then) { const e = $(id); moveTo(id === 'top' ? 0 : e.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(e).scrollMarginTop) || 0), then); }
+
+  /* A button moves the page at a pace the eye can follow. A short way is one slow glide. Anything farther would
+     rush past, so the page dims, moves and comes back. A wheel, a touch or a key takes over at once. */
+  function moveTo(y, then) {
+    y = Math.max(0, Math.min(y, document.documentElement.scrollHeight - innerHeight));
+    const from = scrollY, far = Math.abs(y - from), mine = gliding = Symbol(), put = v => scrollTo({ top: v, behavior: 'instant' });
+    goal = y; dip.classList.remove('is-on');
+    if (calm.matches || far < 2) { gliding = null; put(y); if (then) requestAnimationFrame(then); return; }
+    const t0 = performance.now(), leap = far > innerHeight * 3.2, time = leap ? 420 : Math.min(1400, 700 + far * .5);
+    if (leap) dip.classList.add('is-on');
+    (function go() {
+      if (gliding !== mine) return;
+      const t = Math.min(1, (performance.now() - t0) / time), e = t < .5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2;
+      if (t === 1) gliding = null;
+      if (!leap) put(from + (y - from) * e); else if (t === 1) { put(y); dip.classList.remove('is-on'); }
+      if (t < 1) requestAnimationFrame(go); else { onScroll(); if (then) then(); }
+    })();
+  }
+  const letGo = () => { if (gliding) { gliding = null; dip.classList.remove('is-on'); onScroll(); } };
+  for (const type of ['wheel', 'touchstart']) addEventListener(type, letGo, { passive: true });
+  addEventListener('keydown', e => { if (/^(Page|Home|End|Arrow(Up|Down)| )/.test(e.key)) letGo(); });
+  addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || !/^#[\w-]+$/.test(a.hash) || a.id === 'own-mark') return;
+    const to = $(a.hash.slice(1)); if (!to) return;
+    e.preventDefault();
+    if (location.hash !== a.hash) history.pushState(null, '', a.hash);
+    if (!to.hasAttribute('tabindex')) to.tabIndex = -1;
+    jump(to.id, () => to.focus({ preventScroll: true })); // the next Tab starts from there
+  });
 
   /* ---------- start ---------- */
   // A link to one part opens there, without scrolling past the rest

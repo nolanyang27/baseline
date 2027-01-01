@@ -66,8 +66,8 @@
     if (at) at.focus({ preventScroll: true });
     // When the top of the card is out of sight, a new step starts where it can be seen
     const top = box.querySelector('.own-card').getBoundingClientRect().top;
-    // On a phone the sky is above the card, so the steps about the stars start with the sky in view.
-    const phone = innerWidth <= 760, bottom = box.querySelector('.own-card').getBoundingClientRect().bottom, sky = !phone ? 0 : name === 'range' ? .42 : name === 'answer' ? .34 : 0;
+    // On a phone or an upright tablet the sky is above the card, so the steps about the stars start with the sky in view.
+    const phone = innerWidth <= 760 || innerWidth < innerHeight * .9, bottom = box.querySelector('.own-card').getBoundingClientRect().bottom, sky = !phone ? 0 : name === 'range' ? .42 : name === 'answer' ? .34 : 0;
     if (top < innerHeight * Math.max(0, sky - .02) || !phone && top > 96 && bottom > innerHeight) scrollBy({ top: top - (sky ? innerHeight * sky : phone ? innerHeight * .25 : 88), behavior: still.matches ? 'instant' : 'smooth' });
   }
   function message(s, input) {

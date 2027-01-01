@@ -254,3 +254,6 @@
   const brought = B.link.read(location.hash);
   if (brought && brought.headline) paste(brought.headline); else { load(B.printedExamples[1]); check(); }
 })();
+
+// A page change that the browser cuts short isn't an error
+for (const type of ['pageswap', 'pagereveal']) addEventListener(type, e => { const v = e.viewTransition; if (v) for (const p of [v.ready, v.finished]) p.catch(() => {}); });

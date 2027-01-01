@@ -172,7 +172,7 @@
     $('run-again').addEventListener('click', run);
     $('run-both').addEventListener('change', e => {
       both = e.target.checked; const now = performance.now(); mode = 'switch'; ran = true; done = 0;
-      rows.forEach((r, i) => { r.from = r.now.slice(); r.start = still.matches ? now - 2000 : now + i * 14; }); read(); table(); redraw(); setTimeout(() => { done = -1; redraw(); }, 1200);
+      rows.forEach((r, i) => { r.from = r.now.slice(); r.start = still.matches ? now - 2000 : now + i * 24; }); read(); table(); redraw(); setTimeout(() => { done = -1; redraw(); }, 1700);
     });
     const pick = e => { const x = e.clientX - plot.getBoundingClientRect().left; let best = 0, d = 1e9; rows.forEach((r, i) => { const q = Math.max(0, r.x - x, x - r.x - r.w); if (q < d) { d = q; best = i; } }); if (best !== picked || !hover) { picked = best; hover = true; read(); redraw(); } };
     plot.addEventListener('pointermove', pick); plot.addEventListener('pointerdown', pick);
