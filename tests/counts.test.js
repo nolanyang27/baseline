@@ -190,3 +190,9 @@ test('round counts are tested as they stand, and the page says what that assumes
   assert.equal(C.answer('Trial: 20 of 100 on the drug got sick vs 40 of 100 on placebo').read.kind, 'helped'); // chi-squared 9.5
   assert.doesNotMatch(C.answer('3 in 100 vaccinated kids got flu, versus 7 in 100 unvaccinated').text, /luck/); // "in 100" is a rate
 });
+
+test('the share of people who do something, before and after', () => {
+  const a = C.answer('Nicotine pouch use rose from 3% to 5.4%, an 80% rise'); assert.ok(a);
+  assert.match(a.text, /^Of every 10,000 people, 300 .+ before and 540 .*after\. That\u2019s 240 more\./); assert.equal(a.clash, '');
+  assert.ok(C.answer('Teen vaping fell from 20% to 8%')); assert.equal(C.read('Sugar prices rose from 3% to 5.4%'), null);
+});

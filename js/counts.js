@@ -42,6 +42,8 @@
     if (B.isAmount(s) || list.some(f => /\b(?:protect|prevent|stop|spar|block)\w*\s+(?:[a-z]+\s+){0,2}$/i.test(s.slice(0, f.start))) || after.some(a => /^\s+of\s/i.test(a) && !OF_PEOPLE.test(a))) return false;
     // "20% died less", "patients with 20% blockage"
     if (after.some(a => LESS.test(a) || !NEXT.test(a)) || list.some(f => /(?<!\bcompared )\b(?:with|having|has|had|have)\s+$/i.test(s.slice(0, f.start)))) return false;
+    const over = /\bfrom\s+$/i.test(s.slice(0, list[0].start)) || /\b(?:up|down)\s+from\s+$/i.test(s.slice(list[0].end, list[1].start));
+    if (over && /\b(?:use|uptake|vaping|smoking|drinking|coverage|obesity)\b/i.test(s)) return true; // "use rose from 3% to 5%"
     if (after.some(a => OF_PEOPLE.test(a)) || /(?<!\bheart )\b(?:rates?|prevalence|risks?)\b/i.test(s) || what(s)) return true;
     // An illness or a cure is enough only when a group is named too: not "Strokes: 20% vs 5%". "From 12% to 8%" names two times
     // and the word before each one isn't a verb Baseline doesn't know: not "strokes nudged 20%"
