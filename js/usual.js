@@ -89,7 +89,7 @@
   const sexOf = r => /\b(?:women|girls|pregnancies)\b/.test(r.group) ? 'w' : /\b(?:men|boys)\b/.test(r.group) ? 'm' : '';
   // "Than boys" makes boys the starting point. So does "ACL tears are 3 times more common in girls". both: girls against boys
   function against(text) {
-    const s = text || '', than = /\bthan (?:in |for |among )?(?:\w+ )?(?:(boys|men|males?)|girls|women|females?)\b/i.exec(s);
+    const s = text || '', than = /\b(?:than|as (?:likely|common|often|frequent) (?:as|in \w+ as)) (?:in |for |among )?(?:\w+ )?(?:(boys|men|males?)|girls|women|females?)\b/i.exec(s);
     if (than) return { from: than[1] ? 'm' : 'w', both: (than[1] ? WOMEN : MEN).test(s.slice(0, than.index) + s.slice(than.index + than[0].length)) };
     return /\bACL/i.test(s) && WOMEN.test(s) && !MEN.test(s) && /\b(?:(?:more|less) (?:common|likely|often)|times)\b/i.test(s) && !/\b(?:who|cuts?|lowers?|reduces?|linked)\b/i.test(s) ? { from: 'm', both: true } : null;
   }
