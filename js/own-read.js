@@ -90,13 +90,22 @@
 
   /* ---------- what the city shows ---------- */
 
+  // One number when both ends round to it. Otherwise never narrower than it was worked out.
+  const ends = ([low, high]) => Math.round(low) === Math.round(high) ? [Math.round(low)] : [Math.floor(low + 1e-9), Math.ceil(high - 1e-9)];
+  const few = (v, first) => v < 1 ? (first ? 'Under 1' : 'under 1') : W.whole(v);
+
+  // A rough range, widened to round numbers that suit its width: 1,155 to 2,004 is 1,100 to 2,100
+  function rough([low, high]) {
+    const by = Math.pow(10, Math.max(0, Math.floor(Math.log10(Math.max(1, high - low))))), a = Math.floor(low / by) * by, b = Math.ceil(high / by) * by;
+    return Math.round(low) === Math.round(high) ? W.whole(low) : few(a) + ' to ' + W.whole(b);
+  }
+
   // For one result { c, t }, or for a range { risk, treated, helped }. Out of 10,000 people treated.
   function people(read, r) {
     const { nc, nt, direction } = read.claim, more = direction === 'higher', middle = s => (s[0] + s[1]) / 2;
     const even = more ? (r.risk ? middle(r.risk) : r.c / nc) : (r.treated ? middle(r.treated) : r.t / nt);
     const [low, high] = r.helped && r.helped.length ? r.helped : Array(2).fill(B.per10k(r.c, nc, r.t, nt));
-    const range = !!(r.helped && r.helped.length); // a range is never shown narrower than it was worked out
-    const changed = range ? Math.floor(low + 1e-9) : Math.round(low), maybe = (range ? Math.ceil(high - 1e-9) : Math.round(high)) - changed;
+    const [changed, top = changed] = ends([low, high]), maybe = top - changed;
     return { still: Math.max(0, Math.min(Math.round(even * 10000), 10000 - changed - maybe)), changed, maybe, kind: read.kind };
   }
 
@@ -133,31 +142,36 @@
 
   // Chance is the bigger doubt, and the range doesn't cover it. Same numbers as W.say.chance, in fewer words.
   function chance(read, got) {
-    const m = /from (.+?) to (.+?) in every/.exec(W.say.chance(got.found, got.k, read.claim, got.helped));
-    return 'That covers rounding and the formulas, not chance. The study\u2019s own interval allows ' + m[1] + ' to ' + m[2] + '.';
+    const found = Object.assign({}, got.found, { risks: got.parts.map(p => p.risk) }); // the starting risks on the page
+    const m = /from (.+?) to (.+?) in every/.exec(W.say.chance(found, got.k, read.claim, got.helped));
+    return 'This range covers rounding and the formulas, not chance. Across these starting risks, the study\u2019s own interval allows ' + m[1] + ' to ' + m[2] + ' ' + word(read) + '.';
   }
+  const word = read => ({ helped: 'helped', harmed: 'harmed' })[read.kind] || (read.claim.direction === 'higher' ? 'more' : 'fewer');
 
   /*
-   * The key to the city, for what people() gave. Returns [{ part, text }].
+   * The key to the city, for what people() gave. r is the same range it was given, if it was one,
+   * because the windows can only show its middle. Returns [{ part, text }].
    * Only a randomized trial can say who was helped or harmed.
    */
-  function key(read, p) {
-    const more = read.claim.direction === 'higher', had = read.names.had, n = W.whole, few = v => v < 1 ? 'Under 1' : n(v);
-    const word = { helped: 'helped', harmed: 'harmed', neutral: more ? 'more' : 'fewer' }[p.kind];
-    const rows = [{ part: 'changed', text: few(p.changed) + ' ' + word }];
-    if (p.maybe) rows.push({ part: 'maybe', text: 'Up to ' + n(p.maybe) + ' more ' + (p.kind === 'neutral' ? 'on top' : word) });
-    if (p.still != null) rows.push({ part: 'still', text: (p.maybe ? 'About ' : '') + n(p.still) + ' ' + had + (p.kind === 'neutral' ? ' either way' : more ? ' anyway' : ' even so') });
+  function key(read, p, r) {
+    const more = read.claim.direction === 'higher', had = read.names.had, even = r && (more ? r.risk : r.treated), about = even && rough(even.map(v => v * 10000));
+    const rows = [{ part: 'changed', text: few(p.changed, true) + ' ' + word(read) }];
+    if (p.maybe) rows.push({ part: 'maybe', text: 'Up to ' + W.whole(p.maybe) + ' more ' + (p.kind === 'neutral' ? 'on top' : word(read)) });
+    if (p.still != null) rows.push({ part: 'still', text: (about && about.includes(' to ') ? 'About ' + about : W.whole(p.still)) + ' ' + had + (p.kind === 'neutral' ? ' either way' : more ? ' anyway' : ' even so') });
     return rows;
   }
 
   // What the headline could have said
   function sentence(read, got, exact) {
-    const { claim, names } = read, about = exact ? '' : 'about ', start = 'In a study of ' + W.whole(claim.people) + ' people, ', [one] = got.parts;
+    const { claim, names } = read, about = exact ? '' : 'about ', list = ends(got.helped);
+    // "107 to 209 of every 10,000 treated were helped"
+    const band = list.map(v => few(v)).join(' to ') + W.say.band({ helped: got.helped }, claim, names).replace(/^.+? to [\d,]+/, '');
+    const start = 'In a study of ' + W.whole(claim.people) + ' people, ', [one] = got.parts;
     if (got.parts.length > 1) {
-      return start + 'either ' + W.eitherShare(got.parts.map(p => p.risk)) + ' ' + names.comparison + ' ' + names.had + '. Whichever it was, ' + W.say.band({ helped: got.helped }, claim, names) + '.';
+      return start + 'either ' + W.eitherShare(got.parts.map(p => p.risk)) + ' ' + names.comparison + ' ' + names.had + '. Whichever it was, ' + band + '.';
     }
     const base = W.baseFor(Math.min(...[one.risk[0], one.treated[0], 1].filter(v => v > 0))); // one base for both, so they compare
-    return start + about + W.share(one.risk[0], one.risk[1], base) + ' ' + names.comparison + ' ' + names.had + ', and ' + about + W.share(one.treated[0], one.treated[1], base) + ' ' + names.treated + ' did.';
+    return start + about + W.share(one.risk[0], one.risk[1], base) + ' ' + names.comparison + ' ' + names.had + ', and ' + about + W.share(one.treated[0], one.treated[1], base) + ' ' + names.treated + ' did. So ' + band + '.';
   }
 
   /* ---------- the count someone sent back ---------- */
@@ -189,5 +203,5 @@
     return B.count(claim, [{ kind: 'comparison', low: aim, high: aim }]).total ? aim : B.nearest(claim, Math.sqrt(all.least.helped * all.most.helped)).c;
   }
 
-  B.own = { plain, fields, check, stops, people, interval, fitting, doubts, chance, key, sentence, answer, sampleAnswer };
+  B.own = { plain, fields, check, stops, ends, people, interval, fitting, doubts, chance, key, sentence, answer, sampleAnswer };
 })(typeof window !== 'undefined' ? window : globalThis);

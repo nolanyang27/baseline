@@ -10,12 +10,12 @@
   const spark = {
     vertex: HEAD + `
     in vec3 position; in vec4 aLife; // kind, speed, phase, size
-    uniform mat4 viewMatrix, projectionMatrix; uniform float uMirror, uTime, uHigh, uWide, uDay;
+    uniform mat4 viewMatrix, projectionMatrix; uniform float uMirror, uTime, uHigh, uWide, uDay, uSink;
     out vec3 vC;
     void main(){
       vec3 p = position; float k = aLife.x, on = 1.;
       if (k > .5 && k < 1.5) p.x = mod(p.x + uTime * aLife.y + uWide * 2., uWide * 4.) - uWide * 2.;     // cars
-      if (k > 1.5 && k < 2.5) on = .12 + pow(max(0., sin(uTime * 1.15 + aLife.z * 6.3)), 14.) * 2.2;      // mast lights
+      if (k > 1.5 && k < 2.5) on = .12 + pow(max(0., sin(uTime * 1.15 + aLife.z * 6.3)), 14.) * 2.2, on *= 1. - uSink;      // mast lights
       if (k > 2.5) { p.x = mod(p.x + uTime * aLife.y, uWide * 5.) - uWide * 2.5; on = .5 + 2. * step(.93, fract(uTime * .8 + aLife.z)); } // a plane
       if (uMirror > .5) p.y = -p.y;
       vec4 v = viewMatrix * vec4(p, 1.);

@@ -154,8 +154,8 @@
     s.setAttribute('aria-valuetext', rows.map(row => row.text).join(', ') + ', of every 10,000');
     people(p);
   }
-  function key(id, p) {
-    const rows = O.key(read, p);
+  function key(id, p, r) {
+    const rows = O.key(read, p, r);
     $(id).replaceChildren(...rows.map(row => { const li = document.createElement('li'); li.className = 'is-' + row.part; li.textContent = row.text; return li; }));
     return rows;
   }
@@ -215,24 +215,23 @@
    */
   function answer(got, clues, picked) {
     const parts = picked ? [picked] : got.parts, two = parts.length > 1, left = picked ? O.fitting(read.claim, clues) : got.left;
-    const span = { helped: got.helped }, exact = !got.found && left.total === 1;
-    const low = got.helped[0], high = got.helped[1], list = exact || W.people(low) === W.people(high) ? [W.people(low)] : say.band(span, read.claim, read.names).split(' ').slice(0, 1).concat(upOf(high));
+    const exact = !got.found && left.total === 1;
+    const list = O.ends(exact ? [got.helped[0], got.helped[0]] : got.helped).map(v => v < 1 ? 'Under 1' : W.whole(v));
     const big = list.map(s => { const el = document.createElement('span'); el.className = 'own-big'; el.textContent = s; return el; });
     const to = document.createElement('span');
     to.className = 'own-to';
     to.textContent = ' to ';
-    if (/^Under/i.test(list[0]) && big[1]) big[0].textContent = 'Under 1';
     $('own-result').className = 'own-ends';
     $('own-result').replaceChildren(...(big[1] ? [big[0], to, big[1]] : big));
     fit($('own-result'), list.concat('to'));
-    text('own-result-unit', unit() + '.');
+    text('own-result-unit', unit() + '.' + (got.found && got.found.touches ? ' Borderline: one end of the interval is no change at all.' : ''));
     text('own-risk', exact ? upper(W.counts(left.least, read.claim, read.names)) + '. ' + W.treatedPer(left.least, read.claim, read.names) + '.' : W.risks(parts, read.names));
 
     if (!picked) choices(got, clues);
     $('own-either').hidden = got.parts.length < 2;
     $('own-left').hidden = $('own-result-key').hidden = false;
     text('own-left', left.total ? say.left(left.total, all.total) : say.onlyRange);
-    const doubt = got.found ? O.doubts(read, Object.assign({}, got, { left })) : got.sample ? 'This used an example number, not one from a study.' : read.names.trial ? '' : say.notTrial;
+    const doubt = got.found ? O.doubts(read, Object.assign({}, got, { left, parts })) : got.sample ? 'This used an example number, not one from a study.' : read.names.trial ? '' : say.notTrial;
     $('own-doubts').hidden = !doubt;
     text('own-doubts', doubt);
     $('own-full').hidden = two;
@@ -243,12 +242,11 @@
     text('own-full-text', O.sentence(read, { parts, helped: got.helped }, exact));
 
     const look = O.people(read, { risk: parts[0].risk, treated: parts[0].treated, helped: got.helped });
-    key('own-result-key', two ? Object.assign({}, look, { still: null }) : look);
+    key('own-result-key', two ? Object.assign({}, look, { still: null }) : look, parts[0]);
     people(two ? Object.assign(look, { still: 0 }) : look); // who still had it waits for the visitor's pick
     keep(B.ruledOut(read.claim, clues, points));
     if (!picked) go('answer');
   }
-  const upOf = n => W.whole(Math.ceil(n - 1e-9));
 
   function choices(got, clues) {
     const row = $('own-choices'), base = W.baseFor(got.parts[0].risk[0]);
@@ -263,8 +261,7 @@
       b.setAttribute('aria-pressed', 'false');
       b.addEventListener('click', () => {
         for (const other of row.children) other.setAttribute('aria-pressed', other === b);
-        const at = got.parts.indexOf(p), found = Object.assign({}, got.found, { risks: [got.found.risks[at]] });
-        answer(Object.assign({}, got, { found }), clues.concat(p.clue), p);
+        answer(got, clues.concat(p.clue), p);
       });
       row.append(b);
     }

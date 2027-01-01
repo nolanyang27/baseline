@@ -664,6 +664,7 @@
 
   const City = root.City = {
     N, paneAt, visit, who, find, start, pause, resume, go, sign, people, dark, sky: setSky, keep, unroll, roll, hideSky, skyPoint, starAt, trials, home, arch: archShape, chartPoint, project, chart,
+    parts: { lay, pose, town, shapeOf, CELL, FOOT, LID },
     onframe: [], onrebuild: null, held: false, fixed: false,
     dim: v => { wantDim = v; }, day: v => { wantDay = v; }, glow: v => { wantGlow = v; },
     now: () => state, plan, cam, step, draw,

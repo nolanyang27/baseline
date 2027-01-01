@@ -124,7 +124,7 @@ test('a count answers the question, typed any way', () => {
 test('the sentence a headline could have said names what happened when it’s known', () => {
   const r = ready(DRUG);
   assert.equal(O.sentence(r, { parts: [{ risk: [0.14, 0.22], treated: [0.12, 0.2] }], helped: [107, 209] }),
-    'In a study of 20,127 people, about 14 to 22 in every 100 in the comparison group had the outcome, and about 12 to 20 in every 100 in the treated group did.');
+    'In a study of 20,127 people, about 14 to 22 in every 100 in the comparison group had the outcome, and about 12 to 20 in every 100 in the treated group did. So 107 to 209 of every 10,000 treated were helped.');
   r.names.had = 'died';
   assert.equal(O.sentence(r, { parts: [{ risk: [0.16, 0.16], treated: [0.15, 0.15] }], helped: [1, 1] }, true).includes('comparison group died, and 15 in every 100'), true);
   assert.equal(O.sentence(r, { parts: [{ risk: [0.16, 0.24], treated: [0, 0] }, { risk: [0.8, 0.88], treated: [0, 0] }], helped: [900, 1500] }),
@@ -135,7 +135,7 @@ test('the key to the city says who each window is', () => {
   const r = ready(DRUG), text = (read, p) => O.key(read, p).map(row => row.part + ': ' + row.text);
   r.names.had = 'died';
   assert.deepEqual(text(r, { still: 1454, changed: 149, maybe: 0, kind: 'helped' }), ['changed: 149 helped', 'still: 1,454 died even so']);
-  assert.deepEqual(text(r, { still: 1632, changed: 108, maybe: 100, kind: 'helped' }), ['changed: 108 helped', 'maybe: Up to 100 more helped', 'still: About 1,632 died even so']);
+  assert.deepEqual(text(r, { still: 1632, changed: 108, maybe: 100, kind: 'helped' }), ['changed: 108 helped', 'maybe: Up to 100 more helped', 'still: 1,632 died even so']);
   assert.deepEqual(text(r, { still: null, changed: 0, maybe: 0, kind: 'helped' }), ['changed: Under 1 helped']);
   const other = ready(DRUG, { trial: false });
   assert.deepEqual(text(other, { still: 1454, changed: 149, maybe: 0, kind: 'neutral' }), ['changed: 149 fewer', 'still: 1,454 had the outcome either way']);
@@ -143,5 +143,25 @@ test('the key to the city says who each window is', () => {
 
 test('the answer always says how far chance reaches', () => {
   const r = ready(DRUG), got = O.interval('0.85 to 0.97', r);
-  assert.match(O.doubts(r, got), /^That covers rounding and the formulas, not chance\. The study.s own interval allows 41 to 330\./);
+  assert.match(O.doubts(r, got), /^This range covers rounding and the formulas, not chance\. Across these starting risks, the study.s own interval allows 41 to 330 helped\./);
+});
+
+test('the people who had it anyway are given as a range, because the windows can only show its middle', () => {
+  const r = ready(DRUG), got = O.interval('0.85 to 0.97', r), part = got.parts[0], p = O.people(r, { treated: part.treated, risk: part.risk, helped: got.helped });
+  const still = O.key(r, p, part).find(row => row.part === 'still').text, [, a, b] = /^About ([\d,]+) to ([\d,]+) had/.exec(still);
+  assert.ok(O.plain(a) <= 1454 && 1454 <= O.plain(b), still); // the trial's own count
+});
+
+test('two ends that round to one number are shown as that number everywhere', () => {
+  const r = ready(DRUG);
+  assert.deepEqual(O.ends([1208.6, 1209.4]), [1209]);
+  assert.deepEqual(O.ends([94.2, 95.6]), [94, 96]);
+  const p = O.people(r, { treated: [0.1, 0.1], risk: [0.2, 0.2], helped: [1208.6, 1209.4] });
+  assert.deepEqual([p.changed, p.maybe], [1209, 0]);
+  assert.match(O.sentence(r, { parts: [{ treated: [0.1, 0.1], risk: [0.2, 0.2] }], helped: [1208.6, 1209.4] }), /So 1,209 of every 10,000 treated were helped\.$/);
+});
+
+test('what chance allows is wider than the answer for the vaccine too', () => {
+  const r = ready('Vaccine 95% effective in trial of 36,523 people'), got = O.interval('90.3% to 97.6%', r), [, low, high] = /allows (\d+) to (\d+) helped/.exec(O.doubts(r, got));
+  assert.ok(Number(low) < got.helped[0] && Number(high) > got.helped[1], low + ' to ' + high + ' against ' + got.helped);
 });

@@ -131,7 +131,7 @@
   }
   const reader = (r, groups, measure) => ({
     claim: { nc: groups ? groups.nc : 1, nt: groups ? groups.nt : 1, people: groups ? groups.nc + groups.nt : 0, direction: r.direction, measure: measure || 'risk' },
-    names: Object.assign({}, B.groupNames.own, { neutral: true }), kind: r.direction === 'higher' ? 'harmed' : 'helped'
+    names: Object.assign({}, B.groupNames.own, { neutral: true }), kind: 'neutral'
   });
 
   function more(button, r, groups, measure) {
@@ -149,7 +149,8 @@
       if (r.state === 'none') says.push('The interval includes no change at all. ' + W.risks(parts, read.names));
       else {
         says.push(O.sentence(read, { parts, helped: r.exact }));
-        doubt.push(O.chance(read, { found, k: r.interval, helped: r.exact }));
+        if (r.borderline) says.push('Borderline: one end of the interval is no change at all.');
+        doubt.push(O.chance(read, { found, parts, k: r.interval, helped: r.exact }));
         if (r.reasons.length) doubt.push(W.lessCertain(r.reasons));
       }
     }

@@ -84,16 +84,15 @@
 
     <section class="scene" id="trial" data-scene="trial">
       <div class="pin">
-        <div class="under" id="trial-words" aria-live="polite">
+        <div class="under">
           <p class="count-n" id="trial-n">109,520</p>
-          <h2 id="trial-head">A real trial still fits 109,520 results.</h2>
-          <p class="body" id="trial-body"></p>
-          <p class="small" id="trial-note"></p>
+          <h2>A real trial still fits 109,520 results.</h2>
+          <p class="body">Stronger blood pressure treatment cut major heart and blood vessel problems by 25%, among 9,361 people over about 3 years.</p>
+          <p class="small"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4689591" rel="noopener">SPRINT, 2015</a></p>
         </div>
-        <div class="act" id="trial-act">
-          <div class="clue" id="trial-clue"><span>The study’s 95% interval</span><b>0.64 to 0.89</b></div>
+        <div class="act">
+          <div class="clue"><span>The study’s 95% interval</span><b>0.64 to 0.89</b></div>
           <button class="go" id="trial-go" type="button">Use this clue</button>
-          <button class="quiet" id="trial-back" type="button" hidden>Start again</button>
         </div>
       </div>
     </section>
@@ -111,14 +110,29 @@
         <div class="axis" id="axis" aria-hidden="true">
           <div class="axis-tries" id="axis-tries"></div>
           <div class="axis-try" id="axis-try"><b></b><b></b></div>
-          <div class="axis-printed" id="axis-printed"><span>printed in the study</span><b>0.64</b><b>0.89</b></div>
+          <div class="axis-printed" id="axis-printed"><span>printed</span><b>0.64</b><b>0.89</b></div>
           <div class="axis-line" id="axis-line"></div>
         </div>
         <div class="strip back-strip">
-          <label for="back-range">People with a problem, on standard treatment</label>
+          <label for="back-range">Try a count yourself</label>
           <input type="range" id="back-range" min="0" max="1000" value="1000">
-          <button class="quiet" type="button" id="back-go">Solve it again</button>
+          <span class="back-acts"><button class="quiet" type="button" id="back-again">Solve it again</button><button class="go" type="button" id="back-go">Keep the stars that fit</button></span>
           <p class="sum" id="back-sum" aria-hidden="true"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene is-line" id="left" data-scene="left">
+      <div class="pin">
+        <div class="under" aria-live="polite">
+          <p class="count-n" id="left-n">227</p>
+          <h2 id="left-head"></h2>
+          <p class="body" id="left-body"></p>
+          <p class="small" id="left-note"></p>
+        </div>
+        <div class="act">
+          <button class="go" id="left-go" type="button">Check it against the study</button>
+          <button class="quiet" id="left-again" type="button" hidden>Watch it again</button>
         </div>
       </div>
     </section>
@@ -127,7 +141,8 @@
       <div class="pin">
         <div class="tell">
           <h2>Luck moves the result. The width holds.</h2>
-          <p class="body">Each window is now a made-up trial with SPRINT’s size, starting risk and true effect, run just now on this page.</p>
+          <p class="body">Each window is now a made-up trial with SPRINT’s size, starting risk and true effect.</p>
+          <p class="small" id="luck-note"></p>
         </div>
         <div class="count">
           <p class="count-n" id="luck-n">–</p>
@@ -138,7 +153,6 @@
           </div>
           <button class="quiet" id="luck-again" type="button">Run 10,000 more</button>
         </div>
-        <p class="small luck-note"><span id="luck-note"></span> Chance is separate from the 150 to 196 above.</p>
       </div>
     </section>
 
