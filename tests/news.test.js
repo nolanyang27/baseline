@@ -1,0 +1,53 @@
+'use strict';
+// Ways real news headlines are worded that Baseline once read wrong or had no answer for
+const test = require('node:test'), assert = require('node:assert/strict'), path = require('path');
+for (const f of ['recover', 'odds', 'count', 'parse', 'words', 'counts', 'own-read', 'usual-rates', 'usual']) require(path.join(__dirname, '../js', f + '.js'));
+const B = globalThis.Baseline, U = B.usually, kind = s => (U.other(s) || ['none'])[0], first = s => { const r = U.named(s)[0]; return r ? r.id + ' ' + U.role(r, s) : 'none'; };
+const read = s => { const r = B.parse(s); return r.problem === 'no-people' ? r.change + ' ' + r.direction : r.problem; };
+
+test('a change in how much of something isn\u2019t a risk', () => {
+  for (const s of ['Keto diet cut liver fat by 67% in a clinical trial', 'New pill cuts \u201cbad\u201d cholesterol by 60% in major trial', 'Weight-loss drug helps patients cut knee pain in half', 'Cholesterol Levels Slashed by 60% in Pill Trial',
+    'Goodbye CPAP? New sleep apnea pill cuts breathing events by 44%', 'This vegan diet cut insulin use by nearly 30% in type 1 diabetes', 'Scientists cut Alzheimer\u2019s-linked protein in half', 'Breakthrough vaccine shrinks deadly childhood cancer tumors by 70%', 'Supplement Found to Reduce Aggression by Up to 28%',
+    'Food swaps could make your meals up to 34% cheaper', 'A switch could help you absorb 25% more omega-3s', 'One Dietary Change Can Reduce Blood Sugar Spikes by 27%', 'Gauze That Heals Wounds Nearly Twice As Fast', 'Lp(a) fell by 78% in HORIZON trial', 'Common Vitamin Linked to 13% Cognitive Boost in Early Dementia']) assert.match(kind(s), /an amount/, s);
+  for (const s of ['Pill cuts stroke risk in half', 'Doubles risk of chronic pain', 'Statins cut heart attacks by 25%', 'Pill cuts risk of stroke in people with high cholesterol by 30%', 'Inhaler cuts asthma risk by half']) assert.equal(kind(s), 'none', s);
+});
+test('one group\u2019s share, a test, attacks, animals and a lab each get their own question', () => {
+  for (const s of ['New study reveals osteoarthritis affects 15% of the global population', '40% of Musicians Suffer from Tinnitus', 'More than 40% of U.S. adults have liver disease, with higher risk among Hispanics', 'Plastic Found In More Than 50% of Plaques From Clogged Arteries', 'AI Tool Reveals Long COVID May Affect 23% of People']) assert.match(kind(s), /a share of one group/, s);
+  for (const s of ['PTSD treatment achieves 68% remission rate in clinical trial', 'Type 2 diabetes breakthrough as 54% achieve remission in just 6 months']) assert.match(kind(s), /one group that got better/, s);
+  for (const s of ['New blood test identifies pancreatic cancer with 85% accuracy', 'New stool test detects 90% of colorectal cancer cases']) assert.match(kind(s), /how often a test is right/, s);
+  for (const s of ['New inhaler halves childhood asthma attacks', 'New drug cuts seizures by up to 91% in children with rare epilepsy']) assert.match(kind(s), /one person can have many/, s);
+  assert.equal(kind('Statins cut risk of heart attacks by 25%'), 'none');
+  for (const s of ['Breathing less oxygen tripled lifespan in mice', 'Virus is 100% lethal in ferrets', 'Technique Destroys 99% of Cancer Cells in The Lab']) assert.match(kind(s), /tested in .*, not (?:in )?people/, s);
+  assert.equal(kind('Drug tested in mice cuts strokes 30% in people'), 'none');
+  assert.match(kind('You Have a 3% Risk of Getting a Brain Aneurysm'), /the risk itself, 3 in every 100/);
+  assert.equal(kind('Women have a 30% risk reduction'), 'none');
+  for (const s of ['Machine Learning Doubles Depression Remission Rate', 'Nerve Stimulation Doubles Stroke Recovery']) assert.match(kind(s), /getting better/, s);
+  assert.match(kind('E-Cigarettes Triple Smoking Cessation Odds'), /people who quit/);
+});
+test('a change over time is told from a comparison', () => {
+  for (const s of ['Strokes have nearly doubled among younger adults, and scientists aren\u2019t sure why', 'Cannabis Use Among U.S. Seniors Has Surged 46% in Just Two Years', '71% Explosion in Social Anxiety Disorder']) assert.match(kind(s), /a change over time/, s);
+  for (const s of ['Statin users had 20% fewer strokes in one year', '30% drop in strokes with new drug']) assert.equal(kind(s), 'none', s);
+});
+test('sizes are found in more of the ways papers print them', () => {
+  for (const [s, want] of [['Common pesticide may more than double Parkinson\u2019s disease risk', '100 higher'], ['Low testosterone linked to 18% higher risk of dying from cancer', '18 higher'], ['Reading may lower the risk of dementia by up to a third, according to a new review', '33 lower'],
+    ['Having multiple falls nearly doubles risk of dementia', '100 higher'], ['GLP-1 Users Had 40% Lower Respiratory Failure Risk', '40 lower'], ['Childhood maltreatment responsible for up to 40 percent of mental health conditions', 'blamed'],
+    ['Major Study Links 99% of Heart Attacks And Strokes With 4 Risk Factors', 'blamed'], ['Nearly half of dementia cases could be prevented', 'blamed']]) assert.equal(read(s), want, s);
+});
+test('deaths among people who are already ill get no number, and the illness beside the change goes first', () => {
+  const death = B.usual.find(r => r.id === 'death-65-74');
+  for (const s of ['Drug cuts risk of death by 44% in lung cancer trial', 'Alternative cancer therapy doubles risk of death', 'Obesity linked to 27% lower risk of death in dementia', 'Drug cuts risk of death by 58% in patients with lung cancer']) assert.ok(U.ill(death, s), s);
+  for (const s of ['ADHD linked to 70% higher all-cause mortality risk', 'Diabetes raises risk of death by 50%', 'People with diabetes have 50% higher risk of death', 'Flu shot cuts risk of death by 18%', 'Women with strong grip have 33% lower risk of death']) assert.ok(!U.ill(death, s), s);
+  assert.match(first('7,000 steps can cut risk of death by nearly half and reduce the risk of heart disease and dementia'), /^death-/);
+  for (const s of ['Players Four Times More Likely to Die of Diseases Like ALS, Dementia, and Parkinson\u2019s', 'Olive oil lowers risk of dementia-related death by 28%', 'Exercise cuts risk of fatal heart attack by 30%']) assert.match(first(s), / dead$/, s);
+  for (const s of ['Walking cuts risk of early death from cancer or heart disease by 20%', 'Homeless people are 16 times more likely to die suddenly']) assert.ok(!/^death-/.test(first(s)), s);
+  assert.equal(first('Triples Postpartum Psychosis Risk'), 'none'); assert.equal(first('Doubles the Risk of ADHD Medication Cessation'), 'none');
+});
+test('a headline that names neither sex gets both, and one that names an age gets that age', () => {
+  for (const [s, want] of [['Marijuana linked to 40% higher odds of stroke', 'stroke-adults'], ['Pill lowers stroke risk 25% for men', 'stroke-men'], ['Marijuana users under age 50 are six times more likely to have a heart attack', 'heart-attack-18-44'],
+    ['Constipation Doubles Risk of Heart Attacks, Especially in Women', 'heart-attack'], ['Young women who vape have 40% higher heart attack risk', 'heart-attack-women-18-44'], ['Boys 20% less likely to get kidney stones than girls', 'kidney-stones-girls'], ['Vegetarian diets can slash cancer risk by up to 45%', 'any-cancer']]) assert.equal(first(s).split(' ')[0], want, s);
+  for (const r of B.usual.filter(r => r.both)) {
+    const two = B.usual.filter(x => x.kind === r.kind && !x.both && String(x.ages) === String(r.ages)).map(x => x.count[0]);
+    assert.deepEqual([...two].sort((a, b) => a - b), r.count, r.id);
+  }
+  assert.match(U.cautions(B.usual.find(r => r.id === 'dementia'), 'Gene doubles dementia risk, but only in men', false), /about men or boys, and this rate counts everyone/);
+});

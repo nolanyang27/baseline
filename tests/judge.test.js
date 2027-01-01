@@ -142,7 +142,7 @@ test('one percentage given to two outcomes asks which', () => {
   assert.equal(O.happened(O.about(r, { change: '30', direction: 'lower' })), 'got dementia');
   r.picked = null; // a link says 30% lower but not which one
   assert.equal(O.happened(O.about(r, { change: '30', direction: 'lower' })), null);
-  assert.equal(B.words.problem(r), 'This gives 30% twice. Pick one to check.');
+  assert.equal(B.words.problem(r), 'This gives 30% twice. Pick one to check. Either way, ask how many of every 10,000 people it happens to without this.');
   // said twice about the same thing is one change
   for (const s of ['Pill cuts strokes by 30%. Stroke risk fell 30% in the trial', 'Stroke risk 30% lower: pill cuts strokes by 30%']) assert.equal(check(s).r.change, '30', s);
 });
