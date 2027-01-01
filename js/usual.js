@@ -50,12 +50,13 @@
   const plainly = headline => said(String(headline || '').trim().replace(/[.\s]+$/, '')) +
     'Out of every 10,000 people like me, how many does this happen to normally, and how many with this? Over how long? If it\u2019s about a medicine I take, what happens if I stop?';
   // What to know before trusting the number, for this headline and this rate
-  function cautions(rate, text, trial) {
+  function cautions(rate, text, trial, odds) {
     const s = text || '';
     return [
       !rate.only && !named(s).includes(rate) && 'The headline doesn\u2019t name this illness, so check that it\u2019s the right one.',
-      /\b(?:deaths?|deadly|dies?|dying|died|fatal|mortality|kills?)\b/i.test(s) && 'The headline is about deaths. This rate counts new cases, which is a different number.',
-      !trial && 'The headline doesn\u2019t say it was a randomized trial, so this may be a link, not a cause.'
+      /\b(?:deaths?|deadly|dies?|dying|died|fatal|mortality|kills?)\b/i.test(s) && 'The headline is about deaths. This rate counts people who get it, not people who die.',
+      !trial && 'The headline doesn\u2019t say it was a randomized trial, so this may be a link, not a cause.',
+      !odds && rate.count[1] / rate.per >= .1 && 'If the study measured odds, the real difference is smaller.'
     ].filter(Boolean).join(' ');
   }
   // How much of the city that is. A tenth of a person can't be a window, so it says so.
@@ -109,7 +110,7 @@
     only(button);
     for (const el of $('usual-out').parentNode.querySelectorAll('[data-works]')) el.hidden = !el.hasAttribute('data-always');
     $('usual-not').hidden = false;
-    text('usual-not', now.change ? 'Baseline has no usual rate for it. ' + now.change + '% ' + (/^higher/.test(now.direction) ? 'more' : 'less') + ' of something rare is still rare, so ask how common it is.' : 'This headline gives no percentage that Baseline can work with. You can still ask for the two numbers that matter.');
+    text('usual-not', now.change ? 'Baseline has no usual rate for it. If it\u2019s rare, ' + now.change + '% ' + (/^higher/.test(now.direction) ? 'more' : 'less') + ' can still be rare, so ask how common it is.' : 'This headline gives no percentage that Baseline can work with. You can still ask for the two numbers that matter.');
     text('usual-question', plainly(now.text));
     now.people(DARK);
   }
@@ -127,7 +128,7 @@
     $('usual-ends').style.setProperty('--n', span(got.gap).length + 4);
     text('usual-unit', 'in every ' + whole(got.per) + ' ' + rate.group + ', ' + time(rate) + '.');
     text('usual-if', 'If ' + (rate.only ? 'women on older pills had this rate' : 'the study\u2019s people had the usual rate'));
-    const care = cautions(rate, now.text, now.trial);
+    const care = cautions(rate, now.text, now.trial, /odds/.test(now.direction));
     text('usual-care', care); $('usual-care').hidden = !care;
     text('usual-before', span(got.before)); text('usual-after', span(got.after));
     text('usual-with', 'with ' + now.change + '% ' + (got.higher ? 'more' : 'less'));

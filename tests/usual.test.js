@@ -47,7 +47,8 @@ test('a headline finds its illness, and the rest stay on offer', () => {
   assert.deepEqual(ids('Soda raises diabetes risk 20% in teens'), ['type-2-diabetes-teens', 'diabetes']);
   assert.deepEqual(ids('Energy drinks double the risk of kidney stones in teenagers'), ['kidney-stones-girls', 'kidney-stones-boys']);
   assert.deepEqual(ids('Long flights double the risk of blood clots'), ['clot-no-pill']);
-  for (const s of ['New pill doubles the risk of blood clots', 'Blood clots twice as likely on birth control']) assert.deepEqual(ids(s), ['clot-older-pill-now', 'clot-no-pill'], s);
+  for (const s of ['Painkiller pills raise blood clot risk 20%', 'Morning-after pill linked to clots']) assert.equal(ids(s)[0], 'clot-no-pill', s);
+  for (const s of ['The pill doubles the risk of blood clots', 'Blood clots twice as likely on birth control']) assert.deepEqual(ids(s), ['clot-older-pill-now', 'clot-no-pill'], s);
 });
 test('every rate has a source, a link, a group, a time and how serious it is', () => {
   assert.equal(new Set(B.usual.map(r => r.id)).size, B.usual.length); assert.equal(B.usual.length, 21);
@@ -68,6 +69,9 @@ test('what to be careful about, for each headline and rate', () => {
   assert.equal(c('brain-cancer', 'Brain cancer up 50% in randomized trial', true), '');
   assert.match(c('brain-cancer', 'Coffee linked to brain cancer', false), /a link, not a cause/);
   assert.match(c('diabetes', 'Energy drinks double the risk of kidney stones', true), /doesn\u2019t name this illness/);
+  const mood = 'Phones double depression in teens, randomized trial';
+  assert.match(c('depression-teens', mood, true), /measured odds/); assert.equal(U.cautions(rate('depression-teens'), mood, true, true), '');
+  const o = U.work(rate('depression-teens'), '100', 'higher odds').after[0], k = U.work(rate('depression-teens'), '100', 'higher').after[0]; assert.deepEqual([Math.round(o), Math.round(k)], [3008, 3540]); // smaller, as it says
   assert.match(c('dementia', 'Allergy pill raises dementia death risk by 54%', true), /about deaths/);
 });
 test('with no percentage, or no rate, there is still a question to ask', () => {
