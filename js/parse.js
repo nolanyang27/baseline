@@ -318,7 +318,7 @@
   const ROSE = /\b(?:rose|risen|rises?|rising|increas\w*|rais\w*|jump\w*|grew|up|soar\w*|climb\w*|went up|higher)\s+(?:by\s+)?(?:about |around |nearly |almost |roughly |more than |over )*(?:an?\s+)?$/i;
   const timesTheRisk = (text, at, length) => TIMES_RISK.test(text.slice(at + length)) && !(/^\s+as\s+(?:much|many|often)\b/i.test(text.slice(at + length)) && SUBJECT.test(text.slice(at + length))) || ROSE.test(text.slice(0, at));
   // "No longer doubled", "does not double", but not "not only doubles" or "not sleeping doubles"
-  const NOT = /(?:\b(?:no longer|never|not|cannot|without)|n['\u2019]t)\s+(?:(?:have|has|had|face|at|an?|the|be|been|being|to|found|shown|seen|even|quite|really|actually|significantly|likely)\s+)*$/i;
+  const NOT = /(?:\b(?:no longer|never|not|cannot|without|fail(?:s|ed|ing)? to)|n['\u2019]t)\s+(?:(?:have|has|had|face|at|an?|the|be|been|being|to|found|shown|seen|even|quite|really|actually|significantly|likely)\s+)*$/i;
   const FOLD = new RegExp('\\b' + RISK + '\\b(?:\\s+(?:of|from|for)(?:\\s+[a-z-]+){1,4}?)?\\s+(?:(?:by|about|around|nearly|almost|up|rises?|rose|increased)\\s+)*$', 'i'); // "raises the risk of death twofold"
   const AMOUNTS = '(?:doses?|dosage|intake|steps|speed|time|amount|size|servings?|portions?|exercise|sleep|therapy|sugar|salt|fib(?:er|re))';
   // "Doubled dose lowers risk": what was doubled is the subject of another verb
@@ -548,6 +548,8 @@
    * attacks by 30%" says so about strokes only, so a "but" on the way to the figure
    * ends its reach. The one exception is "30% lower, but not significant".
    */
+  // "Does not cut risk by 20%": the 20% didn't happen. "Did not cut strokes, 12% lower" is a real figure that isn't clear
+  const DENIED = new RegExp('(?:\\b(?:not|never|no longer|cannot|fail(?:s|ed|ing)? to)|n[\'\\u2019]t)\\s+(?:(?:actually|really|even|ever)\\s+)?' + MOVES + '\\s+(?:(?!(?:but|yet|however|although|though|while|whereas|and ' + MOVES + ')\\b)[a-z\'\\u2019-]+\\s+){0,8}?(?:by|in)\\s+(?:[a-z]+\\s+){0,3}$', 'i');
   function saysNoChange(text, figure) {
     const tries = [
       /\b(?:fail(?:s|ed|ing)? to|(?:did|does|do|was|were|is|could)(?:\s+not|n['\u2019]t))\s+(?:[a-z]+ly\s+)?(?:cut|lower|reduc|rais|increas|prevent|chang|protect|help|affect|make|better|different)/gi,
@@ -673,6 +675,7 @@
     const change = findChange(clear);
     if (!change) { out.problem = /\d\s?(?:%|per\s?cent)(?!\s*(?:confidence|credible|CI\b))/i.test(clear) ? 'direction' : 'no-change'; return out; }
     if (change.several) { out.problem = 'two-figures'; if (change.figures) out.figures = change.figures; return out; }
+    if (DENIED.test(clear.slice(0, change.at))) { out.problem = 'denied'; return out; }
     if (change.direction === 'unsure') { out.problem = 'direction'; return out; }
     out.change = change.change;
     out.direction = change.direction;

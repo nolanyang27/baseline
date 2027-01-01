@@ -177,3 +177,17 @@ test('no longer doubled, 2x, and a direction shared by two percentages', () => {
   assert.deepEqual(B.parse('Risk of stroke 20%, heart attack 30% lower').figures.map(O.label), ['20% lower, stroke', '30% lower, heart attack']);
   assert.deepEqual(B.parse('Risk of stroke 20% and heart attack 30% higher in smokers').figures.map(O.label), ['20% higher, stroke', '30% higher, heart attack']);
 });
+test('a change the headline says did not happen is not checked', () => {
+  for (const s of ['Drug does not cut stroke risk by 20%', 'Drug didn\u2019t cut stroke risk by 20%, 10,000 people', 'Drug failed to cut strokes by 20%', 'Coffee doesn\u2019t raise stroke risk by 20%', 'Pill did not cut deaths by 30% as hoped in 9,000 people', 'Drug did not actually lower risk of stroke by more than 20%', 'Aspirin no longer cuts strokes by 20%', 'Drug fails to halve stroke risk', 'Drug failed to cut stroke risk by half', 'Drug did not cut stroke risk in half']) {
+    const c = check(s);
+    assert.ok(['denied', 'no-change'].includes(c.problem), s + ' ' + c.problem);
+    assert.equal(c.r.change, null, s);
+  }
+  assert.match(check('Drug does not cut stroke risk by 20%').words, /didn.t happen/);
+  const r = B.parse('Drug does not cut stroke risk by 20%'); // the visitor can still type one
+  assert.equal(O.check(r, { ...O.fields(r), change: '5', direction: 'lower' }).problem, 'no-people');
+  for (const [s, c, sure] of [['Drug did not cut strokes but lowered heart attacks by 30%', '30', 'yes'], ['Pill did not cut strokes and lowered deaths by 30%', '30', 'yes'], ['Not smoking cuts stroke risk by 20%', '20', 'yes'], ['Pill not only cut strokes by 20% but saved money', '20', 'yes'],
+    ['Drug failed to cut deaths: 3% lower risk', '3', 'no'], ['Drug did not significantly cut strokes, 12% lower', '12', 'no'], ['People who did not exercise cut their risk by 20%', '20', 'yes']]) {
+    const r = B.parse(s); assert.deepEqual([r.change, r.significance], [c, sure], s);
+  }
+});
