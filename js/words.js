@@ -78,6 +78,8 @@
     'no-change': 'I can\u2019t find how big the change is. Try \u201ccuts risk by 50%, 20,000 people\u201d.',
     'no-people': 'The story doesn\u2019t say how many people. Type the size of each group, or use the usual rate for that illness.',
     'over-time': 'This looks like a change over time, not a comparison of two groups. Ask how many of every 10,000 it was before, and how many it is now.',
+    'zero': 'This headline says there was no difference, so there\u2019s nothing to count. Ask how many people were studied, because a small study can miss a real difference.',
+    'blamed': 'This is an estimate of a share of cases. It doesn\u2019t say how many people get ill. Ask how it was worked out, and how many of every 10,000 people get it with and without this.',
     'uneven': 'This gives one total. In a study like this, one group can be far bigger than the other, and the answer depends on it. Type the size of each group.',
     'which-sizes': 'This gives more than one number of people. Type the size of each group in the two boxes, so nothing gets misread.',
     'one-group': 'One more number: how many people were in the other group? If you don\u2019t know, use the same size for both.',
@@ -115,8 +117,7 @@
   const clash = 'Type the real size of each group if you can find it, or press \u201cSee what could fit\u201d to go on.';
   function problem(reading) {
     if (reading.problem === 'points') {
-      const n = Math.ceil(100 / reading.points - 1e-9);
-      return 'This one already gives you the real difference: ' + reading.points + ' in every 100, or ' + whole(n) + ' treated for each one it changed.';
+      return 'This headline gives the number of people itself: about ' + reading.points + ' in every 100, or ' + whole(Math.round(reading.points * 100)) + ' in every 10,000. Ask over how long.';
     }
     if (reading.problem === 'difference') {
       return 'This headline already gives the difference: ' + reading.difference + '. Ask two things: how many it happened to without the change, and over how long.';
@@ -125,6 +126,10 @@
       if (reading.per) return 'Nothing is missing. This story gives both rates: ' + reading.pair.join(' and ') + ' per ' + reading.per + '. ' + (/years/.test(reading.per) ? 'Each rate already counts time: one person followed for one year is one person-year.' : 'Ask how long the study ran.');
       if (reading.bare) return 'If ' + reading.pair[0] + '% and ' + reading.pair[1] + '% are how many people it happened to in each group, this story gives both numbers. If they\u2019re changes, ask how many people it happened to in each group.';
       return 'Nothing is missing. This story gives both numbers: ' + reading.pair[0] + '% and ' + reading.pair[1] + '%. Ask how long the study ran.';
+    }
+    if (reading.problem === 'versus') {
+      const stops = /\b(?:vaccin\w*|shots?|jabs?|boosters?|prevent\w*|protect\w*)\b/i.test(reading.text);
+      return 'This compares how well two things work, and that isn\u2019t a risk. Ask how many of every ' + (stops ? '10,000 people got ill' : '100 people got better') + ' with each one.';
     }
     if (reading.problem === 'animals') return 'This was tested in ' + reading.animal + ', not people. So it can\u2019t say how many people it would help or harm.';
     if (reading.problem === 'one-rate') return 'This headline already gives the number: ' + reading.rate + '. Ask over what ages, or over how many years.';
