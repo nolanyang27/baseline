@@ -802,7 +802,11 @@
                  new RegExp(amount + '(?:\\s+[a-z\'-]+){0,8}?,?\\s*(?:\\bvs?\\.?|\\bversus|\\bagainst|\\bcompared (?:with|to))\\s*' + amount, 'i').exec(clear);
     const side = !pair && !changes.test(text) && oneSide(clear);
     if (side) { out.problem = 'one-side'; Object.assign(out, side); out.people = out.nt = out.nc = null; return out; }
-    if (!pair && SHARE.test(text) && !changes.test(text) && !/\b(?:risk|likely|chance)\b/i.test(text)) { out.problem = 'share'; return out; }
+    if (!pair && SHARE.test(text) && !changes.test(text) && !/\b(?:risk|likely|chance)\b/i.test(text)) {
+      const each = [...clear.matchAll(new RegExp(amount, 'gi'))].map(m => Number(m[1]));
+      if (each.length === 2) Object.assign(out, { problem: 'absolute', pair: each, bare: true }); else out.problem = 'share';
+      return out;
+    }
     const back = new RegExp('\\bto\\s+' + amount + ',?\\s+from\\s+' + amount, 'i').exec(clear); // "to 2% from 5%"
     const run = new RegExp('(\\bby\\s+)?' + amount + '\\s+(?:down\\s+|up\\s+)?to\\s+' + amount, 'i').exec(clear); // "fall 5% to 2%", but "by 20% to 30%" is a spread
     if (back) { out.problem = 'absolute'; out.pair = [Number(back[2]), Number(back[1])]; return out; }

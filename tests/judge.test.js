@@ -516,3 +516,25 @@ test('"up to" and a big multiple are said the way the headline said them', () =>
   assert.match(how('Vaping raises cancer risk 2.5 times'), /^Read as about 150% higher risk/);
   assert.equal(O.size({ change: '83900', direction: 'higher' }), '840 times the risk'); assert.equal(O.size({ change: '71', direction: 'lower', upTo: true }), 'up to 71% lower risk'); assert.equal(O.size({ change: '71', direction: 'lower odds' }), '71% lower odds');
 });
+// Every order a headline can put the two groups in. Each one has 4 in 100 on the drug and 5 in 100 without it, so the drug's
+// number must come out at 0.8 of the other, or the page must ask. Swapping them would turn help into harm.
+test('the two groups are never swapped, whatever order and words they come in', () => {
+  const none = ['on placebo', 'with placebo', 'after placebo', 'despite placebo', 'under standard care', 'in the placebo group', 'given placebo', 'getting placebo', 'from the placebo group', 'without treatment', 'in untreated patients', 'of the placebo group', 'who got placebo', 'placebo'];
+  const some = ['on the drug', 'with the new drug', 'after the vaccine', 'in the drug group', 'given the drug', 'of vaccinated kids', 'who got the shot'];
+  const orders = [(c, t, n, s) => `${c} died ${n}, ${t} ${s}`, (c, t, n, s) => `${c} died ${n}, ${t} died ${s}`, (c, t, n, s) => `${c} ${n} died, ${t} ${s} died`, (c, t, n, s) => `${t} died ${s}, ${c} ${n}`, (c, t, n, s) => `${t} ${s} died, ${c} ${n} died`, (c, t, n, s) => `${t} died ${s} vs ${c} ${n}`, (c, t, n, s) => `${c} died ${n} vs ${t} ${s}`,
+    (c, t, n, s) => `Compared with ${c} ${n}, ${t} ${s} died`, (c, t, n, s) => `Versus ${c} ${n}, ${t} died ${s}`, (c, t, n, s) => `Against ${c} ${n}, ${t} ${s} died`, (c, t, n, s) => `Deaths: compared with ${c} ${n}, ${t} died ${s}`, (c, t, n, s) => `${t} died ${s}, compared with ${c} ${n}`, (c, t, n, s) => `${t} ${s} died, against ${c} ${n}`, (c, t, n, s) => `${c} died ${n} but ${t} ${s}`, (c, t, n, s) => `${c} died ${n}; ${t} ${s}`, (c, t, n, s) => `${c} died ${n} and ${t} died ${s}`,
+    (c, t, n, s) => `${t} died ${s} while ${c} died ${n}`, (c, t, n, s) => `Of patients ${n}, ${c} died, and ${s}, ${t} died`, (c, t, n, s) => `Patients ${s}: ${t} died; ${n}: ${c} died`, (c, t, n, s) => `Patients ${s}: ${t} died, ${n}: ${c}`, (c, t, n, s) => `Deaths: ${c} ${n}, ${t} ${s}`, (c, t, n, s) => `Deaths: ${t} ${s}, ${c} ${n}`, (c, t, n, s) => `Death rate ${c} ${n}, ${t} ${s}`, (c, t, n, s) => `Death rate was ${t} ${s}, ${n} ${c}`, (c, t, n, s) => `${t} ${s} died; ${n}, ${c} died`, (c, t, n, s) => `${n[0].toUpperCase() + n.slice(1)}, ${c} died. ${s}, ${t} died`, (c, t, n, s) => `${c} died of stroke, ${n}, ${t} ${s}`, (c, t, n, s) => `Compared with placebo, ${t} ${s} died vs ${c}`];
+  const wrong = []; let read = 0, all = 0;
+  for (const [c, t] of [['5%', '4%'], ['50 of 1,000', '40 of 1,000']]) for (const order of orders) for (const n of none) for (const s of some) {
+    const text = order(c, t, n, s), r = B.counts.read(text); all++;
+    if (!r) continue;
+    read++;
+    // When it can't tell which group is which, the page says "first" and "second", and the first is the one named first
+    if (r.clear ? Math.abs(r.t / r.nt / (r.c / r.nc) - .8) > 1e-9 : (r.t / r.nt > r.c / r.nc) !== (text.indexOf(c) < text.indexOf(t))) wrong.push(text);
+  }
+  assert.deepEqual(wrong.slice(0, 40), [], wrong.length + ' of ' + all + ' swapped');
+  assert.ok(read > all * .7, read + ' of ' + all + ' read');
+});
+test('two shares that can\u2019t be placed are never called one group', () => {
+  for (const s of ['5% of controls had strokes, 4% of treated patients', '5% of kids who didn\u2019t get the shot got flu, 4% who did']) { const c = check(s); if (B.counts.read(s)) continue; assert.equal(c.problem, 'absolute', s); assert.match(c.words, /^If 5% and 4% are how many people it happened to in each group/); }
+});

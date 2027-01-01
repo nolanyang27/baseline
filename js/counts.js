@@ -11,17 +11,42 @@
   const N = '(\\d{1,3}(?:,\\d{3})+|\\d+|' + Object.keys(SMALL).join('|') + ')';
   const COUNT = new RegExp('(?<![\\w.,/-])' + N + '\\s*\\b(of|out of|in)\\s+(?:every |about |the )?' + N + '(?![\\w/]|\\s?%|[.,]\\d)|(?<![\\w.,/-])(\\d[\\d,]*)\\s?/\\s?(\\d[\\d,]*)(?![\\w/]|\\s?%|[.,]\\d)', 'gi');
   const number = s => SMALL[s.toLowerCase()] || Number(s.replace(/,/g, ''));
-  const NONE = '(?:placebos?|controls?|comparison|dummy|sham|untreated|unvaccinated|unexposed|usual care|standard (?:care|treatment)|non-?(?:users?|smokers?|drinkers?|vapers?)|without)';
+  const NONE = '(?:placebos?(?!-?\\s?control)|controls?|comparison|dummy|sham|untreated|unvaccinated|unexposed|usual care|standard (?:care|treatment)|non-?(?:users?|smokers?|drinkers?|vapers?)|without)';
   const CONTROL = new RegExp('\\b' + NONE + '\\b|\\b(?:not|never|did not|nothing)\\b|n[\'\u2019]t\\b', 'i');
   const LABEL = new RegExp('(?:\\b(?:on|with|in|for|taking|given)\\s+)?(?:the\\s+|an?\\s+)?\\b' + NONE + '(?:\\s+(?:group|arm|pills?))?\\s*[,:]?\\s*$', 'i');
   // "Placebo helped 40% of patients, drug helped 60%"
   const LED = new RegExp('\\b' + NONE + '\\s+(?:pills?\\s+)?(?:helped|worked)(?:\\s+(?:for|in|only|just|about|nearly))*\\s*$', 'i');
-  // "5% of patients on the drug died, placebo group saw 4% die": the second number is the placebo group's
-  const NEXT_ONE = new RegExp('(?:[,;]|\\b(?:and|but|while|whereas|vs|versus|against|than)\\b)\\s*(?:(?:and|but|while|whereas)\\s+)?(?:the\\s+)?' + NONE + '(?:\\s+[a-z]+){1,4}\\s*$', 'i');
-  // "5% died on placebo, 4% on the drug": with a comma after it, the name belongs to the number before
-  const ITS_OWN = new RegExp('\\w\\s+(?:on|with|in|for|taking|given|without)\\s+(?:the\\s+|an?\\s+)?(?:' + NONE + ')?(?:\\s+(?:group|arm|pills?))?\\s*,\\s*$', 'i');
-  const labelOf = between => ITS_OWN.test(between) && !/\b(?:vs|versus|against|compared|than|and|but|while)\s+(?:with |to )?\S+\s+(?:the )?\S+(?: \S+)?,\s*$/i.test(between) ? null : LABEL.exec(between) || NEXT_ONE.exec(between);
   const AGAINST = /\b(?:vs|versus|v|compared (?:with|to)|against|than)\b/i;
+  /*
+   * Which number is the comparison group's? A name belongs to the number on its own side of the strongest break
+   * between them: "5% died on placebo, 4% on the drug", "4% on the drug, on placebo 5%". Words that name the
+   * treated group have to agree. false when they don't, and the page asks.
+   */
+  const BREAKS = [[/;|[.](?=\s)/, 3], [/\b(?:and|but|while|whereas|vs|versus|v|compared|against|than)\b/i, 2], [/,|:/, 1]], BARE = /^(?:not|nothing|without)$/i;
+  const strength = s => (BREAKS.find(([p]) => p.test(s)) || [0, 0])[1];
+  const EVERY_CONTROL = new RegExp(CONTROL.source, 'gi'), GIVEN = /\b(?:drugs?|vaccines?|shots?|jabs?|boosters?|pills?|treatment|treated|vaccinated|medicines?|medications?|therapy|aspirin|statins?)\b/gi;
+  const WITHOUT = /(?:\b(?:without|no|not|never|nothing|usual|standard|dummy|sugar|placebo|sham)|n['\u2019]t)\s+(?:[a-z]+\s+){0,2}$/i;
+  const OPENS = /(?:^|[,;:.]\s*)(?:compared (?:with|to)|versus|vs\.?|against)\s+(?:about |nearly |around |just )?$/i, OPENS_NAMED = new RegExp('(?:^|[,;:.]\\s*)(?:compared (?:with|to)|versus|vs\\.?|against|unlike)\\s+(?:the\\s+|an?\\s+)?' + NONE + '(?:\\s+(?:group|arm|pills?))?\\s*[,:]\\s*$', 'i');
+  function owner(between, at, length) { // 1 for the number before it, 2 for the one after, 0 when it could be either
+    const left = strength(between.slice(0, at)), right = strength(between.slice(at + length).replace(/:\s*$/, ''));
+    return left > right ? 2 : right > left || !left ? 1 : 0;
+  }
+  function sides(before, between, after) {
+    const owners = (pattern, skip) => [...between.matchAll(pattern)].filter(m => !skip(m)).map(m => owner(between, m.index, m[0].length));
+    const control = owners(EVERY_CONTROL, m => BARE.test(m[0]) && !between.slice(m.index + m[0].length).trim()), given = owners(GIVEN, m => WITHOUT.test(between.slice(0, m.index)));
+    if (OPENS_NAMED.test(before)) control.push(2);
+    else if (OPENS.test(before) || LABEL.test(before) || LED.test(before) || /\bwithout\b[^:;.]*:\s*$/i.test(before)) control.push(1);
+    if (CONTROL.test(after)) control.push(2);
+    const last = /[^,;:.]*[,:]?\s*$/.exec(before)[0], tail = /^[^,;:.]*/.exec(after)[0];
+    for (const [s, n] of [[last, 1], [tail, 2]]) if ([...s.matchAll(GIVEN)].some(m => !WITHOUT.test(s.slice(0, m.index)) && (n === 2 || /[,:]\s*$/.test(s)))) given.push(n);
+    const [c, g] = [control, given].map(list => new Set(list.filter(Boolean)));
+    if (c.size > 1 || control.length && !c.size && g.size !== 1) return false;
+    const mine = c.size ? [...c][0] : control.length ? 3 - [...g][0] : 0;
+    if (mine && g.size === 1 && g.has(mine)) return false;
+    // What's said between them, up to where the second number's own words start
+    const spot = mine === 2 && [...between.matchAll(EVERY_CONTROL)].find(m => owner(between, m.index, m[0].length) !== 1), cut = spot && LABEL.exec(between.slice(0, spot.index + spot[0].length));
+    return { first: mine === 1, second: mine === 2, zone: cut ? between.slice(0, cut.index) : spot ? between.slice(0, spot.index) : between };
+  }
   const YEAR = /\b(?:in|since|by|during)\s+((?:19|20)\d\d)\b/i, AGO = /\b(?:years?|decades?|generation) (?:ago|earlier|before)\b|\blast (?:year|decade)\b/i;
   // "Never got sick", "had no strokes", "avoided flu": the count is of people it didn't happen to
   const SPARED = /(?:\b(?:never|not|cannot)|n['\u2019]t)\s+(?:even\s+)?(?:get|got|have|had|die|died|develop|developed|suffer\w*|catch|caught|become|became|feel|felt|need|needed|relapse\w*)\b|\b(?:had|have|got|with) no\b|\b(?:avoid|escap)\w*|\b(?!smoke-)\w+-free\b|\bfree (?:of|from)\b/i;
@@ -114,13 +139,14 @@
     const was = /\b(?:up|down)\s+from\s+(?:about |nearly |around |just )?$/i.test(between) || /\bto\s+$/i.test(before) && /^,?\s*from\s+$/i.test(between);
     const steps = !percent && !/\b(?:between|from)\b/i.test(before) && /^(?:\s+[a-z]+)?\s+(?:down |up )?to\s+$/i.test(between) && a.of === b.of && a.of >= 50;
     const rises = steps || /\bfrom\s+(?:about |nearly |around )?$/i.test(before) && /\bto\s+(?:about |nearly |around )?$/i.test(between);
-    const late = labelOf(between), zone = late ? between.slice(0, late.index) : between, mine = what(zone), theirs = what(after);
+    const split = sides(before, between, after);
+    if (!split) return null;
+    const { first, second, zone } = split, mine = what(zone), theirs = what(after);
     if (SPARED.test(zone) || SPARED.test(after) || mine && theirs && same(mine) !== same(theirs) || AGAINST.test(after)) return null;
-    const first = LABEL.test(before) || LED.test(before) || /\bwithout\b[^:;.]*:\s*$/i.test(before) || CONTROL.test(zone), second = !!late || CONTROL.test(after);
     // "1 in 5 teens vape, compared with 1 in 10 in 2015": one group, at two times
     const [y1, y2] = [zone, after].map(z => Number((YEAR.exec(z) || [])[1]) || 0), treated = (rises || was) && !(y1 || y2) && !AGO.test(s) && CAUSE.test(s), then = !treated && first === second && (rises || was || !!(y1 || y2) || AGO.test(after));
     const flip = then ? rises || !!y2 && !!y1 && y2 > y1 : rises || first && !second, clear = rises || was || then || first !== second;
-    if (!rises && !was && !AGAINST.test(between) && !(clear && (mine || theirs || helped(s) || !percent && a.n === 1 && b.n === 1) && /\b(?:and|but|while|whereas)\b|[,;]/i.test(between))) return null;
+    if (!rises && !was && !AGAINST.test(between) && !OPENS.test(before) && !OPENS_NAMED.test(before) && !(clear && (mine || theirs || helped(s) || !percent && a.n === 1 && b.n === 1) && /\b(?:and|but|while|whereas)\b|[,;]/i.test(between))) return null;
     const [t, c] = flip ? [b, a] : [a, b];
     return { t: t.n, nt: t.of, c: c.n, nc: c.of, clear, then, round: !percent && !/\bin\b/i.test(s.slice(a.start, a.end)) && t.of >= 100, treated, percent, lead: s.slice(0, a.start), tail: s.slice(b.end), rest: percent && /\bin\s+$/i.test(before) ? '' : s.slice(0, a.start) + s.slice(a.end, b.start) + s.slice(b.end), lone: !percent && (a.n === 1 || b.n === 1) && [a, b].every(f => /\bin\b/i.test(s.slice(f.start, f.end))), had: mine || theirs || helped(s) || O.happened(s) || (rises || was) && moved(before) || null };
   }
@@ -138,8 +164,9 @@
     const rest = s.replace(totals[0][0], blank), plain = rest.replace(/(?<![\w.,])\d[\d.,]*\s?(?:%|per\s?cent\b)/gi, blank).replace(/\b(?:in|since|by|during)\s+(?:19|20)\d\d\b/gi, blank);
     const list = [...plain.matchAll(/(?<![\w.,/-])\d[\d,]*(?![\w/-]|[.,]\d)/g)].map(m => ({ n: number(m[0].replace(/,$/, '')), start: m.index, end: m.index + m[0].replace(/,$/, '').length }));
     if (list.length !== 2 || list[0].n + list[1].n >= people / 2 || !list.every(f => AFTER_COUNT.test(rest.slice(f.end) + ' ') || O.bad(rest.slice(f.end).trim().split(/\s+/).slice(0, 2).join(' ')))) return null;
-    const [a, b] = list, between = rest.slice(a.end, b.start), after = rest.slice(b.end), late = labelOf(between), zone = late ? between.slice(0, late.index) : between;
-    const first = LABEL.test(rest.slice(0, a.start)) || CONTROL.test(zone), second = !!late || CONTROL.test(after);
+    const [a, b] = list, between = rest.slice(a.end, b.start), after = rest.slice(b.end), split = sides(rest.slice(0, a.start), between, after);
+    if (!split) return null;
+    const { first, second, zone } = split;
     if (!AGAINST.test(between) && !(first !== second && /\b(?:and|but|while)\b|[,;]/i.test(between)) || AGAINST.test(after)) return null;
     const r = B.parse(rest.slice(0, a.start).replace(/[,;:]?\s*$/, '') + ' ' + after), says = r.change && r.direction;
     if (first === second && !says) return null;
