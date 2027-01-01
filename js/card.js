@@ -6,7 +6,7 @@
   'use strict';
   const B = root.Baseline = root.Baseline || {};
   const W = 1080, H = 1350, EDGE = 64, COLS = 119, PEOPLE = 10000;
-  const COLOR = { night: '#070B18', paper: '#F3F1EA', muted: '#A9B2C7', gold: '#FFC861', red: '#FF5B4D', amber: '#B9813A', dark: '#1B2440' };
+  const COLOR = { night: '#070B18', paper: '#F3F1EA', muted: '#A9B2C7', gold: '#FFC861', red: '#FF5B4D', amber: '#B9813A', dark: '#2C3A60' };
 
   // The same order every time, so the same answer always gives the same picture
   function dice(seed) { return () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }; }
@@ -16,7 +16,7 @@
     const roll = dice(11), list = [];
     for (let x = 0; x < COLS;) {
       const w = Math.min(COLS - x, 5 + Math.floor(roll() * 7)), middle = 1 - Math.abs((x + w / 2) / COLS - .55) * 1.1;
-      if (w > 2) list.push({ x, w, h: Math.round(48 + 62 * middle * (.55 + .75 * roll())) });
+      if (w > 2) list.push({ x, w, h: Math.round(26 + 100 * Math.max(0, middle) * (.3 + 1 * roll())) });
       x += w + 1;
     }
     const total = () => list.reduce((n, b) => n + b.w * b.h, 0);
@@ -62,20 +62,25 @@
 
     let y = put('The headline', 92, 28, 600, COLOR.muted, 1, 1);
     y = put('\u201c' + what.headline.replace(/[.\s]+$/, '') + '\u201d', y + 54, 44, 700, COLOR.paper, 3, 1.16);
-    y = put('What it left out', y + 74, 28, 600, COLOR.muted, 1, 1);
+    y = put(what.title || 'What it left out', y + 74, 28, 600, COLOR.muted, 1, 1);
     let size = 132;
     for (type(900, size); c.measureText(what.number).width > wide; type(900, size)) size -= 4;
     y = put(what.number, y + size * .9, size, 900, what.color, 1, 1);
     y = put(what.unit, y + 52, 34, 600, COLOR.paper, 2, 1.25);
+    if (what.pair) y = put(what.pair, y + 46, 34, 600, COLOR.muted, 1, 1);
 
     // the city stands on the same line whatever is written above it
-    const ground = 1128, px = wide / COLS, room = ground - y - 92, tallest = Math.max(...skyline().list.map(b => b.h)), py = Math.min(5.2, room / tallest);
+    const ground = 1112, px = wide / COLS, room = ground - y - 60, tallest = Math.max(...skyline().list.map(b => b.h)), py = Math.min(5.6, room / tallest);
     const all = windows(), paint = (from, to, color) => { c.fillStyle = color; for (let i = from; i < to && i < all.length; i++) c.fillRect(EDGE + all[i][0] * px, ground - (all[i][1] + 1) * py, px * .64, py * .6); };
     c.fillStyle = '#0A1022';
     for (const b of skyline().list) c.fillRect(EDGE + b.x * px - px * .2, ground - b.h * py - py, b.w * px + px * .1, b.h * py + py);
     paint(0, all.length, COLOR.dark);
     let at = 0;
-    for (const [n, color] of what.lit) { paint(at, at + n, color); at += n; }
+    for (const [n, color] of what.lit) {
+      c.globalAlpha = .28; c.fillStyle = color;
+      for (let i = at; i < at + n && i < all.length; i++) c.fillRect(EDGE + all[i][0] * px - 3, ground - (all[i][1] + 1) * py - 3, px * .64 + 6, py * .6 + 6);
+      c.globalAlpha = 1; paint(at, at + n, color); at += n;
+    }
 
     type(600, 26);
     let x = EDGE;
@@ -83,7 +88,7 @@
       c.fillStyle = color; c.fillRect(x, ground + 31, 20, 20);
       c.fillStyle = COLOR.paper; c.fillText(words, x + 30, ground + 50); x += c.measureText(words).width + 66;
     }
-    put(what.small, ground + 94, 22, 500, COLOR.muted, 3, 1.32);
+    put(what.small, ground + 92, 22, 500, COLOR.muted, 3, 1.28);
     type(800, 30); c.fillStyle = COLOR.paper; c.fillText('Baseline', EDGE, H - 42);
     type(600, 26); c.fillStyle = COLOR.muted; c.textAlign = 'right'; c.fillText('baseline-headlines.vercel.app', W - EDGE, H - 42); c.textAlign = 'left';
   }
@@ -104,7 +109,7 @@
   const quoted = () => document.querySelector('.own-step:not([hidden]) [data-quote]').textContent;
   function fromUsual() {
     const c = B.usually.card();
-    return Object.assign(c, { headline: quoted(), color: COLOR.paper, lit: [[c.still, COLOR.amber], [c.changed, c.higher ? COLOR.red : COLOR.paper]],
+    return Object.assign(c, { headline: quoted(), title: 'At the usual rate, that means', color: COLOR.paper, lit: [[c.still, COLOR.amber], [c.changed, c.higher ? COLOR.red : COLOR.paper]],
       key: [[c.higher ? 'Usually' : 'Still', COLOR.amber], [c.higher ? 'More' : 'Fewer', c.higher ? COLOR.red : COLOR.paper]] });
   }
   async function save(what, button) {

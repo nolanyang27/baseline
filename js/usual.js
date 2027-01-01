@@ -129,9 +129,9 @@
       b.addEventListener('click', () => go(b));
       return b;
     });
-    const one = r => [r.name, b => pick(r, b)];
+    const one = r => [r.name, b => pick(r, b)], people = r => [r.group[0].toUpperCase() + r.group.slice(1), b => pick(r, b)];
     // Several rates for one illness share a button, which then asks whose
-    const group = kind => show(rates.filter(r => r.kind === kind).map(one), 'Pick the people closest to the headline\u2019s.', true);
+    const group = kind => show(rates.filter(r => r.kind === kind).map(people), kind + '. Pick the people closest to the headline\u2019s.', true, true);
     const rates = offered(now.text), seen = new Set(), all = [];
     for (const r of close.concat(rates.filter(r => r.teen), rates)) {
       const key = r.kind || r.id;
@@ -139,12 +139,12 @@
       seen.add(key);
       all.push(r.kind && rates.filter(q => q.kind === r.kind).length > 1 ? [r.kind, () => group(r.kind)] : one(r));
     }
-    function show(list, say, few) {
+    function show(list, say, few, pressed) {
       $('usual-list').replaceChildren(...chips(list));
       near = few ? [...$('usual-list').children] : [];
       text('usual-say', say);
       $('usual-other').hidden = !few; $('usual-out').hidden = true; $('usual-say').hidden = false;
-      if (few) $('usual-list').firstChild.focus({ preventScroll: true });
+      if (pressed) $('usual-list').firstChild.focus({ preventScroll: true });
     }
     const mine = ['Mine isn\u2019t listed', without], change = now.change + '% ' + now.direction + (/odds/.test(now.direction) ? '' : ' risk');
     show(close.length ? all.slice(0, 1).concat([mine], all.slice(1)) : [mine].concat(all), 'See what ' + change + ' would mean at the usual rate. Pick what the headline is about.');
@@ -156,7 +156,8 @@
     if (!now.change) { without(null); return; }
     if (!top || now.fresh) return;
     // A headline that names its illness gets its answer at once. Other rates for the same illness stay beside it.
-    show((top.only || !top.kind ? [top] : close.filter(r => r.kind === top.kind)).slice(0, 5).map(one), 'How common it is depends on age. Pick the people closest to the headline\u2019s.', true);
+    const same = top.only || !top.kind ? [top] : close.filter(r => r.kind === top.kind);
+    show(same.map(same.length > 1 ? people : one), (top.kind || top.name) + '. How common it is depends on who you count, so pick the people closest to the headline\u2019s.', true);
     if (clear(top, now.text)) pick(top, near[0]);
   };
   function only(button) {
@@ -201,7 +202,7 @@
     text('usual-source', rate.source);
     $('usual-source').href = rate.url;
     text('usual-question', question(rate, got, now.text));
-    card = { number: say.gap + (got.higher ? ' more' : ' fewer'), unit: 'in every ' + whole(got.per) + ' ' + rate.group + time(rate) + ', if the usual rate applies: ' + say.before + ' usually, ' + say.after + ' with ' + by(got) + '.',
+    card = { number: say.gap + (got.higher ? ' more' : ' fewer'), unit: 'in every ' + whole(got.per) + ' ' + rate.group + time(rate) + '.', pair: say.before + ' usually, ' + say.after + ' with ' + by(got) + '.',
       small: 'This uses the usual rate, not the study\u2019s own. ' + (care ? care + ' ' : '') + 'Source: ' + rate.source + '. About groups, not about you.' };
     const [low, high] = got.city.gap, one = high - low < 1e-9 && low >= 3, sure = one ? Math.round(low) : Math.floor(low + 1e-9), top = one ? sure : Math.ceil(high - 1e-9), even = got.higher ? got.city.before[0] : got.city.before[0] - low;
     Object.assign(card, { still: Math.round(even), changed: top, higher: got.higher });

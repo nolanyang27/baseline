@@ -186,3 +186,7 @@
 .own-row:has(#own-usual:not([hidden])) .own-go { order: 2; background: transparent; color: var(--paper); border-color: rgba(255, 255, 255, .34); }
 .own-row #own-usual { background: var(--paper); color: var(--night); border-color: var(--paper); font-weight: 750 !important; }
 .usual-care { font-weight: 600; font-size: 17px; line-height: 1.4; } .usual-care[hidden] { display: none; }
+.usual-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: 12px; }
+.usual-pick .usual-list { margin-top: 0; }
+#own-end { gap: 10px; }
+@media (min-width: 761px) { #own-end .own-btn { padding-inline: 13px; } #own-end .own-go { padding-inline: 18px; } }

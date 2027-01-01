@@ -201,7 +201,7 @@
     box.classList.toggle('is-study', yes); // more to say, so a wider card
     $('own-link').hidden = yes; // a link holds a headline, not a pasted study
     text('own-undo', yes ? 'Back to the study' : 'Put the stars back');
-    text('own-again', yes ? 'Paste another study' : 'Try another headline');
+    text('own-again', yes ? 'Paste another study' : 'Try another');
     $('own-printed').hidden = true;
   }
   // From study.js: numbers out of a study's text, already worked out by study-read.js
