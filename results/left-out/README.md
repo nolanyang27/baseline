@@ -53,3 +53,6 @@ node results/left-out/run.js score results/left-out/counts.csv
 ```
 
 ## Log
+- January 1, 2027, 08:29 UTC, after the papers were read and before any count was seen here or set against an answer. Two papers needed a ruling:
+  - Place 64 prints a percentage for each group and no counts. Rule 4 applies, with the 20 people per group the paper says were analyzed.
+  - Place 87 prints no event counts. Its supplement does, but its license doesn't allow text and data mining, so it isn't used. That makes it "no usable count".
