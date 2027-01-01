@@ -148,7 +148,7 @@ The eighteen were sealed, not blind: whoever collected them knew the method. The
 
 No class, student or reporter has tried Baseline yet. Every trial in its tests was randomized, so how it does on studies that only observe people is unknown. Its ranges cover rounding and formulas, not chance.
 
-Next test: one health class of about 25 students. It passes if at least 8 in 10 can name the missing number in a headline they haven't seen. The [20-minute activity](class.html) and its student card are ready.
+Next test: one health class of about 25 students. It passes if at least 8 in 10 can name the missing number in a headline they haven't seen. The [20-minute activity](class.html), its before-and-after check and the [answer key](answers.html) are ready.
 
 ## Run it
 

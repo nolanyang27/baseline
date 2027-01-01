@@ -46,3 +46,10 @@ test('the key’s answer for the real trial is what the page works out', () => {
   assert.match(plain(key), /at least 8 in 10 students get question 1 right/);
   assert.match(plain(key) + plain(page), /No class has tried it yet/);
 });
+test('the usual rate in the key is the one the page uses', () => {
+  require('../js/usual-rates.js');
+  const r = globalThis.Baseline.usual.find(u => u.id === 'dementia');
+  assert.equal(Math.round(1000 * r.count[0] / r.per), 28);
+  assert.match(plain(key), /66 and older, is about 28 in every 1,000 in one year/);
+  assert.match(r.who, /66 and older/);
+});
