@@ -293,9 +293,10 @@
     chart: { x: 0, y: .12, z: 1.02, shift: .58 },
     water: { x: 0, y: .05, z: 1.6, shift: .46 },
     wide: { x: 0, y: .12, z: 1.34, shift: .62 },
+    billboard: { x: 0, y: .12, z: 1.22, shift: .46, side: .33 },
     own: { x: 0, y: .12, z: 1.62, shift: .74, side: .36 }
   };
-  const NARROW = { front: { shift: -.10 }, story: { shift: .30 }, sky: { shift: .70, z: 1.7 }, line: { shift: .55, z: 1.4 }, chart: { shift: .46 }, wide: { shift: .62, z: 1.9 }, water: { shift: .62, z: 1.9 }, own: { shift: -.12, z: 1.5, side: 0 } };
+  const NARROW = { front: { shift: -.10 }, story: { shift: .30 }, sky: { shift: .70, z: 1.7 }, line: { shift: .55, z: 1.4 }, chart: { shift: .46 }, wide: { shift: .62, z: 1.9 }, water: { shift: .62, z: 1.9 }, own: { shift: -.12, z: 1.5, side: 0 }, billboard: { shift: -.32, z: 1.5, side: 0 } };
   const cam = { x: 0, y: .16, z: 1, shift: .30, side: 0, sway: 1 };
   let letGo = 0, camFrom = null, camTo = null, camT = 1, camFor = 1.8, tiltX = 0, tiltY = 0, aimX = 0, aimY = 0;
   const pose = name => Object.assign({ side: 0, sway: 1 }, POSES[name] || POSES.front, wide < .9 ? NARROW[name] : null);
@@ -353,7 +354,7 @@
     x.fillStyle = '#000'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
     const want = wide < .9 ? .88 : .62;
     x.font = '900 400px "Schibsted Grotesk", "Arial Black", sans-serif';
-    const size = 400 * want * w / x.measureText(text).width;
+    const size = Math.min(400 * want * w / x.measureText(text).width, h * (wide < .9 ? .30 : .46));
     x.font = `900 ${size}px "Schibsted Grotesk", "Arial Black", sans-serif`;
     const P = pose('front'), eye = { y: P.y * plan.tall, z: plan.distance };
     const toY = (y, z) => { const s = plan.distance / (eye.z - z); return h / 2 - ((y - eye.y) * s / plan.tall * 2 - 0) * h / 2; };

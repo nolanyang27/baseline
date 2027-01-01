@@ -387,7 +387,7 @@
       const y = (v, z) => h / 2 - (v - P.y * plan.tall) * plan.distance / (plan.distance - z) / plan.tall * h;
       x.fillStyle = '#000'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.textAlign = 'center';
       x.font = '900 400px "Schibsted Grotesk", "Arial Black", sans-serif';
-      x.font = `900 ${400 * (wide < .9 ? .88 : .62) * w / x.measureText(text).width}px "Schibsted Grotesk", "Arial Black", sans-serif`;
+      x.font = `900 ${Math.min(400 * (wide < .9 ? .88 : .62) * w / x.measureText(text).width, h * (wide < .9 ? .30 : .46))}px "Schibsted Grotesk", "Arial Black", sans-serif`;
       x.fillText(text, w / 2, y(wide < .9 ? 9 : 7.5, -30));
       const d = x.getImageData(0, 0, w, h).data;
       mask = { text, on: made.panes.map(p => { const a = Math.round(w / 2 + p[0] * plan.distance / (plan.distance - p[2]) / plan.width * w), b = Math.round(y(p[1], p[2])); return a >= 0 && b >= 0 && a < w && b < h && d[(b * w + a) * 4] > 120; }) };

@@ -39,6 +39,12 @@
   function aim() { city('arch', 'own', (box.querySelector('.own-card').getBoundingClientRect().right + 44) / innerWidth * 2 - 1); }
   addEventListener('resize', aim);
 
+  // Until there are stars to show, the city spells the headline's percentage
+  function spell() {
+    const n = String(typed().change || '').replace('%', '').trim();
+    if (/^\d{1,3}(\.\d)?$/.test(n)) { city('sign', n + '%'); city('go', 'billboard'); } else people({ still: 0, changed: 0, maybe: 0, kind: 'neutral' });
+  }
+
   // The scene is on screen: give the city back what this scene was showing
   function enter() {
     const back = !here;
@@ -46,7 +52,7 @@
     aim();
     if (!back) return;
     if (points) { city('sky', points); if (kept) city('keep', kept); }
-    city('people', shown || { still: 0, changed: 0, maybe: 0, kind: 'neutral' });
+    if (points) city('people', shown); else spell();
   }
   function leave() { here = false; cancelAnimationFrame(sweep); }
 
@@ -92,6 +98,7 @@
     $('own-how').hidden = !s;
     text('own-nt-name', $('own-trial').checked ? 'People treated' : 'Group it\u2019s about'); // no one is "treated" with coffee
     text('own-how-text', s);
+    if (!points) spell();
   }
   function readIt() {
     reading = B.parse($('own-text').value);
@@ -131,6 +138,7 @@
     for (const q of box.querySelectorAll('[data-quote]')) q.textContent = reading.text || read.claim.change + '% ' + typed().direction;
     $('own-clue').value = ''; $('own-count-in').value = ''; $('own-count-of').value = W.whole(read.claim.nc);
     fromStudy(false);
+    city('go', 'own');
     range(true);
   });
 
@@ -159,7 +167,7 @@
   // A new headline starts with an empty sky and a dark city, so nothing old stands beside it
   function clear() {
     all = points = kept = null;
-    people({ still: 0, changed: 0, maybe: 0, kind: 'neutral' });
+    spell();
     city('hideSky');
   }
   function home() {
