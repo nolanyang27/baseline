@@ -44,3 +44,4 @@ If the second version is less reliable than the first, the first one is what's h
 
 - December 31, 2026: a separate check by simulation, before the freeze, found that the range was too low for hazard ratios above 1 when the outcome is common. Fixed from the formula, not from any trial. 6,000 made-up studies then had no misses.
 - December 31, 2026, 10:10 pm Pacific: frozen. The run comes after this line.
+- December 31, 2026, 10:07 pm Pacific by the computer's clock: run once, right after the freeze was pushed in commit e1fb782. The times above were rounded up. The result is in [second.md](../second.md), unchanged.

@@ -1,0 +1,436 @@
+{
+ "trials": [
+  {
+   "name": "Uninterrupted edoxaban vs. vitamin K antagonists for ablation of atrial fibrillation: the ELIMINATE-AF trial.",
+   "kind": "HR",
+   "truth": 0.019801980198019802,
+   "ranges": [
+    [
+     0.022946249745451182,
+     0.03068715157638628
+    ]
+   ],
+   "inside": false,
+   "helped": false,
+   "change": [
+    -259.306430820464,
+    -191.60118537451737
+   ],
+   "published": -166.37423235994487,
+   "first": false,
+   "unsure": true,
+   "problem": null
+  },
+  {
+   "name": "A Multicenter, Randomized, Placebo-Controlled Trial of Atorvastatin for the Primary Prevention of Cardiovascular Events in Patients With Rheumatoid Arthritis.",
+   "kind": "HR",
+   "truth": 0.02403204272363151,
+   "ranges": [
+    [
+     0.022265098619393686,
+     0.02444320344290236
+    ]
+   ],
+   "inside": true,
+   "helped": true,
+   "change": [
+    -84.32905187801313,
+    -74.58808037496884
+   ],
+   "published": -80.74595915120872,
+   "first": true,
+   "unsure": true,
+   "problem": null
+  },
+  {
+   "name": "A Motivational Telephone Intervention to Reduce Early Dropouts in Cardiac Rehabilitation: A FEASIBILITY PILOT STUDY.",
+   "kind": "RR",
+   "truth": 0.49019607843137253,
+   "ranges": [
+    [
+     0.485612162379147,
+     1
+    ]
+   ],
+   "inside": true,
+   "helped": true,
+   "change": [
+    2993.5595040391127,
+    3846.1538461538457
+   ],
+   "published": 3057.2228891556624,
+   "first": true,
+   "unsure": true,
+   "problem": null
+  },
+  {
+   "name": "Ursodeoxycholic acid versus placebo in women with intrahepatic cholestasis of pregnancy (PITCHES): a randomised controlled trial.",
+   "kind": "RR",
+   "truth": 0.2672955974842767,
+   "ranges": [
+    [
+     0.21122575771666216,
+     0.2860652628263135
+    ]
+   ],
+   "inside": true,
+   "helped": true,
+   "change": [
+    -443.401157380786,
+    -306.27734868916014
+   ],
+   "published": -374.81932888003445,
+   "first": true,
+   "unsure": true,
+   "problem": null
+  },
+  {
+   "name": "Effect of remote ischaemic conditioning on clinical outcomes in patients with acute myocardial infarction (CONDI-2/ERIC-PPCI): a single-blind randomised controlled trial.",
+   "kind": "HR",
+   "truth": 0.08563643441027637,
+   "ranges": [
+    [
+     0.07273794931856813,
+     0.08757771261047327
+    ]
+   ],
+   "inside": true,
+   "helped": true,
+   "change": [
+    66.2866016086007,
+    91.3720163086917
+   ],
+   "published": 82.36307145104621,
+   "first": true,
+   "unsure": false,
+   "problem": null
+  },
+  {
+   "name": "Effect of a Prize-Linked Savings Intervention on Savings and Healthy Behaviors Among Men in Kenya: A Randomized Clinical Trial.",
+   "kind": "OR",
+   "truth": 0.27205882352941174,
+   "ranges": [
+    [
+     0.24558097959055125,
+     0.3564934242091276
+    ],
+    [
+     0.5263741897751811,
+     0.6549260271902526
+    ]
+   ],
+   "inside": true,
+   "helped": true,
+   "change": [
+    990.8094884826169,
+    1172.4389964499205
+   ],
+   "published": 1010.7550482879724,
+   "first": false,
+   "unsure": false,
+   "problem": null
+  },
+  {
+   "name": "Unintended Consequences of mHealth Interactive Voice Messages Promoting Contraceptive Use After Menstrual Regulation in Bangladesh: Intimate Partner Violence Results From a Randomized Controlled Trial.",
+   "kind": "OR",
+   "truth": 0.1506276150627615,
+   "ranges": [
+    [
+     0.03834018290045001,
+     0.04734258311733389
+    ],
+    [
+     0.9549316619997729,
+     0.9635025944701493
+    ]
+   ],
+   "inside": false,
+   "helped": false,
+   "change": [
+    -24.870576120349376,
+    -16.620271064485546
+   ],
+   "published": -369.9125142639788,
+   "first": false,
+   "unsure": true,
+   "problem": null
+  },
+  {
+   "name": "Bubble continuous positive airway pressure for children with high-risk conditions and severe pneumonia in Malawi: an open label, randomised, controlled trial.",
+   "kind": "RR",
+   "truth": 0.10835913312693499,
+   "ranges": [
+    [
+     0.10579866550985469,
+     0.12601560863829872
+    ]
+   ],
+   "inside": true,
+   "helped": true,
+   "change": [
+    546.2874664990422,
+    659.8569981285643
+   ],
+   "published": 567.4990114097777,
+   "first": true,
+   "unsure": true,
+   "problem": null
+  },
+  {
+   "name": "The McCAVE Trial: Vanucizumab plus mFOLFOX-6 Versus Bevacizumab plus mFOLFOX-6 in Patients with Previously Untreated Metastatic Colorectal Carcinoma (mCRC).",
+   "kind": "HR",
+   "truth": 0.45263157894736844,
+   "ranges": [
+    [
+     0.2792005504642783,
+     0.40908013140327176
+    ]
+   ],
+   "inside": false,
+   "helped": false,
+   "change": [
+    -20.454006570163607,
+    20.35145189411014
+   ],
+   "published": -377.37961926091856,
+   "first": false,
+   "unsure": true,
+   "problem": null
+  },
+  {
+   "name": "Exogenous progesterone for smoking cessation in men and women: a pilot double-blind, placebo-controlled randomized clinical trial.",
+   "kind": "OR",
+   "truth": 0.17307692307692307,
+   "ranges": [
+    [
+     0.1683446131584306,
+     0.2657890449792918
+    ],
+    [
+     0.5082432423537203,
+     0.6541635034549098
+    ]
+   ],
+   "inside": true,
+   "helped": true,
+   "change": [
+    1769.9504456548511,
+    2216.81356256749
+   ],
+   "published": 1798.642533936652,
+   "first": false,
+   "unsure": false,
+   "problem": null
+  },
+  {
+   "name": "COMPASS: A Pilot Trial of an Early Palliative Care Intervention for Patients With End-Stage Liver Disease.",
+   "kind": "HR",
+   "truth": 0.625,
+   "ranges": [
+    [
+     0.48225794421158613,
+     0.724440306845041
+    ]
+   ],
+   "inside": true,
+   "helped": false,
+   "change": [
+    -4672.639979150515,
+    -2686.7225322018658
+   ],
+   "published": -766.129032258065,
+   "first": true,
+   "unsure": true,
+   "problem": null
+  },
+  {
+   "name": "PF-06439535 (a Bevacizumab Biosimilar) Compared with Reference Bevacizumab (Avastin®), Both Plus Paclitaxel and Carboplatin, as First-Line Treatment for Advanced Non-Squamous Non-Small-Cell Lung Cancer: A Randomized, Double-Blind Study.",
+   "kind": "RR",
+   "truth": 0.44598337950138506,
+   "ranges": [
+    [
+     0.4441838670663347,
+     0.8144830399572356
+    ]
+   ],
+   "inside": true,
+   "helped": true,
+   "change": [
+    64.43820381064546,
+    126.18307318229849
+   ],
+   "published": 65.30586979061891,
+   "first": true,
+   "unsure": false,
+   "problem": null
+  },
+  {
+   "name": "Sequential screening for lung cancer in a high-risk group: randomised controlled trial: LungSEARCH: a randomised controlled trial of Surveillance using sputum and imaging for the EARly detection of lung Cancer in a High-risk group.",
+   "kind": "RR",
+   "truth": 0.45161290322580644,
+   "ranges": [
+    [
+     0.43240630082325293,
+     0.8593530776356956
+    ]
+   ],
+   "inside": true,
+   "helped": true,
+   "change": [
+    889.8040180167075,
+    1769.5473251028793
+   ],
+   "published": 960.0614439324123,
+   "first": true,
+   "unsure": true,
+   "problem": null
+  },
+  {
+   "name": "Intravenous co-amoxiclav to prevent infection after operative vaginal delivery: the ANODE RCT.",
+   "kind": "RR",
+   "truth": 0.19053549190535493,
+   "ranges": [
+    [
+     0.1738954950401628,
+     0.24735810578054626
+    ]
+   ],
+   "inside": true,
+   "helped": true,
+   "change": [
+    -1051.2719495673218,
+    -721.6663044166758
+   ],
+   "published": -793.5575132474962,
+   "first": true,
+   "unsure": false,
+   "problem": null
+  },
+  {
+   "name": "Effect of Cryotherapy vs Loop Electrosurgical Excision Procedure on Cervical Disease Recurrence Among Women With HIV and High-Grade Cervical Lesions in Kenya: A Randomized Clinical Trial.",
+   "kind": "RR",
+   "truth": 0.185,
+   "ranges": null,
+   "inside": false,
+   "helped": false,
+   "change": null,
+   "published": 1150,
+   "first": false,
+   "unsure": false,
+   "problem": "wrong-method"
+  },
+  {
+   "name": "Reduction of the rocuronium-induced withdrawal reflex by MR13A10A, a generic rocuronium with a novel solution: A randomized, controlled study.",
+   "kind": "OR",
+   "truth": 0.19736842105263158,
+   "ranges": [
+    [
+     0.1424459967697238,
+     0.24602650451287236
+    ],
+    [
+     0.3232040985607122,
+     0.48862520758533157
+    ]
+   ],
+   "inside": true,
+   "helped": false,
+   "change": [
+    3675.1703221834996,
+    4265.849893461639
+   ],
+   "published": 3505.7678442682045,
+   "first": false,
+   "unsure": true,
+   "problem": null
+  },
+  {
+   "name": "Levofloxacin prophylaxis in patients with newly diagnosed myeloma (TEAMM): a multicentre, double-blind, placebo-controlled, randomised, phase 3 trial.",
+   "kind": "HR",
+   "truth": 0.27459016393442626,
+   "ranges": [
+    [
+     0.22345017556766147,
+     0.30935244931583616
+    ]
+   ],
+   "inside": true,
+   "helped": true,
+   "change": [
+    -1067.2659501396347,
+    -686.5623454086614
+   ],
+   "published": -803.1613530456941,
+   "first": true,
+   "unsure": false,
+   "problem": null
+  },
+  {
+   "name": "The Effect of a Screening and Treatment Program for the Prevention of Fractures in Older Women: A Randomized Pragmatic Trial.",
+   "kind": "HR",
+   "truth": 0.11692876965772434,
+   "ranges": [
+    [
+     0.10004437439763035,
+     0.13522757671907085
+    ]
+   ],
+   "inside": true,
+   "helped": true,
+   "change": [
+    -47.32965185167484,
+    -25.01109359940761
+   ],
+   "published": -34.407348498925735,
+   "first": true,
+   "unsure": false,
+   "problem": null
+  },
+  {
+   "name": "Efficacy and Long-term Peripheral Sensory Neuropathy of 3 vs 6 Months of Oxaliplatin-Based Adjuvant Chemotherapy for Colon Cancer: The ACHIEVE Phase 3 Randomized Clinical Trial.",
+   "kind": "HR",
+   "truth": 0.23088923556942278,
+   "ranges": [
+    [
+     0.18308248089605883,
+     0.246293996567079
+    ]
+   ],
+   "inside": true,
+   "helped": true,
+   "change": [
+    -135.46169811189358,
+    -74.67688378052561
+   ],
+   "published": -108.89235569422783,
+   "first": true,
+   "unsure": false,
+   "problem": null
+  },
+  {
+   "name": "Mobile medication manager application to improve adherence with immunosuppressive therapy in renal transplant recipients: A randomized controlled trial.",
+   "kind": "OR",
+   "truth": 0.6206896551724138,
+   "ranges": [
+    [
+     0.3273633497988654,
+     0.3604927705470897
+    ],
+    [
+     0.6085462031640873,
+     0.6432770875517062
+    ]
+   ],
+   "inside": true,
+   "helped": true,
+   "change": [
+    285.0337462937258,
+    317.40787939897876
+   ],
+   "published": 293.1034482758621,
+   "first": false,
+   "unsure": true,
+   "problem": null
+  }
+ ]
+}

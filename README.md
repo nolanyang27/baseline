@@ -9,7 +9,7 @@
 > ### Judges, start here
 > 1. Open [baseline-headlines.vercel.app](https://baseline-headlines.vercel.app). There's nothing to install and no login. A copy of this folder works too: open `index.html`.
 > 2. Guess, press **Check my guess**, then **Now try a real one**, **See what could fit**, **Use this clue** and **Check it against the study**. That's about a minute.
-> 3. The test that counts is [`results/final.md`](results/final.md): one run on trials and headlines the code had never seen, with every miss listed. [`tests/recover.test.js`](tests/recover.test.js) repeats the check on the 31 trials the rule was chosen on.
+> 3. The tests that count are [`results/second.md`](results/second.md) and [`results/final.md`](results/final.md): each was run once on trials the code had never seen, with every miss listed. [`tests/recover.test.js`](tests/recover.test.js) repeats the check on the 31 trials the rule was chosen on.
 
 ## Try this in 30 seconds
 
@@ -18,12 +18,30 @@
 ## How it works
 
 1. **Count.** A result is two counts, one for each group. Baseline finds every pair that rounds to the headline's percentage and passes the usual significance test. For the example that's 500,039 of 100,020,001 pairs, from 2 to 834 people treated for each one helped.
-2. **Recover.** Many papers print a 95% confidence interval beside the percentage. The interval gets narrower as more people have the outcome, so its width gives back how common the outcome was. Baseline works that out as a range, covering the rounding of the printed figures and both standard interval formulas.
+2. **Recover.** Many papers print a 95% confidence interval beside the percentage. The interval gets narrower as more people have the outcome, so its width gives back how common the outcome was. Baseline works that out as a range, covering the rounding of the printed figures and both standard interval formulas. It works for risk ratios, hazard ratios and odds ratios.
 3. **Check.** The answer goes on screen first. Then the study's own counts land beside it, inside the range or outside.
 
 The range covers rounding and the two formulas, not chance. SPRINT's own interval, 0.64 to 0.89, means the true effect could be about 75 to 245 helped of every 10,000.
 
 ![One trial's interval leaves 227 of 109,520 results, so 150 to 196 of every 10,000 were helped](docs/clue.jpg)
+
+### The maths
+
+Say `p` had the outcome in the comparison group, `q` in the treated group, and the printed interval runs from `L` to `H`. Its width gives one number, `w = (ln(H / L) / 3.92)²`. Each kind of ratio ties `w` to `p` in its own way:
+
+| Ratio | `q` | `w` |
+|---|---|---|
+| Risk ratio R | `R p` | `1/(n₁ p) - 1/n₁ + 1/(n₂ q) - 1/n₂` |
+| Hazard ratio R | `1 - (1 - p)ᴿ` | `1/(n₁ p) + 1/(n₂ q)` |
+| Odds ratio R | `R p / (1 - p + R p)` | `1/(n₁ p(1 - p)) + 1/(n₂ q(1 - q))` |
+
+Baseline solves each one for `p` at every corner of what rounding allows, and keeps the whole span. Three things make it harder than it looks:
+
+- **An odds ratio can have two answers.** Its width falls and then rises again, so one interval can fit a rare outcome or a common one. In equal groups the two mirror each other: if `p` works, so does `1 - q`. Both mean the same number of people helped, so Baseline gives that number right away and asks one question to settle the risk.
+- **Small studies often print an exact interval.** With any count under 40, Baseline works that one out in full, from the noncentral hypergeometric distribution, instead of trusting an approximation.
+- **Some intervals can't be worked back.** If whole clinics or schools were put in groups, or several studies were pooled, the width holds something the story doesn't give. Baseline says so and stops.
+
+The formulas are in [`js/recover.js`](js/recover.js) and [`js/odds.js`](js/odds.js). [`tests/odds.test.js`](tests/odds.test.js) checks them on every possible table of several small studies, and [`tests/odds-count.test.js`](tests/odds-count.test.js) checks the counting against trying every pair one by one. On the page, **How it works** has a figure you can drag.
 
 ## Check a study's printed numbers
 
@@ -35,7 +53,20 @@ There's no trained model. The counting is exact, and it all runs in the browser.
 
 ## Results
 
-### One run on trials and headlines it had never seen
+### The second version: one run on twenty new trials
+
+The first version turned odds ratios down, which cost it 11 of 20 extra trials (below). The second works them back. Its method and [goals](results/rules/goals-2.md) were pushed first, in commit e1fb782. Then it ran once, on December 31, 2026, at 10:07 pm Pacific, on 20 trials chosen by a [rule fixed in advance](results/rules/trials-second.md). The full output is in [results/second.md](results/second.md).
+
+| Goal | Result | |
+|---|---|---|
+| True risk inside the range, or one of two ranges, for at least 16 of 20 | 16 of 20 | Met |
+| True number helped or harmed inside for at least 14 of 20 | 14 of 20 | Met |
+| High end typically no more than 1.5 times the low end | 1.35 times | Met |
+| Every trial without a "less certain" flag has both inside | 8 of 8 | Met |
+
+The first version gets 12 of the same 20. All five odds ratios got two ranges, and four of them held the true risk in one of the two. Counting those as misses, it's 12 of 20. Three trials were outside, and one was turned down.
+
+### The first version: one run on trials and headlines it had never seen
 
 The code was frozen first (commit 440c195), then each set was run once, on December 30, 2026, at 11:57 pm Pacific. The goals were written on December 27. The full output is in [results/final.md](results/final.md), and the trials, headlines, answers and [rules](results/rules) are beside it. Six goals were met and three were missed.
 
@@ -51,13 +82,13 @@ The code was frozen first (commit 440c195), then each set was run once, on Decem
 | Published rates fit the headline's range for every headline where they're known | 3 of 6. One was outside, and it couldn't read the other two | **Missed** |
 | True risk inside for at least 16 of 20 extra trials, chosen by a rule fixed in advance | 8 of 20 | **Missed** |
 
-In the extra set, 11 trials print odds ratios. Baseline works from risks, so it refuses those, and a refusal counts as a miss. One more was outside its range, a smoking trial with 42 people.
+In the extra set, 11 trials print odds ratios. The first version refused those, and a refusal counts as a miss. One more was outside its range, a smoking trial with 42 people.
 
-The headline it got wrong gave a risk "per 100 mGy of radiation". That's a change for each step of a dose, not one group against another, and Baseline counted it anyway.
+The headline it got wrong gave a risk "per 100 mGy of radiation". That's a change for each step of a dose, not one group against another, and Baseline counted it anyway. The second version turns those down.
 
 ![Two locked sets, one run each: 17 of 18 inside, and 8 of 20 inside with 11 refused and 1 outside](docs/results.jpg)
 
-The eighteen were sealed, not blind: whoever collected them knew the method. The two sets of trials are never added together.
+The eighteen were sealed, not blind: whoever collected them knew the method. The sets of trials are never added together.
 
 ### While building it
 
@@ -88,10 +119,12 @@ node --test
 |---|---|
 | `js/count.js` | Counts the results that fit a headline |
 | `js/recover.js` | Works back from an interval to the missing risk |
+| `js/odds.js` | The same for odds ratios, and for hazard ratios when the outcome is common |
 | `js/parse.js` | Reads a headline with plain rules |
 | `js/printed.js`, `js/agree.js` | Read typed numbers, and check that they fit together |
 | `js/trials.js` | The published trials, each with a link to its paper |
 | `js/scene.js` | Draws the results in 3D, or flat if there's no 3D support |
+| `js/width.js` | The figure you can drag in How it works |
 | `js/main.js`, `js/wall.js`, `js/words.js` | The page |
 
 A [20-minute class activity](class.html) with a student card is included. No class has tried it yet.

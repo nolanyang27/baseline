@@ -17,9 +17,10 @@
       const li = document.createElement('li'), name = document.createElement('strong'), says = document.createElement('span');
       li.className = 'tile ' + (r.inside ? 'is-inside' : 'is-outside') + (r.unsure ? ' is-unsure' : '');
       name.textContent = short && short.length === rows.length ? short[i] : r.name;
-      says.textContent = r.inside ? 'Inside' : r.range ? 'Outside' : 'Refused';
+      const ranges = r.ranges || (r.range ? [r.range] : []), share = v => (100 * v).toFixed(1) + '%';
+      says.textContent = !ranges.length ? 'Refused' : !r.inside ? 'Outside' : ranges.length > 1 ? 'Inside one of two' : 'Inside';
       li.append(name, says);
-      if (r.range) li.title = 'Worked out ' + r.range.map(v => (100 * v).toFixed(1) + '%').join(' to ') + '. Published ' + (100 * r.truth).toFixed(1) + '%.';
+      if (ranges.length) li.title = 'Worked out ' + ranges.map(x => x.map(share).join(' to ')).join(', or ') + '. Published ' + share(r.truth) + '.';
       box.append(li);
     }
   };
@@ -30,9 +31,16 @@
   if (found.extra && found.extra.length) {
     $('results-extra').hidden = false;
     $('results-extra-score').textContent = score(found.extra);
-    const refused = found.extra.filter(r => !r.range).length;
-    if (refused) $('results-extra-why').textContent = 'The goal was 16, so this one missed. Of the 20, ' + W.whole(refused) + ' print odds ratios. Baseline works from risks, so it refuses those, and a refusal counts as a miss.';
+    $('results-extra-why').textContent = 'The goal was 16, so this one missed. Of the 20, 11 print odds ratios. The first version refused those, and a refusal counts as a miss.';
     fill($('results-extra-tiles'), found.extra, SHORT);
+  }
+  if (found.second) {
+    const rows = found.second, two = rows.filter(r => r.ranges && r.ranges.length > 1), count = list => W.whole(list.length);
+    $('results-second').hidden = false;
+    $('results-second-score').textContent = score(rows);
+    $('results-second-why').textContent = 'The goal was 16. The first version gets ' + count(rows.filter(r => r.first)) + ' of the same 20. For ' + count(two) +
+      ' odds ratios Baseline gave two ranges, and ' + count(two.filter(r => r.inside)) + ' of those held the true risk in one of them.';
+    fill($('results-second-tiles'), rows);
   }
   $('results').hidden = false;
 })();

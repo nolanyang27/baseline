@@ -1,0 +1,800 @@
+{
+ "description": "Chosen by a rule fixed in advance (rule.md). Not blind: the collector had seen notes describing the first method and knew that the second version handles odds ratios.",
+ "list_sha256": "c0665d8488221fad1c335a175a941169a5ae285b371bdd8a9a48ee1b2ab4c60a",
+ "count": 20,
+ "fields": {
+  "ratio": "treatment group relative to comparison group, as published",
+  "adjusted": "true, false, or null when the abstract does not say"
+ },
+ "trials": [
+  {
+   "id": "fixed2-01",
+   "position": 1,
+   "pmid": "30976787",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/30976787/",
+   "pmcid": "PMC6754569",
+   "title": "Uninterrupted edoxaban vs. vitamin K antagonists for ablation of atrial fibrillation: the ELIMINATE-AF trial.",
+   "design": "parallel, 2:1",
+   "outcome": "death, stroke or major bleeding from end of ablation to 90 days",
+   "measure": "HR",
+   "adjusted": null,
+   "ratio": 0.16,
+   "ci_low": 0.02,
+   "ci_high": 1.73,
+   "ratio_as_printed": [
+    "0.16",
+    "0.02",
+    "1.73"
+   ],
+   "treatment": {
+    "name": "edoxaban",
+    "events": 1,
+    "n": 316
+   },
+   "comparison": {
+    "name": "vitamin K antagonist",
+    "events": 2,
+    "n": 101
+   },
+   "read_check": "PubMed abstract, then PMC full text",
+   "quotes_abstract": [
+    "observed in 0.3% (1 patient) on edoxaban and 2.0% (2 patients) on VKA [hazard ratio (95% confidence interval): 0.16 (0.02-1.73)]"
+   ],
+   "quotes_full_text": [
+    "N | 316 | 101",
+    "Primary endpoint events, n (%) | 1 (0.3) | 2 (2.0) | 0.16 (0.02-1.73)"
+   ],
+   "note": "Group sizes come from the full text. This is the per-protocol population, which the trial set as its main analysis. Only 3 events in all. Counting from the start of the procedure, the full text gives 4 vs 3 and 0.42 (0.10 to 1.89)."
+  },
+  {
+   "id": "fixed2-02",
+   "position": 2,
+   "pmid": "30983166",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/30983166/",
+   "pmcid": "PMC6771601",
+   "title": "A Multicenter, Randomized, Placebo-Controlled Trial of Atorvastatin for the Primary Prevention of Cardiovascular Events in Patients With Rheumatoid Arthritis.",
+   "design": "parallel",
+   "outcome": "cardiovascular death, heart attack, stroke, mini-stroke or artery procedure",
+   "measure": "HR",
+   "adjusted": false,
+   "ratio": 0.66,
+   "ci_low": 0.39,
+   "ci_high": 1.11,
+   "ratio_as_printed": [
+    "0.66",
+    "0.39",
+    "1.11"
+   ],
+   "treatment": {
+    "name": "atorvastatin",
+    "events": 24,
+    "n": 1504
+   },
+   "comparison": {
+    "name": "placebo",
+    "events": 36,
+    "n": 1498
+   },
+   "read_check": "PubMed abstract, then PMC full text",
+   "quotes_abstract": [
+    "Of the 1,504 patients receiving atorvastatin, 24 (1.6%) experienced a primary end point, compared with 36 (2.4%) of the 1,498 receiving placebo (hazard ratio [HR] 0.66 [95% confidence interval (95% CI) 0.39, 1.11]"
+   ],
+   "quotes_full_text": [
+    "Atorvastatin 40 mg (n = 1,504) | Placebo (n = 1,498)",
+    "compared to 36 (2.4%) of the patients allocated to receive placebo (HR 0.66 [95% CI 0.39, 1.11]"
+   ],
+   "note": "Stated first in the abstract. Adjusted ratio, also in the abstract: 0.60 (0.32 to 1.15). Stopped early because few events occurred."
+  },
+  {
+   "id": "fixed2-03",
+   "position": 10,
+   "pmid": "31343582",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/31343582/",
+   "pmcid": "PMC6715501",
+   "title": "A Motivational Telephone Intervention to Reduce Early Dropouts in Cardiac Rehabilitation: A FEASIBILITY PILOT STUDY.",
+   "design": "parallel, pilot",
+   "outcome": "attended the second session as scheduled",
+   "measure": "RR",
+   "adjusted": null,
+   "ratio": 1.62,
+   "ci_low": 1.18,
+   "ci_high": 2.22,
+   "ratio_as_printed": [
+    "1.62",
+    "1.18",
+    "2.22"
+   ],
+   "treatment": {
+    "name": "motivational phone call",
+    "events": 39,
+    "n": 49
+   },
+   "comparison": {
+    "name": "usual care",
+    "events": 25,
+    "n": 51
+   },
+   "read_check": "PubMed abstract, then PMC full text",
+   "quotes_abstract": [
+    "with 49 in the intervention group",
+    "(80% vs 49%; relative risk = 1.62; 95% CI, 1.18-2.22)"
+   ],
+   "quotes_full_text": [
+    "ITT(n = 49) | Usual Care(n = 51) | RR(95% CI)",
+    "Return as expected | 39 (80) | 25 (49) | 1.62 (1.18-2.22)"
+   ],
+   "note": "Counts from the full text. A higher number is better here."
+  },
+  {
+   "id": "fixed2-04",
+   "position": 14,
+   "pmid": "31378395",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/31378395/",
+   "pmcid": "PMC6739598",
+   "title": "Ursodeoxycholic acid versus placebo in women with intrahepatic cholestasis of pregnancy (PITCHES): a randomised controlled trial.",
+   "design": "parallel",
+   "outcome": "baby died, was born early or needed neonatal unit care",
+   "measure": "RR",
+   "adjusted": true,
+   "ratio": 0.85,
+   "ci_low": 0.62,
+   "ci_high": 1.15,
+   "ratio_as_printed": [
+    "0.85",
+    "0.62",
+    "1.15"
+   ],
+   "treatment": {
+    "name": "ursodeoxycholic acid",
+    "events": 74,
+    "n": 322
+   },
+   "comparison": {
+    "name": "placebo",
+    "events": 85,
+    "n": 318
+   },
+   "read_check": "PubMed abstract, then PMC full text",
+   "quotes_abstract": [
+    "74 (23%) of 322 infants in the ursodeoxycholic acid group and 85 (27%) of 318 infants in the placebo group (adjusted risk ratio 0.85 [95% CI 0.62-1.15])"
+   ],
+   "quotes_full_text": [
+    "Ursodeoxycholic acid (n=322) | Placebo (n=318)",
+    "74 (23%) | 85 (27%) | RR 0.85 (0.62 to 1.15)"
+   ],
+   "note": "Women were randomized and babies were counted, including twins (304 women with 322 babies, 300 women with 318 babies)."
+  },
+  {
+   "id": "fixed2-05",
+   "position": 20,
+   "pmid": "31500849",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/31500849/",
+   "pmcid": "PMC6891239",
+   "title": "Effect of remote ischaemic conditioning on clinical outcomes in patients with acute myocardial infarction (CONDI-2/ERIC-PPCI): a single-blind randomised controlled trial.",
+   "design": "parallel",
+   "outcome": "cardiac death or hospital stay for heart failure within 12 months",
+   "measure": "HR",
+   "adjusted": null,
+   "ratio": 1.1,
+   "ci_low": 0.91,
+   "ci_high": 1.32,
+   "ratio_as_printed": [
+    "1.10",
+    "0.91",
+    "1.32"
+   ],
+   "treatment": {
+    "name": "remote ischaemic conditioning",
+    "events": 239,
+    "n": 2546
+   },
+   "comparison": {
+    "name": "standard treatment",
+    "events": 220,
+    "n": 2569
+   },
+   "read_check": "PubMed abstract, then PMC full text",
+   "quotes_abstract": [
+    "2569 patients in the control group and 2546 in the intervention group",
+    "220 (8.6%) patients in the control group and 239 (9.4%) in the remote ischaemic conditioning group (hazard ratio 1.10 [95% CI 0.91-1.32]"
+   ],
+   "quotes_full_text": [
+    "Control group (n=2569) | Remote ischaemic conditioning group (n=2546)",
+    "(primary outcome) | 220 (8.6%) | 239 (9.4%) | 1.10 (0.91-1.32)"
+   ],
+   "note": "The percentages are Kaplan-Meier estimates."
+  },
+  {
+   "id": "fixed2-06",
+   "position": 22,
+   "pmid": "31517964",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/31517964/",
+   "pmcid": "PMC6745050",
+   "title": "Effect of a Prize-Linked Savings Intervention on Savings and Healthy Behaviors Among Men in Kenya: A Randomized Clinical Trial.",
+   "design": "parallel",
+   "outcome": "saved any money in the bank account",
+   "measure": "OR",
+   "adjusted": null,
+   "ratio": 1.62,
+   "ci_low": 0.96,
+   "ci_high": 2.74,
+   "ratio_as_printed": [
+    "1.62",
+    "0.96",
+    "2.74"
+   ],
+   "treatment": {
+    "name": "prize-linked savings account",
+    "events": 50,
+    "n": 134
+   },
+   "comparison": {
+    "name": "standard savings account",
+    "events": 37,
+    "n": 136
+   },
+   "read_check": "PubMed abstract, then PMC full text",
+   "quotes_abstract": [
+    "37.3% (50 of 134) in the intervention group saved money in a bank account vs 27.2% (37 of 136) in the control group",
+    "(odds ratio, 1.62; 95% CI, 0.96-2.74)"
+   ],
+   "quotes_full_text": [
+    "37/136 (27.2) | NA | 50/134 (37.3) | NA | 1.62 (0.96 to 2.74) | 1.61 (0.93 to 2.80)"
+   ],
+   "note": "Counts are for people who opened an account (270 of 300 randomized). Adjusted ratio in the full text: 1.61 (0.93 to 2.80). The outcome is saving, not health."
+  },
+  {
+   "id": "fixed2-07",
+   "position": 31,
+   "pmid": "31558596",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/31558596/",
+   "pmcid": "PMC6816818",
+   "title": "Unintended Consequences of mHealth Interactive Voice Messages Promoting Contraceptive Use After Menstrual Regulation in Bangladesh: Intimate Partner Violence Results From a Randomized Controlled Trial.",
+   "design": "parallel",
+   "outcome": "using a long-acting contraceptive at 4 months",
+   "measure": "OR",
+   "adjusted": true,
+   "ratio": 0.95,
+   "ci_low": 0.49,
+   "ci_high": 1.83,
+   "ratio_as_printed": [
+    "0.95",
+    "0.49",
+    "1.83"
+   ],
+   "treatment": {
+    "name": "voice messages",
+    "events": 55,
+    "n": 484
+   },
+   "comparison": {
+    "name": "no messages",
+    "events": 72,
+    "n": 478
+   },
+   "read_check": "PubMed abstract, then PMC full text",
+   "quotes_abstract": [
+    "(adjusted odds ratio [aOR] using multiple imputation=0.95; 95% confidence interval [CI]=0.49 to 1.83"
+   ],
+   "quotes_full_text": [
+    "LARC use with MI at 4 months (100 imputations) | 55/484 (11%) | 72/478 (15%) | .11 | 0.73 (0.49, 1.08) | 0.95 (0.49, 1.83)"
+   ],
+   "note": "The ratio is from an analysis that fills in missing answers, so the counts are from the same row of the full-text table and include filled-in answers. Women actually observed: 48 of 389 vs 59 of 383, which the abstract prints beside this ratio. Unadjusted ratio in that row: 0.73 (0.49 to 1.08)."
+  },
+  {
+   "id": "fixed2-08",
+   "position": 32,
+   "pmid": "31562059",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/31562059/",
+   "pmcid": "PMC6838668",
+   "title": "Bubble continuous positive airway pressure for children with high-risk conditions and severe pneumonia in Malawi: an open label, randomised, controlled trial.",
+   "design": "parallel",
+   "outcome": "died in hospital",
+   "measure": "RR",
+   "adjusted": null,
+   "ratio": 1.52,
+   "ci_low": 1.02,
+   "ci_high": 2.27,
+   "ratio_as_printed": [
+    "1.52",
+    "1.02",
+    "2.27"
+   ],
+   "treatment": {
+    "name": "bubble CPAP",
+    "events": 53,
+    "n": 321
+   },
+   "comparison": {
+    "name": "low-flow oxygen",
+    "events": 35,
+    "n": 323
+   },
+   "read_check": "PubMed abstract, then PMC full text",
+   "quotes_abstract": [
+    "35 (11%) of 323 children who received oxygen died in hospital, as did 53 (17%) of 321 who received bCPAP (relative risk 1.52; 95% CI 1.02-2.27"
+   ],
+   "quotes_full_text": [
+    "Dead | 35 (11%) | 53 (17%) | 1.52 | 1.02-2.27",
+    "323 allocated to low-flow oxygen and 321 to bCPAP"
+   ],
+   "note": "Stopped early. 13 and 17 children had no known hospital outcome."
+  },
+  {
+   "id": "fixed2-09",
+   "position": 36,
+   "pmid": "32162804",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/32162804/",
+   "pmcid": "PMC7066709",
+   "title": "The McCAVE Trial: Vanucizumab plus mFOLFOX-6 Versus Bevacizumab plus mFOLFOX-6 in Patients with Previously Untreated Metastatic Colorectal Carcinoma (mCRC).",
+   "design": "parallel",
+   "outcome": "cancer progression or death",
+   "measure": "HR",
+   "adjusted": null,
+   "ratio": 1.0,
+   "ci_low": 0.64,
+   "ci_high": 1.58,
+   "ratio_as_printed": [
+    "1.00",
+    "0.64",
+    "1.58"
+   ],
+   "treatment": {
+    "name": "vanucizumab plus chemotherapy",
+    "events": 39,
+    "n": 94
+   },
+   "comparison": {
+    "name": "bevacizumab plus chemotherapy",
+    "events": 43,
+    "n": 95
+   },
+   "read_check": "PubMed abstract, then PMC full text",
+   "quotes_abstract": [
+    "(vanucizumab, n = 94; bevacizumab, n = 95)",
+    "(vanucizumab, n = 39; bevacizumab, n = 43). The hazard ratio was 1.00 (95% confidence interval, 0.64-1.58"
+   ],
+   "quotes_full_text": [
+    "(vanucizumab, n = 94; bevacizumab, n = 95)",
+    "The stratified HR was 1.00 (95% confidence interval [CI], 0.64-1.58",
+    "(n = 39; 41.5% vs. n = 43; 45.3%)"
+   ],
+   "note": "The ratio is stratified."
+  },
+  {
+   "id": "fixed2-10",
+   "position": 37,
+   "pmid": "31059177",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/31059177/",
+   "pmcid": "PMC6732045",
+   "title": "Exogenous progesterone for smoking cessation in men and women: a pilot double-blind, placebo-controlled randomized clinical trial.",
+   "design": "parallel, randomized and analysed separately by sex",
+   "outcome": "no smoking in the past 7 days at week 4, women",
+   "measure": "OR",
+   "adjusted": null,
+   "ratio": 2.61,
+   "ci_low": 1.04,
+   "ci_high": 6.54,
+   "ratio_as_printed": [
+    "2.61",
+    "1.04",
+    "6.54"
+   ],
+   "treatment": {
+    "name": "progesterone",
+    "events": 18,
+    "n": 51
+   },
+   "comparison": {
+    "name": "placebo",
+    "events": 9,
+    "n": 52
+   },
+   "read_check": "PubMed abstract, then PMC full text",
+   "quotes_abstract": [
+    "PRO = 51, PBO = 52",
+    "[PRO: 18 (35.3%) versus PBO: 9 (17.3%), odds ratio (OR) = 2.61, 95% confidence interval (CI) = 1.04, 6.54"
+   ],
+   "quotes_full_text": [
+    "Number of Participants | 56 | 57 | | | 51 | 52",
+    "18 (35.3) | 9 (17.3) | 2.61 (1.04, 6.54)"
+   ],
+   "note": "The trial was designed to test women and men separately and gives no combined ratio. The result stated first, women, is used. Men: 13 of 56 vs 12 of 57, 1.13 (0.47 to 2.76)."
+  },
+  {
+   "id": "fixed2-11",
+   "position": 40,
+   "pmid": "31276810",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/31276810/",
+   "pmcid": "PMC6754773",
+   "title": "COMPASS: A Pilot Trial of an Early Palliative Care Intervention for Patients With End-Stage Liver Disease.",
+   "design": "parallel, pilot",
+   "outcome": "readmitted to hospital",
+   "measure": "HR",
+   "adjusted": null,
+   "ratio": 0.36,
+   "ci_low": 0.16,
+   "ci_high": 0.83,
+   "ratio_as_printed": [
+    "0.36",
+    "0.16",
+    "0.83"
+   ],
+   "treatment": {
+    "name": "palliative care",
+    "events": 17,
+    "n": 31
+   },
+   "comparison": {
+    "name": "usual care",
+    "events": 20,
+    "n": 32
+   },
+   "read_check": "PubMed abstract, then PMC full text",
+   "quotes_abstract": [
+    "31 in the intervention group and 32 in the control group",
+    "(hazard ratio: 0.36, 95% confidence interval: 0.16-0.83"
+   ],
+   "quotes_full_text": [
+    "31 in the intervention group and 32 in the control group",
+    "20 control participants (63%) and 17 intervention participants (55%) experienced at least one readmission within six months",
+    "hazard ratio for readmission 0.36 (95% CI 0.16-0.83"
+   ],
+   "note": "Counts from the full text, within six months. The full text says the ratio is adjusted and that unadjusted results did not differ statistically; the abstract does not say it is adjusted. Stopped early."
+  },
+  {
+   "id": "fixed2-12",
+   "position": 41,
+   "pmid": "31338773",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/31338773/",
+   "pmcid": "PMC6790355",
+   "title": "PF-06439535 (a Bevacizumab Biosimilar) Compared with Reference Bevacizumab (Avastin®), Both Plus Paclitaxel and Carboplatin, as First-Line Treatment for Advanced Non-Squamous Non-Small-Cell Lung Cancer: A Randomized, Double-Blind Study.",
+   "design": "parallel, equivalence",
+   "outcome": "tumour response by week 19",
+   "measure": "RR",
+   "adjusted": false,
+   "ratio": 1.015,
+   "ci_low": 0.863,
+   "ci_high": 1.193,
+   "ratio_as_printed": [
+    "1.015",
+    "0.863",
+    "1.193"
+   ],
+   "treatment": {
+    "name": "bevacizumab biosimilar (PF-06439535)",
+    "events": 162,
+    "n": 358
+   },
+   "comparison": {
+    "name": "bevacizumab",
+    "events": 161,
+    "n": 361
+   },
+   "read_check": "PubMed abstract, then PMC full text",
+   "quotes_abstract": [
+    "PF-06439535 group (n = 358) or the bevacizumab-EU group (n = 361)",
+    "The unstratified ORR risk ratio was 1.015 (95% CI 0.863-1.193; 90% CI 0.886-1.163)"
+   ],
+   "quotes_full_text": [
+    "PF-06439535 group (N = 358) | Bevacizumab-EU group (N = 361)",
+    "ORR (CR + PR), n (%) | 162 (45.3) | 161 (44.6)",
+    "95% CI of risk ratioc | 0.863-1.193",
+    "Unstratified ORR risk ratioc | 1.015"
+   ],
+   "note": "Counts from the full text. A 90% interval is printed too."
+  },
+  {
+   "id": "fixed2-13",
+   "position": 46,
+   "pmid": "31537697",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/31537697/",
+   "pmcid": "PMC6796151",
+   "title": "Sequential screening for lung cancer in a high-risk group: randomised controlled trial: LungSEARCH: a randomised controlled trial of Surveillance using sputum and imaging for the EARly detection of lung Cancer in a High-risk group.",
+   "design": "parallel",
+   "outcome": "lung cancer found at an early stage, among people with lung cancer",
+   "measure": "RR",
+   "adjusted": null,
+   "ratio": 1.21,
+   "ci_low": 0.75,
+   "ci_high": 1.95,
+   "ratio_as_printed": [
+    "1.21",
+    "0.75",
+    "1.95"
+   ],
+   "treatment": {
+    "name": "screening",
+    "events": 23,
+    "n": 42
+   },
+   "comparison": {
+    "name": "no screening",
+    "events": 14,
+    "n": 31
+   },
+   "read_check": "PubMed abstract, then PMC full text",
+   "quotes_abstract": [
+    "54.8% (23 out of 42) of screened individuals versus 45.2% (14 out of 31) of controls",
+    "Relative risk was 1.21 (95% CI 0.75-1.95)"
+   ],
+   "quotes_full_text": [
+    "(cancer cases with known stage) | 54.8% (23/42) | 45.2% (14/31)",
+    "Relative risk 1.21(95% CI 0.75-1.95"
+   ],
+   "note": "The groups counted are people with lung cancer of known stage, not everyone randomized (785 and 783). The p-value printed is one-sided."
+  },
+  {
+   "id": "fixed2-14",
+   "position": 50,
+   "pmid": "31590702",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/31590702/",
+   "pmcid": "PMC6801364",
+   "title": "Intravenous co-amoxiclav to prevent infection after operative vaginal delivery: the ANODE RCT.",
+   "design": "parallel",
+   "outcome": "infection within 6 weeks of birth",
+   "measure": "RR",
+   "adjusted": null,
+   "ratio": 0.58,
+   "ci_low": 0.49,
+   "ci_high": 0.69,
+   "ratio_as_printed": [
+    "0.58",
+    "0.49",
+    "0.69"
+   ],
+   "treatment": {
+    "name": "antibiotic (co-amoxiclav)",
+    "events": 180,
+    "n": 1619
+   },
+   "comparison": {
+    "name": "placebo",
+    "events": 306,
+    "n": 1606
+   },
+   "read_check": "PubMed abstract, fetched twice (XML, then plain text); full text not readable from here",
+   "quotes_abstract": [
+    "(180/1619, 11%) than women randomised to the placebo arm (306/1606, 19%) (relative risk 0.58, 95% confidence interval 0.49 to 0.69)"
+   ],
+   "quotes_full_text": null,
+   "note": "Women with outcome data (3225 of 3420)."
+  },
+  {
+   "id": "fixed2-15",
+   "position": 65,
+   "pmid": "31638680",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/31638680/",
+   "pmcid": "PMC6806442",
+   "title": "Effect of Cryotherapy vs Loop Electrosurgical Excision Procedure on Cervical Disease Recurrence Among Women With HIV and High-Grade Cervical Lesions in Kenya: A Randomized Clinical Trial.",
+   "design": "parallel",
+   "outcome": "disease came back within 24 months",
+   "measure": "RR",
+   "adjusted": null,
+   "ratio": 1.71,
+   "ci_low": 1.12,
+   "ci_high": 2.65,
+   "ratio_as_printed": [
+    "1.71",
+    "1.12",
+    "2.65"
+   ],
+   "treatment": {
+    "name": "cryotherapy",
+    "events": 60,
+    "n": 200
+   },
+   "comparison": {
+    "name": "loop excision (LEEP)",
+    "events": 37,
+    "n": 200
+   },
+   "read_check": "PubMed abstract, fetched twice (XML, then plain text); full text not readable from here",
+   "quotes_abstract": [
+    "randomized 1:1 to receive cryotherapy (n = 200) or LEEP (n = 200)",
+    "60 women (30%) randomized to cryotherapy had recurrent CIN grade 2 or higher vs 37 (19%) in the LEEP group (relative risk, 1.71 [95% CI, 1.12-2.65]"
+   ],
+   "quotes_full_text": null,
+   "note": "339 of 400 women completed the trial; the percentages are of everyone randomized."
+  },
+  {
+   "id": "fixed2-16",
+   "position": 68,
+   "pmid": "31665172",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/31665172/",
+   "pmcid": "PMC6821093",
+   "title": "Reduction of the rocuronium-induced withdrawal reflex by MR13A10A, a generic rocuronium with a novel solution: A randomized, controlled study.",
+   "design": "parallel",
+   "outcome": "withdrawal reflex after the injection",
+   "measure": "OR",
+   "adjusted": true,
+   "ratio": 6.27,
+   "ci_low": 2.87,
+   "ci_high": 13.73,
+   "ratio_as_printed": [
+    "6.27",
+    "2.87",
+    "13.73"
+   ],
+   "treatment": {
+    "name": "original rocuronium",
+    "events": 40,
+    "n": 73
+   },
+   "comparison": {
+    "name": "new rocuronium solution (MR13A10A)",
+    "events": 15,
+    "n": 76
+   },
+   "read_check": "PubMed abstract, then PMC full text",
+   "quotes_abstract": [
+    "76 were allocated to the MR13A10A group and 73 to the original rocuronium group",
+    "(19.7% and 54.8% for MR13A10A and original rocuronium groups, respectively, p<0.001)",
+    "was 6.27 (95% CI, 2.87, 13.73"
+   ],
+   "quotes_full_text": [
+    "MR13A10A (n = 76) | Original rocuronium (n = 73)",
+    "Response detected, No. (%) | 15 (19.7)** | 40 (54.8)",
+    "Adjusted odds ratio** | 6.27 (2.87, 13.73)"
+   ],
+   "note": "The published ratio sets the older product against the new one, so the older product is listed first here. Counts from the full text. Unadjusted ratio in the full text: 4.93 (2.38 to 10.22). The full text also gives 6.40 (2.91 to 14.08) with age added to the adjustment; the abstract says age was included for 6.27."
+  },
+  {
+   "id": "fixed2-17",
+   "position": 69,
+   "pmid": "31668592",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/31668592/",
+   "pmcid": "PMC6891230",
+   "title": "Levofloxacin prophylaxis in patients with newly diagnosed myeloma (TEAMM): a multicentre, double-blind, placebo-controlled, randomised, phase 3 trial.",
+   "design": "parallel",
+   "outcome": "fever or death within 12 weeks",
+   "measure": "HR",
+   "adjusted": null,
+   "ratio": 0.66,
+   "ci_low": 0.51,
+   "ci_high": 0.86,
+   "ratio_as_printed": [
+    "0.66",
+    "0.51",
+    "0.86"
+   ],
+   "treatment": {
+    "name": "levofloxacin",
+    "events": 95,
+    "n": 489
+   },
+   "comparison": {
+    "name": "placebo",
+    "events": 134,
+    "n": 488
+   },
+   "read_check": "PubMed abstract, then PMC full text",
+   "quotes_abstract": [
+    "95 (19%) first febrile episodes or deaths occurred in 489 patients in the levofloxacin group versus 134 (27%) in 488 patients in the placebo group (hazard ratio 0.66, 95% CI 0.51-0.86"
+   ],
+   "quotes_full_text": [
+    "95 (19%) first febrile episodes or deaths in 489 patients were reported versus 134 (27%) in 488 patients in the placebo group (hazard ratio for time to first event within 12 weeks [HR] 0.66, 95% CI 0.51-0.86"
+   ],
+   "note": ""
+  },
+  {
+   "id": "fixed2-18",
+   "position": 74,
+   "pmid": "31220365",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/31220365/",
+   "pmcid": "PMC6900199",
+   "title": "The Effect of a Screening and Treatment Program for the Prevention of Fractures in Older Women: A Randomized Pragmatic Trial.",
+   "design": "parallel",
+   "outcome": "fracture",
+   "measure": "HR",
+   "adjusted": null,
+   "ratio": 0.97,
+   "ci_low": 0.87,
+   "ci_high": 1.08,
+   "ratio_as_printed": [
+    "0.97",
+    "0.87",
+    "1.08"
+   ],
+   "treatment": {
+    "name": "screening",
+    "events": 626,
+    "n": 5516
+   },
+   "comparison": {
+    "name": "usual care",
+    "events": 632,
+    "n": 5405
+   },
+   "read_check": "PubMed abstract, then PMC full text",
+   "quotes_abstract": [
+    "(hazard ratio [HR] = 0.97; 95% confidence interval [CI] 0.87-1.08)"
+   ],
+   "quotes_full_text": [
+    "Screening group (n = 5516) | Usual care group (n = 5405)",
+    "All fractures | 626 | 3.1 | 632 | 3.2 | 0.97 | 0.97",
+    "(0.87-1.09) | (0.87-1.08)"
+   ],
+   "note": "Counts and the sizes of the groups analysed come from the full text (5575 and 5457 were randomized). The full text labels this ratio adjusted; unadjusted is 0.97 (0.87 to 1.09). The abstract does not say."
+  },
+  {
+   "id": "fixed2-19",
+   "position": 78,
+   "pmid": "31513248",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/31513248/",
+   "pmcid": "PMC6743062",
+   "title": "Efficacy and Long-term Peripheral Sensory Neuropathy of 3 vs 6 Months of Oxaliplatin-Based Adjuvant Chemotherapy for Colon Cancer: The ACHIEVE Phase 3 Randomized Clinical Trial.",
+   "design": "parallel, non-inferiority",
+   "outcome": "cancer returned or death",
+   "measure": "HR",
+   "adjusted": null,
+   "ratio": 0.95,
+   "ci_low": 0.76,
+   "ci_high": 1.2,
+   "ratio_as_printed": [
+    "0.95",
+    "0.76",
+    "1.20"
+   ],
+   "treatment": {
+    "name": "3 months of chemotherapy",
+    "events": 143,
+    "n": 650
+   },
+   "comparison": {
+    "name": "6 months of chemotherapy",
+    "events": 148,
+    "n": 641
+   },
+   "read_check": "PubMed abstract, then PMC full text",
+   "quotes_abstract": [
+    "(650 in the 3-month arm and 641 in the 6-month arm)",
+    "The hazard ratio (HR) for DFS of the 3-month arm compared with the 6-month arm was 0.95 (95% CI, 0.76-1.20)"
+   ],
+   "quotes_full_text": [
+    "291 events had been observed (148 in the 6-month arm and 143 in the 3-month arm)",
+    "yielding an HR of 0.95 (95% CI, 0.76-1.20)"
+   ],
+   "note": "Counts from the full text. The groups are patients who started treatment (1291 of 1313)."
+  },
+  {
+   "id": "fixed2-20",
+   "position": 81,
+   "pmid": "31689320",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/31689320/",
+   "pmcid": "PMC6830819",
+   "title": "Mobile medication manager application to improve adherence with immunosuppressive therapy in renal transplant recipients: A randomized controlled trial.",
+   "design": "parallel",
+   "outcome": "did not take medicine as prescribed over 6 months",
+   "measure": "OR",
+   "adjusted": null,
+   "ratio": 1.14,
+   "ci_low": 0.53,
+   "ci_high": 2.4,
+   "ratio_as_printed": [
+    "1.14",
+    "0.53",
+    "2.40"
+   ],
+   "treatment": {
+    "name": "medication app",
+    "events": 39,
+    "n": 60
+   },
+   "comparison": {
+    "name": "usual care",
+    "events": 36,
+    "n": 58
+   },
+   "read_check": "PubMed abstract, then PMC full text",
+   "quotes_abstract": [
+    "mobile group, 65.0% (n = 39/60); control group, 62.1% (n = 36/58); odds ratio 1.14; 95% confidence interval 0.53-2.40"
+   ],
+   "quotes_full_text": [
+    "39/60 (65.0%) for the mobile group and 36/58 (62.1%) for the control group",
+    "36 (62.1) | 39 (65.0) | 1.14 (0.54-2.40)"
+   ],
+   "note": "Lower limit is 0.53 in the abstract and 0.54 in the full text; the abstract value is kept. Groups are people with monitoring data (118 of 138 randomized)."
+  }
+ ]
+}
