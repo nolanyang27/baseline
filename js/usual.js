@@ -61,7 +61,7 @@
   const LATER = /^(?:['\u2019]s)?[\s-]*(?:recurr\w+|relaps\w+|return\w*|com(?:es?|ing) back|complications?|spread\w*|metasta\w+|progress\w*|hospitali[sz]\w+|hospital (?:stays?|visits?|admissions?)|flare\w*|symptoms?|severity|(?<!heart )attacks?|days)\b/i;
   const ELSE = /\b(?:(?:recurrence|recurring|recurrent|relapse|return|complications?|spread|progression|symptoms?) (?:of|from) (?:the |an? )?|hemorrhagic |adult |recurrent |second |another |repeat |type 1 |type one |type I |gestational |mini[- ]|heat[- ]?|bird |avian |swine |stomach |keto )$/i;
   const HABIT = /\b(?:cuts?|cutting|lower(?:s|ed)?|reduc(?:e|es|ed|ing)|rais(?:e|es|ed)|increas(?:e|es|ed)|boosts?|prevent(?:s|ed)?|less|more|(?:risk|odds|chances?|likelihood|rates?) of)(?: (?:teens?|teenagers?|youth|student|underage|school|high school|middle school))* $/i;
-  const STAYS = /\b(?:cuts?|lowers?|reduces?|prevents?|fewer|less)\b.*\bhospital/i;
+  const STAYS = /\b(?:cuts?|lowers?|reduces?|prevents?|fewer|less|effective|keep(?:s|ing)?)\b.*\bhospital/i;
   const CAUSE = /\b(?:childbirth|giving birth|pregnan\w+|labou?r|maternal|postpartum|new mothers|surgery|surgical|operations?|in hospitals?|crib|bab(?:y|ies)|infants?|newborns?|child(?:ren)?|kids?|toddlers?|drown\w*|overdos\w+|gun\w*|shooting\w*|heat ?waves?)\b/i;
   const SICK = /\b(?:high-risk|at (?:high|higher|increased) risk|(?:people|adults|patients|wom[ae]n|m[ae]n|those) (?:with|who (?:have|had)|living with)|patients|survivors?|family history)\b/i;
   function role(rate, text) {
@@ -173,8 +173,9 @@
   function question(rate, got, headline) {
     const s = String(headline || '').trim().replace(/[.\s]+$/, '');
     const now = shown(got);
+    const who = otherAge(rate, s) && about(s);
     return said(s) + 'The usual rate I found for ' + rate.illness + ' is ' + now.before + ' ' + outOf(rate, got.per).replace(', in', ' in') +
-      ', so that would be ' + now.after + (sides(rate, s) ? ' in ' + sides(rate, s).to : '') + '. What is the risk for someone like me?' + stop(s);
+      ', so that would be ' + now.after + (sides(rate, s) ? ' in ' + sides(rate, s).to : '') + '. ' + (who ? 'But the headline is about ' + who[1] + '. What is the risk for them?' : 'What is the risk for someone like me?') + stop(s);
   }
   const stop = s => /\b(?:drugs?|pills?|medicines?|medications?|meds|statins?|hormones?|hormone therapy|treatments?|tablets?|inhalers?|antidepressants?|antibiotics?|painkillers?|birth control|contracepti\w+|injections?|aspirin|ibuprofen|tylenol|\w+(?:mab|tide|pril|statin|sartan|prazole|ozempic))\b/i.test(s || '') ? ' If I take this medicine, what happens if I stop?' : '';
   const said = s => s && s.length < 200 ? 'I read \u201c' + s + '.\u201d ' : '';
@@ -195,10 +196,14 @@
     if (/\b(?:since (?:the )?(?:19|20)\d\ds?|between (?:19|20)\d\d and (?:19|20)\d\d|from (?:19|20)\d\d to (?:19|20)\d\d|(?:over|in) the (?:past|last) (?:\w+ )?(?:years?|decades?|months?)|in (?:a|one|just a|two|three|five|ten|\d+) (?:years?|decades?|months?)|(?:this|last) year|year over year|(?:a|per|each|every) (?:year|decade))\b/i.test(s) && !/\b(?:cups?|times|servings?|hours?|days?|drinks?|visits?|shots?) (?:a|per|each|every) year\b/i.test(s) && !/\b(?:study|trial|linked|cuts?(?! (?:in|by) half)|lowers?|raises?|reduces?|tied)\b/i.test(s)) return TREND;
     if (/\b(?:cases|infections|deaths|rates?|outbreaks?|diagnoses)\b (?:\w+ ){0,2}?(?:doubl\w+|tripl\w+|quadrupl\w+|surg\w+|soar\w*|spik\w+|jump\w*|hit)\b/i.test(s) && /\b(?:in|since|from) (?:19|20)\d\d\b/i.test(s)) return TREND;
     // "Deaths up 50% in Texas" names nothing that did it, and no second group
-    if (/^[^:,;]*\b(?:deaths?|mortality|cases|infections|diagnoses)(?: rates?| numbers)? (?:is |are |has |have )?(?:up|down|rose|ris(?:e|es|en|ing)|fell|fall(?:s|en|ing)?|climb(?:s|ed)?|jump(?:s|ed)?|surge[sd]?|soar(?:s|ed)?|drop(?:s|ped)?|plunge[sd]?|doubled?|tripled?)\b/i.test(s) && !/\b(?:after|thanks|due|from|linked|tied|with|without|than|versus|vs|who|whose|study|trial|risk|on|when|where|among|users?|takers?|drinkers?|eaters?|smokers?|vaccinated|treated|patients?)\b/i.test(s)) return TREND;
+    if (/^[^:,;]*\b(?:deaths?|mortality|cases(?: of [a-z]+(?: [a-z]+)?)?|infections|diagnoses|rates?)(?: rates?| numbers)? (?:is |are |has |have )?(?:up|down|rose|ris(?:e|es|en|ing)|fell|fall(?:s|en|ing)?|climb(?:s|ed)?|jump(?:s|ed)?|surge[sd]?|soar(?:s|ed)?|drop(?:s|ped)?|plunge[sd]?|doubled?|tripled?)\b/i.test(s) && !/\b(?:after|thanks|due|from|linked|tied|with|without|than|versus|vs|who|whose|study|trial|risk|on|when|where|users?|takers?|drinkers?|eaters?|smokers?|vaccinated|treated|patients?|workers?)\b/i.test(s)
+      && !/\b(?:in|among) (?!the\b|a\b|\d|[A-Z]|adults?\b|teens?\b|teenagers|children|kids|babies|women|men|girls|boys|young|older|white)[a-z]+/.test(s)) return TREND;
     // A habit or a count of cases that went up or down, with nothing named that did it
     if (/\b(?:vaping|smoking)\b(?: rates?| use)? (?:is |has |have )?(?:up|down|fall(?:s|en)?|fell|ris(?:es|en|ing)|rose|drop(?:s|ped)?|climb(?:s|ed)?|jump(?:s|ed)?|surg(?:es|ed)|plung(?:es|ed))\b/i.test(s) && !/\b(?:after|ban\w*|law|tax\w*|program|thanks|linked|risk|when|where|with)\b/i.test(s)
       || /\b(?:rates?|cases|deaths?|numbers)\b (?:\w+ ){0,3}?(?:up|down|fell|fall(?:s|en)?|rose|ris(?:es|en)|drop(?:s|ped)?|climb(?:s|ed)?|jump(?:s|ed)?)\b.*\bover (?:\w+ )?(?:years?|decades?)\b/i.test(s)) return TREND;
+    if (/\bsurviv(?:al|es?|ed|ing)\b/i.test(s) && !/\b(?:cancer|stroke|heart attack|sepsis)? ?survivors?\b/i.test(s) && !/\b(?:risk|odds|chances?) of (?!surviv|dying|death)/i.test(s)) return ['This is about how many people live, and the usual rates here count how many get ill.', 'Out of every 100 people with it, how many are alive 5 years later? How many is that without this, or before the change?'];
+    // "Cuts weight by 15%", "boosts strength 8%"
+    if (B.isAmount && B.isAmount(s)) return ['This is a change in an amount, not in how many people get ill.', 'How much is that in real units, and what did it start from? Compared with what? Would someone notice the difference?'];
     return null;
   }
   // What to know before trusting the number, for this headline and this rate

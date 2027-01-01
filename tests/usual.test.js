@@ -1,6 +1,6 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
-for (const f of ['usual-rates', 'usual']) require(path.join(__dirname, '../js', f + '.js'));
+for (const f of ['parse', 'usual-rates', 'usual']) require(path.join(__dirname, '../js', f + '.js'));
 const B = globalThis.Baseline, U = B.usually, rate = id => B.usual.find(r => r.id === id);
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, a + ' is not ' + b);
 
@@ -199,8 +199,8 @@ test('women against men starts from men, and says so', () => {
 test('a named way of dying never gets the any-cause rate, and a yearly rise is a trend', () => {
   for (const s of ['Black women are three times more likely to die in childbirth than white women', 'Risk of dying during pregnancy tripled', 'Weekend surgery raises risk of death 20%']) assert.ok(!U.named(s).some(r => /^death-/.test(r.id)), s);
   assert.ok(U.named('Walking cuts risk of dying early by 20%').some(r => /^death-/.test(r.id)));
-  for (const s of ['Breast cancer up 1.4% a year in women under 50', 'Measles cases triple in 2025', 'Colon cancer in young adults rising 2% per year', 'Maternal deaths up 50% in Texas', 'Heart attack deaths down 20%', 'Teen vaping cut in half since 2019']) assert.ok(U.other(s), s);
-  for (const s of ['Flu shot every year cuts heart attack risk 20%', 'Walking cuts dementia risk 20%', 'Two CT scans a year raise cancer risk 10%', 'Heart attack deaths up 20% in people who vape', 'Maternal mortality up 40% after cuts', 'Statins: deaths down 13%']) assert.equal(U.other(s), null, s);
+  for (const s of ['Breast cancer up 1.4% a year in women under 50', 'Measles cases triple in 2025', 'Colon cancer in young adults rising 2% per year', 'Maternal deaths up 50% in Texas', 'Gonorrhea rates drop 10% for second year in a row', 'Cases of syphilis fell 22% among adults, CDC says', 'Heart attack deaths down 20%', 'Teen vaping cut in half since 2019']) assert.ok(U.other(s), s);
+  for (const s of ['Flu shot every year cuts heart attack risk 20%', 'Walking cuts dementia risk 20%', 'Two CT scans a year raise cancer risk 10%', 'Heart attack deaths up 20% in people who vape', 'Maternal mortality up 40% after cuts', 'Heart attack rates rose 24% in night workers', 'Cancer rates fell 20% in people who walk daily', 'Statins: deaths down 13%']) assert.equal(U.other(s), null, s);
   const q = 'Quitting smoking before 40 cuts risk of dying early by 90%'; assert.doesNotMatch(U.cautions(U.named(q)[0], q, false, false), /already ill/);
 });
 test('maternal deaths start from the right women and count births', () => {
@@ -212,4 +212,16 @@ test('maternal deaths start from the right women and count births', () => {
   const h = 'Hispanic women half as likely as Black women to die in pregnancy'; assert.equal(U.named(h)[0].id, 'maternal-death-black'); assert.deepEqual(U.sides(U.named(h)[0], h), { from: 'Black women', to: 'Hispanic women' });
   for (const s of ['Black women 2 times more likely to die in childbirth than Hispanic women', 'Native American women twice as likely to die in pregnancy', 'Black babies twice as likely to die as white babies']) assert.deepEqual(U.named(s), [], s);
   for (const [s, id] of [['Risk of dying during pregnancy tripled', 'maternal-death'], ['Doula care cuts maternal deaths 30% among Black women', 'maternal-death-black'], ['Maternal mortality 40% higher after cuts', 'maternal-death']]) assert.deepEqual(U.named(s).map(r => r.id), [id], s);
+});
+
+test('survival and amounts get a question that fits them', () => {
+  for (const h of ['Cancer survival rates up 20% in study of 30,000 patients', 'New drug improves breast cancer survival by 20%']) assert.match(U.other(h)[1], /alive 5 years later/, h);
+  for (const h of ['Ozempic cuts weight by 15%', 'Teens cut phone time 25%']) assert.match(U.other(h)[1], /real units/, h);
+  for (const h of ['Drug cuts risk of dying by 20% in cancer survivors', 'Statin cuts heart attacks 25%', 'Coffee cuts depression risk 20%']) assert.equal(U.other(h), null, h);
+});
+
+test('the copied question says when the rate is for another age', () => {
+  const kids = "Flu shot cuts kids' risk of hospitalization by 41%", flu = U.named(kids)[0];
+  assert.match(U.question(flu, U.work(flu, '41', 'lower'), kids), /But the headline is about children\. What is the risk for them\?/);
+  const rsv = 'RSV shot 80% effective at keeping babies out of the hospital'; assert.equal(U.named(rsv)[0].id, 'rsv-babies');
 });
