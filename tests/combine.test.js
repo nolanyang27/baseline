@@ -78,3 +78,21 @@ test('it takes two to five trials, and refuses a broken interval', () => {
   assert.equal(B.combine(Array(6).fill(one)).problem, 'many');
   assert.equal(B.combine([one, trial('0.80', '0.90', '1.07', 500, 500)]).problem, 'trial');
 });
+
+test('the flu shot trials on studies.html: printed ratios fit their counts, and the answer fits the real numbers', () => {
+  const page = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'js', 'studies.js'), 'utf8');
+  const rows = [...page.matchAll(/ratio: '([\d.]+)', low: '([\d.]+)', high: '([\d.]+)', nt: '(\d+)', nc: '(\d+)', counts: \[([\d, ]+)\]/g)];
+  assert.equal(rows.length, 5);
+  let had = 0, people = 0;
+  const trials = rows.map(([, ratio, low, high, nt, nc, counts]) => {
+    const [a, n1, c, n2] = counts.split(', ').map(Number), e = 1.959964 * Math.sqrt(1 / a - 1 / n1 + 1 / c - 1 / n2), x = a * n2 / (c * n1);
+    assert.deepEqual([n1, n2], [Number(nt), Number(nc)]);
+    assert.deepEqual([x, x * Math.exp(-e), x * Math.exp(e)].map(v => v.toFixed(2)), [ratio, low, high]);
+    had += c; people += n2;
+    return Object.assign(trial(ratio, low, high, n2, n1), { real: c / n2 });
+  });
+  const r = B.combine(trials, { method: 'mantel' }), real = had / people * (0.36 - 1) * 10000;
+  r.trials.forEach((t, i) => assert.ok(t.start[0] <= trials[i].real && t.start[1] >= trials[i].real, `starting risk ${i + 1}`));
+  near(r.answer.ratio, 0.36, 0.01); near(r.answer.low, 0.28, 0.01); near(r.answer.high, 0.48, 0.01);
+  assert.ok(r.change[0] <= real && r.change[1] >= real, String(r.change));
+});
