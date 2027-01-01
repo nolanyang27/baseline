@@ -4,295 +4,423 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Baseline: the number health headlines leave out</title>
-  <meta name="description" content="Paste a health headline. Baseline counts every result that could sit behind it, then works out the number it left out.">
-  <meta name="theme-color" content="#ECEDF1">
+  <meta name="description" content="“Cuts risk by 50%” can mean 12 people helped in 10,000, or 5,049. Baseline works out the number a health headline leaves out, and shows you who it means.">
+  <meta name="theme-color" content="#070B18">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Baseline: the number health headlines leave out">
-  <meta property="og:description" content="“Cuts risk by 50%” can mean 1 person helped in 2, or 1 in 834. See everything a health headline could mean.">
-  <meta property="og:image" content="docs/share.jpg">
+  <meta property="og:description" content="“Cuts risk by 50%” can mean 12 people helped in 10,000, or 5,049. See both.">
+  <meta property="og:image" content="https://baseline-headlines.vercel.app/docs/city-share.jpg">
+  <meta property="og:image:alt" content="A woman at her window at night, holding a pack of pills">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="preload" href="assets/SchibstedGrotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="city/own.css">
+  <link rel="stylesheet" href="city/page.css">
+  <link rel="stylesheet" href="city/city.css">
 </head>
-<body data-view="guess" data-state="ready">
-  <a class="skip-link visually-hidden" href="#guess-question">Skip to the question</a>
-
-  <header class="topbar">
-    <a class="brand" href="#top">Baseline</a>
-    <span class="brand-tagline">The number health headlines leave out, for health classes</span>
-    <a class="topbar-link" href="#method">How it works</a>
-    <button class="topbar-link" id="nav-own" type="button">Try your own</button>
+<body data-at="her">
+  <a class="skip" href="#own">Skip to trying a headline</a>
+  <header class="bar">
+    <a class="brand" href="#top"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 25V9h7v16M12 25V3h7v22M21 25V13h4v12" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 7h3v3h-3zM14 13h3v3h-3zM5.5 13h2v3h-2z" fill="#FFC861"/></svg>Baseline</a>
+    <nav aria-label="Page"><a href="#trial">A real trial</a><a href="#back">The math</a><a href="#tests">Results</a><a class="try" href="#own">Try it</a></nav>
   </header>
 
+  <canvas id="city" role="img" aria-label="A city at night with 10,000 windows, one for each person"></canvas>
+  <div id="shade" aria-hidden="true"></div>
+  <div id="marks" aria-hidden="true"></div>
+
   <main id="top">
-    <section class="scene" id="scene" aria-label="The headline and what fits it">
-      <canvas class="scene-canvas" id="scene-canvas" aria-hidden="true"></canvas>
-      <div class="scene-labels" id="scene-labels" aria-hidden="true"></div>
-
-      <div class="scene-top" id="scene-top">
-        <h1 class="claim-text" id="claim"><span class="claim-before" id="claim-before">New pill cuts risk by</span> <span class="visually-hidden" id="claim-number">50%</span></h1>
-        <p class="result-line" id="result-line" tabindex="-1" aria-live="polite" hidden></p>
-        <p class="result-note" id="result-note" hidden></p>
-        <div class="risk" id="risk" hidden>
-          <div class="risk-bar" id="risk-bar" aria-hidden="true"><span class="risk-bar-too" id="risk-bar-too" hidden></span></div>
-          <div class="risk-ends" aria-hidden="true"><span>no one</span><span>everyone</span></div>
+    <section class="scene is-on" id="her" data-scene="her" data-step="0">
+      <div class="pin">
+        <picture id="her-pic" aria-hidden="true"><source media="(max-width: 760px), (max-aspect-ratio: 9/10)" srcset="city/her-tall.webp"><img src="city/her.webp" alt="" width="1600" height="1000" fetchpriority="high"></picture>
+        <div class="her-say" id="her-0">
+          <p class="what">Baseline: the number health headlines leave out</p>
+          <h1>October 1995. The news says newer birth control pills, like hers, double the risk of blood clots.</h1>
+          <p class="body">She stops taking them that day.</p>
+          <p class="body her-job">Baseline turns “double” into a number of people.</p>
+          <p class="her-go"><button class="go" type="button" id="her-what">Double what?</button><a class="link" href="#own">Try your own headline</a></p>
+          <p class="small">She’s made up, and stands for many. At one doctor’s practice, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2350339">12% of women on the pill</a> stopped <a href="https://api.parliament.uk/historic-hansard/commons/1996/jun/12/drugs-safety">that day</a>.</p>
+        </div>
+        <div class="her-say" id="her-1">
+          <h2>Double what?</h2>
+          <p class="her-count"><b>1 or 2</b> extra clots a year in every 10,000 women.</p>
+          <p class="body her-tally"><span id="her-old">Older pills: 1 or 2.</span> <span id="her-new">Newer pills: 3.</span></p>
+          <p class="small">15 in 100,000 a year on older pills, 30 on newer ones, by the <a href="https://api.parliament.uk/historic-hansard/written-answers/1996/jun/05/oral-contraceptives">1995 estimate</a>.</p>
+          <p class="her-go"><button class="go" type="button" id="her-then">What happened next</button></p>
+        </div>
+        <div class="her-say" id="her-2">
+          <h2>Then conceptions rose about 7% in five months.</h2>
+          <p class="body">Most strongly in <a href="https://ideas.repec.org/p/ese/iserwp/2011-16.html">women under 25</a>. Pregnancy raises the risk of a clot <a href="https://api.parliament.uk/historic-hansard/written-answers/2002/apr/15/deep-vein-thrombosis">even more</a>.</p>
+          <p class="small"><b>Now each window is one pregnancy.</b> Deep vein clots, <a href="https://api.parliament.uk/historic-hansard/written-answers/2002/apr/15/deep-vein-thrombosis">2002 figures</a>, extra compared with not being pregnant. The pill figures are totals for one year, by the 1995 estimate.</p>
+          <p class="her-go"><button class="go" type="button" id="her-guess">Now guess one yourself</button></p>
         </div>
       </div>
-      <div class="scene-frame"></div>
-      <p class="visually-hidden" id="scene-text"></p>
+    </section>
 
-      <div class="scene-bottom" id="scene-bottom">
-        <p class="claim-line" id="claim-line"><span class="claim-after" id="claim-after">in a study of 20,000 people</span> <span class="claim-note" id="claim-note">Example claim, made up for this page.</span></p>
-        <p class="message" id="message" role="status" hidden></p>
-
-        <!-- 1. Guess -->
-        <form class="guess" id="guess">
-          <label id="guess-question" for="marker">Of every 10,000 people treated, how many did it help?</label>
-          <div class="guess-slider">
-            <input class="marker" id="marker" type="range" min="0" max="1000" value="500" step="1">
-            <div class="guess-ticks" aria-hidden="true"><span style="--at:0.25">10</span><span style="--at:0.5">100</span><span style="--at:0.75">1,000</span><span style="--at:1">10,000</span></div>
-          </div>
-          <input class="guess-number" id="guess-number" type="text" inputmode="numeric" value="100" aria-label="Your guess, as a number of people">
-          <button class="btn btn-primary" id="guess-go" type="submit">Check my guess</button>
-          <button class="btn-quiet" id="guess-skip" type="button">Just show me</button>
-        </form>
-
-        <!-- 2. The two ends of the field -->
-        <div class="ends" id="ends" hidden>
-          <div class="end end-low">
-            <span class="end-number" id="low-number"></span>
-            <span class="end-label" id="low-label"></span>
-            <span class="end-counts" id="low-counts"></span>
-          </div>
-          <div class="end end-high">
-            <span class="end-number" id="high-number"></span>
-            <span class="end-label" id="high-label"></span>
-            <span class="end-counts" id="high-counts"></span>
-            <span class="end-note" id="high-note"></span>
-          </div>
+    <section class="scene" id="guess" data-scene="guess">
+      <div class="pin">
+        <div class="headline">
+          <p class="what">A made-up headline</p>
+          <h2 class="giant" id="guess-head">New drug cuts risk by <span class="vh">50% in a study of 20,000 people</span></h2>
         </div>
-
-        <!-- 3. A picked grain -->
-        <div class="picked scene-row" id="picked" hidden>
-          <p class="picked-counts" id="picked-counts"></p>
-          <span class="scene-actions">
-            <button class="btn-quiet" id="picked-open" type="button">See the people</button>
-            <button class="btn-quiet" id="picked-close" type="button">Back to the field</button>
-          </span>
-        </div>
-
-        <!-- 4. Two ways on, for a visitor's own claim -->
-        <div class="routes" id="routes" hidden>
-          <p class="routes-question">What does the study give you?</p>
-          <button class="btn route" id="route-interval" type="button" aria-pressed="false">A 95% confidence interval</button>
-          <button class="btn route" id="route-ask" type="button" aria-pressed="false">No interval</button>
-        </div>
-
-        <!-- 5. The clue -->
-        <form class="clue" id="clue" hidden>
-          <p class="clue-hint" id="clue-hint"></p>
-          <div class="clue-form">
-            <label class="clue-label" for="clue-input">95% confidence interval</label>
-            <input class="clue-input" id="clue-input" type="text" autocomplete="off" placeholder="0.64 to 0.89">
-            <button class="btn btn-primary" id="clue-go" type="submit">Use this clue</button>
-            <button class="btn-quiet" id="clue-none" type="button">The story doesn’t give one</button>
+        <form class="ask" id="guess-form">
+          <p class="after" aria-hidden="true">in a study of 20,000 people</p>
+          <div class="ask-main">
+            <label for="guess-range">Of every 10,000 people who take it, how many does it help?</label>
+            <div class="dial"><input type="range" id="guess-range" min="0" max="1000" value="500" step="1"><div class="dial-ticks" aria-hidden="true"><span style="--at:0">1</span><span style="--at:.25">10</span><span style="--at:.5">100</span><span style="--at:.75">1,000</span><span style="--at:1">10,000</span></div></div>
+          </div>
+          <output class="guess-number" id="guess-out" for="guess-range">100</output>
+          <div class="ask-go">
+            <button class="go" type="submit">Check my guess</button>
+            <p class="small">Each window is one person.</p>
           </div>
         </form>
+      </div>
+    </section>
 
-        <!-- An odds ratio can fit two risks, so one more question settles which -->
-        <div class="either" id="either" hidden>
-          <p class="either-question" id="either-question"></p>
-          <div class="either-choices" id="either-choices"></div>
+    <section class="scene tall" id="same" data-scene="same">
+      <div class="pin">
+        <div class="tell">
+          <h2 id="same-head">“Cuts risk by 50%” can mean this.</h2>
+          <p class="body" id="same-body">Without the drug, 24 of 10,000 got sick. With it, 12 did.</p>
+          <p class="small" id="same-you"></p>
         </div>
+        <div class="count" aria-hidden="true">
+          <p class="count-n" id="same-n">12</p>
+          <p class="count-of">people helped in every 10,000</p>
+          <p class="count-claim">The headline still says <b>50%</b></p>
+        </div>
+        <div class="strip">
+          <label for="same-range">Slide through what “50%” can mean</label>
+          <input type="range" id="same-range" min="0" max="1000" value="0">
+          <ul class="key"><li class="k-gold">Helped</li><li class="k-red">Got sick anyway</li><li class="k-dark">Fine either way</li></ul>
+          <p class="small">Nobody can know which people, so the windows are random<span class="meet-hint">. Press any window, or </span><button class="link" type="button" id="same-meet">meet someone it helped</button>.</p>
+        </div>
+        <div class="meet" id="meet" role="status" hidden><p class="meet-who" id="meet-who"></p><p class="body" id="meet-why"></p><button class="go" type="button" id="meet-back">Back to the city</button></div>
+      </div>
+    </section>
 
-        <!-- 6. The question to ask -->
-        <div class="ask" id="ask" hidden>
-          <p class="ask-question" id="ask-question"></p>
-          <div class="scene-actions">
-            <button class="btn" id="ask-copy" type="button">Copy the question to send the reporter</button>
-            <span class="ask-more" id="ask-more"></span>
+    <section class="scene" id="sky" data-scene="sky">
+      <div class="pin">
+        <div class="under">
+          <p class="count-n" id="sky-n">500,039</p>
+          <h2>Every star is a result that fits.</h2>
+          <p class="body">Any number could get sick in each group of 10,000. That’s 100 million results. <span id="sky-time">These all fit “cuts risk by 50%”.</span></p>
+          <p class="small" id="sky-note"><b>More stars don’t mean more likely.</b> Press one to see its city.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" id="trial" data-scene="trial">
+      <div class="pin">
+        <div class="under">
+          <p class="count-n" id="trial-n">109,520</p>
+          <h2>A real trial still fits 109,520 results.</h2>
+          <p class="body">Stronger blood pressure treatment cut major heart and blood vessel problems by 25%, among 9,361 people over about 3 years.</p>
+          <p class="small"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4689591" rel="noopener">SPRINT, 2015</a></p>
+        </div>
+        <div class="act">
+          <div class="clue"><span>The study’s 95% interval</span><b>0.64 to 0.89</b><span>so the true cut could be 11% to 36%</span></div>
+          <button class="go" id="trial-go" type="button">Use this clue</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" id="back" data-scene="back">
+      <div class="pin">
+        <div class="tell">
+          <h2>The width gives the count away.</h2>
+          <p class="body">The bar is the study’s interval, the range its true answer could be in. The more people got sick, the shorter the bar.</p>
+        </div>
+        <div class="count">
+          <p class="count-n" id="back-n"></p>
+          <p class="count-of" id="back-of"></p>
+        </div>
+        <div class="axis" id="axis" aria-hidden="true">
+          <p class="axis-say" id="back-body"></p>
+          <div class="axis-tries" id="axis-tries"></div>
+          <div class="axis-try" id="axis-try"><b></b><b></b></div>
+          <div class="axis-printed" id="axis-printed"><span>The study printed 11% to 36% less,<br>or 0.64 to 0.89</span></div>
+          <div class="axis-line" id="axis-line"></div>
+        </div>
+        <div class="strip back-strip">
+          <label for="back-range">Try a count yourself</label>
+          <input type="range" id="back-range" aria-label="Try a count yourself" min="0" max="1000" value="1000">
+          <span class="back-acts"><button class="quiet" type="button" id="back-again">Solve it again</button><button class="go" type="button" id="back-go">Keep the stars that fit</button></span>
+          <p class="sum-row"><button class="link" type="button" id="back-show" aria-expanded="false" aria-controls="back-sum">Show the formula</button></p>
+          <p class="sum" id="back-sum" hidden></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene is-line" id="left" data-scene="left">
+      <div class="pin">
+        <div class="under" aria-live="polite">
+          <div class="tally"><p class="count-n" id="left-n">227</p><p class="count-of" id="left-of">results left</p></div>
+          <h2 id="left-head"></h2>
+          <p class="body" id="left-body"></p>
+          <p class="small" id="left-note"></p>
+        </div>
+        <div class="act">
+          <button class="go" id="left-go" type="button">Check it against the study</button>
+          <button class="quiet" id="left-again" type="button" hidden>Watch it again</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" id="luck" data-scene="luck">
+      <div class="pin">
+        <div class="tell">
+          <h2 id="luck-head">Luck moves the result.</h2>
+          <p class="body" id="luck-body">Each window is now a simulated trial with SPRINT’s size and starting risk, and a true 25% cut.</p>
+          <p class="small" id="luck-note"></p>
+        </div>
+        <div class="count">
+          <p class="count-n" id="luck-n">–</p>
+          <p class="count-of" id="luck-of"></p>
+          <div class="pair" role="group" aria-label="What the windows show">
+            <button type="button" id="luck-found" aria-pressed="true">What each trial found</button>
+            <button type="button" id="luck-width" aria-pressed="false">Its starting risk</button>
           </div>
-          <form class="answer-form" id="answer-form">
-            <label class="answer-label" for="answer-input">The answer you got</label>
-            <input class="answer-input" id="answer-input" type="text" autocomplete="off">
-            <span class="answer-of">of</span>
-            <input class="answer-input" id="answer-of" type="text" inputmode="numeric" autocomplete="off" aria-label="People in the comparison group">
-            <button class="btn btn-primary" id="answer-go" type="submit">Use this number</button>
-            <button class="btn-quiet" id="answer-example" type="button">See what an answer does</button>
-          </form>
-        </div>
-
-        <!-- 7. A whole study -->
-        <div class="study-pick" id="study" hidden>
-          <p class="ask-question" id="study-question">Which one scares you most?</p>
-          <div class="study-choices" id="study-choices"></div>
-        </div>
-
-        <!-- One main button at a time -->
-        <div class="scene-actions next-step" id="next-step" hidden>
-          <button class="btn btn-primary" id="next-go" type="button"></button>
-          <button class="btn-quiet" id="next-quiet" type="button" hidden></button>
-          <a class="truth-link" id="truth-link" href="#top" rel="noopener" hidden></a>
-        </div>
-
-        <div class="scene-row" id="scene-key" hidden>
-          <p class="scene-caption" id="scene-caption">Each grain is one result. More grains don’t mean more likely, and height only keeps them from hiding each other. Press one to look inside.</p>
-          <div class="color-key" aria-hidden="true"><span>Risk in the comparison group</span><div class="color-key-bar"></div><div class="color-key-ends"><span>1 in 1,000</span><span>everyone</span></div></div>
+          <button class="quiet" id="luck-again" type="button">Run 10,000 more</button>
         </div>
       </div>
     </section>
 
-    <!-- A visitor's own headline -->
-    <section class="own-section section" id="own" aria-labelledby="own-title" hidden>
-      <h2 id="own-title">Try your own headline</h2>
-      <form class="claim-form" id="claim-form">
-        <label class="own-label" for="claim-input">Paste a health headline that gives a percentage and a number of people.</label>
-        <textarea class="claim-input" id="claim-input" rows="2" maxlength="6000"></textarea>
-        <div class="claim-examples" id="own-examples"></div>
-        <fieldset class="reading-fields" id="reading-fields" hidden>
-          <legend class="reading-line">How it was read. Change anything that’s wrong.</legend>
-          <label class="field field-change"><span class="field-label">Change, %</span><input class="field-input" id="field-change" inputmode="decimal"></label>
-          <label class="field field-direction"><span class="field-label">Direction</span><select class="field-input" id="field-direction"><option value="lower">lower risk</option><option value="higher">higher risk</option><option value="lower odds">lower odds</option><option value="higher odds">higher odds</option></select></label>
-          <label class="field field-treated"><span class="field-label">People treated</span><input class="field-input" id="field-treated" inputmode="numeric"></label>
-          <label class="field field-comparison"><span class="field-label">Comparison group</span><input class="field-input" id="field-comparison" inputmode="numeric"></label>
-          <label class="adjusted-switch"><input type="checkbox" id="randomized"> A randomized trial (each person was put in a group by chance)</label>
-          <label class="adjusted-switch"><input type="checkbox" id="adjusted"> Rough or adjusted figure (allow 5 points either way)</label>
-        </fieldset>
-        <p class="message" id="own-message" role="alert" hidden></p>
-        <button class="btn btn-primary" id="claim-go" type="submit">Show the results</button>
-        <button class="btn-quiet" id="own-back" type="button">Back to the example</button>
-      </form>
-      <form class="numbers" id="numbers" novalidate>
-        <h3 class="summary-title" id="numbers-title">Or check a study’s printed numbers</h3>
-        <p class="summary-lead">Type each result just as the study prints it. Baseline checks that the numbers fit together, then works out how many people they mean.</p>
-        <div class="claim-examples" id="numbers-examples"></div>
-        <div class="numbers-rows" id="numbers-rows"></div>
-        <button class="btn-quiet" id="numbers-add" type="button">Add another result</button>
-        <div class="summary-groups" id="summary-groups">
-          <label class="field summary-people"><span class="field-label">Kind of ratio</span><select class="field-input" id="numbers-kind"><option value="">Risk or hazard ratio</option><option value="odds">Odds ratio</option></select></label>
-          <label class="field summary-people"><span class="field-label">People in the comparison group</span><input class="field-input" id="numbers-comparison" inputmode="numeric" autocomplete="off"></label>
-          <label class="field summary-people"><span class="field-label">People in the treated group</span><input class="field-input" id="numbers-treated" inputmode="numeric" autocomplete="off"></label>
+    <section class="scene" id="four" data-scene="four">
+      <div class="pin">
+        <div class="tell">
+          <h2 id="four-head">Four scary percentages.</h2>
+          <p class="body">In one 2002 trial of hormone therapy, four of the harms went up by very different percentages.<span id="four-more" hidden> Each works out to about 37 to 46 extra women in every 10,000, over about 5 years.</span></p>
+          <p class="small">They aren’t equally serious. Leg clots, not shown, went up 107%, and that was more women: about 71 extra. With the paper’s stricter intervals, all four could be no difference. <a href="https://www.sjsu.edu/faculty/gerstman/misc/whi2002.pdf" rel="noopener">The study’s Table&nbsp;2</a></p>
         </div>
-        <label class="adjusted-switch"><input type="checkbox" id="numbers-randomized"> A randomized trial (each person was put in one of these two groups by chance)</label>
-        <p class="message" id="numbers-message" role="alert" hidden></p>
-        <button class="btn btn-primary" id="numbers-go" type="submit">Check the numbers</button>
-      </form>
-      <div class="summary" id="summary" hidden>
-        <h3 class="summary-title" id="summary-title" tabindex="-1"></h3>
-        <p class="summary-lead" id="summary-lead" role="status"></p>
-        <button class="btn" id="summary-drop" type="button" hidden></button>
-        <div class="summary-axis" id="summary-axis" aria-hidden="true"><span>fewer with the outcome</span><span>0</span><span>more with the outcome</span></div>
-        <ol class="summary-rows" id="summary-rows"></ol>
+        <div class="four" id="four-list" role="group" aria-label="Pick an illness"></div>
+        <ul class="key four-key"><li class="k-red">Extra, with the hormones</li><li class="k-amber">Would have had it anyway</li><li class="k-dark">Fine either way</li></ul>
+        <button class="go four-go" id="four-go" type="button">Work out how many women</button>
       </div>
     </section>
 
-    <!-- What came back, in words -->
-    <section class="takeaway section" id="takeaway" aria-label="What came back" hidden>
-      <div class="full-headline" id="full-headline" hidden>
-        <h2 class="full-headline-label">What the headline could have said</h2>
-        <p class="section-lead" id="full-headline-text"></p>
-        <p class="certainty-note" id="certainty" hidden></p>
-        <button class="btn" id="full-headline-copy" type="button">Copy this sentence</button>
-      </div>
-      <div class="why-clue" id="why-clue" hidden>
-        <h3>Why ask for that one?</h3>
-        <p class="section-lead" id="why-clue-lead"></p>
-        <table class="study-table" id="why-clue-table"></table>
-      </div>
-      <div class="working" id="working" hidden>
-        <h3>How the count got here</h3>
-        <ol class="funnel" id="funnel"></ol>
-        <p class="scene-caption" id="working-note"></p>
-      </div>
-      <div class="study-detail" id="study-detail" hidden>
-        <h2>Six outcomes from one study</h2>
-        <table class="study-table" id="study-table"></table>
-        <div class="study-notes" id="study-notes"></div>
+    <!-- Try your own headline: a full-screen scene over the live city. Styles in own.css, behavior in js/own.js -->
+    <section class="own" id="own" data-scene="own" data-step="read" aria-labelledby="own-title">
+      <div class="own-card">
+
+        <form class="own-step" data-step="read" id="own-read" novalidate>
+          <h2 class="own-title" id="own-title" tabindex="-1">Try your own headline</h2>
+          <label class="own-label" for="own-text">Paste one that gives a percentage and a number of people.</label>
+          <textarea class="own-text" id="own-text" rows="2" maxlength="2000" spellcheck="false" autocomplete="off"></textarea>
+          <p class="own-message" data-message role="alert" hidden></p>
+          <div class="own-figures" id="own-figures" role="group" aria-labelledby="own-figures-label" hidden><p class="own-ask" id="own-figures-label">Which change do you want to check?</p><div class="own-row" id="own-figures-row"></div></div>
+          <p class="own-label own-real" id="own-real">Or open a real trial. These are examples, mostly from the practice trials, so they don’t count as test results. I wrote the headlines.</p>
+          <div class="own-examples" id="own-examples" role="group" aria-labelledby="own-real"></div>
+          <p class="own-how" id="own-how"><span id="own-how-text" role="status"></span> <button class="own-link" id="own-edit" type="button" aria-expanded="false" aria-controls="own-fields">Change</button></p>
+          <fieldset class="own-fields" id="own-fields" hidden>
+            <legend class="own-hidden">How Baseline read it</legend>
+            <label><span>Change, %</span><input id="own-change" inputmode="decimal" autocomplete="off"></label>
+            <label><span>Direction</span><select id="own-direction"><option value="lower">lower risk</option><option value="higher">higher risk</option><option value="lower odds">lower odds</option><option value="higher odds">higher odds</option></select></label>
+            <label><span id="own-nt-name">People treated</span><input id="own-nt" inputmode="numeric" autocomplete="off"></label>
+            <label><span>Comparison group</span><input id="own-nc" inputmode="numeric" autocomplete="off"></label>
+            <label class="own-check"><input type="checkbox" id="own-trial"><span>A randomized trial: each person was put in a group by chance</span></label>
+            <label class="own-check"><input type="checkbox" id="own-rough"><span>A rough or adjusted figure: allow 5 points either way</span></label>
+          </fieldset>
+          <button class="own-go" type="submit">See what could fit</button>
+          <a class="own-link own-aside" id="own-check-link" href="check.html">Check a study’s printed numbers</a>
+          <p class="own-aside own-keep" id="own-keep"><span>Keep it in your browser: drag</span> <a class="own-mark" id="own-mark" href="#own" draggable="true">Check with Baseline</a> <span>to your bookmarks bar. Then select a headline on any page and press it.</span></p>
+        </form>
+
+        <div class="own-step" data-step="range" hidden>
+          <button class="own-link own-back" type="button" data-back="read">Change the headline</button>
+          <p class="own-quote" data-quote></p>
+          <p class="own-note" data-linked hidden>This headline came from a link. Check that the story is real.</p>
+          <h3 class="own-ends" id="own-ends" tabindex="-1"><span class="own-big" id="own-low"></span><span class="own-to"> to </span><span class="own-big" id="own-high"></span></h3>
+          <p class="own-unit" id="own-unit"></p>
+          <input class="own-slider" id="own-slider" type="range" min="0" max="300" step="1" value="150" aria-label="Move through the results that fit">
+          <ul class="own-key" id="own-key"></ul>
+          <p class="own-care" id="own-top" hidden></p>
+          <p class="own-note" id="own-count"></p>
+          <div class="own-next">
+            <p class="own-ask" id="own-narrow">The headline alone can’t narrow this. The study’s 95% interval can.</p>
+            <div class="own-row"><button class="own-go" id="own-yes" type="button">Add the interval</button><button class="own-btn" id="own-no" type="button">I don’t have it</button></div>
+          </div>
+        </div>
+
+        <form class="own-step" data-step="interval" id="own-interval" novalidate hidden>
+          <button class="own-link own-back" type="button" data-back="range">Back to the range</button>
+          <h3 class="own-title" tabindex="-1">Type its 95% interval</h3>
+          <label class="own-label" for="own-clue" id="own-clue-label"></label>
+          <input class="own-line" id="own-clue" autocomplete="off" placeholder="0.85 to 0.97">
+          <p class="own-message" data-message role="alert" hidden></p>
+          <div class="own-row"><button class="own-go" type="submit">Use this clue</button><button class="own-btn" id="own-instead" type="button">Ask for the count instead</button></div>
+        </form>
+
+        <div class="own-step" data-step="answer" hidden>
+          <button class="own-link own-back" type="button" id="own-undo">Put the stars back</button>
+          <p class="own-quote" data-quote></p>
+          <p class="own-note" data-linked hidden>This headline came from a link. Check that the story is real.</p>
+          <h3 class="own-ends" id="own-result" tabindex="-1"></h3>
+          <p class="own-unit" id="own-result-unit"></p>
+          <ul class="own-key" id="own-result-key"></ul>
+          <p class="own-risk" id="own-risk"></p>
+          <p class="own-care">This is about groups of people, not about you. Don’t start or stop a medicine because of it. Ask a doctor or pharmacist.</p>
+          <div class="own-either" id="own-either" role="group" aria-labelledby="own-either-label" hidden><p class="own-ask" id="own-either-label"></p><div class="own-row" id="own-choices"></div></div>
+          <div class="own-paper" id="own-paper" hidden>
+            <p class="own-ask">What the paper counted, which Baseline didn’t use</p>
+            <div class="own-ruler" id="own-ruler" aria-hidden="true"><i></i><b></b><span id="own-ruler-low"></span><span id="own-ruler-high"></span></div>
+            <p class="own-note"><span id="own-paper-text"></span> <a id="own-paper-link" rel="noopener"></a></p>
+          </div>
+          <div class="own-full" id="own-full">
+            <p class="own-ask">What the headline could have said</p>
+            <p id="own-full-text"></p>
+          </div>
+          <p class="own-note" id="own-left"></p>
+          <p class="own-note" id="own-printed" hidden></p>
+          <p class="own-note" id="own-doubts"></p>
+          <div class="own-row" id="own-end"><button class="own-go" id="own-again" type="button">Try another headline</button><button class="own-btn" id="own-copy" type="button" data-copy="own-full-text">Copy sentence</button><button class="own-btn" id="own-link" type="button">Copy link</button></div>
+        </div>
+
+        <form class="own-step" data-step="ask" id="own-ask" novalidate hidden>
+          <button class="own-link own-back" type="button" data-back="range">Back to the range</button>
+          <h3 class="own-title" tabindex="-1">Ask for the count</h3>
+          <blockquote class="own-question" id="own-question"></blockquote>
+          <p class="own-note">Send it to the reporter, or to the contact author named on the study’s first page. Some papers answer it in their results table.</p>
+          <button class="own-btn" type="button" data-copy="own-question">Copy the question</button>
+          <div class="own-reply">
+            <label class="own-label" for="own-count-in">The answer you got</label>
+            <div class="own-pair"><input class="own-line" id="own-count-in" autocomplete="off"><span>of</span><input class="own-line" id="own-count-of" inputmode="numeric" autocomplete="off" aria-label="People in the comparison group"></div>
+          </div>
+          <p class="own-message" data-message role="alert" hidden></p>
+          <div class="own-row"><button class="own-go" type="submit">Use this count</button><button class="own-btn" id="own-sample" type="button">Show me an example</button></div>
+          <p class="own-last" id="own-last"></p>
+        </form>
+
       </div>
     </section>
 
-    <section class="wall-section half-section" id="half" aria-labelledby="half-title">
-      <h2 id="half-title">Real studies that all said “about half”</h2>
-      <p class="section-lead">Fifteen results from 13 trials, each reported as cutting something by 45% to 55%. Of every 10,000 people treated, the number helped ran from 10 to 4,206.</p>
-      <div class="wall-axis" aria-hidden="true"><span style="--at:0.091">10</span><span style="--at:0.394">100</span><span style="--at:0.697">1,000</span><span style="--at:1.0">10,000</span></div>
-      <ol class="wall" id="half-rows"></ol>
-      <p class="scene-caption">People helped of every 10,000 treated. The illnesses and lengths of time differ, so this doesn’t say which treatment is better. Collected by hand, not a random sample.</p>
-    </section>
+<section class="low why" id="why" aria-labelledby="why-title">
+  <div class="why-city">
+    <canvas id="teens" role="img" aria-label="57%. One window for each of the 1,017 teens asked, with 57% of them lit."></canvas>
+    <h2 id="why-title">The number goes missing, and people decide without it</h2>
+    <div id="teens-place"></div>
+      <p>of US teens say something on social media influenced a health decision. <a href="https://www.norc.org/research/library/nearly-6-in-10-teens-say-social-media-influenced-health-related-decision.html" rel="noopener">NORC, 1,017 teens, 2026</a></p>
+  </div>
+  <h3 class="why-count">At least 11 of 20 health stories never said how big the risk was to start with</h3>
+  <ol id="stories" aria-label="The 20 stories"></ol>
+  <p class="stories-say">Each hole is where the number should be. Seven gave it, all below the opening lines. Two wouldn’t open in full. The claims are shortened. The stories ran from November 2 to December 25, 2026, and no person has reviewed the marks. <a href="https://github.com/nolanyang27/baseline/blob/main/results/missing-risk.md" rel="noopener">How they were picked</a></p>
+  <div class="studies">
+    <canvas id="studies" role="img" aria-label="A street at night with 100 windows, one for each trial summary. 51 are lit because the summary gives the starting risk. Of the 49 dark ones, 28 light up again because Baseline can be used, and 21 stay dark."></canvas>
+    <h3>Of 100 trial summaries that print a ratio and a 95% interval, 49 don’t give the starting risk. <b>Baseline can be used on 28 of those.</b></h3>
+    <p>These are the first 100 that qualified from June 2026, not a random sample. No person has reviewed the marks. <a href="https://github.com/nolanyang27/baseline/blob/main/results/interval-count/README.md" rel="noopener">How they were counted</a></p>
+  </div>
+  <div class="why-drugs">
+    <p class="big">In one trial, plain numbers changed the choice.</p>
+    <div class="pair" role="img" aria-label="68% of people who saw plain numbers picked the better drug on paper, against 31% who saw standard ads"><div class="strip strip-a"><b>68%</b><span>picked the better drug on paper after seeing plain numbers</span></div><div class="strip strip-b"><b>31%</b><span>did after standard ads</span></div></div>
+    <p>231 people chose between two heartburn drugs. This trial tested drug fact boxes, not Baseline. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3752172" rel="noopener">Schwartz, Woloshin and Welch, 2009</a></p>
+  </div>
+</section>
 
-    <section class="wall-section" id="wall" aria-labelledby="wall-title">
-      <h2 id="wall-title">Thirty-one real trials, worked out at once</h2>
-      <p class="section-lead">Baseline gets only each trial’s ratio, interval and number of people. The bar is its range for the comparison group’s risk. The mark is what the study published.</p>
-      <div class="wall-controls">
-        <button class="btn" id="wall-run" type="button">Run them again</button>
-        <label class="wall-switch" id="wall-both" hidden><input type="checkbox" id="wall-switch" checked> Allow both interval formulas</label>
+<section class="low tests" id="tests" aria-labelledby="tests-title">
+  <div class="facade facade-big" data-set="second">
+    <canvas aria-hidden="true"></canvas>
+    <div class="tests-top">
+      <h2 class="sign" id="tests-title"><span class="vh">20 new trials. One run. 16 landed inside.</span><span class="sign-text" id="sign-second" aria-hidden="true">16 of 20</span><span class="sign-rest" aria-hidden="true">new trials landed inside</span></h2>
+      <p class="tally"><b><span><i class="lit"></i>12 in a single range,</span> <span><i class="half"></i>4 in one of two</span></b> <span><i class="out"></i>3 outside</span> <span><i class="shut"></i>1 turned down</span></p>
+      <div class="tests-say">
+        <p class="inside"><b>Inside</b> means the starting risk the study published was within the range Baseline worked out.</p>
+        <div class="then"><p><b>Version 1: 12 of the same 20</b></p><p class="mini" id="mini" aria-hidden="true"></p></div>
       </div>
-      <p class="wall-score" id="wall-score" aria-live="polite"></p>
-      <div class="wall-axis" aria-hidden="true"><span style="--at:0.207">1%</span><span style="--at:0.604">10%</span><span style="--at:1">100%</span></div>
-      <ol class="wall" id="wall-rows"></ol>
-      <button class="btn-quiet" id="wall-more" type="button">Show all 31 trials</button>
-      <p class="scene-caption">The rule was chosen on these trials, so they aren’t a fair test of it. The next one is.</p>
-    </section>
+    </div>
+    <ul class="wall"></ul>
+  </div>
+  <p class="tests-hint">Every window is a trial. Press one to open it. No person has reviewed the marks.</p>
+  <div class="tests-more">
+  <details class="earlier details"><summary>Details</summary>
+    <div class="details-in">
+    <p><b>How far can you trust it?</b> Three landed outside and one was turned down. So use it to see what a headline leaves out, then look for the study.</p>
+    <p><b>Why some got two ranges.</b> Five of the 20 print odds ratios, which can fit two different risks, so each got two ranges. Four of the 16 are right in one of those two. Count all five as misses and version 2 also has 12.</p>
+    <p><b>How the usual math does.</b> On the same 20 trials, the standard formula for each kind of ratio gets 11. Baseline’s ranges are wider: typically 1.35 times from low to high, against 1.05. Worked out after the run, for comparison.</p>
+    <p><b>How the test was run.</b> A rule fixed in advance picked the trials, and the goals were written down before the one run, on December 31, 2026, 10:07 pm Pacific.</p>
+    </div>
+  </details>
+  <details class="earlier"><summary>See the earlier tests</summary>
+    <p>Version 1 had two tests in one night, December 30, 2026. Read them together: it did well on 18 well-known trials and badly on the next 20.</p>
+    <div class="earlier-pair">
+      <figure><div class="facade" data-set="trials"><canvas aria-hidden="true"></canvas><p class="sign"><span class="sign-text"></span></p><ul class="wall"></ul></div>
+        <figcaption><b>18 well-known trials.</b> With only one formula it was 10.</figcaption></figure>
+      <figure><div class="facade" data-set="extra"><canvas aria-hidden="true"></canvas><p class="sign"><span class="sign-text"></span></p><ul class="wall"></ul></div>
+        <figcaption><b>20 more trials, the same night.</b> The goal was 16. It turned down 11 that print odds ratios, and that’s why version 2 reads them.</figcaption></figure>
+    </div>
+  </details>
+  </div>
+</section>
 
-    <section class="results" id="results" aria-labelledby="results-title" hidden>
-      <h2 id="results-title">Then eighteen trials it had never seen</h2>
-      <p class="wall-score" id="results-score"></p>
-      <p class="section-lead">They were picked by a fixed rule and locked away before the code was written. Baseline got one run, on December 30, 2026, at 11:57 pm Pacific. <span id="results-first"></span></p>
-      <ul class="results-tiles" id="results-tiles"></ul>
-      <div id="results-extra" hidden>
-        <h3>And twenty more, chosen by a rule fixed in advance</h3>
-        <p class="results-extra-score" id="results-extra-score"></p>
-        <p class="section-lead" id="results-extra-why"></p>
-        <ul class="results-tiles" id="results-extra-tiles"></ul>
-      </div>
-      <div id="results-second" hidden>
-        <h3>So it learned odds ratios, and got twenty new trials</h3>
-        <p class="results-extra-score" id="results-second-score"></p>
-        <p class="section-lead"><span id="results-second-why"></span> The method and goals were <a href="https://github.com/nolanyang27/baseline/blob/main/results/rules/goals-2.md" rel="noopener">written down first</a>, and it ran once, on December 31, 2026, at 10:07 pm Pacific.</p>
-        <ul class="results-tiles" id="results-second-tiles"></ul>
-      </div>
-      <p class="scene-caption">The first version also read 15 of 20 real headlines right, and counted one it should have refused. That one is fixed. Published rates were known for 6, and they fit for 3. One was outside, and it couldn’t read the other two. Every trial and headline is in the records of the <a href="https://github.com/nolanyang27/baseline/blob/main/results/final.md" rel="noopener">first</a> and <a href="https://github.com/nolanyang27/baseline/blob/main/results/second.md" rel="noopener">second</a> runs.</p>
-    </section>
+<section class="low left-out" id="left-out" aria-labelledby="left-title">
+  <div class="facade facade-left" data-set="left">
+    <canvas aria-hidden="true"></canvas>
+    <div class="left-say">
+      <h2 id="left-title">Then 16 summaries that really leave the number out</h2>
+      <p class="left-big">Baseline answered 16 first. 10 could be checked, and 9 were inside. The other 6 couldn’t be checked.</p>
+      <p>The standard formulas get 11 of the same 20, and 4 of the same 10. Four of Baseline’s 9 ranges are wide, 30 points or more.</p>
+      <p class="left-note">All 16 answers were published before any paper was opened. Press a window to see one. No person has reviewed the marks. <a href="https://github.com/nolanyang27/baseline/blob/main/results/left-out/README.md" rel="noopener">How it was done</a></p>
+    </div>
+    <ul class="wall"></ul>
+  </div>
+  <div class="limits">
+    <h3>What hasn’t been tested</h3>
+    <p>No class, student or reporter has tried Baseline yet. Every trial in its tests was randomized, so I don’t know how it does on studies that only observe people. The next test is one health class of about 25 students. It passes if at least 8 in 10 can name the missing number in a headline they haven’t seen.</p>
+  </div>
+</section>
 
-    <section class="why" id="why" aria-labelledby="why-title">
-      <h2 id="why-title">In a sample of 20 health stories, more than half never gave the number that matters</h2>
-      <p class="why-reason" id="why-reason" hidden></p>
-      <ul class="why-figures">
-        <li><strong>57%</strong> of US teens say something on social media influenced a health decision. <a href="https://www.norc.org/research/library/nearly-6-in-10-teens-say-social-media-influenced-health-related-decision.html" rel="noopener">NORC, 1,017 teens, 2026</a></li>
-        <li><strong>11 of 20</strong> recent health stories, or more, never gave the comparison group’s risk anywhere on the page. For 2 more, the full text wouldn’t open. <a class="why-source" href="https://github.com/nolanyang27/baseline/blob/main/results/missing-risk.md" rel="noopener">A sample made for this project, November and December 2026</a></li>
-        <li><strong>68%</strong> of journal articles that gave a ratio in their summary left the plain risks out of the summary. About half of those gave them nowhere in the article. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1702463/" rel="noopener">BMJ 2006, 222 articles from 2003 and 2004</a></li>
-      </ul>
-      <p class="why-class"><a href="class.html">A 20-minute class activity</a>, with a student card to print.</p>
-    </section>
+<section class="low run" id="run" aria-labelledby="run-title">
+  <div class="run-top">
+    <h2 id="run-title">31 practice trials, worked out as you watch</h2>
+    <p class="run-score" id="run-score" role="status"><b>31</b> trials, waiting</p>
+  </div>
+  <p class="lead">If you don’t know how common a problem is, you can’t tell a big cut from a tiny one. Here Baseline works it out for 31 real trials.</p>
+  <p class="legend run-legend"><span><i class="lit"></i>Range that holds the published risk</span><span><i class="bad"></i>Range that misses it</span><span><i class="rule"></i>Published risk</span></p>
+  <div class="run-plot" id="run-plot" tabindex="0" role="slider" aria-label="Trial, from the rarest outcome to the most common" aria-valuemin="1" aria-valuemax="31" aria-valuenow="1">
+    <canvas id="run-canvas" aria-hidden="true"></canvas>
+  </div>
+  <div class="run-read" id="run-read">
+    <div class="run-who"><h3 id="run-name"></h3><p id="run-what"></p></div>
+    <dl>
+      <div><dt>All Baseline sees</dt><dd id="run-saw"></dd></div>
+      <div><dt><i class="key key-range" id="run-key"></i>What it works out</dt><dd id="run-range"></dd></div>
+      <div><dt><i class="key key-line"></i>What the study published</dt><dd id="run-truth"></dd></div>
+    </dl>
+  </div>
+  <div class="run-foot">
+    <label class="switch"><input type="checkbox" id="run-both" checked><i aria-hidden="true"></i><span>Use both interval formulas</span></label>
+    <button class="quiet" id="run-again" type="button">Run them again</button>
+    <p>Each tower is one trial. The method was chosen on these 31, so its real score is the 20 above.</p>
+  </div>
+  <p class="run-miss"><b>Why two miss with both formulas.</b> RECOVERY’s published risk was 25.69%, just over the top of its range, 25.66%. Twice as many people got usual care as got the drug, and Baseline was told only the total. With the real group sizes it lands inside. In Uganda the published risk was 1.85% and the range stopped at 1.69%.</p>
+  <details class="run-table"><summary>Read all 31 as a table</summary><p class="run-note">Worked out with <b id="run-with">both interval formulas</b>.</p><div class="scroll"><table><thead><tr><th scope="col">Trial</th><th scope="col">People</th><th scope="col">Printed</th><th scope="col">Worked out starting risk</th><th scope="col">Published starting risk</th><th scope="col">Result</th></tr></thead><tbody id="run-rows"></tbody></table></div></details>
+</section>
 
-    <section class="method" id="method" aria-labelledby="method-title">
-      <h2 id="method-title">How it works</h2>
-      <ol class="method-steps">
-        <li class="method-step"><div class="method-picture" data-picture="count" aria-hidden="true"></div><h3>Count everything that fits</h3><p>A result is two counts: how many people had the outcome in each group. Baseline finds every pair that rounds to the headline’s percentage and passes the usual significance test. For the example, that’s 500,039 of 100,020,001 possible pairs.</p></li>
-        <li class="method-step"><div class="method-picture" data-picture="width" aria-hidden="true"></div><h3>Read the interval’s width</h3><p>A 95% confidence interval gets narrower as more people have the outcome. So its width gives back a number the headline left out: how common the outcome was.</p></li>
-        <li class="method-step"><div class="method-picture" data-picture="check" aria-hidden="true"></div><h3>Check it on real trials</h3><p>The answer goes on screen first. Then the study’s own counts land beside it, inside the range or outside.</p></li>
-      </ol>
-      <figure class="width" id="width" aria-labelledby="width-title" hidden>
-        <h3 id="width-title">Why the width gives the number back</h3>
-        <p class="section-lead">A study of 1,000 people in each group, with a ratio of 0.60. Each bead is one possible starting risk. Drag the starting risk and watch the interval change.</p>
+<section class="low how" id="how" aria-labelledby="width-title">
+  <figure class="width" id="width" aria-labelledby="width-title" hidden>
+    <div class="width-top">
+      <h2 id="width-title">Why the width gives the number back</h2>
+      <div>
+        <p><b class="lead">A story can leave the number out, but the study’s interval still gives it away.</b> Here, 1,000 people in each group had a ratio of 0.60. Drag along the curve: only some starting risks give the interval the study printed.</p>
         <div class="width-kinds" role="group" aria-label="What the study prints">
-          <button class="btn" type="button" data-kind="risk" aria-pressed="true">Risk ratio</button>
-          <button class="btn" type="button" data-kind="odds" aria-pressed="false">Odds ratio</button>
+          <button type="button" data-kind="risk" aria-pressed="true">Risk ratio</button><button type="button" data-kind="odds" aria-pressed="false">Odds ratio</button>
         </div>
-        <canvas class="width-plot" id="width-plot" aria-hidden="true"></canvas>
-        <input class="width-risk" id="width-risk" type="range" min="0" max="1000" step="5" value="60" aria-label="Starting risk, without the treatment">
-        <div class="width-try">
-          <p class="width-words"><span id="width-says"></span><strong id="width-verdict"></strong></p>
-          <div class="width-rows" aria-hidden="true">
-            <div class="width-row is-printed"><span class="width-name"></span><span class="width-bar"></span><span class="width-ends"></span></div>
-            <div class="width-row"><span class="width-name"></span><span class="width-bar"></span><span class="width-ends"></span></div>
-            <div class="width-row"><span class="width-name"></span><span class="width-bar"></span><span class="width-ends"></span></div>
-          </div>
-        </div>
-        <figcaption class="width-answer" id="width-answer" aria-live="polite"></figcaption>
-      </figure>
-      <details class="method-assumptions">
-        <summary>The exact rules</summary>
-        <ul>
+      </div>
+    </div>
+    <canvas class="width-plot" id="width-plot" aria-hidden="true"></canvas>
+    <input class="width-risk" id="width-risk" type="range" min="0" max="1000" step="5" value="60" aria-label="Starting risk, without the treatment">
+    <div class="width-try">
+      <p class="width-words"><span id="width-says"></span><strong id="width-verdict"></strong></p>
+      <div class="width-rows" aria-hidden="true">
+        <div class="width-row is-printed"><span class="width-name"></span><span class="width-bar"></span><span class="width-ends"></span></div>
+        <div class="width-row"><span class="width-name"></span><span class="width-bar"></span><span class="width-ends"></span></div>
+        <div class="width-row"><span class="width-name"></span><span class="width-bar"></span><span class="width-ends"></span></div>
+      </div>
+      <figcaption class="width-answer" id="width-answer" aria-live="polite"></figcaption>
+    </div>
+  </figure>
+  <details class="rules"><summary>The exact rules</summary>
+    <ul>
           <li>50% means anything from 49.5% up to 50.5%. “About half” means 45% to 55%.</li>
           <li>The test is the two-sided two-proportion z-test at p below 0.05. With Fisher’s exact test the example would run from 2 to 715 treated for each one helped, instead of 2 to 834.</li>
           <li>Groups are taken as equal unless the story says otherwise. If a study gave the treatment to twice as many people on purpose, type both sizes. Studies often adjust their figures for age or other differences, which plain counts can’t show.</li>
@@ -303,36 +431,67 @@
           <li>Baseline’s range covers rounding and the two formulas, not chance. SPRINT’s own interval, 0.64 to 0.89, means the true effect could be about 75 to 245 helped of every 10,000.</li>
           <li><a href="https://realrisk.wintoncentre.uk/" rel="noopener">RealRisk</a> explains a result well once you have the baseline risk. Baseline starts when you don’t.</li>
         </ul>
-      </details>
-    </section>
+  </details>
+</section>
 
-    <section class="closing" id="closing">
-      <h2>Next time you see a percentage, ask: a percent of what?</h2>
-      <button class="btn btn-primary" id="own-go" type="button">Try your own headline</button>
-    </section>
-  </main>
+<section class="low lesson" id="lesson" aria-labelledby="lesson-title">
+  <div class="lesson-top">
+    <h2 id="lesson-title">Teach it in 20 minutes</h2>
+    <div><p>For health classes, ages 14 to 18. One screen per pair, or one at the front. No accounts, and nothing typed is saved or sent.</p>
+    <a class="quiet" href="class.html">Open the lesson and student card</a></div>
+  </div>
+  <canvas id="dawn" aria-hidden="true"></canvas>
+  <ol class="lesson-steps">
+    <li style="--m:3"><b>0 to 3</b><h3>Guess</h3><p>“Cuts risk by 50%.” Of 10,000 people, how many did it help?</p></li>
+    <li style="--m:4"><b>3 to 7</b><h3>Open it</h3><p>Enter the guess. Anywhere from 12 to 5,049 fits the headline.</p></li>
+    <li style="--m:4"><b>7 to 11</b><h3>Find the number</h3><p>Add a real trial’s interval, get a range, and check it.</p></li>
+    <li style="--m:6"><b>11 to 17</b><h3>Your own headline</h3><p>Pairs pick a story that gives a percentage and hunt the page for the missing number. If it isn’t there, they copy the question Baseline writes.</p></li>
+    <li style="--m:3"><b>17 to 20</b><h3>Share</h3><p>“The story said this. It didn’t say that.”</p></li>
+  </ol>
+</section>
 
-  <footer class="footer">
-    <p class="safety-line">Baseline is a learning tool, not medical advice.</p>
-    <p class="footer-links"><a href="https://github.com/nolanyang27/baseline" rel="noopener">Code and tests</a><span> · </span><a href="class.html">Class activity</a><span> · </span>Nothing you type leaves this page.</p>
-  </footer>
+  <section class="scene" id="end" data-scene="end">
+    <div class="pin">
+      <div class="headline">
+        <h2>A percent of what?</h2>
+      </div>
+      <div class="act end-act"><p class="body">Ask it of every health headline you read.</p><a class="go" href="#own">Try your own headline</a><a class="quiet" href="class.html">Use it in class</a></div>
+    </div>
+  </section>
 
-  <noscript><p class="message">Baseline needs JavaScript to count.</p></noscript>
-  <script src="js/parse.js"></script>
-  <script src="js/count.js"></script>
-  <script src="js/recover.js"></script>
-  <script src="js/odds.js"></script>
-  <script src="js/agree.js"></script>
-  <script src="js/printed.js"></script>
-  <script src="js/trials.js"></script>
-  <script src="js/examples.js"></script>
-  <script src="js/words.js"></script>
-  <script src="js/main.js"></script>
-  <script src="js/half.js"></script>
-  <script src="js/wall.js"></script>
-  <script src="js/results.js"></script>
-  <script src="js/second.js"></script>
-  <script src="js/tiles.js"></script>
-  <script src="js/width.js"></script>
+</main>
+
+<footer class="low foot">
+  <p><b>Baseline</b> is a learning tool, not medical advice.</p>
+  <p><a href="https://github.com/nolanyang27/baseline" rel="noopener">Code and tests</a><a href="class.html">Class activity</a><span>Nothing you type leaves this page.</span></p>
+</footer>
+
+  <script defer src="vendor/three.js"></script>
+  <script defer src="js/parse.js"></script>
+  <script defer src="js/count.js"></script>
+  <script defer src="js/recover.js"></script>
+  <script defer src="js/odds.js"></script>
+  <script defer src="js/agree.js"></script>
+  <script defer src="js/printed.js"></script>
+  <script defer src="js/simulate.js"></script>
+  <script defer src="js/words.js"></script>
+  <script defer src="js/own-read.js"></script>
+  <script defer src="js/real.js"></script>
+  <script defer src="js/study-read.js"></script>
+  <script defer src="city/shaders.js"></script>
+  <script defer src="city/life.js"></script>
+  <script defer src="city/city.js"></script>
+  <script defer src="city/flat.js"></script>
+  <script defer src="js/own-link.js"></script>
+  <script defer src="js/own.js"></script>
+  <script defer src="js/study.js"></script>
+  <script defer src="city/story.js"></script>
+  <script defer src="js/trials.js"></script>
+  <script defer src="js/results.js"></script>
+  <script defer src="js/second.js"></script>
+  <script defer src="js/page-data.js"></script>
+  <script defer src="js/left-out.js"></script>
+  <script defer src="js/page.js"></script>
+  <script defer src="js/width.js"></script>
 </body>
 </html>

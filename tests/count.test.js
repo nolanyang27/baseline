@@ -156,3 +156,14 @@ test('asking for the count settles more than the other questions', () => {
     assert.equal(Math.min(...spread), spread[spread.length - 1]);
   }
 });
+
+test('a sky too full to draw still has its first and last star', () => {
+  for (const claim of [B.makeClaim({ change: '95', direction: 'lower', people: 36523 }), B.makeClaim({ change: '10', direction: 'higher', people: 200000 })]) {
+    const all = B.count(claim), s = B.sample(claim, 600000);
+    let low = Infinity, high = 0; const seen = new Set();
+    for (let i = 0; i < s.n; i++) { const h = B.per10k(s.c[i], s.nc, s.t[i], s.nt); low = Math.min(low, h); high = Math.max(high, h); seen.add(s.c[i] + ' ' + s.t[i]); }
+    assert.deepEqual([low, high], [all.least.helped, all.most.helped]);
+    assert.equal(seen.size, s.n, 'no star twice');
+    assert.ok(s.n <= 600000);
+  }
+});

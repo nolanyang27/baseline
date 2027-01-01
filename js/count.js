@@ -432,6 +432,9 @@
       }
       at = Math.max(at + 1, Math.round(at * (1 + growth)));
     }
+    // The net can step over the two ends, and those are the numbers the page prints
+    const { least, most } = count(claim);
+    for (const r of [least, most]) if (r && !c.some((v, i) => v === r.c && t[i] === r.t)) { c.push(r.c); t.push(r.t); }
     const n = c.length, p = {
       n, nc, nt, sampled: true,
       x: new Float32Array(n), y: new Float32Array(n), risk: new Float32Array(n),

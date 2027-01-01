@@ -18,6 +18,13 @@
 
   // "6 to 8 in every 100", with a base that keeps small risks readable.
   const baseFor = low => low >= 0.02 ? 100 : low >= 0.002 ? 1000 : low >= 0.0002 ? 10000 : 1000000;
+  // One base for two groups, big enough that groups that differ don't round to the same numbers
+  function baseForTwo(a, b) {
+    let base = baseFor(Math.min(...[a[0], b[0], 1].filter(v => v > 0)));
+    const same = end => a[end] !== b[end] && Math.round(a[end] * base) === Math.round(b[end] * base);
+    while (base < 100000 && (same(0) || same(1))) base *= 10;
+    return base;
+  }
   function outOf(low, high, base = baseFor(low)) {
     const a = Math.round(low * base), b = Math.round(high * base);
     return { a, b, base, range: a === b ? whole(a) : whole(a) + ' to ' + whole(b) };
@@ -71,9 +78,9 @@
     'no-change': 'I can\u2019t find how big the change is. Try \u201ccuts risk by 50%, 20,000 people\u201d.',
     'no-people': 'The story doesn\u2019t say how many people. Type the size of each group in the two boxes. If you don\u2019t know, try 10,000 in each.',
     'one-group': 'One more number: how many people were in the other group? If you don\u2019t know, use the same size for both.',
-    'two-figures': 'This gives more than one percentage. Type the change you want to check in the box marked \u201cChange, %\u201d.',
-    'direction': 'It isn\u2019t clear if the risk went up or down. Type the change in the box marked \u201cChange, %\u201d and pick the direction beside it.',
-    'level': 'This says where the rate ended up, not how much it changed. If the story gives the change, type it in the box marked \u201cChange, %\u201d.',
+    'two-figures': 'This gives more than one percentage. Type the change you want to check in the box marked \u201cChange,\u00a0%\u201d.',
+    'direction': 'It isn\u2019t clear if the risk went up or down. Type the change in the box marked \u201cChange,\u00a0%\u201d and pick the direction beside it.',
+    'level': 'This says where the rate ended up, not how much it changed. If the story gives the change, type it in the box marked \u201cChange,\u00a0%\u201d.',
     'cluster': 'Whole groups, such as clinics or schools, were put in each arm here. That widens the interval by an amount the story doesn\u2019t give, so Baseline can\u2019t work back from it. Ask for the count instead.',
     'per-step': 'This figure is for each step up, such as each extra hour. Baseline compares one group with another, so look for a figure that does too.',
     'not-risk': 'This looks like a change in a measurement, such as weight or a score. Baseline works with how many people something happened to.',
@@ -84,6 +91,8 @@
     'no-fit': 'No pair of counts gives this change with this many people. The study may have adjusted its result, or split its groups differently.',
     'not-a-number': 'Type one number for the change, such as 50 or 7.5.',
     'not-an-interval': 'That needs a low end and a high end, such as 0.64 to 0.89.',
+    'below-1': 'An interval below 1 means lower risk, and the headline says higher. It may belong to a different result.',
+    'above-1': 'An interval above 1 means higher risk, and the headline says lower. It may belong to a different result.',
     'ratio-outside': 'The headline\u2019s figure falls outside this interval. It may belong to a different result, or one of them may be a misprint.',
     'pooled': 'This puts several studies together, and its interval also carries how much they differ. Baseline works back from one study at a time.',
     'too-coarse': 'This interval is printed too roughly to work back from. Ask for the count instead.',
@@ -92,6 +101,8 @@
     'none-left': 'No result fits both the headline and this clue. It may belong to a different result, or the study may have adjusted its figure.'
   };
 
+  // "two percentages, 30% and 20%"
+  const figures = list => (['', '', 'two', 'three', 'four', 'five'][list.length] || 'several') + ' percentages, ' + list.map(f => f.change + '%').join(', ').replace(/, (?=[^,]*$)/, ' and ');
   function problem(reading) {
     if (reading.problem === 'points') {
       const n = Math.ceil(100 / reading.points - 1e-9);
@@ -100,6 +111,7 @@
     if (reading.problem === 'absolute') {
       return 'Nothing is missing. This story gives both numbers: ' + reading.pair[0] + '% and ' + reading.pair[1] + '%. Ask how long the study ran.';
     }
+    if (reading.problem === 'two-figures' && reading.figures) return 'This gives ' + figures(reading.figures) + '. Pick one to check.';
     return problems[reading.problem] || problems['no-change'];
   }
 
@@ -257,7 +269,7 @@
         return 'In a study of ' + whole(o.people) + ' people, ' + outcome + ' happened to either ' + eitherShare(o.parts.map(p => p.risk)) + ' ' + o.names.comparison +
           '. Whichever it was, ' + say.band({ helped: o.helped }, o.claim, o.names) + '.';
       }
-      const base = baseFor(Math.min(...[o.risk[0], o.treated[0], 1].filter(v => v > 0))); // one base for both, so they compare
+      const base = baseForTwo(o.risk, o.treated);
       const a = share(o.risk[0], o.risk[1], base), b = share(o.treated[0], o.treated[1], base);
       return 'In a study of ' + whole(o.people) + ' people, ' + outcome + ' happened to ' + (o.exact ? '' : 'about ') + a + ' ' + o.names.comparison +
         ', and ' + (o.exact ? '' : 'about ') + b + ' ' + o.names.treated + '.';
@@ -266,8 +278,8 @@
 
   B.words = {
     say,
-    whole, up, people, outOf, baseFor, share, risk, risks, eitherShare, counts, treatedPer, changeText, notClear,
-    problem, problems, lessCertain, agreeNote, printed, mine, soft
+    whole, up, people, outOf, baseFor, baseForTwo, share, risk, risks, eitherShare, counts, treatedPer, changeText, notClear,
+    problem, problems, figures, lessCertain, agreeNote, printed, mine, soft
   };
 
   B.groupNames = {
