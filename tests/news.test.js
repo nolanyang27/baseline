@@ -95,7 +95,7 @@ test('people and groups a rate can\u2019t stand for', () => {
   for (const s of ['To Live Longer, Women Need Half as Much Exercise as Men', 'Swapping meat for Quorn lowers bad cholesterol by 10-percent']) assert.match(kind(s), /an amount/, s);
 });
 
-test('the 16 answers that were wrong in the test on real headlines are right now', () => {
+test('the 17 answers that were wrong in the test on real headlines are right now', () => {
   const ALZ = /counts every kind of dementia, not only Alzheimer\u2019s/, notes = (s, id) => U.cautions(U.offered(s).find(r => r.id === id), s), words = s => B.words.problem(B.parse(s));
   const adhd = notes('ADHD Linked To More Than 4 Times The Risk Of Dementia Or Mild Cognitive Impairment After 50', 'dementia');
   assert.match(adhd, /also names mild cognitive impairment/); assert.match(adhd, /says \u201cmore than,\u201d/); assert.match(adhd, /about people 50 and older, and this rate is only for people 66 and older/);
@@ -111,6 +111,10 @@ test('the 16 answers that were wrong in the test on real headlines are right now
   assert.match(kind('Covid Cases Plummet 83% Among Nursing Home Staffers Despite Vaccine Hesitancy'), /change over time/);
   assert.match(words('Nuevos casos de Covid caen un 25% o m\u00e1s a medida que cambian conductas'), /only reads English/); assert.notEqual(B.parse('Salmon en papillote, y m\u00e1s: diet cuts stroke risk 20%').problem, 'language');
   assert.deepEqual(U.named('Daily Serving of Nuts Linked to 20% Lower Blood Pressure Risk, Analysis Finds').map(r => r.id), ['blood-pressure-18-39', 'blood-pressure-40-59', 'blood-pressure-60']);
+});
+test('a percentage off symptoms is an amount, and one off cases isn\u2019t', () => {
+  for (const s of ['Ketogenic diet associated with 70% decrease in depression symptoms in new pilot study', 'Yoga linked to 30% reduction in anxiety symptoms']) assert.match(kind(s), /amount|how much/i, s);
+  for (const s of ['New drug tied to 30% drop in depression cases', 'Exercise tied to 30% lower risk of depression symptoms', 'Shot tied to 30% reduction in people with flu symptoms']) assert.equal(kind(s), 'none', s);
 });
 test('the fixes after that test don\u2019t reach too far', () => {
   const notes = (s, id) => U.cautions(U.offered(s).find(r => r.id === id), s), EXACT = /as if it were exact/;

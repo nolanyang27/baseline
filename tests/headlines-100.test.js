@@ -18,8 +18,8 @@ test('the 97 headlines: the page and the write-up say what the marks say', () =>
   const fs = require('node:fs'), path = require('node:path'), at = f => path.join(__dirname, '..', f), read = f => fs.readFileSync(at(f), 'utf8'), made = require('./make-headlines.js');
   assert.equal(read('js/headlines.js'), made.js, 'run node tests/make-headlines.js'); assert.equal(read('results/headlines-100/marks.md'), made.md, 'run node tests/make-headlines.js');
   const { all, people, question, noHelp, wrong, confident, helped, goals } = made.all;
-  assert.deepStrictEqual([all, people, question, noHelp, wrong, confident, helped], [97, 9, 33, 39, 16, 5, 42]); assert.deepStrictEqual(goals, [false, false, false, false]);
-  assert.deepStrictEqual([made.fresh.all, made.fresh.helped, made.fresh.wrong, made.fresh.confident], [96, 41, 16, 5]); assert.deepStrictEqual(made.differ, ['39', '48', '78']);
+  assert.deepStrictEqual([all, people, question, noHelp, wrong, confident, helped], [97, 9, 33, 38, 17, 5, 42]); assert.deepStrictEqual(goals, [false, false, false, false]);
+  assert.deepStrictEqual([made.fresh.all, made.fresh.helped, made.fresh.wrong, made.fresh.confident], [96, 41, 17, 5]); assert.deepStrictEqual(made.differ, ['39', '48', '78']);
   assert.deepStrictEqual([made.before.helped, made.before.wrong], [46, 12]);
   const say = read('results/headlines-100/README.md'), kinds = { risk: 'Risk', trend: 'Trend', amount: 'Amount', unclear: 'Unclear' };
   for (const k in kinds) { const r = made.rows.filter(x => x.kind === k), n = m => r.filter(x => x.mark === m).length; assert.match(say, new RegExp('\\| ' + kinds[k] + '[^|]*\\| ' + [r.length, n('people'), n('question'), n('no help'), n('wrong')].join(' \\| ') + ' \\|')); }
@@ -27,6 +27,6 @@ test('the 97 headlines: the page and the write-up say what the marks say', () =>
   for (const f of ['headlines.json', 'notes.md']) assert.ok(lock.includes(hash(f)), f + ' is not the file that was locked');
   const answers = JSON.parse(read('results/headlines-100/answers.json')); assert.deepStrictEqual(answers.map(a => a.headline), made.rows.map(r => r.headline)); assert.deepStrictEqual(answers.filter(a => a.tapped).map(a => a.id), [6, 20, 54]);
   const page = read('index.html').split('id="real"')[1].split('id="together"')[0].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-  assert.match(page, /It gave a useful answer on 42, and was wrong on 16/); assert.match(page, /9 a number of people 33 a question that fits 39 no help, mostly amounts and counts 16 wrong, 5 of them with a number/); assert.match(page, /missed all four goals/);
+  assert.match(page, /It gave a useful answer on 42, and was wrong on 17/); assert.match(page, /9 a number of people 33 a question that fits 38 no help, mostly amounts and counts 17 wrong, 5 of them with a number/); assert.match(page, /missed all four goals/);
   const risk = made.rows.filter(r => r.kind === 'risk'), of = (...m) => risk.filter(r => m.includes(r.mark)).length; assert.deepStrictEqual([risk.length, of('people', 'question'), of('wrong')], [35, 24, 10]); assert.match(page, /useful on 24 of 35, and wrong on 10/);
 });

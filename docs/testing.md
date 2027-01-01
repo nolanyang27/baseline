@@ -46,10 +46,10 @@ Most health stories print no interval, so what does Baseline do with an ordinary
 |---|---|---|
 | Useful on at least 78 of 97: a number of people, or a question that fits | 42 of 97 | **Missed** |
 | A number of people on at least 25 | 9 | **Missed** |
-| Wrong on 9 at most | 16 | **Missed** |
+| Wrong on 9 at most | 17 | **Missed** |
 | Wrong with a number of people on 2 at most | 5 | **Missed** |
 
-It had no useful answer for the other 39, mostly headlines about an amount or a count, such as IQ points or lives saved. On the 35 about a risk, which is what Baseline is for, it was useful on 24 and wrong on 10. One headline had been used while building the reader. Without it, it's 41 of 96 useful and 16 wrong. The first count was kinder, 46 useful and 12 wrong, and a recount the same day made four marks worse. The 16 wrong answers were fixed after the test, and it hasn't been rescored. The list isn't blind, and it isn't added to any other test.
+It had no useful answer for the other 38, mostly headlines about an amount or a count, such as IQ points or lives saved. On the 35 about a risk, which is what Baseline is for, it was useful on 24 and wrong on 10. One headline had been used while building the reader. Without it, it's 41 of 96 useful and 17 wrong. The first count was kinder, 46 useful and 12 wrong, and a recount the same day made five marks worse. The 17 wrong answers were fixed after the test, and it hasn't been rescored. The list isn't blind, and it isn't added to any other test.
 
 ### A neural network that reads studies: tested once, and left out
 
