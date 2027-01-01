@@ -144,7 +144,7 @@
     if (reading.problem === 'animals') return 'This was tested in ' + reading.animal + ', not people. So it can\u2019t say how many people it would help or harm.';
     if (reading.problem === 'one-rate') return 'This headline already gives the number: ' + reading.rate + '. Ask over what ages, or over how many years.';
     if (reading.problem === 'two-changes') return reading.pair[0] + '% and ' + reading.pair[1] + '% look like two changes, not two rates. Ask how many people it happened to in each group.';
-    if (reading.problem === 'two-figures' && reading.span && reading.figures) return 'This gives a range, ' + reading.span.join(' to ') + ' times. Pick one end to check.';
+    if (reading.problem === 'two-figures' && reading.span && reading.figures) return 'This gives a range, ' + reading.span.join(' to ') + (reading.percent ? '%' : ' times') + '. Pick one end to check. Either way, ask how many of every 10,000 people it happens to without this.';
     if (reading.problem === 'two-figures' && reading.figures) return 'This gives ' + figures(reading.figures) + '. Pick one to check. Either way, ask how many of every 10,000 people it happens to without this.';
     return problems[reading.problem] || problems['no-change'];
   }

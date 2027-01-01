@@ -250,7 +250,7 @@
 
   // A percentage tied to the change: "by 30%", "cuts deaths 30%", "30% lower"
   const TIED_BEFORE = new RegExp('(?:\\bby|\\b(?:up|down)|\\b' + MOVES + '(?:\\s+(?!(?:to|from|at|had|in|were|was|below|under|above|between|and)\\b)[a-z-]+){0,5})\\s+(?:about |around |nearly |almost |roughly |some |as high as |at least |more than |over )?$', 'i');
-  const TIED_AFTER = /^\s+(?:[a-z]+\s+){0,2}(?:lower|less|fewer|smaller|higher|more|greater|extra|reduction|decrease|increase|rise|drop|cut|fall|decline|jump|likelier|riskier|deadlier|effective|efficacy)\b/i;
+  const TIED_AFTER = /^\s+(?:[a-z]+\s+){0,2}(?:lower|less|fewer|smaller|higher|more|greater|extra|reduction|decrease|increase|reduced|decreased|increased|elevated|raised|rise|drop|cut|fall|decline|jump|likelier|riskier|deadlier|effective|efficacy)\b/i;
 
   /*
    * Is this percentage a change ("strokes fell 20%", "95% effective") and not a share of people ("to 4%",
@@ -303,7 +303,7 @@
       if (/^\s*(confidence|credible|CI\b|C\.I\.|interval)/i.test(after)) continue;
       const raw = m[1].toLowerCase();
       const value = /[a-z]/.test(raw) ? String(raw.split('-').reduce((n, w) => n + SMALL[w], 0)) : raw.replace(/,/g, '');
-      const near = directionNear(text, m.index, m[0].length);
+      const near = directionNear(text, m.index, m[0].length) || EFFECTIVE_AT.test(text.slice(0, m.index)) && 'lower';
       values.add(Number(value));
       all.push({ change: value, direction: near || 'unsure', near, loose: LOOSE.test(text.slice(0, m.index)), at: m.index, length: m[0].length });
     }
@@ -367,6 +367,16 @@
   // "1.7 times less likely" is 1 in 1.7 of the risk: 41% lower. half is how far the printed number could be off
   const timesLess = (n, half) => { const lower = v => (1 - 1 / v) * 100, change = Math.round(lower(n)); return { change, within: Math.ceil(Math.max(change - lower(n - half), lower(n + half) - change) * 10) / 10 }; };
   // "2-8x higher risk", "2 to 8 times the risk": both ends, and the visitor picks one
+  const EFFECTIVE_AT = /\b(?<!cost[- ])(?:effectiveness|efficacy)\s+(?:reach(?:es|ed)|hits?|was|is|of|at|estimated at)\s+(?:about |around |nearly |almost |over |more than |just )?$/i;
+  // "By 20-30%", "5% to 10%": one change with two ends, so the visitor picks one
+  function percentSpan(text) {
+    const values = [...text.matchAll(/(\d+(?:\.\d+)?)\s?(?:%|per\s?cent\b)/gi)].map(m => Number(m[1]));
+    const m = /(?<![\d.,])(?:(between)\s+)?(\d+(?:\.\d+)?)\s?(?:%|per\s?cent)?\s*(-|\u2013|to|and)\s*(\d+(?:\.\d+)?)\s?(?:%|per\s?cent\b)/i.exec(text);
+    if (!m || /^and$/i.test(m[3]) !== !!m[1] || !(Number(m[2]) > 0 && Number(m[4]) > Number(m[2])) || /\b(?:from|to|aged?|ages)\s+$/i.test(text.slice(0, m.index))) return null;
+    const direction = directionNear(text, m.index, m[0].length), both = [m[2], m[4]];
+    if (!/^(?:lower|higher)$/.test(direction || '') || values.some(v => !both.map(Number).includes(v)) || !isChange(text, m.index, m[0].length)) return null;
+    return { problem: 'two-figures', span: both.map(Number), percent: true, figures: both.map(change => ({ change, direction, about: text })) };
+  }
   function spanOf(text) {
     const m = new RegExp('(?<![\\d.,])(\\d+(?:\\.\\d+)?|\\b(?:' + WORDS + '))-?\\s?(?:x|times|fold)?\\s*(?:-|\u2013|to|and|or)\\s*(\\d+(?:\\.\\d+)?|(?:' + WORDS + '))[- ]?(?:times|fold|x)\\b', 'i').exec(text);
     if (!m) return null;
@@ -819,6 +829,7 @@
       const falls = !run[1] && Number(run[3]) < Number(run[2]) && directionNear(clear, run.index, run[0].length) === 'lower';
       out.problem = falls ? 'absolute' : 'two-figures';
       if (falls) out.pair = [Number(run[2]), Number(run[3])];
+      else if (run[1]) Object.assign(out, percentSpan(clear));
       return out;
     }
     if (pair) {
@@ -832,8 +843,10 @@
 
     // "by 26 to 32%" and "26-32%", with one percent sign for both
     const spread = new RegExp('(?:^|[^\\w.,-])(?:(?:\\d+(?:\\.\\d+)?)\\s?(?:to|-)\\s?|between\\s+(?:\\d+(?:\\.\\d+)?)\\s+and\\s+)' + amount, 'i');
-    if (spread.test(clear)) { out.problem = 'two-figures'; return out; }
+    if (spread.test(clear)) { out.problem = 'two-figures'; Object.assign(out, percentSpan(clear)); return out; }
 
+    const ends = /\bbetween\b/i.test(clear) && percentSpan(clear);
+    if (ends) return Object.assign(out, ends);
     if (LEVEL.test(clear)) { out.problem = 'level'; return out; }
     const change = findChange(clear);
     const one = !change && ONE_RATE.exec(clear);

@@ -70,4 +70,9 @@ test('people and groups a rate can\u2019t stand for', () => {
   assert.equal(U.against('Doubles the risk of women developing breast cancer'), null);
   for (const s of ['Nearly 30% of U.S. adolescents and young adults spend nine or more hours a day on screens', 'Fewer than half of U.S. children received flu vaccine last season']) assert.match(kind(s), /a share of one group/, s);
   assert.equal(kind('Nearly half of dementia cases may be linked to risks you can change'), 'none');
+  assert.match(kind('59% of People With This Serious Heart Health Risk Don\u2019t Even Know They Have It'), /a share of one group/);
+  assert.equal(first('Study finds flu vaccine reduces pediatric hospitalizations by 51%'), 'flu-hospital-5-17 ');
+  for (const s of ['Cancer Vaccine Sustains 49 Percent Melanoma Reduction After 5 Years', 'Exercise reduces atrial fibrillation burden by 45% in trial']) assert.equal(first(s), 'none', s);
+  assert.equal(first('HPV vaccine cuts cervical cancer by 87%').split(' ')[1], 'changed');
+  assert.equal(read('Flu Vaccine Effectiveness Reaches 38 percent'), '38 lower');
 });
