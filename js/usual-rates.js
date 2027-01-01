@@ -12,6 +12,7 @@
  *   young              what to add when the headline is about young people
  *   self               its words already say it's what changed, such as "risk of falling"
  *   habit              what those people do. More often what does the harm than what changed
+ *   each, counts       what it's out of, when that isn't people: babies born, or practices and games
  *   always             found in children, so a headline that gives no age still means them
  *   lifetime           shown beside the one-year number, and never multiplied
  *   only               offered only with the 1995 headline that opens the page
@@ -100,11 +101,11 @@
     { id: "acl-girls", name: "An ACL tear (a knee ligament), high school girls", group: "high school girls playing soccer, basketball or softball", illness: "an ACL tear",
       count: [8.9, 8.9], per: 100000, over: "1 practice or game", ages: [14, 18], kind: "ACL tear",
       who: "High school girls playing soccer, basketball or softball, US, 2007 to 2012. An older figure.", serious: "Often needs surgery and months of recovery.",
-      source: "Joseph and others, Journal of Athletic Training, 2013", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3867093/", words: /\b(?:ACL (?:tears?|injur\w+|ruptures?)|(?:tears?|tearing|torn|injur(?:e|es|ed|ing)|rupture) (?:their |your |an |the )?ACLs?)\b/i, teen: true },
+      source: "Joseph and others, Journal of Athletic Training, 2013", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3867093/", words: /\b(?:ACL (?:tears?|injur\w+|ruptures?)|(?:tears?|tearing|torn|injur(?:e|es|ed|ing)|rupture) (?:their |your |an |the )?ACLs?)\b/i, teen: true, each: "times a player practices or plays a game", counts: "practices and games, not people" },
     { id: "acl-boys", name: "An ACL tear (a knee ligament), high school boys", group: "high school boys playing soccer, basketball or baseball", illness: "an ACL tear",
       count: [2.6, 2.6], per: 100000, over: "1 practice or game", ages: [14, 18], kind: "ACL tear",
       who: "High school boys playing soccer, basketball or baseball, US, 2007 to 2012. An older figure.", serious: "Often needs surgery and months of recovery.",
-      source: "Joseph and others, Journal of Athletic Training, 2013", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3867093/", words: /\b(?:ACL (?:tears?|injur\w+|ruptures?)|(?:tears?|tearing|torn|injur(?:e|es|ed|ing)|rupture) (?:their |your |an |the )?ACLs?)\b/i, teen: true },
+      source: "Joseph and others, Journal of Athletic Training, 2013", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3867093/", words: /\b(?:ACL (?:tears?|injur\w+|ruptures?)|(?:tears?|tearing|torn|injur(?:e|es|ed|ing)|rupture) (?:their |your |an |the )?ACLs?)\b/i, teen: true, each: "times a player practices or plays a game", counts: "practices and games, not people" },
     { id: "smoking-high-school", name: "High school students who smoke cigarettes", group: "high school students", illness: "smoking cigarettes",
       count: [1.7, 1.7], per: 100, over: "", ages: [14, 18],
       who: "High school students, US, 2024. It counts students who said they smoked in the past 30 days.", serious: "",
@@ -264,6 +265,18 @@
     { id: "fall-older", name: "A fall, older adults", group: "adults 65 and older", illness: "a fall",
       count: [27.6, 27.6], per: 100, over: "1 year", ages: [65, 120],
       who: "Adults 65 and older, US, 2020.", serious: "Can break bones.",
-      source: "CDC, MMWR, 2023", url: "https://cdc.gov/mmwr/volumes/72/wr/pdfs/mm7235a1-h.pdf", words: /\b(?:risks? of (?:an? )?(?:serious )?(?:fall|falls|falling)|falls? risk)\b/i, self: true }
+      source: "CDC, MMWR, 2023", url: "https://cdc.gov/mmwr/volumes/72/wr/pdfs/mm7235a1-h.pdf", words: /\b(?:risks? of (?:an? )?(?:serious )?(?:fall|falls|falling)|falls? risk)\b/i, self: true },
+    { id: "maternal-death", name: "Maternal death, all women", group: "women", illness: "maternal death",
+      count: [17.9, 17.9], per: 100000, over: "The pregnancy and the 42 days after it ends", ages: [15, 49], kind: "Maternal death",
+      who: "Women in the US, 2024, final figures. Maternal death means a woman died while pregnant, or within 42 days after the pregnancy ended, from a cause linked to the pregnancy or its care.", serious: "",
+      source: "CDC, National Center for Health Statistics, Health E-Stat 113, 2026", url: "https://www.cdc.gov/nchs/data/hestat/hestat113.htm", words: /\b(?:(?:die[sd]?|dying|deaths?|mortality) (?:in|during|from|after) (?:childbirth|(?:a |the |their )?pregnancy|giving birth)|(?:maternal|pregnancy-related|pregnancy|childbirth) (?:deaths?|mortality))\b/i, whenNamed: true, self: true, always: true, each: "babies born alive", counts: "births, not women" },
+    { id: "maternal-death-white", name: "Maternal death, white women", group: "white women", illness: "maternal death",
+      count: [14.2, 14.2], per: 100000, over: "The pregnancy and the 42 days after it ends", ages: [15, 49], kind: "Maternal death",
+      who: "White women who are not Hispanic, US, 2024, final figures. Maternal death means a woman died while pregnant, or within 42 days after the pregnancy ended, from a cause linked to the pregnancy or its care.", serious: "",
+      source: "CDC, National Center for Health Statistics, Health E-Stat 113, 2026", url: "https://www.cdc.gov/nchs/data/hestat/hestat113.htm", words: /\b(?:(?:die[sd]?|dying|deaths?|mortality) (?:in|during|from|after) (?:childbirth|(?:a |the |their )?pregnancy|giving birth)|(?:maternal|pregnancy-related|pregnancy|childbirth) (?:deaths?|mortality))\b/i, whenNamed: true, self: true, always: true, each: "babies born alive", counts: "births, not women" },
+    { id: "maternal-death-black", name: "Maternal death, Black women", group: "Black women", illness: "maternal death",
+      count: [44.8, 44.8], per: 100000, over: "The pregnancy and the 42 days after it ends", ages: [15, 49], kind: "Maternal death",
+      who: "Black women who are not Hispanic, US, 2024, final figures. Maternal death means a woman died while pregnant, or within 42 days after the pregnancy ended, from a cause linked to the pregnancy or its care.", serious: "",
+      source: "CDC, National Center for Health Statistics, Health E-Stat 113, 2026", url: "https://www.cdc.gov/nchs/data/hestat/hestat113.htm", words: /\b(?:(?:die[sd]?|dying|deaths?|mortality) (?:in|during|from|after) (?:childbirth|(?:a |the |their )?pregnancy|giving birth)|(?:maternal|pregnancy-related|pregnancy|childbirth) (?:deaths?|mortality))\b/i, whenNamed: true, self: true, always: true, each: "babies born alive", counts: "births, not women" }
   ];
 })(typeof window !== 'undefined' ? window : globalThis);
