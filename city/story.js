@@ -72,6 +72,36 @@
   let held = -1;
   same.addEventListener('input', () => { held = scrollY; showSame(same.value / 1000); });
 
+  // Fly up to one window and say what the pill did for that person
+  const FATE = {
+    changed: ['Helped.', 'Without the pill, they’d have gotten sick.'],
+    still: ['Got sick anyway.', 'The pill didn’t stop it for them.'],
+    fine: ['Fine either way.', 'They took the pill and it changed nothing.']
+  };
+  let inside = false;
+  function meet(i) {
+    if (i < 0) return;
+    const [a, b] = FATE[City.who(i)];
+    held = scrollY; inside = true; document.body.classList.add('is-inside');
+    text('meet-who', a); text('meet-why', b);
+    $('meet').hidden = false;
+    City.visit(i);
+  }
+  function outside(stay) {
+    if (!inside) return;
+    inside = false; document.body.classList.remove('is-inside'); $('meet').hidden = true;
+    if (!stay) City.go('story', 1.8);
+  }
+  function pickWindow(e) {
+    if (at !== 'same' || inside || e.target.closest('a,button,input,label')) return;
+    const r = $('city').getBoundingClientRect();
+    meet(City.paneAt(e.clientX / r.width, e.clientY / r.height));
+  }
+  addEventListener('click', pickWindow);
+  $('meet-back').addEventListener('click', () => outside());
+  addEventListener('keydown', e => { if (e.key === 'Escape') outside(); });
+  $('same-meet').addEventListener('click', () => { const n = City.find('changed'); meet(n); $('meet-back').focus({ preventScroll: true }); });
+
   /* ---------- 3. the sky ---------- */
   let madeDots = null, real = null;
   const dotsOf = claim => B.points(claim) || B.sample(claim, 600000);
@@ -224,7 +254,7 @@
   function enter(name) {
     if (name === at) return;
     if (at === 'own') { if (window.Own) window.Own.leave(); City.arch(''); }
-    at = name; turn++; unmark();
+    outside(true); at = name; turn++; unmark();
     for (const s of scenes) s.classList.toggle('is-on', s.dataset.scene === name);
     document.body.dataset.at = name;
     if (SCENES[name]) SCENES[name]();
@@ -236,7 +266,8 @@
     over = !now;
     if (now) enter(now.dataset.scene);
     over ? City.pause() : City.resume();
-    if (at === 'same' && Math.abs(scrollY - held) > 6) {
+    if (inside && Math.abs(scrollY - held) > 40) outside();
+    if (at === 'same' && !inside && Math.abs(scrollY - held) > 6) {
       held = -1;
       const s = $('same'), p = (scrollY - s.offsetTop) / (s.offsetHeight - h);
       // rest at both ends
@@ -259,5 +290,5 @@
     document.body.classList.add('ready');
     window.ready = true;
   });
-  window.Story = { enter, jump, get at() { return at; } };
+  window.Story = { enter, jump, meet, get at() { return at; } };
 })();

@@ -65,8 +65,9 @@
           <label for="same-range">Slide through what “50%” can mean</label>
           <input type="range" id="same-range" min="0" max="1000" value="0">
           <ul class="key"><li class="k-gold">Helped</li><li class="k-red">Got sick anyway</li><li class="k-dark">Fine either way</li></ul>
-          <p class="small">Nobody can know which people, so the windows are random.</p>
+          <p class="small">Nobody can know which people, so the windows are random. Press any window, or <button class="link" type="button" id="same-meet">meet someone it helped</button>.</p>
         </div>
+        <div class="meet" id="meet" role="status" hidden><p class="meet-who" id="meet-who"></p><p class="body" id="meet-why"></p><button class="go" type="button" id="meet-back">Back to the city</button></div>
       </div>
     </section>
 
@@ -120,8 +121,8 @@
       <div class="pin">
         <div class="tell">
           <h2>Four scary percentages, about the same number.</h2>
-          <p class="body">In one 2002 trial of hormone therapy, four illnesses went up by very different percentages. Each works out to about 37 to 46 extra women in every 10,000, over about 5 years.</p>
-          <p class="small">These are four of the harms, and they aren’t equally serious. Leg clots rose more: 107%, about 71 extra. With the paper’s stricter intervals, all four could be no difference. <a href="https://www.sjsu.edu/faculty/gerstman/misc/whi2002.pdf" rel="noopener">The study, Table 2</a></p>
+          <p class="body">In one 2002 trial of hormone therapy, four of the harms went up by very different percentages. Each works out to about 37 to 46 extra women in every 10,000, over about 5 years.</p>
+          <p class="small">They aren’t equally serious. Leg clots rose more: 107%, about 71 extra. With the paper’s stricter intervals, all four could be no difference. <a href="https://www.sjsu.edu/faculty/gerstman/misc/whi2002.pdf" rel="noopener">The study, Table 2</a></p>
         </div>
         <div class="four" id="four-list" role="group" aria-label="Pick an illness"></div>
         <ul class="key four-key"><li class="k-red">Extra, with the hormones</li><li class="k-amber">Would have had it anyway</li><li class="k-dark">Fine either way</li></ul>

@@ -88,6 +88,17 @@
       float pier = (1. - smoothstep(.10, .16 + px.x, cx)) * min(1., .24 / px.x), belt = (1. - smoothstep(.10, .17 + px.y, cy)) * min(1., .24 / px.y);
       if (bare || roof) pier = 0.; if (roof || part > 2.5) belt = 0.;
       vec3 face = stone * (.72 + .28 * noise(vP.xy * vec2(.35, .12) + type * 40.)) * (1. + pier * (kind == 1. ? 1.0 : .55) + belt * (kind == 2. ? .5 : .75));
+      float close = bare ? 0. : 1. - smoothstep(.004, .03, max(px.x, px.y));
+      if (close > 0.) {
+        // courses of brick or stone, and a ledge under each window
+        vec2 b = vCell * (kind == 4. ? vec2(5., 17.) : kind == 0. ? vec2(2., 5.) : vec2(1., 2.)); b.x += .5 * mod(floor(b.y), 2.) * step(.5, abs(kind - 2.) - .5 + .5);
+        vec2 g = min(fract(b), 1. - fract(b)) / max(fwidth(b), vec2(1e-4)), joint = kind == 4. ? vec2(.035, .09) : vec2(.012, .03); joint /= max(fwidth(b), vec2(1e-4));
+        float line = max(1. - smoothstep(joint.x - .7, joint.x + .7, g.x), 1. - smoothstep(joint.y - .7, joint.y + .7, g.y));
+        face *= mix(1., (.78 + .44 * hash(floor(b) + type * 17.)) * (1. - .45 * line) * (.86 + .28 * noise(vCell * 90.)), close);
+        vec2 o = abs(f - .5) - .5 * shape * vec2(1., 1. / 1.36);
+        float ring = max(o.x, o.y), sill = step(o.x, .05) * step(0., o.y) * step(o.y, .035) * step(f.y, .5);
+        face *= mix(1., mix(1. - .45 * exp(-max(ring, 0.) * 40.), 1.7, sill), close);
+      }
       face *= mix(1., .80, smoothstep(.55, 1., f.y) * (1. - far) * float(!bare));
       // the sky's light: what is left of the sun from the left, the moon from the right
       float dusk = 1. - clamp(uDay, 0., 1.), dawn = clamp(uDay - 1., 0., 1.);
@@ -150,13 +161,35 @@
     fragment: HEAD + NOISE + SKY + `
     in vec2 vUv, vSize; in vec3 vLocal; in vec4 vSeed, vLight; in float vHaze, vMove; out vec4 color;
     uniform vec3 uEye; uniform float uTime, uPower; uniform vec2 uCell;
-    float person(vec2 q, float s){
-      // head and shoulders, seen from across the street
-      float head = length((q - vec2(0., .28)) * vec2(1.12, 1.)) - .085;
-      vec2 b = q - vec2(0., -.12); b.x = abs(b.x);
-      float body = length(max(b - vec2(.07, .17), 0.)) - .085;
-      return min(head, body);
+    float limb(vec2 p, vec2 a, vec2 b, float r){ vec2 q = p - a, e = b - a; return length(q - e * clamp(dot(q, e) / dot(e, e), 0., 1.)) - r; }
+    float join(float a, float b, float k){ float h = clamp(.5 + .5 * (b - a) / k, 0., 1.); return mix(b, a, h) - k * h * (1. - h); }
+    // Someone at the window: standing with a cup, standing, or sitting with their head in their hand
+    float person(vec2 q, float s, float ill){
+      q.y -= sin(uTime * 1.1 + s * 9.) * .0025; q.x *= s > .5 ? 1. : -1.;
+      if (ill > .5) {
+        float d = limb(q, vec2(-.10, -.40), vec2(-.035, -.13), .085);
+        d = join(d, length((q - vec2(.065, .005)) * vec2(1.05, .95)) - .072, .030);
+        d = join(d, limb(q, vec2(-.03, -.12), vec2(.125, -.25), .030), .02);
+        d = join(d, limb(q, vec2(.125, -.25), vec2(.115, -.045), .024), .012);
+        d = join(d, limb(q, vec2(-.10, -.42), vec2(.15, -.37), .060), .03);
+        return d;
+      }
+      q *= mix(1.22, .98, fract(s * 5.)); q.y += .5 * (1. - 1. / mix(1.22, .98, fract(s * 5.))) * -1.;
+      float d = length((q - vec2(.006, .215)) * vec2(1.10, .94)) - .066;
+      float hair = fract(s * 11.) > .5 ? length((q - vec2(-.012, .225)) * vec2(.98, .86)) - .074 : limb(q, vec2(-.045, .22), vec2(-.055, .10), .036);
+      d = min(d, hair);
+      d = join(d, limb(q, vec2(0., .15), vec2(0., .10), .028), .02);
+      d = join(d, limb(q, vec2(-.078, .055), vec2(.078, .055), .042), .03);
+      d = join(d, limb(q, vec2(0., .03), vec2(0., -.20), .092), .05);
+      d = join(d, limb(q, vec2(-.02, -.20), vec2(-.03, -.60), .085), .05);
+      d = join(d, limb(q, vec2(-.105, .045), vec2(-.135, -.14), .030), .012);
+      d = join(d, limb(q, vec2(-.135, -.14), vec2(-.10, -.28), .025), .01);
+      d = join(d, limb(q, vec2(.105, .045), vec2(.150, -.10), .030), .012);
+      d = join(d, limb(q, vec2(.150, -.10), vec2(.070, -.015), .024), .01);
+      vec2 cup = abs(q - vec2(.062, .012)) - vec2(.020, .022);
+      return min(d, max(cup.x, cup.y));
     }
+    float box(vec2 p, vec2 c, vec2 h){ vec2 q = abs(p - c) - h; return max(q.x, q.y); }
     void main(){
       float gold = vLight.x, red = vLight.y, white = vLight.z, low = vLight.w;
       vec3 warm = vec3(1., .50, .10), alarm = vec3(1., .060, .050), lamp = vec3(1., .72, .42), cool = vec3(.30, .48, .78);
@@ -164,38 +197,67 @@
       float lit = gold + red + white;
       vec2 px = fwidth(vUv);
       float near = 1. - smoothstep(.05, .22, max(px.x, px.y));
-      float room = 1.;
+      float inside_ = 0.;
       if (near > 0.) {
-        // a small lit room behind the glass, drawn by following the line of sight in
+        // a small room behind the glass, drawn by following the line of sight in
         vec3 d = normalize(vLocal - uEye);
-        vec2 half_ = vSize * .5; vec2 at = vUv * vSize;
-        float deep = 1.1;
-        vec2 tside = (sign(d.xy) * half_ - at) / (abs(d.xy) + 1e-5) * sign(d.xy) * sign(d.xy);
-        tside = (half_ - at * sign(d.xy)) / (abs(d.xy) + 1e-5);
-        float tback = deep / max(-d.z, 1e-3);
-        float t = min(tback, min(tside.x, tside.y));
+        vec2 half_ = vSize * .5, at = vUv * vSize, dir = d.xy / max(-d.z, 1e-3);
+        float deep = 1.05, one = 1. / vSize.y, aa = px.y * 1.3 + .0015;
+        float ill = step(.02, red) , s1 = vSeed.y, s2 = fract(vSeed.y * 7.3), flip = s2 > .5 ? 1. : -1.;
+        vec2 tside = (half_ - at * sign(d.xy)) / (abs(d.xy) + 1e-5);
+        float tback = deep / max(-d.z, 1e-3), t = min(tback, min(tside.x, tside.y));
         vec3 hit = vec3(at, 0.) + d * t;
-        float wall = t == tback ? 1. : t == tside.y ? (d.y > 0. ? 1.15 : .5) : .72;
-        float lampAt = length(hit - vec3((vSeed.z - .5) * vSize.x * .6, half_.y * .7, -deep * .6));
-        float inside = wall * (.55 + .75 / (1. + 5. * lampAt * lampAt));
-        // the person
-        float tp = (.30 + .25 * vSeed.w) / max(-d.z, 1e-3);
-        vec2 q = (at + d.xy * tp) / vSize.y + vec2((vSeed.y - .5) * .28, .12);
-        float shape = person(q, vSeed.w);
-        float who = 1. - smoothstep(-.006, .012 + px.y, shape);
-        inside = mix(inside, .045, who * step(.02, lit + low * 0.));
-        // the frame, and a blind on some
-        float blind = vUv.y > .5 - .35 * step(.62, vSeed.x) * vSeed.z ? .55 + .25 * step(.5, fract(vUv.y * 26.)) : 1.;
-        float bar = smoothstep(.0, .012 + px.x, abs(vUv.x + (vSeed.w > .5 ? .18 : -.16)) - .012);
-        float rim = smoothstep(.5, .5 - .03 - px.x, abs(vUv.x)) * smoothstep(.5, .5 - .025 - px.y, abs(vUv.y));
-        room = mix(1., inside * blind * mix(.25, 1., bar) * rim * 1.25, near);
+        vec2 q = (at + dir * deep) * one, w = half_ * one;
+        // the lamp stands on a table to one side
+        vec2 la = vec2(flip * (w.x - .17), -.02); vec3 lampAt = vec3(la / one, -deep * .8);
+        vec3 to_ = (hit - lampAt) * one; float fall = 1. / (1. + 7. * dot(to_, to_));
+        float rug = 1.;
+        float shade = t == tback ? .30 : t == tside.y ? (d.y > 0. ? .34 : .20 + .05 * step(.5, fract(hit.x * one * 9.))) : .24;
+        inside_ = shade * (.35 + 1.9 * fall);
+        if (t == tback) {
+          // wallpaper, a skirting board, a picture and a shelf of books
+          inside_ *= 1. + .05 * step(.5, fract(q.x * 14.)) + .25 * smoothstep(aa, -aa, abs(q.y + .44) - .006);
+          float pic = box(q, vec2(-flip * w.x * .42, .20), vec2(.10, .075));
+          inside_ = mix(inside_, inside_ * (.35 + .5 * noise(q * 16. + s1 * 30.)), smoothstep(aa, -aa, pic + .012));
+          inside_ = mix(inside_, .05, smoothstep(aa, -aa, abs(pic + .006) - .006));
+          float shelf = box(q, vec2(-flip * w.x * .42, -.045), vec2(.15, .006));
+          inside_ = mix(inside_, .05, smoothstep(aa, -aa, shelf));
+          float n = floor(q.x * 48.), tall = .035 + .035 * hash(vec2(n, s1 * 90.));
+          float book = box(q, vec2(-flip * w.x * .42, -.039 + tall * .5), vec2(.13, tall * .5));
+          inside_ = mix(inside_, inside_ * (.25 + .75 * hash(vec2(n * 3., 7.))), smoothstep(aa, -aa, book) * step(.16, hash(vec2(n, 3. + s1))));
+        }
+        // table and lamp, nearer than the wall
+        vec2 m = (at + dir * deep * .8) * one - la;
+        float table = min(box(m, vec2(0., -.20), vec2(.13, .008)), min(box(m, vec2(-.11, -.36), vec2(.007, .16)), box(m, vec2(.11, -.36), vec2(.007, .16))));
+        table = min(table, min(limb(m, vec2(0., -.19), vec2(0., -.06), .006), box(m, vec2(0., -.187), vec2(.032, .006))));
+        inside_ = mix(inside_, .035, smoothstep(aa, -aa, table));
+        float cone = max(abs(m.y) - .05, abs(m.x) - (.052 - m.y * .42)); 
+        inside_ = mix(inside_, 1.9, smoothstep(aa, -aa, cone));
+        inside_ += .10 * exp(-length(m) * 9.);
+        // the person, close to the glass, with the lamp behind them
+        vec2 pq = (at + dir * (.20 + .12 * vSeed.w)) * one - vec2(-flip * (.02 + .10 * s1), ill > .5 ? -.02 : -.06);
+        float body = person(pq, vSeed.w, ill), side = person(pq + vec2(flip * .012, .006), vSeed.w, ill);
+        float who = smoothstep(aa, -aa, body);
+        inside_ = mix(inside_, .030 + .42 * smoothstep(0., .012, side - body + .002) * smoothstep(-.030, -.002, body), who);
+        // curtains, the frame and its bars
+        float drape = w.x * (.16 + .20 * vSeed.z), cx = w.x - abs(vUv.x * vSize.x * one), fold = .5 + .5 * sin(cx * 120. + sin(vUv.y * 5. + s1 * 9.) * 1.2);
+        inside_ = mix(inside_, (.10 + .16 * fold) * (.5 + 1.2 * fall), smoothstep(aa, -aa, cx - drape * (1. - .18 * sin(clamp(.5 - vUv.y, 0., 1.) * 3.1))) * step(.35, vSeed.x));
+        vec2 e = vec2(cx, (.5 - abs(vUv.y)));
+        float bar = min(min(e.x, e.y) - .016, abs(vUv.x * vSize.x * one - (vSeed.w > .5 ? 1. : -1.) * w.x * .36) - .006);
+        inside_ = mix(inside_, .045, smoothstep(aa, -aa, bar));
       }
       float flick = 1. + .05 * sin(uTime * (1. + vSeed.x * 2.) + vSeed.y * 40.);
-      vec3 c = light * room * flick * uPower * (.62 + .76 * vSeed.z * vSeed.z + .16 * vSeed.x);
+      vec3 c = light * flick * uPower * (.62 + .76 * vSeed.z * vSeed.z + .16 * vSeed.x);
       // everyone who was fine: a dark pane with a little of the night in it
       vec3 idle = cool * low * (.10 + .55 * vSeed.x * vSeed.x * vSeed.x);
       idle += skyAt(.14 + .2 * vSeed.y) * .07;
-      c += idle * mix(1., .6 + .5 * room, near) * (1. - clamp(lit, 0., 1.));
+      c += idle * (1. - clamp(lit, 0., 1.));
+      if (near > 0.) {
+        // up close the eye adjusts: the same light, no longer a point
+        float most = max(light.r, max(light.g, light.b));
+        vec3 tint = lit > .02 ? mix(light / most, red > gold ? vec3(1., .42, .34) : vec3(1., .74, .44), .62) : cool * min(low, 1.) * 1.5;
+        c = mix(c, tint * inside_ * .92 * flick + skyAt(.2) * .05, near);
+      }
       c = mix(c, skyAt(.34) * .42 + skyAt(.06) * .035 + vec3(.0010, .0024, .0075), vHaze * (1. - clamp(lit, 0., .75)));
       color = vec4(c, 1.);
     }`

@@ -293,17 +293,17 @@
     wide: { x: 0, y: .12, z: 1.34, shift: .62 },
     own: { x: 0, y: .12, z: 1.62, shift: .74, side: .36 }
   };
-  const NARROW = { front: { shift: .12 }, story: { shift: .30 }, sky: { shift: .62, z: 1.5 }, line: { shift: .55, z: 1.4 }, chart: { shift: .34 }, wide: { shift: .42, z: 1.16 }, own: { shift: -.12, z: 1.5, side: 0 } };
-  const cam = { x: 0, y: .16, z: 1, shift: .30, side: 0 };
+  const NARROW = { front: { shift: -.10 }, story: { shift: .30 }, sky: { shift: .70, z: 1.7 }, line: { shift: .55, z: 1.4 }, chart: { shift: .46 }, wide: { shift: .62, z: 1.9 }, own: { shift: -.12, z: 1.5, side: 0 } };
+  const cam = { x: 0, y: .16, z: 1, shift: .30, side: 0, sway: 1 };
   let camFrom = null, camTo = null, camT = 1, camFor = 1.8, tiltX = 0, tiltY = 0, aimX = 0, aimY = 0;
-  const pose = name => Object.assign({ side: 0 }, POSES[name] || POSES.front, wide < .9 ? NARROW[name] : null);
+  const pose = name => Object.assign({ side: 0, sway: 1 }, POSES[name] || POSES.front, wide < .9 ? NARROW[name] : null);
   function go(name, seconds) {
     const p = typeof name === 'string' ? pose(name) : name;
     camFrom = Object.assign({}, cam); camTo = p; camT = 0; camFor = calm.matches ? .01 : seconds == null ? 2.2 : seconds || .01;
   }
   function place() {
     const e = camera.position;
-    e.set((cam.x + tiltX * .018) * plan.width, Math.max(1.5, (cam.y + tiltY * .012) * plan.tall), cam.z * plan.distance);
+    e.set((cam.x + tiltX * .018 * cam.sway) * plan.width, Math.max(1.5, (cam.y + tiltY * .012 * cam.sway) * plan.tall), cam.z * plan.distance);
     camera.rotation.set(0, 0, 0);
     camera.aspect = W / H;
     camera.fov = plan.fov * (wide !== W / H ? 1 : 1);
@@ -316,6 +316,27 @@
     u.uEye.value.copy(e);
     u.uHorizon.value = -cam.shift;
   }
+
+  /* ---------- one window ---------- */
+
+  // The window nearest a point on screen, 0 to 1 from the top left
+  function paneAt(px, py) {
+    let best = -1, bd = .022;
+    const v = new T.Vector3();
+    for (let i = 0; i < N; i++) { const p = panes[i]; v.set(p[0], p[1], p[2]).project(camera); const d = Math.hypot(((v.x + 1) / 2 - px) * wide, (1 - v.y) / 2 - py); if (d < bd) { bd = d; best = i; } }
+    return best;
+  }
+  // Fly up to a window and look in
+  function visit(i) {
+    if (who(i) === 'fine') aim[i * 4 + 3] = 1;                 // leave a light on
+    const p = panes[i], back = shapeOf(p[5])[1] / (wide < .9 ? .22 : .40) / 2 / Math.tan(plan.fov * Math.PI / 360);
+    go({ x: p[0] / plan.width, y: p[1] / plan.tall, z: (p[2] + back) / plan.distance, shift: 0, side: 0, sway: .012 }, 2.6);
+  }
+  // Who lives there: 'changed', 'still' or 'fine'
+  function who(i) { const a = i * 4; return aim[a] > .2 || aim[a] < 0 || state.kind === 'harmed' && aim[a + 1] > .5 ? 'changed' : aim[a + 1] > 0 ? 'still' : 'fine'; }
+
+  // One near the middle, for the keyboard
+  function find(what) { let best = -1, bd = 1e9; for (let i = 0; i < N; i++) if (who(i) === what) { const d = Math.hypot(panes[i][0], panes[i][1] - plan.tall * .18); if (d < bd) { bd = d; best = i; } } return best; }
 
   /* ---------- light ---------- */
 
@@ -395,7 +416,7 @@
       su.uLine.value.set(tall ? -.84 : -.16, tall ? .84 : .9, .4, .2);
       return;
     }
-    su.uArch.value.set(0, tall ? -.30 : -.58, tall ? .88 : .87, tall ? .82 : 1.20);
+    su.uArch.value.set(0, tall ? -.34 : -.58, tall ? .84 : .87, tall ? .50 : 1.20);
     su.uAngles.value.set(tall ? .10 : .26, Math.PI - (tall ? .10 : .26), tall ? .17 : .155, 0);
     su.uLine.value.set(tall ? -.84 : -.80, tall ? .84 : .80, tall ? .02 : -.02, tall ? .15 : .19);
   }
@@ -473,7 +494,7 @@
     const B_ = chart.bins, count = new Int32Array(B_), slot = new Int32Array(N), bin = new Int16Array(N);
     for (let i = 0; i < N; i++) { const v = value(i); bin[i] = v == null || !isFinite(v) ? -1 : clamp(Math.floor((v - chart.low) / (chart.high - chart.low) * B_), 0, B_ - 1); if (bin[i] >= 0) slot[i] = count[bin[i]]++; }
     const most = Math.max(...count), width = plan.width * .80, each = width / B_;
-    const high = plan.tall * (wide < .9 ? .36 : .42), across = Math.max(1, Math.min(8, Math.ceil(Math.sqrt(most * each / high / 1.3))));
+    const high = plan.tall * (wide < .9 ? .27 : .42), across = Math.max(1, Math.min(8, Math.ceil(Math.sqrt(most * each / high / 1.3))));
     const sx = each / (across + .6), sy = Math.min(high / Math.ceil(most / across), sx * 1.4);
     const to = toAttr.array;
     // start the next flight from wherever each window is now
@@ -576,7 +597,7 @@
   }
   function step(dt, now) {
     u.uTime.value = now % 1000;
-    if (camT < 1) { camT = Math.min(1, camT + dt / camFor); const k = camT < .5 ? 4 * camT ** 3 : 1 - (-2 * camT + 2) ** 3 / 2; for (const a of ['x', 'y', 'z', 'shift', 'side']) cam[a] = mix(camFrom[a], camTo[a], k); }
+    if (camT < 1) { camT = Math.min(1, camT + dt / camFor); const k = camT < .5 ? 4 * camT ** 3 : 1 - (-2 * camT + 2) ** 3 / 2; for (const a of ['x', 'y', 'z', 'shift', 'side', 'sway']) cam[a] = mix(camFrom[a], camTo[a], k); }
     tiltX += (aimX - tiltX) * (1 - Math.exp(-dt * 2)); tiltY += (aimY - tiltY) * (1 - Math.exp(-dt * 2));
     const jump = calm.matches ? 99 : 1;
     for (const k in skyWant) su[k].value = near(su[k].value, skyWant[k], dt * skyRate[k] * jump);
@@ -642,7 +663,7 @@
   function pause() { running = false; }
 
   const City = root.City = {
-    N, start, pause, resume, go, sign, people, dark, sky: setSky, keep, unroll, roll, hideSky, skyPoint, starAt, trials, home, arch: archShape, chartPoint, project, chart,
+    N, paneAt, visit, who, find, start, pause, resume, go, sign, people, dark, sky: setSky, keep, unroll, roll, hideSky, skyPoint, starAt, trials, home, arch: archShape, chartPoint, project, chart,
     onframe: [], onrebuild: null, held: false, fixed: false,
     dim: v => { wantDim = v; }, day: v => { wantDay = v; }, glow: v => { wantGlow = v; },
     now: () => state, plan, cam, step, draw,

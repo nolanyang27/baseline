@@ -78,6 +78,14 @@ h1 { font-size: clamp(44px, 7.6vw, 124px); line-height: .96; text-shadow: 0 2px 
 .key li::before { content: ""; width: 10px; height: 14px; border-radius: 1px; background: var(--c); box-shadow: 0 0 14px var(--c); }
 .k-gold { --c: var(--gold); } .k-red { --c: var(--red); } .k-dark { --c: #33405f; }
 
+/* one window, up close */
+.meet { position: absolute; left: var(--gutter); bottom: 34px; max-width: 420px; animation: meet .6s 1.9s both; }
+.meet-who { font-size: clamp(38px, 4.6vw, 72px); font-weight: 800; letter-spacing: -.035em; line-height: 1; text-wrap: balance; } .meet .body { margin: 10px 0 18px; }
+@keyframes meet { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .meet { animation: none; } }
+.is-inside #same .pin > :not(.meet) { opacity: 0; pointer-events: none; }
+.link { border: 0; background: none; padding: 0; text-decoration: underline; text-underline-offset: .2em; color: var(--paper); cursor: pointer; }
+
 /* 3, 4. the sky */
 .under { position: absolute; left: 50%; top: 36%; transform: translateX(-50%); width: min(90vw, 780px); text-align: center; }
 .scene:not(.is-on) .pin > .under { transform: translate(-50%, 14px); }
@@ -123,15 +131,16 @@ h1 { font-size: clamp(44px, 7.6vw, 124px); line-height: .96; text-shadow: 0 2px 
   .bar nav { gap: 0; } .bar nav a:not(.try) { display: none; }
   .scene { min-height: 150vh; } .scene.tall { min-height: 300vh; }
   .headline { padding-top: 2.5vh; } h1 { font-size: clamp(42px, 13vw, 64px); }
-  .ask { grid-template-columns: 1fr auto; gap: 8px 16px; bottom: 16px; } .ask-main { grid-column: 1 / -1; } .guess-number { text-align: left; order: 2; font-size: 60px; align-self: center; min-width: 2.4em; } .ask-go { order: 3; } .ask-go .small { font-size: 12px; margin-top: 6px; }
+  .ask { grid-template-columns: auto 1fr; gap: 8px 16px; bottom: 16px; } .ask-main { grid-column: 1 / -1; } .guess-number { text-align: left; order: 2; font-size: 60px; align-self: center; min-width: 2.4em; } .ask-go { order: 3; } .ask-go .small { font-size: 12px; margin-top: 6px; }
   .tell { max-width: none; } .tell h2 { font-size: 34px; } .body { font-size: 16px; margin-top: 10px; }
   .count { position: static; text-align: left; margin-top: 12px; } .count-n { font-size: 84px; } .count-of { margin-top: 6px; }
   .strip { grid-template-columns: 1fr; gap: 2px; } .key { gap: 14px; font-size: 13px; } .strip .small { font-size: 12px; }
-  .under { top: 33%; } .under .count-n { font-size: 62px; } .under h2 { font-size: 26px; margin-top: 8px; }
+  .under { top: calc(var(--bar) + 14px); } .under .count-n { font-size: 66px; } .under h2 { font-size: 26px; margin-top: 6px; } .under .body { margin-top: 8px; } .under .small { margin-top: 6px; font-size: 13px; }
+  .after { top: 64.6%; } .go { font-size: 17px; padding: 14px 18px; } .ask-go .small { max-width: none; }
   .is-line .pin > .under { top: calc(var(--bar) + 8px); display: block; } .is-line .under h2 { font-size: 30px; max-width: none; } .is-line .under .count-n { font-size: 60px; margin: 0; }
   .act { gap: 14px; bottom: 16px; padding: 0 var(--gutter); } .clue b { font-size: 20px; } .clue { text-align: left; }
   .pair { width: 100%; } .pair button { flex: 1; padding: 10px 6px; font-size: 14px; } #luck .count .quiet { margin-left: 0; }
-  .four { position: static; width: 100%; margin-top: 12px; } .four button { padding: 8px 6px 8px 12px; } .four-go { left: var(--gutter); } #four .tell .small { display: none; }
+  .four { position: static; width: 100%; margin-top: 12px; } .four button { padding: 8px 6px 8px 12px; } .four-go { left: var(--gutter); } .four button { padding-block: 6px; } .four b { font-size: 24px; } .four i { font-size: 17px; } .four i small { display: inline; } .four i small::before { content: ' '; } #four h2 { font-size: 28px; } #four .tell .small { font-size: 12px; margin-top: 6px; } #four .tell .body { font-size: 15px; } .four button { grid-template-columns: 1fr auto 8.2em; gap: 10px; }
   #luck .tell, #four .tell { max-width: none; } #luck .count-n { font-size: 46px; }
   .mark { font-size: 13px; } .mark b { font-size: 18px; }
 }
