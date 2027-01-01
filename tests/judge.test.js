@@ -241,3 +241,9 @@ test('the key never says more on top', () => {
   const d = O.check(B.parse('Coffee cuts stroke risk by 20%, 10,000 people'), O.fields(B.parse('Coffee cuts stroke risk by 20%, 10,000 people')));
   assert.deepEqual([row(d, 'changed'), row(d, 'maybe')], ['12 fewer', 'Up to 18 in all']);
 });
+test('the number in "type 2 diabetes" or "stage 3" is never people', () => {
+  for (const s of ['Diet cuts type 2 diabetes risk in women 20%', 'Coffee cuts risk of type 2 diabetes in adults by 30%', 'Covid raises risk of type 1 diabetes in children by 60%', 'Stage 3 cancer patients 20% more likely to die', 'Stage 4 patients 20% less likely to die on new drug', 'Phase 3 trial in adults finds 20% lower stroke risk', 'Type-2 diabetes patients 20% more likely to have a stroke', 'Diabetes type 2 patients have 20% higher stroke risk', 'Grade 3 tumor patients 20% more likely to die', 'HPV 16 women 40% more likely to get cancer', 'Covid-19 patients 20% more likely to have a stroke', 'Covid 19 patients 20% more likely to have a stroke', 'Omega-3 users have 20% lower stroke risk', 'Omega 3 adults have 20% lower stroke risk', 'Level 1 trauma patients 20% less likely to die', 'Types 1 and 2 diabetes patients 20% more likely to have a stroke', 'Stage II patients 20% less likely to die', 'Vitamin B12 users have 20% lower stroke risk']) {
+    const c = check(s); assert.equal(c.r.people, null, s + ' ' + c.r.people); assert.equal(c.problem, 'no-people', s + ' ' + c.problem);
+  }
+  for (const [s, n] of [['Diet cuts type 2 diabetes in 5,000 women 20%', 5000], ['Phase 3 trial in 900 adults finds 20% lower stroke risk', 900], ['Type 2 diabetes drug cuts strokes by 20% in 9,340 patients', 9340]]) assert.equal(B.parse(s).people, n, s);
+});

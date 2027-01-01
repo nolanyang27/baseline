@@ -159,7 +159,9 @@
   const MONEY = /[$\u00a3\u20ac]\s?\d[\d,.]*(?:\s?(?:k|m|bn|thousand|million|billion)\b)?/gi;
   const OTHER_UNITS = new RegExp('(?<![\\d.,])(?:\\d[\\d,.]*(?:\\s?(?:k|thousand|million))?\\s*(?:to|-|or|and|vs\\.?|versus)\\s*)?\\d(?:[\\d,.]*\\d)?(?:\\s?(?:k|thousand|million))?(?:\\s+or\\s+(?:more|fewer|less)|\\s+(?:extra|daily|weekly|more|fewer|less|additional|brisk|whole))*' +
     '(?:[\\s-]?(?:steps?|k?cal(?:orie)?s?|minutes?|mins?|hours?|hrs?|days?|weeks?|months?|(?:person-)?years?|cups?|glasses|drinks|servings?|portions?|grams?|g|m[cg]?g|\\u00b5g|kg|milligrams?|micrograms?|ml|lit(?:er|re)s?|iu|units?|pounds?|lbs?|ounces?|oz|dollars?|euros?|cents?|met(?:er|re)s?|feet|miles?|km|kilomet(?:er|re)s?|degrees?|words|hospitals|countries|genes?)\\b(?!-)|\\s+(?:a|an|per|each|every)\\s+(?:day|week|month|year|night|hour)\\b)', 'gi');
-  const withoutAmounts = text => text.replace(MONEY, m => ' '.repeat(m.length)).replace(OTHER_UNITS, m => ' '.repeat(m.length));
+  // "Type 2 diabetes", "stage 3 or 4", "phase 3", "HPV 16" and "omega 3": the number is part of a name
+  const KIND_OF = /\b(?:(?:types?|stages?|grades?|phases?|levels?|class|category|tier|group|step|HPV)[- ]?\d{1,2}(?:(?:\s*(?:,|\/|&|-|and|or|to)\s*)\d{1,2}(?![\d.,]*\d|\s?(?:%|per\s?cent)))*|omega[- ]?[369]|covid[- ]?19|vitamin [a-z][- ]?\d{1,2})(?![\d.,]*\d|\s?(?:%|per\s?cent))\b/gi;
+  const withoutAmounts = text => text.replace(KIND_OF, m => m.replace(/\d/g, ' ')).replace(MONEY, m => ' '.repeat(m.length)).replace(OTHER_UNITS, m => ' '.repeat(m.length));
   const withoutRates = text => withoutAmounts(text).replace(RATE, m => ' '.repeat(m.length)).replace(PER_RATE, m => ' '.repeat(m.length)).replace(TWO_OTHERS, m => ' '.repeat(m.length));
   // "From 309 to 247 per 100,000 person-years", "12 vs 9 per 1,000"
   const EACH_OF = '(?:per|(?:for|of|in|among|out of)(?:\\s+every)?)\\s+', ROUND = '(100|1,?000|10,?000|100,?000)(?![\\d,]*\\d)';
