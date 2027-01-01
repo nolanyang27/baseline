@@ -105,7 +105,7 @@
 
   const reasons = {
     'adjusted': 'the figure may be adjusted for age or other differences',
-    'few-events': 'fewer than 100 people in the study had the outcome',
+    'few-events': 'about 100 people or fewer may have had the outcome',
     'lopsided': 'the interval was made with a different method',
     'no-pair': 'no pair of counts fits both the headline and the interval exactly'
   };
