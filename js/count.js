@@ -81,6 +81,7 @@
    * makeClaim({ change: 50, direction: 'lower', people: 20000 })
    *   change      percent, as printed (50, 12.5) or as text ("12.50")
    *   direction   'lower' or 'higher'
+ *   measure     'odds' when the percentage compares odds. Otherwise it compares risk
    *   people      total, or give nc and nt
    *   loose       true for "about", "half", "adjusted": 5 points either way
    *   within      points either way, when the wording sets its own
@@ -104,6 +105,7 @@
       change, decimals, scale,
       lo: middle - half, hi: middle + half, // lo included, hi not
       direction: o.direction || 'lower',
+      measure: o.measure === 'odds' ? 'odds' : 'risk',
       sign: o.direction === 'higher' ? 1 : -1,
       loose: !!o.loose,
       people: nc + nt, nc, nt,
@@ -119,6 +121,7 @@
   // The change rounds to the headline, and points the right way.
   function changeRun(claim) {
     const { nc, nt, scale, lo, hi, sign } = claim;
+    if (claim.measure === 'odds') return oddsChangeRun(claim);
     if (sign < 0) {
       return c => {
         let a = floorOf(scale - hi, c, nt, scale * nc) + 1; // cut below hi
@@ -136,6 +139,34 @@
       return a <= b ? [[a, b]] : NONE;
     };
   }
+
+  /*
+   * The same for odds: t/(nt - t) over c/(nc - c) is the odds ratio, and it climbs
+   * with t. "The ratio is at most a/scale" is t <= a c nt / (scale (nc - c) + a c).
+   */
+  function oddsChangeRun(claim) {
+    const { nc, nt, scale, lo, hi, sign } = claim;
+    return c => {
+      if (c >= nc) return NONE; // everyone had it, so there are no odds to compare
+      const under = a => a * c + scale * (nc - c);
+      let a, b;
+      if (sign < 0) {
+        a = hi > scale ? 0 : floorOf(scale - hi, c, nt, under(scale - hi)) + 1;
+        b = lo > scale ? -1 : floorOf(scale - lo, c, nt, under(scale - lo));
+        if (b * nc >= c * nt) b = ceilOf(c, nt, 1, nc) - 1;
+      } else {
+        a = ceilOf(scale + lo, c, nt, under(scale + lo));
+        b = ceilOf(scale + hi, c, nt, under(scale + hi)) - 1;
+        if (a * nc <= c * nt) a = floorOf(c, nt, 1, nc) + 1;
+      }
+      if (b > nt - 1) b = nt - 1;
+      return a <= b ? [[a, b]] : NONE;
+    };
+  }
+
+  // The change one result really gives: -0.25 for 25% lower
+  const changeOf = (claim, c, t) => claim.measure === 'odds'
+    ? t * (claim.nc - c) / (c * (claim.nt - t)) - 1 : (t * claim.nc) / (claim.nt * c) - 1;
 
   // chi-square is lowest where the two risks match and climbs on both sides.
   // On the claim's own side, find the t values whose chi-square is in [low, high).
@@ -246,7 +277,7 @@
     for (const k of clues || []) {
       if (k.kind === 'interval') {
         const w = B.widthRange(k);
-        rules.push({ kind: k.kind, run: widthRun(claim, w[0], w[1]) });
+        rules.push({ kind: k.kind, run: claim.measure === 'odds' ? B.oddsWidthRun(claim, w[0], w[1], changeRun(claim)) : widthRun(claim, w[0], w[1]) });
       } else if (k.kind === 'comparison') {
         rules.push({ kind: k.kind, run: comparisonCountRun(claim, k.low, k.high) });
       } else if (k.kind === 'treated') {
@@ -364,7 +395,7 @@
     eachRun(claim, rules, (c, a, b) => {
       for (let t = a; t <= b; t++, i++) {
         p.x[i] = Math.log2(per10k(c, nc, t, nt));
-        p.y[i] = (sign * ((t * nc) / (nt * c) - 1) * scale - lo) / (hi - lo);
+        p.y[i] = (sign * changeOf(claim, c, t) * scale - lo) / (hi - lo);
         p.risk[i] = c / nc;
         p.c[i] = c;
         p.t[i] = t;
@@ -408,7 +439,7 @@
     };
     for (let i = 0; i < n; i++) {
       p.x[i] = Math.log2(per10k(c[i], nc, t[i], nt));
-      p.y[i] = (sign * ((t[i] * nc) / (nt * c[i]) - 1) * scale - lo) / (hi - lo);
+      p.y[i] = (sign * changeOf(claim, c[i], t[i]) * scale - lo) / (hi - lo);
       p.risk[i] = c[i] / nc;
     }
     return p;
@@ -440,7 +471,7 @@
     eachRun(claim, rulesFor(claim, clues), (c, a, b) => {
       for (let t = a; t <= b; t++) {
         const col = Math.floor((Math.log2(per10k(c, nc, t, nt)) - view.from) / (view.to - view.from) * columns);
-        const row = Math.floor((sign * ((t * nc) / (nt * c) - 1) * scale - lo) / (hi - lo) * rows);
+        const row = Math.floor((sign * changeOf(claim, c, t) * scale - lo) / (hi - lo) * rows);
         if (col < 0 || col >= columns || row < 0 || row >= rows) continue;
         const k = row * columns + col;
         cells[k]++;

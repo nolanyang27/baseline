@@ -182,6 +182,52 @@
   }
 
   /*
+   * A clue for js/count.js: for each c, the values of t whose own interval has the
+   * printed width, by either formula. 1/t + 1/(nt - t) is symmetric about nt/2, so
+   * that's one stretch on each side of the middle. Small counts are tried one by
+   * one with the exact interval, but only where the headline's change allows.
+   */
+  function oddsWidthRun(claim, w0, w1, changes) {
+    const { nc, nt } = claim, e0 = fromExact(w0), e1 = fromExact(w1);
+    const widthAt = (c, t) => 1 / c + 1 / (nc - c) + 1 / t + 1 / (nt - t);
+    const stretches = (c, low, high) => {
+      const own = 1 / c + 1 / (nc - c), a = low - own, b = high - own;
+      if (b <= 0 || nt * nt / 4 < nt / b) return [];
+      const far = Math.sqrt(nt * nt / 4 - nt / b), near = a > 0 && nt * nt / 4 > nt / a ? Math.sqrt(nt * nt / 4 - nt / a) : 0, out = [];
+      for (const [from, to] of near ? [[nt / 2 - far, nt / 2 - near], [nt / 2 + near, nt / 2 + far]] : [[nt / 2 - far, nt / 2 + far]]) {
+        let x = Math.max(1, Math.ceil(from) - 1), y = Math.min(nt - 1, Math.floor(to) + 1);
+        const fits = t => { const w = widthAt(c, t); return w >= low && w <= high; };
+        while (x <= y && !fits(x)) x++; // rounding at the ends
+        while (y >= x && !fits(y)) y--;
+        if (x <= y) out.push([x, y]);
+      }
+      return out;
+    };
+    return c => {
+      if (c >= nc) return [];
+      const [change] = changes(c);
+      if (!change) return [];
+      const small = Math.min(c, nc - c, change[0], nt - change[1]) < SMALL;
+      const runs = stretches(c, w0, w1);
+      if (!small) runs.push(...stretches(c, e0, e1));
+      else for (let t = Math.max(1, change[0]); t <= change[1]; t++) {
+        const w = widthAt(c, t);
+        if (w > w1 || w < e0 * 0.4) continue; // the exact interval is always the wider one, but never by this much
+        const e = Math.min(c, nc - c, t, nt - t) < SMALL ? exactSpread(nc, nt, t * (nc - c) / (c * (nt - t)), c / nc) : Math.pow(Math.sqrt(w) + K * w, 2);
+        if (e >= w0 && e <= w1) runs.push([t, t]);
+      }
+      // Sorted and joined, so no result is counted twice
+      runs.sort((p, q) => p[0] - q[0]);
+      const out = [];
+      for (const r of runs) {
+        const last = out[out.length - 1];
+        if (last && r[0] <= last[1] + 1) last[1] = Math.max(last[1], r[1]); else out.push(r.slice());
+      }
+      return out;
+    };
+  }
+
+  /*
    * The one way in, for every kind of ratio. options:
    *   measure   'odds' for an odds ratio, 'risk' for a risk ratio, left out if it could be risk or hazard
    *   cluster   true when whole clinics, schools or villages were put in groups
@@ -222,5 +268,5 @@
     return { change, treated, treateds: [treated] };
   }
 
-  Object.assign(B, { workBack, recoverOdds, oddsSpread: spread, exactSpread, treatedRisk });
+  Object.assign(B, { workBack, oddsWidthRun, recoverOdds, oddsSpread: spread, exactSpread, treatedRisk });
 })(typeof window !== 'undefined' ? window : globalThis);
