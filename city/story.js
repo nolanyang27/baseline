@@ -47,7 +47,7 @@
     $('her').dataset.step = n;
     for (let i = 0; i < 3; i++) $('her-' + i).inert = i !== n;
     if (!City.her) return;
-    const me = City.her(), home = [me, 0, 0, n ? 3.2 : 1.1, 1], lit = [[-.15, .30], [.235, .34], [-.005, .44], [.34, .18], [-.27, .17], [.13, .50]].map(p => innerWidth < innerHeight * .9 ? City.near(p[0] * 1.3, p[1] * .62) : City.near(...p));
+    const me = City.her(), home = [me, 0, 0, n ? 3.2 : 1.1, 1], lit = [[-.15, .30], [.235, .34], [-.005, .44], [.34, .18], [-.11, .13], [.13, .50]].map(p => innerWidth < innerHeight * .9 ? City.near(p[0] * 1.3, p[1] * .62) : City.near(...p));
     const red = (i, k) => [i, 0, 12 * (k || 1), 0, 0], tag = (key, i, words) => { mark(key + 'g', '', pinTo(() => City.at(i), .5, .5, 0, 3), 'mark glow' + (/hers/.test(key) ? ' is-hers' : '')); mark(key, words, pinTo(() => City.at(i), .5, 1, 0, -12), 'mark mid'); };
     // where the city isn't 3D her window is a picture, and it shrinks back into its place
     const spot = City.at(me); $('her-pic').style.setProperty('--x', spot[0] * 100 + '%'); $('her-pic').style.setProperty('--y', spot[1] * 100 + '%');
@@ -154,7 +154,7 @@
     const c = s.c / s.nc * 10000, t = s.t / s.nt * 10000;
     City.people({ changed: c - t, still: t });
     mark('star', '', pinTo(() => City.skyPoint(s.helped, s.dev), .5, .5), 'mark ring');
-    text('sky-note', `This star: without the pill ${whole(s.c)} of 10,000 got sick, with it ${whole(s.t)} did. ${whole(s.helped)} helped.`);
+    text('sky-note', `This star: without the drug ${whole(s.c)} of 10,000 got sick, with it ${whole(s.t)} did. ${whole(s.helped)} helped.`);
   }
   addEventListener('click', pickStar);
 
@@ -193,7 +193,7 @@
     if (!to) {
       text('left-head', `One clue puts out ${whole(r.all.total - r.left.total)} stars.`);
       text('left-body', `${whole(r.left.total)} are left, and each has an interval as wide as the study’s.`);
-      text('left-note', 'This is what the study could have counted. Counts have luck in them too, so the true number could be about 75 to 245.');
+      text('left-note', 'These all fit what the study printed. Counts have luck in them too, so the true number could be about 75 to 245.');
       later(700, () => { City.keep(r.gone); roll('left-n', r.left.total, 2400); });
       later(3200, () => { City.unroll(135, 211); City.go('line', 1.8); });
       later(4900, () => { $('left-n').rolling = null; text('left-n', `${whole(lo)} to ${whole(hi)}`); text('left-of', 'people helped in every 10,000, over about 3 years'); City.people({ changed: lo, maybe: hi - lo, still }); scale(); });
