@@ -87,7 +87,10 @@
   }
   function named(text) {
     const s = text || '', list = offered(s).filter(r => !/^(?:none|who)$/.test(role(r, s))), who = about(s);
-    const women = /\b(?:wom[ae]n|girls?|mothers?|moms?|female|pregnan\w+)\b/i.test(s), men = /\b(?:m[ae]n|boys?|fathers?|dads?|male)\b/i.test(s);
+    let women = /\b(?:wom[ae]n|girls?|mothers?|moms?|female|pregnan\w+)\b/i.test(s), men = /\b(?:m[ae]n|boys?|fathers?|dads?|male)\b/i.test(s);
+    // "Than boys" makes boys the starting point. So does "ACL tears are 3 times more common in girls"
+    const than = /\bthan (?:in |for |among )?(?:\w+ )?(?:(boys|men|males?)|girls|women|females?)\b/i.exec(s), acl = /\bACL/i.test(s) && !than && women && !men && /\b(?:(?:more|less) (?:common|likely|often)|times)\b/i.test(s) && !/\b(?:who|cuts?|lowers?|reduces?|linked)\b/i.test(s);
+    if (than || acl) { men = acl || !!than[1]; women = !men; }
     const sexOf = r => /\b(?:women|girls|pregnancies)\b/.test(r.group) ? 'w' : /\b(?:men|boys)\b/.test(r.group) ? 'm' : '';
     const fits = r => {
       const [a, b] = r.ages, sex = sexOf(r);
@@ -98,10 +101,12 @@
   }
   // How much of the counted ages the headline is about, 0 to 1
   const overlap = ([a, b], [c, d]) => a === b ? Number(c <= a && a <= d) : Math.max(0, Math.min(b, d) - Math.max(a, c)) / (b - a);
+  // Most illnesses get far more common late in life, so a rate that starts at 20 can't stand for people over 60
+  const sameAges = (rate, [from, to]) => overlap(rate.ages, [from, to]) >= .6 && !(from >= 50 && from - rate.ages[0] > 15);
   // One clear match can be answered at once. A rate for only ten years of life can't stand for everyone.
   const clear = (rate, text) => {
     const who = about(text), kinds = new Set(named(text).map(r => r.kind || r.id));
-    return !!rate.only || kinds.size === 1 && role(rate, text) === 'changed' && (who ? overlap(rate.ages, who[0]) >= .6 : rate.always || rate.ages[1] - rate.ages[0] >= 30);
+    return !!rate.only || kinds.size === 1 && role(rate, text) === 'changed' && (who ? sameAges(rate, who[0]) : rate.always || rate.ages[1] - rate.ages[0] >= 30);
   };
 
   // Who was counted, as ages, and who the headline is about. A usual rate for everyone can be far off for one age group.
@@ -120,16 +125,19 @@
     const who = about(text);
     if (!who || rate.only) return '';
     if (rate.young && who[0][1] <= 19) return rate.young;
-    return overlap(rate.ages, who[0]) >= .6 ? '' : 'The headline is about ' + who[1] + ', and this rate is for ' + rate.group + (rate.ages[0] === 0 && rate.ages[1] === 120 ? ' of all ages' : '') + '. Theirs could be very different.';
+    return sameAges(rate, who[0]) ? '' : 'The headline is about ' + who[1] + ', and this rate is for ' + rate.group + (rate.ages[0] === 0 && rate.ages[1] === 120 ? ' of all ages' : '') + '. Theirs could be very different.';
   }
 
   const time = rate => !rate.over || /pregnancy/.test(rate.over) ? '' : ', in ' + rate.over;
 
+  // What the number is out of. ACL tears are counted per practice or game, which isn't a count of people
+  const games = rate => /practice/.test(rate.over);
+  const outOf = (rate, per) => games(rate) ? 'for every ' + whole(per) + ' times a player practices or plays a game' : 'in every ' + whole(per) + ' ' + rate.group + time(rate);
   // For a pharmacist, with the numbers in it
   function question(rate, got, headline) {
     const s = String(headline || '').trim().replace(/[.\s]+$/, '');
     const now = shown(got);
-    return said(s) + 'The usual rate I found for ' + rate.illness + ' is ' + now.before + ' in every ' + whole(got.per) + ' ' + rate.group + time(rate).replace(',', '') +
+    return said(s) + 'The usual rate I found for ' + rate.illness + ' is ' + now.before + ' ' + outOf(rate, got.per).replace(', in', ' in') +
       ', so that would be ' + now.after + '. What is the risk for someone like me?' + stop(s);
   }
   const stop = s => /\b(?:drugs?|pills?|medicines?|medications?|meds|statins?|hormones?|hormone therapy|treatments?|tablets?|inhalers?|antidepressants?|antibiotics?|painkillers?|birth control|contracepti\w+|injections?|aspirin|ibuprofen|tylenol|\w+(?:mab|tide|pril|statin|sartan|prazole|ozempic))\b/i.test(s || '') ? ' If I take this medicine, what happens if I stop?' : '';
@@ -257,7 +265,7 @@
     let got = role(rate, now.text) === 'dead' ? { problem: 'deaths' } : usually(rate, now.change, now.direction);
     // With the study's size, the headline has a lowest possible answer. A usual rate that gives less is unlikely to have been this study's.
     if (!got.problem && now.least > 1 && got.city.gap[1] < .9 * now.least) got = { problem: 'too-low', gap: got.city.gap };
-    if (!got.problem && rate.id === 'lung-cancer' && /\b(?:smok\w*|non-?smok\w*|cigarettes?)\b/i.test(now.text || '')) got = { problem: 'smoking' };
+    if (!got.problem && rate.id === 'lung-cancer' && /\b(?:smok\w*|non-?smok\w*|cigarettes?|vap(?:es?|ing|ers?)|tobacco)\b/i.test(now.text || '')) got = { problem: 'smoking' };
     const bad = !!got.problem;
     for (const el of $('usual-out').parentNode.querySelectorAll('[data-works]')) el.hidden = bad;
     $('usual-not').hidden = !bad;
@@ -272,22 +280,23 @@
     const say = shown(got);
     text('usual-n', say.gap); text('usual-more', got.higher ? 'more' : 'fewer');
     $('usual-ends').style.setProperty('--n', say.gap.length + 4);
-    text('usual-unit', 'in every ' + whole(got.per) + ' ' + rate.group + time(rate) + '.');
+    text('usual-unit', outOf(rate, got.per) + '.');
     text('usual-if', 'If ' + (rate.only ? 'women on older pills had this rate' : 'the study\u2019s people had the usual rate for ' + rate.illness));
     const care = cautions(rate, now.text, now.trial, /odds/.test(now.direction));
     text('usual-care', care); $('usual-care').hidden = !care;
     text('usual-before', say.before); text('usual-after', say.after);
     text('usual-with', 'with ' + by(got));
-    text('usual-city', windows(got.city.gap));
+    const city = games(rate) ? 'This counts practices and games, not people, so no windows are lit.' : windows(got.city.gap);
+    text('usual-city', city);
     text('usual-life', rate.lifetime ? 'That\u2019s one year. ' + rate.lifetime : ''); $('usual-life').hidden = !rate.lifetime;
     text('usual-who', rate.who);
     text('usual-serious', rate.serious); $('usual-serious').hidden = !rate.serious;
     text('usual-source', rate.source);
     $('usual-source').href = rate.url;
     text('usual-question', question(rate, got, now.text));
-    const tiny = got.city.gap[1] < .95, whose = rate.who.replace(/\. .*$/, '.');
-    card = { title: 'At the usual rate for ' + rate.illness + ', that means', number: say.gap + (got.higher ? ' more' : ' fewer'), unit: 'in every ' + whole(got.per) + ' ' + rate.group + time(rate) + (rate.only ? ', by the 1995 estimate' : '') + '.', pair: say.before + ' usually, ' + say.after + ' with ' + by(got) + '.',
-      tiny, city: 'Each window is one person. ' + (tiny ? 'Here it\u2019s less than one window.' : windows(got.city.gap)),
+    const tiny = games(rate) || got.city.gap[1] < .95, whose = rate.who.replace(/\. .*$/, '.');
+    card = { title: 'At the usual rate for ' + rate.illness + ', that means', number: say.gap + (got.higher ? ' more' : ' fewer'), unit: outOf(rate, got.per) + (rate.only ? ', by the 1995 estimate' : '') + '.', pair: say.before + ' usually, ' + say.after + ' with ' + by(got) + '.',
+      tiny, city: games(rate) ? city : 'Each window is one person. ' + (tiny ? 'Here it\u2019s less than one window.' : windows(got.city.gap)),
       small: (rate.lifetime ? rate.lifetime + ' ' : '') + 'Counted: ' + (/^[A-Z]{2}/.test(whose) ? whose : whose[0].toLowerCase() + whose.slice(1)) + ' Source: ' + rate.source + '. ' + care, last: 'The usual rate, not this study\u2019s. About groups of people, not about you.' };
     const [low, high] = got.city.gap, one = high - low < 1e-9 && low >= 3, sure = one ? Math.round(low) : Math.floor(low + 1e-9), top = one ? sure : Math.ceil(high - 1e-9), even = got.higher ? got.city.before[0] : got.city.before[0] - low;
     const red = got.higher && !!rate.over; // red is for getting ill. Having autism or ADHD isn't that

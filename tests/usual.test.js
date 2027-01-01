@@ -127,7 +127,7 @@ test('the three numbers shown always add up', () => {
   }
 });
 test('every rate has a source, a link, a group, a time and how serious it is', () => {
-  assert.equal(new Set(B.usual.map(r => r.id)).size, B.usual.length); assert.equal(B.usual.length, 62);
+  assert.equal(new Set(B.usual.map(r => r.id)).size, B.usual.length); assert.equal(B.usual.length, 61);
   for (const r of B.usual) {
     for (const k of ['name', 'who', 'source'].concat(/^(?:death|having a|trouble|vaping|smoking|sleeping|a sports)/.test(r.illness) && !r.serious ? [] : 'serious', /^(?:autism|adhd|trouble|anxiety|obesity-teens|vaping|smoking|short-sleep)/.test(r.id) ? [] : 'over')) assert.ok(r[k], r.id + ' ' + k);
     assert.ok(r.group && r.illness, r.id + ' needs its group and illness for the question');
@@ -174,4 +174,14 @@ test('under-50s and pill users get the rate for their own group', () => {
   assert.match(ids('Marijuana triples heart attack risk in under-50s')[0], /18-44/); assert.match(ids('Marijuana triples heart attack risk in adults under 50')[0], /18-44/);
   assert.equal(ids('Birth control patch users have 60% greater clot risk than pill users')[0], 'clot-older-pill-now');
   assert.deepEqual(U.about('Walking cuts stroke risk 20% in over-60s'), [[60, 120], 'people 60 and older']); assert.equal(U.about('Under 50% of people sleep enough'), null);
+});
+test('a rate that starts at 20 or 30 warns when the headline is about people over 50', () => {
+  for (const s of ['Coffee cuts stroke risk 20% in over-60s', 'Heart attack risk 20% higher in over-60s', 'Aspirin cuts stroke risk 20% in adults over 70']) { const r = U.named(s)[0]; assert.match(U.otherAge(r, s), /very different/, s); assert.ok(!U.clear(r, s), s); }
+  assert.equal(U.otherAge(rate('dementia'), 'Walking cuts dementia risk 20% in over-60s'), '');
+});
+test('ACL tears are counted per practice or game, never as people', () => {
+  for (const s of ['ACL tears 3 times more common in girls', 'Girls tear ACLs 4 times more often than boys', 'Girls 3 times more likely to tear an ACL']) assert.equal(U.named(s)[0].id, 'acl-boys', s);
+  assert.equal(U.named('Women have 20% lower stroke risk than men')[0].id, 'stroke-men');
+  const r = rate('acl-girls'), q = U.question(r, U.work(r, '200', 'higher'), 'Girls who play year-round have 200% higher risk of ACL tear');
+  assert.match(q, /is 9 for every 100,000 times a player practices or plays a game, so that would be 27/); assert.doesNotMatch(q, /in every/);
 });
