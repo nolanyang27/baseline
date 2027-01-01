@@ -194,7 +194,7 @@
       'Kawasaki disease', 'Pens for joining a trial', 'Tuberculosis pills on video', 'Quit-smoking game', 'Naltrexone implant', 'Diabetes and weight loss', 'Older adults with bowel cancer', 'Multiple myeloma', 'Lung surgery in children', 'Mesothelioma radiation'];
     const PLATE = ['Blood thinner for ablation', 'Statin and arthritis', 'Heart rehab phone calls', 'Liver illness in pregnancy', 'Heart attack arm cuffs', 'Prize-linked savings', 'Birth control messages', 'Pneumonia breathing help', 'Bowel cancer drug', 'Progesterone and smoking',
       'Early palliative care', 'Lung cancer biosimilar', 'Lung cancer screening', 'Antibiotics after birth', 'Freezing cervical lesions', 'Muscle relaxant side effect', 'Levofloxacin in myeloma', 'Fracture screening', 'Shorter colon cancer chemo', 'App for transplant pills'];
-    const sets = { second: [B.results.second, more.second], trials: [B.results.trials, more.first], extra: [B.results.extra, more.extra] };
+    const sets = { second: [B.results.second, more.second], trials: [B.results.trials, more.first], extra: [B.results.extra, more.extra], left: [B.leftOut, B.leftOut] };
 
     /* What stands in each room. One unit is a hundredth of the window's width, and zero is its sill */
     const path = (g, d, fill) => { g.fillStyle = fill; g.fill(new Path2D(d)); };
@@ -267,7 +267,7 @@
       const fade = (y0, y1, ...c) => { const q = g.createLinearGradient(0, y0, 0, y1); c.forEach((v, i) => q.addColorStop(i / (c.length - 1), v)); return q; };
       if (!alone) { // dusk, and the buildings behind
         g.fillStyle = fade(0, base, 'rgba(7,11,24,1)', 'rgba(20,18,46,1)', 'rgba(58,40,84,1)', 'rgba(122,66,92,1)'); g.fillRect(0, 0, w, base);
-        for (const layer of [0, 1]) for (let x = -20, i = 0; x < w; i++) { const bw = 46 + hash(i, 70 + layer) * 70, bh = (base - top) * (layer ? .25 + hash(i, 72) * .5 : .62 + hash(i, 74) * .34), y = base - bh; g.fillStyle = layer ? '#1e1733' : '#34264c'; g.fillRect(x, y, bw, bh); for (let b = y + 10; b < base - 8; b += 13) for (let a = x + 7; a < x + bw - 8; a += 10) { const v = hash(a | 0, b | 0); g.fillStyle = v > .86 ? 'rgba(255,205,130,.5)' : 'rgba(170,140,190,.07)'; g.fillRect(a, b, 4, 6); } x += bw + hash(i, 76) * 8; }
+        for (const layer of [0, 1]) for (let x = -20, i = 0; x < w; i++) { const bw = 46 + hash(i, 70 + layer) * 70, bh = (x + bw / 2 < (wall.words || 0) ? .25 : 1) * (base - top) * (layer ? .25 + hash(i, 72) * .5 : .62 + hash(i, 74) * .34), y = base - bh; g.fillStyle = layer ? '#1e1733' : '#34264c'; g.fillRect(x, y, bw, bh); for (let b = y + 10; b < base - 8; b += 13) for (let a = x + 7; a < x + bw - 8; a += 10) { const v = hash(a | 0, b | 0); g.fillStyle = v > .86 ? 'rgba(255,205,130,.5)' : 'rgba(170,140,190,.07)'; g.fillRect(a, b, 4, 6); } x += bw + hash(i, 76) * 8; }
       }
       // the wall
       g.fillStyle = bricks(g); g.fillRect(x0, top, x1 - x0, base - top);
@@ -287,7 +287,7 @@
         g.fillStyle = bad && lights ? '#8d2f31' : '#6a4d66'; g.fillRect(x - t, y - t * 1.6, a + 2 * t, b + t * 2.6); g.fillStyle = bad && lights ? '#ff8d7c' : 'rgba(255,202,178,.65)'; g.fillRect(x - t, y - t * 1.6, a + 2 * t, 1.5);
         g.fillStyle = '#150e20'; g.fillRect(x - 1, y - 1, a + 2, b + 2);
         g.save(); g.beginPath(); g.rect(x, y, a, b); g.clip();
-        if (!lights || kind === 'out') glass(g, x, y, a, b, i);
+        if (!lights || kind === 'out' || kind === 'dark') glass(g, x, y, a, b, i);
         else if (kind === 'shut') { for (let r = y, c = 0; r < y + b; r += b / 13, c++) { g.fillStyle = fade(r, r + b / 13, '#5c3a4a', '#2c1a2b'); g.fillRect(x, r, a, b / 13 - 1.2); } }
         else { room(g, x, y, a, b, n, i); if (half) { const left = half === 'right'; glass(g, left ? x : x + a / 2, y, a / 2, b, i); } }
         // the frame in front, and the shade the wall throws on it
@@ -301,7 +301,7 @@
       // light that gets out of the rooms
       if (lights) {
         const f = 8, c = document.createElement('canvas'), q = c.getContext('2d'); c.width = Math.ceil(w / f); c.height = Math.ceil(h / f);
-        for (const v of wins) { q.fillStyle = v.kind === 'in' ? '#ff9a3c' : '#ff4438'; q.globalAlpha = v.kind === 'in' ? 1 : .45; const half = v.half ? .5 : 1; q.fillRect((v.x + (v.half === 'right' ? v.w / 2 : 0)) / f, v.y / f, v.w * half / f, v.h / f); }
+        for (const v of wins) { if (v.kind === 'dark') continue; q.fillStyle = v.kind === 'in' ? '#ff9a3c' : '#ff4438'; q.globalAlpha = v.kind === 'in' ? 1 : .45; const half = v.half ? .5 : 1; q.fillRect((v.x + (v.half === 'right' ? v.w / 2 : 0)) / f, v.y / f, v.w * half / f, v.h / f); }
         g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .14; g.filter = `blur(${15 * k}px)`; g.drawImage(c, 0, 0, c.width * f, c.height * f); g.restore();
       }
       // the street: a curb, and the front again in the wet road
@@ -319,7 +319,7 @@
       g.fillStyle = '#8d3b3c'; g.beginPath(); g.moveTo(m - w * .62, y - 20); g.lineTo(m + w * .62, y - 20); g.lineTo(m + w * .85, y); g.lineTo(m - w * .85, y); g.fill(); for (const s of [-1, 1]) { const x = m + s * (w / 2 + 18), l = g.createRadialGradient(x, y + 16, 0, x, y + 16, 26); l.addColorStop(0, 'rgba(255,226,160,.9)'); l.addColorStop(1, 'rgba(255,190,110,0)'); g.fillStyle = l; g.fillRect(x - 26, y - 10, 52, 52); dot(g, x, y + 16, 4, '#fff3d4'); }
     }
     function building(host, offset) {
-      const canvas = host.querySelector('canvas'), holes = () => [...host.querySelectorAll('.pane')], alone = host.dataset.set !== 'second'; let off = null, on = null, began = 0, wins = [];
+      const canvas = host.querySelector('canvas'), holes = () => [...host.querySelectorAll('.pane')], alone = !host.classList.contains('facade-big') && !host.classList.contains('facade-left'); let off = null, on = null, began = 0, wins = [];
       const order = holes().map((_, i) => i).sort((a, b) => hash(a, 77 + offset) - hash(b, 77 + offset)), late = holes().length * 62 + 460;
       const view = stage(canvas, (s, now) => {
         if (s.fresh || !on) {
@@ -328,7 +328,7 @@
           for (const q of wins) if (q.n === 14 && q.kind === 'in') q.n = 16; // the one empty room
           const plates = holes().map(b => b.querySelector('.pane-plate')).filter(p => p && p.offsetHeight > 4).map(at), bands = [...new Map(plates.map(p => [Math.round(p.y), p])).values()].map(p => ({ y: p.y, h: Math.max(...plates.filter(q => Math.round(q.y) === Math.round(p.y)).map(q => q.h)) }));
           const way = host.querySelector('.door'), sign = host.querySelector('.sign'), sb = sign && at(sign.querySelector('.sign-text')), rest = host.querySelector('.tally'); if (rest) { const last = at(rest.lastElementChild); sb.h = last.y + last.h + 12 - sb.y; }
-          const wall = { x0: wallBox.x, x1: wallBox.x + wallBox.w, top: wallBox.y, base: wallBox.y + wallBox.h, bands, sign: sb && { x: sb.x + 8, w: sb.w - 16, y: sb.y + sb.h } };
+          const wall = { x0: wallBox.x, x1: wallBox.x + wallBox.w, top: wallBox.y, base: wallBox.y + wallBox.h, bands, words: host.dataset.set === 'left' && wallBox.x > 200 ? wallBox.x - 6 : 0, sign: sb && { x: sb.x + 8, w: sb.w - 16, y: sb.y + sb.h } };
           const make = lights => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = canvas.width; c.height = canvas.height; g.setTransform(s.k, 0, 0, s.k, 0, 0); front(g, s, wins, wall, lights, alone); if (way && way.offsetHeight) door(g, at(way)); return c; };
           off = make(false); on = make(true);
         }
@@ -346,18 +346,18 @@
     function close(back) { if (!open) return; open.button.setAttribute('aria-expanded', 'false'); open.box.remove(); const b = open.button; open = null; if (back) b.focus(); }
     function show(button, r, info, name, house) {
       const same = open && open.button === button; close(); if (same) return;
-      const kind = !r.ranges ? 'is-shut' : r.inside ? 'is-in' : 'is-out', box = el('div', 'opened ' + kind), inner = el('div', 'opened-room'), share = r.ranges || [];
+      const kind = !r.ranges ? 'is-shut' : r.truth == null ? 'is-dark' : r.inside ? 'is-in' : 'is-out', box = el('div', 'opened ' + kind), inner = el('div', 'opened-room'), share = r.ranges || [];
       box.id = 'opened'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', name);
       inner.append(el('h4', '', name), el('p', '', info.outcome[0].toUpperCase() + info.outcome.slice(1) + '.'));
       if (share.length) {
         const scale = el('div', 'scale'), ends = el('div', 'ends'); scale.setAttribute('aria-hidden', 'true'); ends.setAttribute('aria-hidden', 'true');
         for (const q of share) { const i = el('i', share.length > 1 && !(r.truth >= q[0] && r.truth <= q[1]) && r.inside ? 'is-other' : ''); i.style.setProperty('--a', place(q[0])); i.style.setProperty('--b', place(q[1])); scale.append(i); }
-        const b = el('b'); b.style.setProperty('--a', place(r.truth)); scale.append(b);
+        if (r.truth != null) { const b = el('b'); b.style.setProperty('--a', place(r.truth)); scale.append(b); }
         for (const [v, text] of [[.01, '1 in 100'], [.1, '1 in 10'], [1, 'everyone']]) { const s = el('span', '', text); s.style.setProperty('--a', place(v)); ends.append(s); }
         inner.append(scale, ends);
       } else inner.append(el('p', '', info.problem ? 'Turned down. Too few people had the outcome, and the interval was made with a method Baseline can’t work back from.' : 'Turned down. Version 1 couldn’t read odds ratios.'));
-      const dl = el('dl'); if (share.length) dl.append(el('dt', '', share.length > 1 ? 'Two ranges' : 'Worked out'), el('dd', '', share.map(q => r.inside ? range(q) : exact(q, r.truth)[0]).join('\nor ')));
-      dl.append(el('dt', '', 'Published'), el('dd', '', (share.length && !r.inside ? share.map(q => exact(q, r.truth)[1]).sort((a, b) => b.length - a.length)[0] : percent(r.truth)) + (share.length ? r.inside ? ', inside' : ', outside' : '')), el('dt', '', 'Printed'), el('dd', '', info.kind + ' ' + info.printed.replace(/\(.*\)/, m => m.replace(/ /g, '\u00a0')))); inner.append(dl);
+      const dl = el('dl'); if (share.length) dl.append(el('dt', '', share.length > 1 ? 'Two ranges' : 'Worked out'), el('dd', '', share.map(q => r.inside || r.truth == null ? range(q) : exact(q, r.truth)[0]).join('\nor ')));
+      if (r.truth == null) { dl.append(el('dt', '', 'In the paper'), el('dd', '', 'Couldn’t be checked')); dl.append(el('dt', '', 'Printed'), el('dd', '', info.kind + ' ' + info.printed.replace(/\(.*\)/, m => m.replace(/ /g, '\u00a0')))); inner.append(el('p', '', r.why)); } else dl.append(el('dt', '', r.place ? 'In the paper' : 'Published'), el('dd', '', (r.counted ? r.counted + ', ' : '') + (share.length && !r.inside ? share.map(q => exact(q, r.truth)[1]).sort((a, b) => b.length - a.length)[0] : percent(r.truth)) + (share.length ? r.inside ? ', inside' : ', outside' : '')), el('dt', '', 'Printed'), el('dd', '', info.kind + ' ' + info.printed.replace(/\(.*\)/, m => m.replace(/ /g, '\u00a0')))); inner.append(dl);
       const a = el('a', '', 'Open the study'); a.href = info.url; a.rel = 'noopener'; inner.append(a);
       const x = el('button', 'shut'); x.type = 'button'; x.setAttribute('aria-label', 'Close the window'); x.innerHTML = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'; x.addEventListener('click', () => close(true)); inner.append(x);
       box.append(inner, el('div', 'leaf leaf-l'), el('div', 'leaf leaf-r')); button.parentNode.append(box); button.setAttribute('aria-expanded', 'true'); open = { button, box };
@@ -374,12 +374,13 @@
     for (const r of B.results.second) $('mini').append(el('i', r.first ? 'is-lit' : ''));
     [...document.querySelectorAll('.low .facade')].forEach((host, f) => {
       const [list, infos] = sets[host.dataset.set], wall = host.querySelector('.wall'), sign = host.querySelector('.sign-text');
-      sign.textContent = list.filter(r => r.inside).length + ' of ' + list.length;
+      if (sign) sign.textContent = list.filter(r => r.inside).length + ' of ' + list.length;
       list.forEach((raw, i) => {
         const r = { ...raw, ranges: raw.ranges || (raw.range ? [raw.range] : null) }, two = r.ranges && r.ranges.length > 1, name = host.dataset.set === 'extra' ? SHORT[i] : r.name;
-        const li = el('li'), b = el('button', 'pane ' + (!r.ranges ? 'is-shut' : r.inside ? 'is-in' : 'is-out')), says = !r.ranges ? 'Turned down' : !r.inside ? 'Outside' : two ? 'One of two' : 'Inside';
-        b.dataset.kind = !r.ranges ? 'shut' : r.inside ? 'in' : 'out'; if (two && r.inside) b.dataset.half = r.truth >= r.ranges[0][0] && r.truth <= r.ranges[0][1] ? 'left' : 'right';
+        const li = el('li'), b = el('button', 'pane ' + (!r.ranges ? 'is-shut' : r.truth == null ? 'is-dark' : r.inside ? 'is-in' : 'is-out')), says = !r.ranges ? 'Turned down' : r.truth == null ? 'Couldn’t be checked' : !r.inside ? 'Outside' : two ? 'One of two' : 'Inside';
+        b.dataset.kind = !r.ranges ? 'shut' : r.truth == null ? 'dark' : r.inside ? 'in' : 'out'; if (two && r.inside) b.dataset.half = r.truth >= r.ranges[0][0] && r.truth <= r.ranges[0][1] ? 'left' : 'right';
         b.type = 'button'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', name + '. ' + says + '.'); b.append(el('span', 'hole'));
+        if (host.dataset.set === 'left') { const plate = el('span', 'pane-plate'); plate.append(el('span', 'pane-name', r.name), el('span', 'pane-says', says)); b.append(plate); }
         if (host.dataset.set === 'second') { const plate = el('span', 'pane-plate'); plate.append(el('span', 'pane-name', PLATE[i]), el('span', 'pane-says', says)); b.append(plate); }
         b.addEventListener('click', () => show(b, r, infos[i], name)); li.append(b); wall.append(li);
       });
