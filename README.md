@@ -1,26 +1,20 @@
 # Baseline
 
-**The number the headline left out.** "Cuts risk by 50%" can mean 12 people helped in 10,000, or 5,049. Baseline works out the number a health headline leaves out, and shows the people in it as the lit windows of a city.
-
-**Try it: [baseline-headlines.vercel.app](https://baseline-headlines.vercel.app)**
+**The number health headlines leave out.** "Cuts risk by 50%" can mean 12 people helped in 10,000, or 5,049. Baseline works out which, and shows the people in it as the lit windows of a city.
 
 ![A city at dusk. Its windows light up to spell 50%, under the headline "New pill cuts risk by"](docs/screenshot.jpg)
 
-> ### Judges, start here
-> 1. Open [baseline-headlines.vercel.app](https://baseline-headlines.vercel.app). There's nothing to install and no login. A copy of this folder works too: open `index.html`.
-> 2. Guess, then scroll, or press the right arrow key. Each press is one step of the story.
-> 3. At **Try your own headline**, paste one from the news or pick an example.
-> 4. The tests that count are in [`results/second.md`](results/second.md) and [`results/final.md`](results/final.md). Each was run once on trials the code had never seen, with every miss listed.
+**Live: [baseline-headlines.vercel.app](https://baseline-headlines.vercel.app)**
 
-## What you'll see
+## Try this in 30 seconds
 
-- **10,000 windows, one for each person.** They spell the headline's number. Then gold marks only the people it helped, and red the ones who got sick anyway.
-- **500,039 stars, one for each result that fits.** Your browser finds them all, out of 100 million, while you watch.
-- **A real trial.** SPRINT's headline fits 109,520 results. The interval printed in its paper leaves 227, or 150 to 196 people helped in every 10,000. The study's own counts give 162. Those counts are a 23.7% cut, because the printed 25% also takes timing into account. So the real result isn't one of the 227 stars, or of the 109,520, but it lands inside their range.
-- **10,000 simulated trials.** Every window becomes a trial, so you can see how far luck alone moves a result.
-- **One trial, four scary percentages.** 113%, 41%, 29% and 26% more, and each is about 37 to 46 extra women in every 10,000, over about 5 years.
+1. Open [baseline-headlines.vercel.app](https://baseline-headlines.vercel.app) and press **Try it**. There's nothing to install and no login.
+2. It opens on a real trial: "Drug cuts deaths by 9%." Press **See what could fit**. 502,909 results do.
+3. Press **Add the interval**, then **Use this clue**. Baseline works out the missing number, then shows what the paper counted beside it.
 
-![One interval leaves 227 of 109,520 stars, so 150 to 196 of every 10,000 were helped](docs/clue.jpg)
+Press **Another trial** for more, or paste a headline of your own. For the whole story, start at the top and press the right arrow key. A copy of this folder works too: open `index.html`.
+
+**The proof:** on 20 new trials, run once, the published risk landed inside Baseline's answer for 16. Five of the 20 got two ranges, and counting those as misses it's 12. Every trial, hit or miss, is in [`results/second.md`](results/second.md). To work the 16 out again, run `node results/compare/compare.js`.
 
 ## How it works
 
@@ -48,6 +42,22 @@ Baseline solves each one for `p` at every corner of what rounding allows, and ke
 
 The formulas are in [`js/recover.js`](js/recover.js) and [`js/odds.js`](js/odds.js). [`tests/odds.test.js`](tests/odds.test.js) checks them on every possible table of several small studies, and [`tests/odds-count.test.js`](tests/odds-count.test.js) checks the counting against trying every pair one by one. On the page, **The width gives the count away** solves one interval step by step, and **Why the width gives the number back** has a curve you can drag.
 
+### Check a study's printed numbers
+
+On [check.html](check.html), type a ratio, its 95% interval and its p-value as the study prints them. The four numbers rest on only two unknowns, so Baseline leaves each one out in turn. If the other three then fit, that one is the odd one out, and Baseline shows what would fit. It may be a misprint, or a study that used a different test, and the page says both. Either way it stops there, because a wrong number would give a wrong answer.
+
+If the numbers fit, each result becomes a tower of 10,000 windows, side by side on one scale.
+
+### What the page shows
+
+- **10,000 windows, one for each person.** They spell the headline's number. That first headline is made up. Then gold marks only the people it helped, and red the ones who got sick anyway.
+- **500,039 stars, one for each result that fits.** Your browser finds them all, out of 100 million, while you watch.
+- **A real trial.** SPRINT's headline fits 109,520 results. The interval printed in its paper leaves 227, or 150 to 196 people helped in every 10,000. The study's own counts give 162. Those counts are a 23.7% cut, because the printed 25% also takes timing into account. So the real result isn't one of the 227 stars, or of the 109,520, but it lands inside their range.
+- **10,000 simulated trials.** Every window becomes a trial, so you can see how far luck alone moves a result.
+- **One trial, four scary percentages.** 113%, 41%, 29% and 26% more, and each is about 37 to 46 extra women in every 10,000, over about 5 years.
+
+![One interval leaves 227 of 109,520 stars, so 150 to 196 of every 10,000 were helped](docs/clue.jpg)
+
 ### The city
 
 Every lit window stands for something, and the tests count them.
@@ -57,12 +67,6 @@ Every lit window stands for something, and the tests count them.
 - Glass, rooms, water and sky are worked out for each pixel by code in [`city/shaders.js`](city/shaders.js). There are no image files in the scene.
 - If a computer is slow, the picture gets simpler by itself. If it has no 3D at all, [`city/flat.js`](city/flat.js) paints the same city with the same windows and stars.
 - It works with a keyboard, every number is also text for screen readers, and the motion stops for anyone who has asked their device for less.
-
-## Check a study's printed numbers
-
-On [check.html](check.html), type a ratio, its 95% interval and its p-value as the study prints them. The four numbers rest on only two unknowns, so Baseline leaves each one out in turn. If the other three then fit, that one is the odd one out, and Baseline shows what would fit. It may be a misprint, or a study that used a different test, and the page says both. Either way it stops there, because a wrong number would give a wrong answer.
-
-If the numbers fit, each result becomes a tower of 10,000 windows, side by side on one scale.
 
 ## Results
 
@@ -87,7 +91,9 @@ The first version gets 12 of the same 20. All five odds ratios got two ranges, a
 
 What does 16 stand against? [A comparison](results/compare/README.md), worked out after the run and not part of the test: the standard formula for each kind of ratio gets 11 of the same 20, with narrower ranges. Typically its high end is 1.05 times the low end, against Baseline's 1.35. Count every trial with two ranges as a miss and it's 9 against 12.
 
-How often is the interval there when the starting risk isn't? In [100 trial summaries from June 2026](results/interval-count/README.md) that print a ratio and a 95% interval, 49 never give the starting risk, and Baseline can be used on 28 of those. Its answers on them weren't checked. No person has reviewed the marks.
+How often is the interval there when the starting risk isn't? In [100 trial summaries from June 2026](results/interval-count/README.md) that print a ratio and a 95% interval, 49 don't give the starting risk, and Baseline can be used on 28 of those. They're the first 100 that qualified, not a random sample. No person has reviewed the marks.
+
+Is Baseline right on summaries like those? 16 of the 28 have a free full paper. [Its answers for all 16](results/left-out/README.md) were published, with the rule and the goals, before any of those papers was opened. The papers' counts come next.
 
 <details>
 <summary>The first version, and the checks made while building it</summary>
@@ -131,6 +137,14 @@ The eighteen were sealed, not blind: whoever collected them knew the method. The
 
 </details>
 
+## Limits and the next test
+
+- No class, student or reporter has tried Baseline yet.
+- Every trial in its tests was randomized, so it isn't known how it does on studies that only observe people.
+- On the 20 new trials, 3 landed outside and 1 was turned down. A range covers rounding and the formulas, not chance.
+
+The next test is one health class of about 25 students. It passes if at least 8 in 10 can name the missing number in a headline they haven't seen. The [20-minute activity](class.html) and its student card are ready.
+
 ## Run it
 
 Open `index.html`. To serve it instead, run `python3 -m http.server` in this folder and go to `http://localhost:8000`.
@@ -149,14 +163,12 @@ node --test
 | `js/simulate.js` | Runs 10,000 made-up trials |
 | `js/parse.js` | Reads a headline with plain rules |
 | `js/printed.js`, `js/agree.js` | Read typed numbers, and check that they fit together |
-| `js/trials.js` | The published trials, each with a link to its paper |
+| `js/trials.js`, `js/real.js` | The published trials, each with a link to its paper, and the ones you can open on the page |
 | `city/city.js`, `city/shaders.js`, `city/life.js` | The city, the stars and the water |
 | `city/flat.js` | The same city without 3D |
 | `city/story.js`, `js/own.js`, `js/page.js` | The story, your own headline, and the rest of the page |
 
 To use the math in something else, see [docs/engine.md](docs/engine.md).
-
-A [20-minute class activity](class.html) with a student card is included. No class has tried it yet.
 
 ## Credits
 

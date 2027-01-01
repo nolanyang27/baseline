@@ -1,0 +1,55 @@
+# The number the summary left out
+
+Rule and goals written January 1, 2027, before any of the 16 papers was opened. Changes go in the log at the bottom.
+
+## The question
+Some trial summaries print a ratio and a 95% interval and never say how common the outcome was in the comparison group. That's the case Baseline is made for. When the full paper is opened, is the count in it inside Baseline's answer?
+
+## Which trials
+[An earlier count](../interval-count/README.md) went through 100 trial summaries, nearly all from June 2026. 49 don't give the starting risk, and Baseline can be used on 28 of those. These are the 16 of the 28 that PubMed listed with a free full paper on January 1, 2027. All 16 are in. They don't stand for the other 12.
+
+No trial is dropped after this page is published.
+
+## What Baseline gets
+Only what the summary prints, in [inputs.json](inputs.json): the kind of ratio, the ratio, its interval, and the group sizes. Where a summary prints only a total, the groups are taken as equal (places 7, 11, 60, 64, 79 and 139). For place 6, which has four groups, it's the two groups the ratio compares, as randomized.
+
+Its answers are in [answers.md](answers.md), worked out by [run.js](run.js) with the code the second version was tested with.
+
+## What counts as the truth
+1. The same outcome, the same two groups and the same analysis as the ratio in the summary. The comparison group is the one the ratio divides by.
+2. **Hazard ratio:** people in that group who had the event, out of everyone in that group, over the follow-up the ratio covers. The count is used even when the paper also shows a curve.
+3. **Risk ratio or odds ratio:** people in that group with the outcome, out of those analyzed.
+4. If the paper prints a plain percentage of the group and no count, the percentage is used with the group's size. A percentage read from a curve, such as "62% at 12 months", isn't a count.
+5. **Place 124** has an odds ratio over repeated answers from the same people, which the formula isn't made for. It stays in, and it counts whatever happens. The truth is the share of the comparison group's answers, over all the follow-up calls, that had the outcome. If the paper gives one share per call, it's their average.
+6. The paper's own supplement counts as part of the paper. Another paper on the same trial doesn't.
+7. If the paper reports two data cut-offs, it's the one whose ratio and interval match the summary digit for digit.
+8. If none of that gives a number, it's "no usable count". The trial is named and stays in the list, and it's neither a hit nor a miss.
+9. PubMed lists all 16 as free, but one may still not open. The PubMed Central copy is tried first, then the publisher's page. If neither opens, it's "couldn't open", and it's reported apart from "no usable count".
+
+The counts are read without sight of the answers. Each is read twice, and comes with the exact words or table row it's from.
+
+## Goals
+Of the papers that give a usable count:
+1. The counted share is inside Baseline's range, or inside one of its two ranges, for at least three in four.
+2. Where the interval shows a clear difference, the counted difference per 10,000 is inside for at least seven in ten.
+
+An answer that's turned down counts as a miss. Nothing is rounded before it's compared. If fewer than 10 papers give a usable count, the counts are reported and neither goal is called met or missed, because the set is too small.
+
+The goals were set after seeing how wide Baseline's answers are, and before seeing any count. Typically the high end is 1.43 times the low end. Three answers are so wide that they say little: places 6, 21 and 115.
+
+## What gets reported, whatever it shows
+- Both goals, every miss, and every paper with no usable count or that wouldn't open.
+- The score with the two-range answers (places 64 and 124) counted as misses.
+- The score without places 79 and 139. Their summaries give the share away to a reader who does some algebra.
+- The score for the eight that print a median time for the same outcome, and for the rest. A median tells a trained reader when half the group had the outcome.
+- What the standard formula gets on the same papers, and the best single range for every trial, picked with hindsight.
+
+It's one run on a small set. It isn't added to the other sets of trials.
+
+## Run it again
+```
+node results/left-out/run.js answers
+node results/left-out/run.js score results/left-out/counts.csv
+```
+
+## Log

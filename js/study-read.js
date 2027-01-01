@@ -59,6 +59,14 @@
 
   const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
   // What to do next, in one or two sentences
+  // "Left out: 0.72, which has a 90% interval."
+  function leftOut(skipped) {
+    const by = new Map();
+    for (const r of skipped || []) if (r.reason === 'level' && r.ratio) by.set(r.level, (by.get(r.level) || []).concat(String(r.ratio)));
+    const and = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1];
+    return by.size ? 'Left out: ' + [...by].map(([level, l]) => and(l) + (l.length > 1 ? ', which have ' + level + '% intervals' : ', which has a ' + level + '% interval')).join(', and ') + '.' : '';
+  }
+
   function asks(ask, level) {
     if (level && level !== 95) return 'This result has a ' + level + '% interval, and Baseline works with 95% ones. If the study gives a 95% interval too, put it in the two boxes.';
     const names = ask.map(k => NAMES[k]);
@@ -106,5 +114,5 @@
       ' of every 10,000. That\u2019s ' + (inside ? 'inside this range.' : 'outside this range, so they may be for another time or outcome.');
   }
 
-  B.study = { cut, boxes, asks, solve };
+  B.study = { cut, boxes, asks, leftOut, solve };
 })(typeof window !== 'undefined' ? window : globalThis);

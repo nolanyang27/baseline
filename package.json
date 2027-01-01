@@ -1,7 +1,7 @@
 {
   "name": "baseline",
   "version": "0.1.0",
-  "description": "The number the headline left out",
+  "description": "The number health headlines leave out",
   "private": true,
   "scripts": { "test": "node --test" },
   "engines": { "node": ">=20" }

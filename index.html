@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Baseline: the number the headline left out</title>
+  <title>Baseline: the number health headlines leave out</title>
   <meta name="description" content="“Cuts risk by 50%” can mean 12 people helped in 10,000, or 5,049. Baseline works out the number a health headline leaves out, and shows you who it means.">
   <meta name="theme-color" content="#070B18">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Baseline: the number the headline left out">
+  <meta property="og:title" content="Baseline: the number health headlines leave out">
   <meta property="og:description" content="“Cuts risk by 50%” can mean 12 people helped in 10,000, or 5,049. See both.">
   <meta property="og:image" content="https://baseline-headlines.vercel.app/docs/share.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -181,7 +181,8 @@
           <label class="own-label" for="own-text">Paste one that gives a percentage and a number of people.</label>
           <textarea class="own-text" id="own-text" rows="2" maxlength="2000" spellcheck="false" autocomplete="off"></textarea>
           <p class="own-message" data-message role="alert" hidden></p>
-          <div class="own-examples" id="own-examples" role="group" aria-label="Examples"></div>
+          <p class="own-label own-real" id="own-real">Or open a real trial. These are examples, not the tests, and the headlines are written for this page.</p>
+          <div class="own-examples" id="own-examples" role="group" aria-labelledby="own-real"></div>
           <p class="own-how" id="own-how"><span id="own-how-text" role="status"></span> <button class="own-link" id="own-edit" type="button" aria-expanded="false" aria-controls="own-fields">Change</button></p>
           <fieldset class="own-fields" id="own-fields" hidden>
             <legend class="own-hidden">How Baseline read it</legend>
@@ -227,6 +228,11 @@
           <ul class="own-key" id="own-result-key"></ul>
           <p class="own-risk" id="own-risk"></p>
           <div class="own-either" id="own-either" role="group" aria-labelledby="own-either-label" hidden><p class="own-ask" id="own-either-label"></p><div class="own-row" id="own-choices"></div></div>
+          <div class="own-paper" id="own-paper" hidden>
+            <p class="own-ask">What the paper counted, which Baseline didn’t use</p>
+            <div class="own-ruler" id="own-ruler" aria-hidden="true"><i></i><b></b><span id="own-ruler-low"></span><span id="own-ruler-high"></span></div>
+            <p class="own-note"><span id="own-paper-text"></span> <a id="own-paper-link" rel="noopener"></a></p>
+          </div>
           <div class="own-full" id="own-full">
             <p class="own-ask">What the headline could have said</p>
             <p id="own-full-text"></p>
@@ -419,6 +425,7 @@
   <script defer src="js/simulate.js"></script>
   <script defer src="js/words.js"></script>
   <script defer src="js/own-read.js"></script>
+  <script defer src="js/real.js"></script>
   <script defer src="js/study-read.js"></script>
   <script defer src="city/shaders.js"></script>
   <script defer src="city/life.js"></script>

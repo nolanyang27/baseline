@@ -38,6 +38,11 @@ test('a box is filled only when the reader is sure, and the rest are asked for b
   const level = S.boxes(Object.assign({}, r, { level: 99, ask: ['level'] }), true);
   assert.deepEqual([level.values.low, level.values.high, level.ask], ['', '', ['low', 'high']]);
   assert.match(S.asks(level.ask, 99), /99%/);
+  // results the reader kept apart, because the 95% formula can't work them back
+  assert.equal(S.leftOut([{ reason: 'level', level: 90, ratio: '0.72', low: '0.60', high: '0.86' }]), 'Left out: 0.72, which has a 90% interval.');
+  assert.equal(S.leftOut([{ reason: 'level', level: 90, ratio: '0.72' }, { reason: 'level', level: 99, ratio: '0.84' }, { reason: 'level', level: 99, ratio: '0.83' }]),
+    'Left out: 0.72, which has a 90% interval, and 0.84 and 0.83, which have 99% intervals.');
+  assert.equal(S.leftOut(undefined), '');
 });
 
 test('SPRINT gives the same answer here as from the headline and its interval', () => {

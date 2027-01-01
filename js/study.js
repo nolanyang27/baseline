@@ -115,6 +115,7 @@
     if (found.problem === 'too-long') { phase('write'); say(WORDS['too-long'], $('study-text')); return; }
     results = found.results || [];
     randomized = found.randomized;
+    left = S.leftOut(found.skipped);
     phase('read');
     const row = $('study-results');
     row.hidden = results.length < 2;
@@ -126,7 +127,7 @@
       return b;
     }));
     choose(0);
-    if (!results.length) { say(WORDS[found.problem] || WORDS['no-results']); inputs.ratio.focus({ preventScroll: true }); }
+    if (!results.length) { say((left ? left + ' ' : '') + (WORDS[found.problem] || WORDS['no-results'])); inputs.ratio.focus({ preventScroll: true }); }
     else $('study-view').focus({ preventScroll: true });
   }
 
@@ -142,7 +143,7 @@
     spans = b.spans;
     active = null;
     say('');
-    $('study-hint').textContent = S.asks(b.ask, b.level);
+    $('study-hint').textContent = S.asks(b.ask, b.level) + (left && results.length ? ' ' + left : '');
     draw(true);
     const first = $('study-view').querySelector('mark'), view = $('study-view');
     view.scrollTop = first ? Math.max(0, first.offsetTop - view.clientHeight / 3) : 0;

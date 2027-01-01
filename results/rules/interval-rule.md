@@ -40,4 +40,4 @@ It says nothing about whether Baseline's answers are right on them, and nothing 
 
 ## Log
 - January 1, 2027, 08:02 UTC, before any summary was read: the marking rules above were made stricter and clearer after a second check of the rule. The changes are the two extra ways a risk can be given away, rate only reported separately, group sizes for three or more groups, what Baseline refuses, the "no clear difference" count, the wording for free papers, quotes, and marking twice. The search, the order and the sample size didn't change.
-- The June list had 243 entries, so July was added after it, as the rule says. `interval-sample/note.md` has the lists and their fingerprints.
+- The June list had 243 entries, so July was added after it, as the rule says. `../interval-count/note.md` has the lists and their fingerprints.

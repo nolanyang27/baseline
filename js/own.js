@@ -13,13 +13,8 @@
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const STOPS = 301;
 
-  // Real trials, with the interval each study prints. Numbers and sources are in trials.js and examples.js.
-  const EXAMPLES = [
-    { label: 'Bleeding drug, 9%', had: 'died', text: 'Drug cuts deaths by 9% in trial of 20,127 patients', clue: '0.85 to 0.97', from: 'the CRASH-2 trial, 2010' },
-    { label: 'Hormone pills, 26%', had: 'got breast cancer', text: 'Hormone pills raise breast cancer risk 26%, trial of 16,608 women', clue: '1.00 to 1.59', from: 'the Women\u2019s Health Initiative trial, 2002' },
-    { label: 'Vaccine, 95%', had: 'got Covid-19', text: 'Vaccine 95% effective in trial of 36,523 people', clue: '90.3% to 97.6%', from: 'the Pfizer vaccine trial, 2020' },
-    { label: 'Lung trouble, 58%', had: 'had lung trouble', text: 'Breathing setting cuts odds of lung trouble by 58%, trial of 145 treated patients and 147 controls', clue: '0.18 to 0.99', from: 'a chest surgery trial, 2019' }
-  ];
+  // Real trials, in real.js: a button for each of the first few, and one more that goes through the rest
+  const EXAMPLES = B.real, BUTTONS = 4;
 
   let reading = null;  // what parse.js made of the headline
   let read = null;     // the claim, its names and kind
@@ -105,18 +100,25 @@
   function readIt() {
     reading = B.parse($('own-text').value);
     for (const [k, v] of Object.entries(O.fields(reading))) if (typeof v === 'boolean') $(BOXES[k]).checked = v; else $(BOXES[k]).value = v;
-    for (const b of $('own-examples').children) b.setAttribute('aria-pressed', b.dataset.text === $('own-text').value.trim());
+    for (const b of $('own-examples').querySelectorAll('[data-text]')) b.setAttribute('aria-pressed', b.dataset.text === $('own-text').value.trim());
     how();
     message('');
   }
-  for (const e of EXAMPLES) {
+  const load = e => { $('own-text').value = e.text; readIt(); openFields(false); };
+  for (const e of EXAMPLES.slice(0, BUTTONS)) {
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = e.label;
     b.dataset.text = e.text;
-    b.addEventListener('click', () => { $('own-text').value = e.text; readIt(); openFields(false); });
+    b.addEventListener('click', () => load(e));
     $('own-examples').append(b);
   }
+  let next = BUTTONS;
+  const another = document.createElement('button');
+  another.type = 'button';
+  another.textContent = 'Another trial';
+  another.addEventListener('click', () => { load(EXAMPLES[next]); next = next + 1 < EXAMPLES.length ? next + 1 : BUTTONS; });
+  $('own-examples').append(another);
   $('own-text').addEventListener('input', () => { readIt(); openFields(false); });
   $('own-text').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('own-read').requestSubmit(); } });
   $('own-edit').addEventListener('click', () => { message(''); openFields($('own-edit').getAttribute('aria-expanded') === 'false'); });
@@ -250,7 +252,7 @@
     $('own-risk').hidden = false;
     text('own-result-unit', 'The interval includes no change at all, so there\u2019s no number ' + (read.kind === 'harmed' ? 'harmed' : read.kind === 'helped' ? 'helped' : 'changed') + ' to show.');
     text('own-risk', W.risks(got.parts, read.names));
-    for (const id of ['own-either', 'own-left', 'own-doubts', 'own-full', 'own-result-key']) $(id).hidden = true;
+    for (const id of ['own-paper', 'own-either', 'own-left', 'own-doubts', 'own-full', 'own-result-key']) $(id).hidden = true;
     $('own-end').hidden = false;
     $('own-copy').hidden = true;
     people({ still: mid ? Math.round((mid[0] + mid[1]) / 2 * 10000) : 0, changed: 0, maybe: 0, kind: 'neutral' });
@@ -278,6 +280,7 @@
     text('own-risk', exact ? upper(W.counts(left.least, read.claim, read.names)) + '. ' + W.treatedPer(left.least, read.claim, read.names) + '.' : W.risks(parts, read.names));
 
     if (!picked) choices(got, clues);
+    paper(Object.assign({}, got, { parts }));
     $('own-either').hidden = got.parts.length < 2;
     $('own-left').hidden = $('own-result-key').hidden = false;
     text('own-left', left.total ? say.left(left.total, all.total) : say.onlyRange);
@@ -296,6 +299,21 @@
     people(two ? Object.assign(look, { still: 0 }) : look); // who still had it waits for the visitor's pick
     keep(B.ruledOut(read.claim, clues, points));
     if (!picked) go('answer');
+  }
+
+  // For a real trial opened from the page and left as it was: the paper's own count, on the same scale as the answer
+  function paper(got) {
+    const e = example(), asRead = e && Object.entries(O.fields(reading)).every(([k, v]) => typed()[k] === v);
+    const show = asRead && !study && got.found && got.parts.length === 1 && $('own-clue').value.trim() === e.clue;
+    $('own-paper').hidden = !show;
+    if (!show) return;
+    const c = O.counted(e, read, got), low = Math.min(c.low, c.share), high = Math.max(c.high, c.share), pad = (high - low) * .35, at = v => (v - low + pad) / (high - low + 2 * pad) * 100 + '%';
+    const r = $('own-ruler').style;
+    r.setProperty('--low', at(c.low)); r.setProperty('--high', at(c.high)); r.setProperty('--paper-at', at(c.share));
+    text('own-ruler-low', (c.low * 100).toFixed(1) + '%'); text('own-ruler-high', (c.high * 100).toFixed(1) + '%');
+    text('own-paper-text', c.words);
+    $('own-paper-link').href = e.url;
+    text('own-paper-link', upper(e.from.replace(/^(?:the|a) /, '')));
   }
 
   function choices(got, clues) {

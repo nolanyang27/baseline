@@ -287,5 +287,19 @@
     return B.count(claim, [{ kind: 'comparison', low: aim, high: aim }]).total ? aim : B.nearest(claim, Math.sqrt(all.least.helped * all.most.helped)).c;
   }
 
-  B.own = { plain, fields, how, happened, happenedTo, unit, isStudy, check, stops, ends, people, interval, solve, fitting, doubts, chance, key, last, sentence, answer, sampleAnswer };
+  /*
+   * What the paper counted, against the one range on screen. e is a trial from real.js.
+   * Baseline never used c or t, so this is a check, and a miss is said as plainly as a hit.
+   */
+  function counted(e, read, got) {
+    const share = e.c / e.nc, [low, high] = got.parts[0].risk, per = Math.abs(share - e.t / e.nt) * 10000, among = (v, r) => v >= r[0] && v <= r[1];
+    const inside = among(share, [low, high]), also = got.helped && among(per, got.helped), many = W.whole(per) + ' ' + word(read);
+    return {
+      inside, share, low, high,
+      words: W.whole(e.c) + ' of ' + W.whole(e.nc) + ' in the comparison group ' + read.names.had + ', or ' + (share * 100).toFixed(1) + '%. That\u2019s ' + (inside ? 'inside' : 'outside') + ' the range, ' +
+        (also === inside ? 'and so are the ' + many + '.' : 'but the ' + many + ' are ' + (also ? 'inside.' : 'outside.'))
+    };
+  }
+
+  B.own = { counted, plain, fields, how, happened, happenedTo, unit, isStudy, check, stops, ends, people, interval, solve, fitting, doubts, chance, key, last, sentence, answer, sampleAnswer };
 })(typeof window !== 'undefined' ? window : globalThis);

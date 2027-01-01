@@ -60,6 +60,20 @@
 .own[data-kind=helped] .own-big { color: var(--gold); }
 .own[data-kind=harmed] .own-big { color: var(--red); }
 
+.own-real { font-size: 15px; }
+.own-step.is-open .own-real { display: none; }
+/* The answer as a band, and the paper's count as a pin, on one scale */
+.own-ruler { position: relative; height: 22px; margin: 6px 0 4px; }
+.own-ruler::before { content: ""; position: absolute; inset: 10px 0 auto; height: 2px; background: rgba(255, 255, 255, .28); }
+.own-ruler i { position: absolute; top: 6px; height: 10px; left: var(--low); right: calc(100% - var(--high)); border-radius: 2px; background: var(--muted); }
+.own[data-kind=helped] .own-ruler i { background: var(--gold); }
+.own[data-kind=harmed] .own-ruler i { background: var(--red); }
+.own-ruler b { position: absolute; top: 0; left: var(--paper-at); width: 4px; height: 22px; margin-left: -2px; border-radius: 2px; background: var(--paper); box-shadow: 0 0 0 3px var(--night); }
+.own-ruler span { position: absolute; top: 1px; padding: 0 7px; background: #080C19; font-size: 14px; line-height: 20px; color: var(--muted); }
+#own-ruler-low { right: calc(100% - var(--low)); }
+#own-ruler-high { left: var(--high); }
+.own-paper a { color: var(--paper); text-underline-offset: 3px; }
+
 .own-slider { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 36px; margin: 6px 0 0 !important; background: none; cursor: grab; }
 .own-slider:active { cursor: grabbing; }
 .own-slider::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, currentColor var(--at, 50%), rgba(255, 255, 255, .28) var(--at, 50%)); }
@@ -129,6 +143,7 @@
   .own-step > .own-go { width: 100%; }
 }
 @media (min-width: 761px) and (max-height: 800px) {
+  .own-paper:not([hidden]) ~ #own-left { display: none; }
   .own { padding-top: 64px; padding-bottom: 24px; }
   .own-card { padding: 22px 26px; }
   .own-step > * + * { margin-top: 12px; }
