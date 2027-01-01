@@ -39,12 +39,12 @@
           <p class="after" aria-hidden="true">in a study of 20,000 people</p>
           <div class="ask-main">
             <label for="guess-range">Of every 10,000 people who take it, how many does it help?</label>
-            <div class="dial"><input type="range" id="guess-range" min="0" max="1000" value="500" step="1"><div class="dial-ticks" aria-hidden="true"><span style="--at:.25">10</span><span style="--at:.5">100</span><span style="--at:.75">1,000</span><span style="--at:1">10,000</span></div></div>
+            <div class="dial"><input type="range" id="guess-range" min="0" max="1000" value="500" step="1"><div class="dial-ticks" aria-hidden="true"><span style="--at:0">1</span><span style="--at:.25">10</span><span style="--at:.5">100</span><span style="--at:.75">1,000</span><span style="--at:1">10,000</span></div></div>
           </div>
           <output class="guess-number" id="guess-out" for="guess-range">100</output>
           <div class="ask-go">
             <button class="go" type="submit">Check my guess</button>
-            <p class="small">This headline is made up. Each window is one person.</p>
+            <p class="small">Each window is one person. The headline is made up.</p>
           </div>
         </form>
       </div>
@@ -77,8 +77,8 @@
         <div class="under">
           <p class="count-n" id="sky-n">500,039</p>
           <h2>Every star is a result that fits.</h2>
-          <p class="body">A study this size could turn out 100 million ways. <span id="sky-time">These all fit “cuts risk by 50%”.</span></p>
-          <p class="small" id="sky-note">Press a star to see its city. More stars don’t mean more likely.</p>
+          <p class="body">Any number could get sick in each group of 10,000. That’s 100 million results. <span id="sky-time">These all fit “cuts risk by 50%”.</span></p>
+          <p class="small" id="sky-note"><b>More stars don’t mean more likely.</b> Press one to see its city.</p>
         </div>
       </div>
     </section>
@@ -102,7 +102,7 @@
       <div class="pin">
         <div class="tell">
           <h2>The width gives the count away.</h2>
-          <p class="body">The more people got sick, the surer a study can be, and the narrower its interval. So the width points back to how many.</p>
+          <p class="body">The bar is the study’s interval, the range its true answer could be in. The more people got sick, the shorter the bar.</p>
         </div>
         <div class="count">
           <p class="count-n" id="back-n"></p>
@@ -112,7 +112,7 @@
           <p class="axis-say" id="back-body"></p>
           <div class="axis-tries" id="axis-tries"></div>
           <div class="axis-try" id="axis-try"><b></b><b></b></div>
-          <div class="axis-printed" id="axis-printed"><span>what the study printed</span></div>
+          <div class="axis-printed" id="axis-printed"><span>The study printed 11% to 36% less,<br>or 0.64 to 0.89</span></div>
           <div class="axis-line" id="axis-line"></div>
         </div>
         <div class="strip back-strip">
@@ -164,7 +164,7 @@
         <div class="tell">
           <h2 id="four-head">Four scary percentages.</h2>
           <p class="body">In one 2002 trial of hormone therapy, four of the harms went up by very different percentages.<span id="four-more" hidden> Each works out to about 37 to 46 extra women in every 10,000, over about 5 years.</span></p>
-          <p class="small">They aren’t equally serious. Leg clots rose more: 107%, about 71 extra. With the paper’s stricter intervals, all four could be no difference. <a href="https://www.sjsu.edu/faculty/gerstman/misc/whi2002.pdf" rel="noopener">The study’s Table&nbsp;2</a></p>
+          <p class="small">They aren’t equally serious. Leg clots, not shown, went up 107%, and that was more women: about 71 extra. With the paper’s stricter intervals, all four could be no difference. <a href="https://www.sjsu.edu/faculty/gerstman/misc/whi2002.pdf" rel="noopener">The study’s Table&nbsp;2</a></p>
         </div>
         <div class="four" id="four-list" role="group" aria-label="Pick an illness"></div>
         <ul class="key four-key"><li class="k-red">Extra, with the hormones</li><li class="k-amber">Would have had it anyway</li><li class="k-dark">Fine either way</li></ul>

@@ -17,6 +17,7 @@
   function mark(key, html, where, cls) {
     let m = marks[key];
     if (!m) { m = marks[key] = document.createElement('div'); m.className = cls || 'mark'; $('marks').append(m); }
+    if (cls) m.className = cls + (m.classList.contains('on') ? ' on' : ''); else if (/^mark/.test(m.className)) m.className = m.classList.contains('on') ? 'mark on' : 'mark';
     if (html != null) m.innerHTML = html;
     m.where = where;
     requestAnimationFrame(() => m.classList.add('on'));
@@ -106,9 +107,9 @@
   let madeDots = null, real = null;
   const dotsOf = claim => B.points(claim) || B.sample(claim, 600000);
 
-  function arcEnds(low, high, unit) {
-    mark('low', `<b>${whole(low)}</b>${unit}`, pinTo(() => City.skyPoint(low, 0), .5, 0, 0, 26));
-    mark('high', `<b>${whole(high)}</b>${unit}`, pinTo(() => City.skyPoint(high, 0), .5, 0, 0, 26));
+  function arcEnds(low, high, unit, ends) {
+    mark('low', `<b>${whole(low)}</b>${unit}${ends ? `<span>${ends[0]}</span>` : ''}`, pinTo(() => City.skyPoint(low, 0), .5, 0, 0, 26));
+    mark('high', `<b>${whole(high)}</b>${unit}${ends ? `<span>${ends[1]}</span>` : ''}`, pinTo(() => City.skyPoint(high, 0), .5, 0, 0, 26));
     // a few numbers along the outside of the arch, so its shape reads as a scale
     const gap = high - low, each = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000].find(s => gap / s < 6);
     for (let v = Math.ceil((low + gap * .05) / each) * each; v < high - gap * .07; v += each) mark('t' + v, whole(v), pinTo(() => City.skyPoint(v, -1.5), (v - low) / gap, .5), 'mark tick');
@@ -158,12 +159,12 @@
     if (!to) {
       text('left-head', `One clue puts out ${whole(r.all.total - r.left.total)} stars.`);
       text('left-body', `${whole(r.left.total)} are left, and each has an interval as wide as the study’s.`);
-      text('left-note', 'This range comes from rounding and two formulas. Chance is extra: by the study’s own interval, the true number could be about 75 to 245.');
+      text('left-note', 'That’s what the study could have counted. The study had luck in it too, so the true number could be about 75 to 245.');
       later(700, () => { City.keep(r.gone); roll('left-n', r.left.total, 2400); });
       later(3200, () => { City.unroll(135, 211); City.go('line', 1.8); });
       later(4900, () => { $('left-n').rolling = null; text('left-n', `${whole(lo)} to ${whole(hi)}`); text('left-of', 'people helped in every 10,000, over about 3 years'); City.people({ changed: lo, maybe: hi - lo, still }); scale(); });
     } else {
-      const c = 319 / 4683 * 10000, t = 243 / 4678 * 10000, own = c - t, top = () => City.skyPoint(own, 0)[1] - .125;
+      const c = 319 / 4683 * 10000, t = 243 / 4678 * 10000, own = c - t, top = () => City.skyPoint(own, 0)[1] - .102;
       City.keep(r.gone); City.unroll(135, 211); City.go('line', 1); scale();
       mark('pin', '', (m, w, h) => { m.style.left = x(own) * w - 1 + 'px'; m.style.top = top() * h + 'px'; m.style.height = (floor() - top()) * h + 46 + 'px'; }, 'pinpoint');
       later(700, () => { mark('own', `<b>${whole(own)}</b>`, pinTo(() => [x(own), floor()], .5, 0, 0, 52)); City.people({ changed: own, still: t }); });
@@ -186,10 +187,11 @@
     return { c, t, low: MID * Math.exp(-half), high: MID * Math.exp(half), width: 2 * half };
   }
   const printed = Math.log(clue.high / clue.low), axisX = v => (Math.log(v) - Math.log(.45)) / (Math.log(1.3) - Math.log(.45)) * 100;
+  const cut = v => v < .995 ? `${Math.round((1 - v) * 100)}%` : v > 1.005 ? `${Math.round((v - 1) * 100)}% more` : 'no change';
   const fit = (() => { const f = B.recover({ nc: NC, nt: NT }, clue); return { low: f.risk[0], high: f.risk[1] }; })();
   const two = v => v.toFixed(2);
   function tryCount(c, keep) {
-    const w = wouldPrint(c), lo = two(w.low), hi = two(w.high), same = Math.abs(w.width - printed) < .018;
+    const w = wouldPrint(c), lo = cut(w.low), hi = cut(w.high), same = Math.abs(w.width - printed) < .018;
     const el = $('axis-try'), a = Math.max(-4, axisX(w.low)), b = Math.min(104, axisX(w.high));
     el.style.left = a + '%'; el.style.width = b - a + '%';
     el.classList.toggle('is-same', same);
@@ -214,7 +216,7 @@
       const w = tryCount(c, true);
       if (Math.abs(w.width - printed) < .002 || n++ > 18) {
         if (!whole4) { setTimeout(done, calm.matches ? 0 : 1300); return; }
-        setTimeout(() => { if (mine !== solving || went !== turn) return; whole4 = false; lo = c * .7; hi = c * 1.1; n = 8; text('back-body', 'Now the shorter formula some studies use.'); setTimeout(go, calm.matches ? 0 : 900); }, calm.matches ? 0 : 1300);
+        setTimeout(() => { if (mine !== solving || went !== turn) return; whole4 = false; lo = c * .7; hi = c * 1.1; n = 8; text('back-body', 'Some studies use a shorter formula. Trying that too.'); setTimeout(go, calm.matches ? 0 : 900); }, calm.matches ? 0 : 1300);
         return;
       }
       w.width < printed ? hi = c : lo = c;
@@ -234,7 +236,7 @@
   $('back-show').addEventListener('click', () => { const open = $('back-sum').hidden; $('back-sum').hidden = !open; $('back-show').setAttribute('aria-expanded', open); text('back-show', open ? 'Hide the formula' : 'Show the formula'); });
   $('back-go').addEventListener('click', () => jump('left'));
   $('back-range').addEventListener('input', () => { solving++; whole4 = true; tryCount(countAt($('back-range').value)); });
-  for (const v of [.5, .6, .7, .8, .9, 1, 1.2]) { const i = document.createElement('i'); i.style.left = axisX(v) + '%'; i.textContent = v === 1 ? '1, no change' : v; $('axis-line').append(i); }
+  for (const v of [.5, .6, .7, .8, .9, 1, 1.2]) { const i = document.createElement('i'); i.style.left = axisX(v) + '%'; i.textContent = v === 1 ? 'no change' : v === .5 ? '50% less risk' : v > 1 ? '20% more' : Math.round((1 - v) * 100) + '%'; $('axis-line').append(i); }
   $('axis-printed').style.left = axisX(clue.low) + '%'; $('axis-printed').style.width = axisX(clue.high) - axisX(clue.low) + '%';
 
   /* ---------- 5. ten thousand trials ---------- */
@@ -308,11 +310,11 @@
   /* ---------- which scene ---------- */
   const SCENES = {
     guess() { City.day(0); City.hideSky(); City.home(); City.go('front', 1.6); $('guess-head').innerHTML = 'New pill cuts risk by <span class="vh">50% in a study of 20,000 people</span>'; City.sign('50%'); },
-    same() { City.day(1); City.hideSky(); City.home(); City.go('story'); text('same-you', touched ? `You said ${whole(guessed())}.` : ''); onScroll(); },
+    same() { City.day(1); City.hideSky(); City.home(); City.go('story'); text('same-you', !touched ? '' : guessed() < 12 ? `You said ${whole(guessed())}. The headline can’t mean that few.` : guessed() > 5049 ? `You said ${whole(guessed())}. The headline can’t mean that many.` : `You said ${whole(guessed())}. That fits the headline too.`); onScroll(); },
     sky() {
       City.day(1); City.home(); City.go('sky'); City.dark();
       later(500, () => { if (!madeDots) { const t0 = performance.now(); madeDots = dotsOf(made); text('sky-time', `Your browser just found the ${whole(all.total)} that fit “cuts risk by 50%”, in ${Math.max(1, Math.round(performance.now() - t0))} milliseconds.`); } City.sky(madeDots); roll('sky-n', all.total, 2200); });
-      later(1700, () => arcEnds(all.least.helped, all.most.helped, 'helped'));
+      later(1700, () => arcEnds(all.least.helped, all.most.helped, 'helped', ['almost nobody', 'about half']));
     },
     trial() { City.day(1); City.home(); showTrial(); },
     left() { City.day(1); City.home(); step = 0; showLeft(0); },
@@ -376,6 +378,8 @@
     const ok = City.start($('city'), q == null ? null : { quality: Number(q) });
     document.body.classList.toggle('no-3d', !ok);
     City.onframe.push(placeMarks);
+    const keepOnly = City.keep;
+    City.keep = bytes => { if (at === 'own') unmark(); return keepOnly(bytes); }; // the old ends say nothing about what's left
     document.body.classList.toggle('no-visit', !City.visit);
     const sky = City.sky;
     City.sky = (points, options) => {

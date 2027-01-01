@@ -79,7 +79,7 @@ test('every stop of the slider is a result that prints as 50%', () => {
 test('500,039 results fit, one star for each', () => {
   const p = open(); p.enter('sky'); p.settle();
   assert.equal(p.say('sky-n'), '500,039'); assert.equal(p.last('sky')[0].n, 500039);
-  assert.deepEqual(p.marks(), ['12 helped', '5,049 helped']);
+  assert.deepEqual(p.marks(), ['12 helped almost nobody', '5,049 helped about half']);
 });
 
 test('SPRINT: 109,520 results fit, one clue leaves 227 and 150 to 196 helped, and the study counted 162', () => {
@@ -161,7 +161,7 @@ test('what someone presses stays, even when a scene was about to move on by itse
 });
 
 test('leg clots: 107% and about 71 extra', () => {
-  assert.match(page, /107%, about 71 extra/);
+  assert.match(page, /went up 107%, and that was more women: about 71 extra/);
   assert.equal(whole((115 / 8506 - 52 / 8102) * 10000), '71'); // 115 women against 52, the paper's Table 2
 });
 
