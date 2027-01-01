@@ -98,7 +98,7 @@ Baseline solves each one for `p` at every corner of what rounding allows, and ke
 - **Small studies often print an exact interval.** With any count under 40, Baseline works that one out in full, from the noncentral hypergeometric distribution, instead of trusting an approximation.
 - **Some intervals can't be worked back.** If whole clinics or schools were put in groups, or several studies were pooled, the width holds something the story doesn't give. Baseline says so and stops.
 
-The formulas are in [`js/recover.js`](../js/recover.js) and [`js/odds.js`](../js/odds.js). [`tests/odds.test.js`](../tests/odds.test.js) checks them on every possible table of several small studies, and [`tests/odds-count.test.js`](../tests/odds-count.test.js) checks the counting against trying every pair one by one. On the page, **The width gives the count away** solves one interval step by step, and **Why the width gives the number back** has a curve you can drag.
+The formulas are in [`js/recover.js`](../js/recover.js) and [`js/odds.js`](../js/odds.js). [`tests/odds.test.js`](../tests/odds.test.js) checks them on every possible table of several small studies, and [`tests/odds-count.test.js`](../tests/odds-count.test.js) checks the counting against trying every pair one by one. On the page, **The width gives the count away** solves one interval step by step. [math.html](../math.html) has **Why the width gives the number back**, a curve you can drag for risk ratios and odds ratios, and the exact rules.
 
 ## Check a study's printed numbers
 
@@ -119,6 +119,8 @@ If the numbers fit, each result becomes a tower of 10,000 windows, side by side 
 - **500,039 stars, one for each result that fits.** Your browser finds them all, out of 100 million, while you watch.
 - **A real trial.** SPRINT's headline fits 109,520 results. The interval printed in its paper leaves 227, or 150 to 196 people helped in every 10,000. The study's own counts give 162. Those counts are a 23.7% cut, because the printed 25% also takes timing into account. So the real result isn't one of the 227 stars, or of the 109,520, but it lands inside their range.
 - **10,000 simulated trials.** Every window becomes a trial, so you can see how far luck alone moves a result.
+- **20 new trials, one building.** Every window is a trial from the one run of version 2, and opens to show its range and the study's own count. The house after it holds the 16 summaries.
+- **On [math.html](../math.html):** the 31 practice trials worked out as you watch, and version 1's two tests, window by window.
 - **One trial, four scary percentages.** 113%, 41%, 29% and 26% more, and each is about 37 to 46 extra women in every 10,000, over about 5 years.
 
 ![227 stars left above a city at night, a bracket from 150 to 196, and a line at 162, the study's own count](clue.jpg)
