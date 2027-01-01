@@ -193,6 +193,8 @@
     now.people(DARK);
     if (/\b(?:suicid\w*|self-harm\w*)\b/i.test(now.text || '')) {
       without(null);
+      for (const el of $('usual-out').parentNode.querySelectorAll('[data-always]')) el.hidden = true;
+      text('usual-title', 'No number for this one');
       text('usual-not', 'Baseline doesn\u2019t put a number on this one. If you or someone you know is struggling, talk to someone you trust. In the US, you can call or text 988 at any time.');
       return;
     }
@@ -251,8 +253,9 @@
       tiny, city: 'Each window is one person. ' + (tiny ? 'Here it\u2019s less than one window.' : windows(got.city.gap)),
       small: (rate.lifetime ? rate.lifetime + ' ' : '') + 'Counted: ' + whose[0].toLowerCase() + whose.slice(1) + ' Source: ' + rate.source + '. ' + care, last: 'The usual rate, not this study\u2019s. About groups of people, not about you.' };
     const [low, high] = got.city.gap, one = high - low < 1e-9 && low >= 3, sure = one ? Math.round(low) : Math.floor(low + 1e-9), top = one ? sure : Math.ceil(high - 1e-9), even = got.higher ? got.city.before[0] : got.city.before[0] - low;
-    Object.assign(card, { still: tiny ? 0 : Math.round(even), changed: tiny ? 0 : sure, maybe: tiny ? 0 : top - sure, higher: got.higher });
-    now.people(tiny ? DARK : { still: Math.round(even), changed: sure, maybe: top - sure, kind: got.higher ? 'harmed' : 'neutral' }, got.higher);
+    const red = got.higher && !!rate.over; // red is for getting ill. Having autism or ADHD isn't that
+    Object.assign(card, { red, still: tiny ? 0 : Math.round(even), changed: tiny ? 0 : sure, maybe: tiny ? 0 : top - sure, higher: got.higher });
+    now.people(tiny ? DARK : { still: Math.round(even), changed: sure, maybe: top - sure, kind: red ? 'harmed' : rate.over ? 'neutral' : 'have' }, red);
   }
   $('usual-other').addEventListener('click', () => api.open(Object.assign({}, now, { fresh: true })));
   $('usual-back').addEventListener('click', () => now.back());

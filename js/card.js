@@ -126,7 +126,7 @@
   const quoted = () => document.querySelector('.own-step:not([hidden]) [data-quote]').textContent;
   function fromUsual() {
     const c = B.usually.card();
-    const color = c.higher ? COLOR.red : COLOR.paper, dim = c.higher ? '#93392F' : '#7C7F8A';
+    const color = c.red ? COLOR.red : COLOR.paper, dim = c.red ? '#93392F' : '#7C7F8A';
     return Object.assign(c, { headline: quoted(), title: 'At the usual rate, that means', color: COLOR.paper, lit: [[c.still, COLOR.amber], [c.changed, color], [c.maybe, dim]],
       key: c.tiny ? [] : [[c.higher ? 'Usually' : 'Still', COLOR.amber], [c.higher ? 'More' : 'Fewer', c.changed ? color : dim]] });
   }
