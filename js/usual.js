@@ -55,6 +55,10 @@
   const RISK_OF = new RegExp('\\b(?:risks?|odds|chances?|likelihood|danger|threat|rates?|cases|incidence)(?: [\\w%]+){0,3}? (?:of|for|from)' + KIND, 'i');
   const VERB = new RegExp('\\b(?:cuts?|cutting|lower(?:s|ed|ing)?|reduc(?:e|es|ed|ing)|slash(?:es|ed)?|halv(?:e|es|ed)|doubl(?:e|es|ed|ing)|tripl(?:e|es|ed|ing)|rais(?:e|es|ed|ing)|increas(?:e|es|ed|ing)|boosts?|prevent(?:s|ed|ing)?|ward(?:s|ed)? off|caus(?:e|es|ed|ing)|trigger(?:s|ed)?|linked (?:to|with)|tied to|associated with|leads? to|against|develop(?:s|ed|ing)?|get|have|suffer(?:ed|ing)?|fewer|more|less)' + KIND, 'i');
   const DEAD = /\b(?:deaths?|dying|die[sd]?|killed|mortality|fatalit\w+) (?:from|of|by|due to|caused by)(?: (?:an?|the))* $/i;
+  // The right word for the wrong thing: an illness that came back or got worse, or another one with the same name
+  const LATER = /^(?:['\u2019]s)?[\s-]*(?:recurr\w+|relaps\w+|return\w*|com(?:es?|ing) back|complications?|spread\w*|metasta\w+|progress\w*|hospitali[sz]\w+|hospital (?:stays?|visits?|admissions?)|flare\w*|symptoms?|severity)\b/i;
+  const ELSE = /\b(?:(?:recurrence|recurring|recurrent|relapse|return|complications?|spread|progression|symptoms?) (?:of|from) (?:the |an? )?|hemorrhagic |adult |recurrent |second |another |repeat |type 1 |type one |type I |gestational |mini[- ]|heat[- ]?|bird |avian |swine |stomach |keto )$/i;
+  const SICK = /\b(?:high-risk|at (?:high|higher|increased) risk|(?:people|adults|patients|wom[ae]n|m[ae]n|those) (?:with|who (?:have|had)|living with)|patients|survivors?|family history)\b/i;
   function role(rate, text) {
     if (rate.only) return 'changed';
     if (rate.kind === DEATH) return rate.words.test(text) ? 'changed' : 'none';
@@ -62,8 +66,10 @@
     if (!rate.words.test(text)) return 'none';
     for (const m of text.matchAll(words)) {
       const before = text.slice(0, m.index), after = text.slice(m.index + m[0].length);
+      if (rate.self) { found.add(/^[\s-]*(?:deaths?|mortality)\b/i.test(after) ? 'dead' : LATER.test(after) || AFTER_WHO.test(after) || /^ in remission/i.test(after) ? 'who' : 'changed'); continue; }
       if (/^[\s-]*(?:deaths?|mortality|fatalit\w+)\b/i.test(after) || DEAD.test(before)) found.add('dead');
-      else if (BEFORE_WHO.test(before)) found.add('who');
+      else if (rate.id === 'flu-hospital' && !ELSE.test(before)) found.add(/^[\s-]*hospital/i.test(after) || /hospitali[sz]\w+ (?:for|from|with)(?: the)? $/i.test(before) ? 'changed' : AFTER_WHO.test(after) ? 'who' : '');
+      else if (BEFORE_WHO.test(before) || LATER.test(after) || ELSE.test(before)) found.add('who');
       else if (/^ (?:risks?|rates?|cases|odds|chances?|danger|incidence)\b/i.test(after) || RISK_OF.test(before)) found.add('changed');
       else if (AFTER_WHO.test(after)) found.add('who');
       else if (VERB.test(before) || MOVED.test(after)) found.add('changed');
@@ -74,19 +80,20 @@
   function named(text) {
     const s = text || '', list = offered(s).filter(r => !/^(?:none|who)$/.test(role(r, s))), who = about(s);
     const women = /\b(?:wom[ae]n|girls?|mothers?|moms?|female|pregnan\w+)\b/i.test(s), men = /\b(?:m[ae]n|boys?|fathers?|dads?|male)\b/i.test(s);
+    const sexOf = r => /\b(?:women|girls|pregnancies)\b/.test(r.group) ? 'w' : /\b(?:men|boys)\b/.test(r.group) ? 'm' : '';
     const fits = r => {
-      const [a, b] = r.ages, sex = /\b(?:women|girls)\b/.test(r.group) ? 'w' : /\b(?:men|boys)\b/.test(r.group) ? 'm' : '';
+      const [a, b] = r.ages, sex = sexOf(r);
       return (r.only ? 100 : 0) + (role(r, s) === 'changed' ? 50 : 0) + (r.id === 'clot-older-pill-now' ? 20 : 0) + (women !== men && sex ? sex === (women ? 'w' : 'm') ? 3 : -10 : 0) +
         (who ? 5 * overlap(r.ages, who[0]) : 0) + (who ? 0 : (b - a) / 120);
     };
-    return list.map((r, i) => [fits(r), i, r]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map(x => x[2]);
+    return list.filter(r => r.only || women === men || !sexOf(r) || sexOf(r) === (women ? 'w' : 'm')).map((r, i) => [fits(r), i, r]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map(x => x[2]);
   }
   // How much of the counted ages the headline is about, 0 to 1
-  const overlap = ([a, b], [c, d]) => Math.max(0, Math.min(b, d) - Math.max(a, c)) / (b - a);
+  const overlap = ([a, b], [c, d]) => a === b ? Number(c <= a && a <= d) : Math.max(0, Math.min(b, d) - Math.max(a, c)) / (b - a);
   // One clear match can be answered at once. A rate for only ten years of life can't stand for everyone.
   const clear = (rate, text) => {
     const who = about(text), kinds = new Set(named(text).map(r => r.kind || r.id));
-    return !!rate.only || kinds.size === 1 && role(rate, text) === 'changed' && (who ? overlap(rate.ages, who[0]) >= .6 : rate.ages[1] - rate.ages[0] >= 30);
+    return !!rate.only || kinds.size === 1 && role(rate, text) === 'changed' && (who ? overlap(rate.ages, who[0]) >= .6 : rate.always || rate.ages[1] - rate.ages[0] >= 30);
   };
 
   // Who was counted, as ages, and who the headline is about. A usual rate for everyone can be far off for one age group.
@@ -107,7 +114,7 @@
     return overlap(rate.ages, who[0]) >= .6 ? '' : 'The headline is about ' + who[1] + ', and this rate is for ' + rate.group + (rate.ages[0] === 0 && rate.ages[1] === 120 ? ' of all ages' : '') + '. Theirs could be very different.';
   }
 
-  const time = rate => /pregnancy/.test(rate.over) ? '' : ', in ' + rate.over;
+  const time = rate => !rate.over || /pregnancy/.test(rate.over) ? '' : ', in ' + rate.over;
 
   // For a pharmacist, with the numbers in it
   function question(rate, got, headline) {
@@ -127,7 +134,8 @@
       !rate.only && !named(s).includes(rate) && 'The headline doesn\u2019t name this illness, so check that it\u2019s the right one.',
       otherAge(rate, s),
       rate.kind === DEATH && (/\b(?:patients?|survivors?|diagnosed|(?:people|adults|those|women|men) (?:with|who have|living with))\b/i.test(s) || B.usual.some(r => role(r, s) === 'who')) && 'The headline is about people who are already ill. Their risk of dying is likely higher than this rate.',
-      rate.kind !== DEATH && /\b(?:deaths?|deadly|dies?|dying|died|fatal|mortality|kills?)\b/i.test(s) && 'The headline mentions deaths. This rate counts people who get it, not people who die.',
+      !/^death/.test(rate.illness) && /\b(?:deaths?|deadly|dies?|dying|died|fatal|mortality|kills?)\b/i.test(s) && 'The headline mentions deaths. This rate counts people who get it, not people who die.',
+      rate.kind !== DEATH && SICK.test(s) && 'The headline is about people who may already be at higher risk, so the real numbers could be larger.',
       /\bsmok(?:ers?|ing|ed?)\b/i.test(s) && !/\b(?:quit\w*|stop\w*|giving up)\b/i.test(s) && 'The usual rate already counts people who smoke, so the real numbers could be quite different.',
       /\b(?:since (?:the )?(?:19|20)\d\d|(?:over|in) the (?:past|last) (?:\w+ )?(?:years|decades?))\b/i.test(s) && 'This looks like a change over the years, which can have many causes.',
       !trial && 'The headline doesn\u2019t say it was a randomized trial, so this may be a link, not a cause.',
@@ -183,6 +191,11 @@
     for (const el of $('usual-out').parentNode.querySelectorAll('.own-row [data-works]')) el.hidden = true;
     $('usual-ask').hidden = !now.ask;
     now.people(DARK);
+    if (/\b(?:suicid\w*|self-harm\w*)\b/i.test(now.text || '')) {
+      without(null);
+      text('usual-not', 'Baseline doesn\u2019t put a number on this one. If you or someone you know is struggling, talk to someone you trust. In the US, you can call or text 988 at any time.');
+      return;
+    }
     if (!now.change) { without(null); return; }
     if (!top || now.fresh) return;
     // A headline that names its illness gets its answer at once. Other rates for the same illness stay beside it.
@@ -211,7 +224,7 @@
     $('usual-not').hidden = !bad;
     if (bad) {
       text('usual-not', got.problem === 'deaths' ? 'The headline is about deaths from it. Baseline\u2019s rate counts people who get it, so it would give a wrong number here. Ask how many die of it, with and without.' : got.problem === 'change' ? 'Baseline can\u2019t work with that percentage. Check it in the headline.' :
-        got.problem === 'already-common' ? /pregnancy/.test(rate.over) ? 'About ' + span(rate.count.map(n => n / rate.per * 100)) + ' in every 100 pregnancies already end this way. Raising a rate this common could overstate it, so ask for the study\u2019s own two numbers. ' + rate.serious : 'About ' + span(rate.count.map(n => n / rate.per * 100)) + ' in every 100 ' + rate.group + ' have this in ' + rate.over.replace(/^(1|one|a) year$/, 'any one year') + ', and that counts the people the headline is warning about. Raising a rate this common could overstate it, so ask for the study\u2019s own two numbers. ' + rate.serious : 'At this rate the headline would mean more people than there are, so the study\u2019s rate must be lower.');
+        got.problem === 'already-common' ? /pregnancy/.test(rate.over) ? 'About ' + span(rate.count.map(n => n / rate.per * 100)) + ' in every 100 pregnancies already end this way. Raising a rate this common could overstate it, so ask for the study\u2019s own two numbers. ' + rate.serious : 'About ' + span(rate.count.map(n => n / rate.per * 100)) + ' in every 100 ' + rate.group + ' have this' + (rate.over ? ' in ' + rate.over.replace(/^(1|one|a) year$/, 'any one year') : '') + ', and that counts the people the headline is warning about. Raising a rate this common could overstate it, so ask for the study\u2019s own two numbers. ' + rate.serious : 'At this rate the headline would mean more people than there are, so the study\u2019s rate must be lower.');
       for (const el of $('usual-out').parentNode.querySelectorAll('[data-always]')) el.hidden = false; // the question still helps
       text('usual-question', plainly(now.text));
       now.people(DARK);
@@ -227,16 +240,19 @@
     text('usual-before', say.before); text('usual-after', say.after);
     text('usual-with', 'with ' + by(got));
     text('usual-city', windows(got.city.gap));
+    text('usual-life', rate.lifetime ? 'That\u2019s one year. ' + rate.lifetime : ''); $('usual-life').hidden = !rate.lifetime;
     text('usual-who', rate.who);
     text('usual-serious', rate.serious); $('usual-serious').hidden = !rate.serious;
     text('usual-source', rate.source);
     $('usual-source').href = rate.url;
     text('usual-question', question(rate, got, now.text));
-    card = { number: say.gap + (got.higher ? ' more' : ' fewer'), unit: 'in every ' + whole(got.per) + ' ' + rate.group + time(rate) + '.', pair: say.before + ' usually, ' + say.after + ' with ' + by(got) + '.',
-      small: 'This uses the usual rate, not the study\u2019s own. ' + (care ? care + ' ' : '') + 'Source: ' + rate.source + '. About groups, not about you.' };
+    const tiny = got.city.gap[1] < .95, whose = rate.who.replace(/\. .*$/, '.');
+    card = { number: say.gap + (got.higher ? ' more' : ' fewer'), unit: 'in every ' + whole(got.per) + ' ' + rate.group + time(rate) + (rate.only ? ', by the 1995 estimate' : '') + '.', pair: say.before + ' usually, ' + say.after + ' with ' + by(got) + '.',
+      tiny, city: 'Each window is one person. ' + (tiny ? 'Here it\u2019s less than one window.' : windows(got.city.gap)),
+      small: (rate.lifetime ? rate.lifetime + ' ' : '') + 'Counted: ' + whose[0].toLowerCase() + whose.slice(1) + ' Source: ' + rate.source + '. ' + care, last: 'The usual rate, not this study\u2019s. About groups of people, not about you.' };
     const [low, high] = got.city.gap, one = high - low < 1e-9 && low >= 3, sure = one ? Math.round(low) : Math.floor(low + 1e-9), top = one ? sure : Math.ceil(high - 1e-9), even = got.higher ? got.city.before[0] : got.city.before[0] - low;
-    Object.assign(card, { still: Math.round(even), changed: top, higher: got.higher });
-    now.people({ still: Math.round(even), changed: sure, maybe: top - sure, kind: got.higher ? 'harmed' : 'neutral' }, got.higher);
+    Object.assign(card, { still: tiny ? 0 : Math.round(even), changed: tiny ? 0 : sure, maybe: tiny ? 0 : top - sure, higher: got.higher });
+    now.people(tiny ? DARK : { still: Math.round(even), changed: sure, maybe: top - sure, kind: got.higher ? 'harmed' : 'neutral' }, got.higher);
   }
   $('usual-other').addEventListener('click', () => api.open(Object.assign({}, now, { fresh: true })));
   $('usual-back').addEventListener('click', () => now.back());

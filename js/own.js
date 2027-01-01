@@ -315,11 +315,14 @@
     text('own-risk', W.risks(got.parts, read.names));
     for (const id of ['own-paper', 'own-either', 'own-left', 'own-doubts', 'own-full', 'own-result-key']) $(id).hidden = true;
     $('own-end').hidden = false;
+    onCard = null;
     $('own-copy').hidden = true;
     people({ still: mid ? Math.round((mid[0] + mid[1]) / 2 * 10000) : 0, changed: 0, maybe: 0, kind: 'neutral' });
     if (all) keep(B.ruledOut(read.claim, [got.k], points));
     go('answer');
   }
+  let onCard = null;
+  B.onCard = () => onCard;
   function words(s) { $('own-result').className = 'own-ends is-words'; text('own-result', s); }
 
   /*
@@ -357,6 +360,7 @@
     text('own-full-text', O.sentence(read, Object.assign({}, got, { parts }), exact));
 
     const look = O.people(read, { risk: parts[0].risk, treated: parts[0].treated, helped: got.helped });
+    onCard = Object.assign({ trial: read.names.trial, from: used.interval ? 'its interval' : 'the study\u2019s count' }, look); // for the picture, in card.js
     key('own-result-key', two ? Object.assign({}, look, { still: null }) : look, parts[0]);
     people(two ? Object.assign(look, { still: 0 }) : look); // who still had it waits for the visitor's pick
     keep(B.ruledOut(read.claim, clues, points));

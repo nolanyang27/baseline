@@ -189,5 +189,6 @@
 .usual-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: 12px; }
 .usual-pick .usual-list { margin-top: 0; }
 #own-end { gap: 10px; }
-@media (min-width: 761px) { #own-end .own-btn { padding-inline: 13px; } #own-end .own-go { padding-inline: 18px; } }
+@media (min-width: 761px) { #own-end .own-btn { padding-inline: 11px; } #own-end .own-go { padding-inline: 16px; } }
 @media (max-width: 760px) { .usual-pick:has(#usual-other:not([hidden])) .usual-list { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; } .usual-pick .usual-list button { flex: none; max-width: 84vw; } }
+.usual-life { font-size: 17px; line-height: 1.4; } .usual-life[hidden] { display: none; }
