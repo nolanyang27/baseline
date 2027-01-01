@@ -81,6 +81,8 @@
     'one-group': 'One more number: how many people were in the other group? If you don\u2019t know, use the same size for both.',
     'two-figures': 'This gives more than one percentage. Type the change you want to check in the box marked \u201cChange,\u00a0%\u201d.',
     'direction': 'It isn\u2019t clear if the risk went up or down. Type the change in the box marked \u201cChange,\u00a0%\u201d and pick the direction beside it.',
+    'good': 'This is about something good, such as quitting or living longer. The usual rates here are for illnesses, so there\u2019s none to use. If the story gives the size of each group, type both.',
+    'denied': 'This says the change didn\u2019t happen, so there\u2019s nothing to count. If the story gives one that did, type it in the box marked \u201cChange,\u00a0%\u201d.',
     'level': 'This says where the rate ended up, not how much it changed. If the story gives the change, type it in the box marked \u201cChange,\u00a0%\u201d.',
     'cluster': 'Whole groups, such as clinics or schools, were put in each arm here. That widens the interval by an amount the story doesn\u2019t give, so Baseline can\u2019t work back from it. Ask for the count instead.',
     'per-step': 'This figure is for each step up, such as each extra hour. Baseline compares one group with another, so look for a figure that does too.',

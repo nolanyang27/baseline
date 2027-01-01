@@ -187,7 +187,7 @@
     const floor = () => City.skyPoint(lo, 0)[1] + .115, x = v => City.skyPoint(v, 0)[0];
     const scale = () => {
       mark('range', '', (m, w, h) => { m.style.cssText = `left:${x(lo) * w}px;width:${(x(hi) - x(lo)) * w}px;top:${floor() * h}px`; }, 'range');
-      mark('whose', '<span>Baseline’s range</span>', pinTo(() => [x((162 + hi) / 2), floor()], .5, 0, 0, 54), 'mark');
+      mark('whose', '<span>Baseline’s range</span>', pinTo(() => [x((162 + hi) / 2), floor()], .5, 1, 0, 42), 'mark whose');
       mark('lo', `<b>${whole(lo)}</b>`, pinTo(() => [x(lo), floor()], .5, 0, 0, 52));
       mark('hi', `<b>${whole(hi)}</b>`, pinTo(() => [x(hi), floor()], .5, 0, 0, 52));
     };
@@ -302,7 +302,7 @@
     const fmt = x => v === 'found' ? whole(x) : x ? x.toFixed(1) + '%' : '0%';
     text('luck-n', v === 'found' ? `${whole(a)} to ${whole(b)}` : `${a.toFixed(1)} to ${b.toFixed(1)}%`);
     text('luck-head', v === 'found' ? 'Luck moves the result.' : 'The starting risk moves far less.');
-    text('luck-body', v === 'found' ? 'Each window is now a simulated trial with SPRINT’s size and starting risk, and a true 25% cut.' : 'Same 10,000 simulated trials. This is the starting risk that each one’s interval gives away.');
+    text('luck-body', v === 'found' ? 'Each window is now a simulated trial with SPRINT’s size and starting risk, and a true 25% cut. The printed interval’s 75 to 245 is close to what this finds.' : 'Same 10,000 simulated trials. This is the starting risk that each one’s interval gives away.');
     text('luck-of', v === 'found' ? 'people helped in every 10,000, in 19 of 20 trials' : 'the middle of each trial’s range, in 19 of 20 trials');
     // the truth as a line from above, and a bracket under the middle 19 of 20
     later(1400, () => {

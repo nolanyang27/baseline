@@ -33,7 +33,7 @@
     const { change, nt, nc } = typed;
     if (!change && (!nt && !nc || reading && TURNED_DOWN.includes(reading.problem))) return '';
     const within = reading && reading.change === change ? reading.within : null, reach = typed.rough || within ? reaches(change, within) : '';
-    const start = change ? 'Read as ' + (reach && 'about ') + change + '% ' + typed.direction + (typed.direction.includes('odds') ? '' : ' risk') + reach
+    const start = change ? 'Read as ' + (reach && 'about ') + change + '% ' + typed.direction + (typed.direction.includes('odds') ? '' : reading && good(reading.text) ? ' chance' : ' risk') + reach
       : reading && reading.figures ? 'This gives ' + W.figures(reading.figures) : 'No size for the change yet';
     if (!nt && !nc) return start + (reading && reading.spare ? '. It gives more than one number of people.' : '. It doesn\u2019t say how many people were in the study.');
     if (!nt || !nc) return start + ', ' + (nt || nc) + ' people in one group. It doesn\u2019t say how many were in the other.';
@@ -98,6 +98,16 @@
       if (ABOUT.test(before) || !before && THEN.test(after)) return words(m);
     }
     return null;
+  }
+  /*
+   * Is the change itself in something good, such as quitting or surviving? "Cancer survivors" and
+   * "quitting smoking cuts ..." only say who or what, and a headline about a risk or an illness isn't.
+   */
+  const GOOD_TOO = /\b(?:stay(?:ed|ing|s)? (?:healthy|sober|well|free)|(?:stop|give|gave)(?:ped|ping|ing|s)? (?:up )?smoking|liv(?:e|es|ed|ing) longer)\b/i;
+  const WHO_DID = /\b(?:survivors?|first responders?|who (?:have |had |has )?(?:quit|recovered|survived|responded)|(?:after|since|from|by) (?:quitting|recovering|surviving|recovery)|success\w*)\b|^\W*(?:quitting|stopping|giving up|surviving|recovering)\b/gi;
+  function good(text) {
+    const s = B.tidy(String(text || '')).replace(WHO_DID, ' ');
+    return (B.isGood(s) || GOOD_TOO.test(s)) && !/\brisks?\b/i.test(s) && !happened(text);
   }
   // With two percentages, only the words that go with the one picked
   function about(reading, picked) {
@@ -171,11 +181,12 @@
         : nc + nt < 4 || nc < 2 || nt < 2 ? 'too-few' : nc + nt > B.MAX_PEOPLE ? 'too-many' : null;
     } else if (typed.change.trim() && !change) {
       return { problem: 'not-a-number', words: W.problems['not-a-number'], box: 'change', opens: CHANGE };
-    } else if (change && ['no-people', 'which-sizes', 'two-figures', 'direction', 'level', null].includes(problem)) problem = given(nc) || given(nt) ? 'one-group' : r.spare ? 'which-sizes' : 'no-people';
+    } else if (change && ['no-people', 'which-sizes', 'two-figures', 'direction', 'level', 'denied', null].includes(problem)) problem = given(nc) || given(nt) ? 'one-group' : r.spare ? 'which-sizes' : 'no-people';
     else if (!problem) problem = 'no-change';
+    if (problem === 'no-people' && good(about(r, { change, direction }))) problem = 'good';
     if (problem) {
-      const box = ['two-figures', 'direction', 'level'].includes(problem) ? 'change' : problem === 'no-people' || problem === 'which-sizes' ? 'nt' : problem === 'one-group' ? (given(nt) ? 'nc' : 'nt') : undefined;
-      const words = problem === 'one-group' && r.arm && (nt || nc) === r.people ? W.everyone(r.people) : W.problem(Object.assign({}, r, { problem }));
+      const box = ['two-figures', 'direction', 'level', 'denied'].includes(problem) ? 'change' : ['no-people', 'which-sizes', 'good'].includes(problem) ? 'nt' : problem === 'one-group' ? (given(nt) ? 'nc' : 'nt') : undefined;
+      const words = problem === 'one-group' && r.arm && (nt || nc) === r.people ? W.everyone(r.people) : problem === 'direction' && good(story) ? W.problems.direction.replace('the risk', 'this') : W.problem(Object.assign({}, r, { problem }));
       return { problem, words, box, opens: box === 'change' ? CHANGE : box ? ['nt', 'nc'] : [] };
     }
 
@@ -185,9 +196,9 @@
     });
     claim.equalAssumed = !!(r.assumed && r.assumed.groups) && nc + nt === r.people && Math.abs(nc - nt) <= 1;
     if (!B.count(claim).total) return { problem: 'no-fit', words: W.problems['no-fit'] };
-    const good = B.isGood(story), names = Object.assign({}, B.groupNames[typed.trial ? 'own' : 'other'], good ? { neutral: true } : {});
+    const nice = B.isGood(story) || good(story), names = Object.assign({}, B.groupNames[typed.trial ? 'own' : 'other'], nice ? { neutral: true } : {});
     names.had = happened(about(r, { change, direction })) || names.had;
-    return { claim, names, text: story, adjusted: !!r.adjusted, rough: !!typed.rough, kind: !typed.trial || good ? 'neutral' : direction === 'higher' ? 'harmed' : 'helped' };
+    return { claim, names, text: story, adjusted: !!r.adjusted, rough: !!typed.rough, kind: !typed.trial || nice ? 'neutral' : direction === 'higher' ? 'harmed' : 'helped' };
   }
 
   /*
@@ -310,6 +321,22 @@
     return { k, found, left, parts: answer.parts, helped: answer.helped };
   }
 
+  /*
+   * One total, halved because the story didn't say how it was divided. Returns what that assumes, and the
+   * lowest and highest answer if either group was twice the other. '' when the sizes weren't a guess.
+   */
+  function splitEnds(read, text) {
+    const { claim } = read, all = claim.nc + claim.nt;
+    if (!claim.equalAssumed) return null;
+    const got = [1, 2].map(n => Math.round(all * n / 3)).map(nc => interval(text, Object.assign({}, read, { claim: Object.assign({}, claim, { nc, nt: all - nc }) })));
+    if (got.some(g => g.problem || g.none)) return [];
+    return ends([Math.min(...got.map(g => g.helped[0])), Math.max(...got.map(g => g.helped[1]))]).map(v => few(v));
+  }
+  function split(read, text) {
+    const list = splitEnds(read, text);
+    return list ? 'This assumes two equal groups. ' + (list.length ? 'If one group was twice the other, it could be ' + list.join(' to ') + '.' : 'If they weren\u2019t equal, the answer could be different.') : '';
+  }
+
   // What to doubt, in the order a careful reader would ask
   // said is true when the sentence beside it already gives the chance range
   function doubts(read, got, said) {
@@ -340,7 +367,8 @@
   function key(read, p, r) {
     const more = read.claim.direction === 'higher', had = read.names.had, even = r && (more ? r.risk : r.treated), about = even && rough(even.map(v => v * 10000));
     const rows = [{ part: 'changed', text: few(p.changed, true) + ' ' + word(read) }];
-    if (p.maybe) rows.push({ part: 'maybe', text: 'Up to ' + W.whole(p.maybe) + ' more ' + (read.kind === 'neutral' ? 'on top' : word(read)) });
+    if (p.maybe && read.kind === 'neutral') rows.push({ part: 'maybe', text: more ? 'Up to ' + W.whole(p.maybe) + ' more' : 'Up to ' + W.whole(p.changed + p.maybe) + ' in all' });
+    else if (p.maybe) rows.push({ part: 'maybe', text: 'Up to ' + W.whole(p.maybe) + ' more ' + word(read) });
     if (p.still != null) rows.push({ part: 'still', text: (about && about.includes(' to ') ? 'About ' + about : W.whole(p.still)) + ' ' + had + (read.kind === 'neutral' ? ' either way' : more ? ' anyway' : ' even so') });
     return rows;
   }
@@ -409,5 +437,5 @@
     };
   }
 
-  B.own = { counted, plain, fields, how, happened, happenedTo, unit, isStudy, carried, about, label, check, unsure, eventsNote, eventsMean, look, topEnd, stops, ends, people, interval, solve, fitting, doubts, chance, key, last, sentence, answer, sampleAnswer };
+  B.own = { counted, plain, fields, how, happened, happenedTo, unit, isStudy, carried, good, split, about, label, check, unsure, eventsNote, eventsMean, look, topEnd, stops, ends, people, interval, solve, fitting, doubts, chance, key, last, sentence, answer, sampleAnswer };
 })(typeof window !== 'undefined' ? window : globalThis);

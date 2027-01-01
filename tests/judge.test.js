@@ -168,3 +168,82 @@ test('twice as much of something else is not the change, and a year can tell two
   assert.deepEqual(B.parse('Risk of stroke rose 20% in 2019 and 30% in 2020').figures.map(O.label), ['20% higher, stroke in 2019', '30% higher, stroke in 2020']);
   assert.equal(B.parse('Pills double risk of dementia').change, '100');
 });
+test('no longer doubled, 2x, and a direction shared by two percentages', () => {
+  for (const s of ['Stroke risk no longer doubled in smokers', 'Pill does not double stroke risk', 'Coffee doesn\u2019t double stroke risk', 'Stroke risk not doubled in pill users', 'Smokers no longer have twice the risk of stroke', 'Pill never doubled stroke risk', 'Pill did not halve stroke risk', 'Smokers are not three times as likely to have a stroke']) {
+    const c = check(s); assert.equal(c.r.change, null, s + ' ' + c.r.change); assert.ok(c.problem, s);
+  }
+  for (const [s, c] of [['2x the risk of stroke for smokers', '100'], ['Smokers have 3x higher risk of stroke', '200'], ['Smokers are 2.5x as likely to have a stroke', '150'], ['Pill doubles stroke risk, not cancer risk', '100'], ['Pill not only doubles stroke risk but worries doctors', '100']]) assert.equal(B.parse(s).change, c, s);
+  assert.equal(B.parse('2x daily pill lowers stroke risk').change, null);
+  assert.deepEqual(B.parse('Risk of stroke 20%, heart attack 30% lower').figures.map(O.label), ['20% lower, stroke', '30% lower, heart attack']);
+  assert.deepEqual(B.parse('Risk of stroke 20% and heart attack 30% higher in smokers').figures.map(O.label), ['20% higher, stroke', '30% higher, heart attack']);
+});
+test('a change the headline says did not happen is not checked', () => {
+  for (const s of ['Drug does not cut stroke risk by 20%', 'Drug didn\u2019t cut stroke risk by 20%, 10,000 people', 'Drug failed to cut strokes by 20%', 'Coffee doesn\u2019t raise stroke risk by 20%', 'Pill did not cut deaths by 30% as hoped in 9,000 people', 'Drug did not actually lower risk of stroke by more than 20%', 'Aspirin no longer cuts strokes by 20%', 'Drug fails to halve stroke risk', 'Drug failed to cut stroke risk by half', 'Drug did not cut stroke risk in half']) {
+    const c = check(s);
+    assert.ok(['denied', 'no-change'].includes(c.problem), s + ' ' + c.problem);
+    assert.equal(c.r.change, null, s);
+  }
+  assert.match(check('Drug does not cut stroke risk by 20%').words, /didn.t happen/);
+  const r = B.parse('Drug does not cut stroke risk by 20%'); // the visitor can still type one
+  assert.equal(O.check(r, { ...O.fields(r), change: '5', direction: 'lower' }).problem, 'no-people');
+  for (const [s, c, sure] of [['Drug did not cut strokes but lowered heart attacks by 30%', '30', 'yes'], ['Pill did not cut strokes and lowered deaths by 30%', '30', 'yes'], ['Not smoking cuts stroke risk by 20%', '20', 'yes'], ['Pill not only cut strokes by 20% but saved money', '20', 'yes'],
+    ['Drug failed to cut deaths: 3% lower risk', '3', 'no'], ['Drug did not significantly cut strokes, 12% lower', '12', 'no'], ['People who did not exercise cut their risk by 20%', '20', 'yes']]) {
+    const r = B.parse(s); assert.deepEqual([r.change, r.significance], [c, sure], s);
+  }
+});
+
+// The fourth test judge
+const wholeAnswer = s => { const c = check(s), k = O.carried(c.r); return { c, k, got: O.interval(k, c) }; };
+const COLON = 'Colonoscopy cuts colon cancer risk by 18%, study of 84,585 people finds (95% CI 0.70 to 0.93)';
+test('one total split in half says so, and how far the answer moves if it isn\u2019t', () => {
+  const { c, k, got } = wholeAnswer(COLON);
+  assert.deepEqual(O.ends(got.helped), [15, 21]);
+  // Recounted here with each group twice the other
+  const ends = [28195, 56390].map(nc => O.interval(k, { ...c, claim: { ...c.claim, nc, nt: 84585 - nc } }).helped);
+  assert.deepEqual(O.ends([Math.min(...ends.map(e => e[0])), Math.max(...ends.map(e => e[1]))]), [17, 24]);
+  assert.equal(O.split(c, k), 'This assumes two equal groups. If one group was twice the other, it could be 17 to 24.');
+  for (const s of ['Drug cuts odds of stroke by 20% in 10,000 people (95% CI 0.68 to 0.94)']) assert.match(O.split(wholeAnswer(s).c, wholeAnswer(s).k), /could be [\d,]+ to [\d,]+\.$/);
+  // Two sizes in the story, or typed by the visitor, are no guess
+  const r = B.parse(COLON), typed = O.check(r, { ...O.fields(r), nt: '28,220', nc: '56,365' });
+  assert.equal(O.split(typed, k), '');
+  const two = wholeAnswer('Pill cuts stroke risk by 18%, 28,220 people on the pill and 56,365 on placebo (95% CI 0.70 to 0.93)');
+  assert.equal(O.split(two.c, two.k), '');
+  // An interval only just clear of no change, in groups this size, can still be answered or is said to differ
+  assert.equal(O.split({ ...c, claim: { ...c.claim, equalAssumed: false } }, k), '');
+});
+test('deaths that have fallen, risen or dropped are read', () => {
+  for (const [s, c, d] of [['Breast cancer deaths have fallen 44% since 1989', '44', 'lower'], ['Dementia deaths have risen 20% since 2010', '20', 'higher'], ['Stroke deaths have dropped 30% in a decade', '30', 'lower'], ['Heart attack deaths are down 25% since 2000', '25', 'lower'], ['Asthma deaths are up 15% in ten years', '15', 'higher'], ['Measles cases had fallen by 80%', '80', 'lower'], ['Colon cancer rates have gone down 30%', '30', 'lower'], ['Stroke rates have gone up by 12%', '12', 'higher'], ['Stroke deaths have been falling, down 12%', '12', 'lower'], ['Smoking rates have sunk 20%', '20', 'lower']]) {
+    const r = B.parse(s); assert.deepEqual([r.change, r.direction], [c, d], s);
+  }
+  assert.equal(check('Breast cancer deaths have fallen to 44%').r.change, null);
+});
+test('more people doing something good is never called a higher risk', () => {
+  for (const s of ['Vapes help 50% more smokers quit than patches', 'New drug raises cancer survival by 20%', 'Smokers using vapes 50% more likely to quit', 'Therapy raises chance of recovery from depression by 30%', 'Walkers 20% more likely to stay healthy in old age', 'Coffee doubles your chance of living longer']) {
+    const c = check(s), r = c.r;
+    assert.equal(O.good(r.text), true, s);
+    assert.ok(!/risk/.test(O.how(O.fields(r), r)), O.how(O.fields(r), r));
+    assert.match(O.how(O.fields(r), r), /% higher chance|100% higher chance/, s);
+    assert.equal(c.problem, 'good', s);
+    assert.ok(c.words && !/risk/.test(c.words), c.words);
+    const sized = O.check(r, { ...O.fields(r), nt: '5,000', nc: '5,000' });
+    assert.equal(sized.problem, undefined, s); assert.equal(sized.kind, 'neutral', s);
+  }
+  assert.match(check('New drug improves cancer survival by 20%').words, /^It isn.t clear if this went up or down/);
+  for (const s of ['Cancer survivors have 30% higher risk of stroke', 'Quitting smoking cuts heart attacks by 30%', 'Heart attack survivors 30% more likely to have a stroke', 'Women who quit smoking had 20% more strokes', 'Successful trial: pill cuts strokes by 30%', 'Pill cuts strokes by 30%']) {
+    assert.equal(O.good(B.parse(s).text), false, s);
+    assert.equal(check(s).problem, 'no-people', s);
+  }
+});
+test('the key never says more on top', () => {
+  const c = O.check(B.parse('Coffee raises stroke risk by 20%, 10,000 people'), O.fields(B.parse('Coffee raises stroke risk by 20%, 10,000 people')));
+  const row = (read, part) => O.key(read, { changed: 12, maybe: 6, still: 80, kind: 'x' }).find(r => r.part === part).text;
+  assert.equal(row(c, 'maybe'), 'Up to 6 more');
+  const d = O.check(B.parse('Coffee cuts stroke risk by 20%, 10,000 people'), O.fields(B.parse('Coffee cuts stroke risk by 20%, 10,000 people')));
+  assert.deepEqual([row(d, 'changed'), row(d, 'maybe')], ['12 fewer', 'Up to 18 in all']);
+});
+test('the number in "type 2 diabetes" or "stage 3" is never people', () => {
+  for (const s of ['Diet cuts type 2 diabetes risk in women 20%', 'Coffee cuts risk of type 2 diabetes in adults by 30%', 'Covid raises risk of type 1 diabetes in children by 60%', 'Stage 3 cancer patients 20% more likely to die', 'Stage 4 patients 20% less likely to die on new drug', 'Phase 3 trial in adults finds 20% lower stroke risk', 'Type-2 diabetes patients 20% more likely to have a stroke', 'Diabetes type 2 patients have 20% higher stroke risk', 'Grade 3 tumor patients 20% more likely to die', 'HPV 16 women 40% more likely to get cancer', 'Covid-19 patients 20% more likely to have a stroke', 'Covid 19 patients 20% more likely to have a stroke', 'Omega-3 users have 20% lower stroke risk', 'Omega 3 adults have 20% lower stroke risk', 'Level 1 trauma patients 20% less likely to die', 'Types 1 and 2 diabetes patients 20% more likely to have a stroke', 'Stage II patients 20% less likely to die', 'Vitamin B12 users have 20% lower stroke risk']) {
+    const c = check(s); assert.equal(c.r.people, null, s + ' ' + c.r.people); assert.equal(c.problem, 'no-people', s + ' ' + c.problem);
+  }
+  for (const [s, n] of [['Diet cuts type 2 diabetes in 5,000 women 20%', 5000], ['Phase 3 trial in 900 adults finds 20% lower stroke risk', 900], ['Type 2 diabetes drug cuts strokes by 20% in 9,340 patients', 9340]]) assert.equal(B.parse(s).people, n, s);
+});
