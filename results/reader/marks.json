@@ -1,0 +1,13130 @@
+{
+ "reader": {
+  "total": {
+   "right": 16,
+   "asked": 123,
+   "wrong": 4,
+   "missed": 9
+  },
+  "why": {
+   "asked: sizes not printed": 93,
+   "asked: sizes were printed": 30,
+   "missed": 9,
+   "wrong: not a keyed result": 3,
+   "wrong: groups swapped": 1
+  },
+  "rows": [
+   {
+    "id": "41696912",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.19",
+     "0.55",
+     "2.58",
+     "rate",
+     null
+    ],
+    "read": [
+     "1.19",
+     "0.55",
+     "2.58",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41728915",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.79",
+     "0.69",
+     "0.89",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.79",
+     "0.69",
+     "0.89",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41728915",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.63",
+     "0.52",
+     "0.76",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.63",
+     "0.52",
+     "0.76",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41728915",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.93",
+     "0.79",
+     "1.11",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.93",
+     "0.79",
+     "1.11",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41728915",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.53",
+     "0.39",
+     "0.72",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.53",
+     "0.39",
+     "0.72",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41728915",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.90",
+     "0.58",
+     "1.39",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.90",
+     "0.58",
+     "1.39",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41793760",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.4",
+     "0.2",
+     "0.9",
+     "odds",
+     null
+    ],
+    "read": [
+     "0.4",
+     "0.2",
+     "0.9",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41800780",
+    "mark": "right",
+    "why": "",
+    "key": [
+     "1.43",
+     "0.68",
+     "2.97",
+     "risk",
+     [
+      30,
+      35
+     ]
+    ],
+    "read": [
+     "1.43",
+     "0.68",
+     "2.97",
+     "risk",
+     30,
+     35
+    ],
+    "fits": true
+   },
+   {
+    "id": "41837534",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.07",
+     "0.93",
+     "1.22",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.07",
+     "0.93",
+     "1.22",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41837534",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.01",
+     "0.86",
+     "1.17",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.01",
+     "0.86",
+     "1.17",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41837534",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.17",
+     "1.00",
+     "1.38",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.17",
+     "1.00",
+     "1.38",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41837534",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.94",
+     "0.73",
+     "1.21",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.94",
+     "0.73",
+     "1.21",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41837534",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.08",
+     "0.94",
+     "1.24",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.08",
+     "0.94",
+     "1.24",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41837534",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.92",
+     "0.59",
+     "1.43",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.92",
+     "0.59",
+     "1.43",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41837534",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.76",
+     "0.58",
+     "0.99",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.76",
+     "0.58",
+     "0.99",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41837534",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.18",
+     "0.79",
+     "1.76",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.18",
+     "0.79",
+     "1.76",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41967904",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.47",
+     "0.29",
+     "0.77",
+     "hazard",
+     [
+      189,
+      192
+     ]
+    ],
+    "read": [
+     "0.47",
+     "0.29",
+     "0.77",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41967904",
+    "mark": "missed",
+    "why": "",
+    "key": [
+     "0.82",
+     "0.70",
+     "0.96",
+     "hazard",
+     null
+    ],
+    "read": null,
+    "fits": null
+   },
+   {
+    "id": "41967904",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "2.09",
+     "0.82",
+     "5.31",
+     "hazard",
+     null
+    ],
+    "read": [
+     "2.09",
+     "0.82",
+     "5.31",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41967904",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "2.40",
+     "1.58",
+     "3.65",
+     "hazard",
+     null
+    ],
+    "read": [
+     "2.40",
+     "1.58",
+     "3.65",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41967904",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.30",
+     "1.15",
+     "1.48",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.30",
+     "1.15",
+     "1.48",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41967904",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.80",
+     "0.72",
+     "0.89",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.80",
+     "0.72",
+     "0.89",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41967904",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.39",
+     "1.16",
+     "1.66",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.39",
+     "1.16",
+     "1.66",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41967904",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.52",
+     "0.36",
+     "0.75",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.52",
+     "0.36",
+     "0.75",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41967904",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.07",
+     "0.94",
+     "1.20",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.07",
+     "0.94",
+     "1.20",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41967904",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.88",
+     "0.69",
+     "1.13",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.88",
+     "0.69",
+     "1.13",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41985940",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.16",
+     "0.60",
+     "2.24",
+     "rate",
+     [
+      67,
+      76
+     ]
+    ],
+    "read": [
+     "1.16",
+     "0.60",
+     "2.24",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41985940",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.93",
+     "0.60",
+     "6.20",
+     "odds",
+     [
+      67,
+      76
+     ]
+    ],
+    "read": [
+     "1.93",
+     "0.60",
+     "6.20",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41985940",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.01",
+     "0.71",
+     "1.74",
+     "rate",
+     [
+      67,
+      76
+     ]
+    ],
+    "read": [
+     "1.01",
+     "0.71",
+     "1.74",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41985940",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.68",
+     "0.17",
+     "2.63",
+     "rate",
+     [
+      67,
+      76
+     ]
+    ],
+    "read": [
+     "0.68",
+     "0.17",
+     "2.63",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42148875",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.85",
+     "0.76",
+     "0.96",
+     "rate",
+     null
+    ],
+    "read": [
+     "0.85",
+     "0.76",
+     "0.96",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42148875",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.88",
+     "0.78",
+     "0.99",
+     "rate",
+     null
+    ],
+    "read": [
+     "0.88",
+     "0.78",
+     "0.99",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42148875",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.68",
+     "0.52",
+     "0.87",
+     "rate",
+     null
+    ],
+    "read": [
+     "0.68",
+     "0.52",
+     "0.87",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42302394",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.18",
+     "1.06",
+     "1.31",
+     "risk",
+     null
+    ],
+    "read": [
+     "1.18",
+     "1.06",
+     "1.31",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42302394",
+    "mark": "missed",
+    "why": "",
+    "key": [
+     "1.23",
+     "1.12",
+     "1.36",
+     "risk",
+     null
+    ],
+    "read": null,
+    "fits": null
+   },
+   {
+    "id": "42302394",
+    "mark": "missed",
+    "why": "",
+    "key": [
+     "1.11",
+     "1.00",
+     "1.24",
+     "risk",
+     null
+    ],
+    "read": null,
+    "fits": null
+   },
+   {
+    "id": "42302394",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.20",
+     "1.09",
+     "1.33",
+     "risk",
+     null
+    ],
+    "read": [
+     "1.20",
+     "1.09",
+     "1.33",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42307918",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "3.82",
+     "1.02",
+     "15.91",
+     "odds",
+     null
+    ],
+    "read": [
+     "3.82",
+     "1.02",
+     "15.91",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42307918",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "5.37",
+     "1.15",
+     "32.04",
+     "odds",
+     null
+    ],
+    "read": [
+     "5.37",
+     "1.15",
+     "32.04",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42307918",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "5.73",
+     "1.38",
+     "33.5",
+     "odds",
+     null
+    ],
+    "read": [
+     "5.73",
+     "1.38",
+     "33.5",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42359543",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.62",
+     "0.51",
+     "0.75",
+     "rate",
+     null
+    ],
+    "read": [
+     "0.62",
+     "0.51",
+     "0.75",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42406366",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.12",
+     "0.78",
+     "1.58",
+     "rate",
+     null
+    ],
+    "read": [
+     "1.12",
+     "0.78",
+     "1.58",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42507455",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.92",
+     "0.64",
+     "1.33",
+     "rate",
+     [
+      569,
+      589
+     ]
+    ],
+    "read": [
+     "0.92",
+     "0.64",
+     "1.33",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42507455",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.80",
+     "0.55",
+     "1.16",
+     "rate",
+     null
+    ],
+    "read": [
+     "0.80",
+     "0.55",
+     "1.16",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42507456",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.72",
+     "0.54",
+     "0.96",
+     "risk",
+     null
+    ],
+    "read": [
+     "0.72",
+     "0.54",
+     "0.96",
+     "risk",
+     null,
+     null
+    ],
+    "fits": true
+   },
+   {
+    "id": "42508427",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.91",
+     "0.68",
+     "1.23",
+     "hazard",
+     [
+      280,
+      284
+     ]
+    ],
+    "read": [
+     "0.91",
+     "0.68",
+     "1.23",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42557878",
+    "mark": "right",
+    "why": "",
+    "key": [
+     "0.153",
+     "0.02",
+     "1.52",
+     "hazard",
+     [
+      30,
+      30
+     ]
+    ],
+    "read": [
+     "0.153",
+     "0.02",
+     "1.52",
+     "hazard",
+     30,
+     30
+    ],
+    "fits": null
+   },
+   {
+    "id": "42557878",
+    "mark": "wrong",
+    "why": "not a keyed result",
+    "key": null,
+    "read": [
+     "130.5",
+     "79.4",
+     "215.9",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42557878",
+    "mark": "wrong",
+    "why": "not a keyed result",
+    "key": null,
+    "read": [
+     "104.1",
+     "86.4",
+     "152.7",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42561993",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.02",
+     "0.78",
+     "1.31",
+     "hazard",
+     [
+      599,
+      604
+     ]
+    ],
+    "read": [
+     "1.02",
+     "0.78",
+     "1.31",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42561993",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.82",
+     "0.56",
+     "1.14",
+     "hazard",
+     [
+      599,
+      604
+     ]
+    ],
+    "read": [
+     "0.82",
+     "0.56",
+     "1.14",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42561993",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.73",
+     "1.49",
+     "2.00",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.73",
+     "1.49",
+     "2.00",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42561993",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.77",
+     "0.59",
+     "1.00",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.77",
+     "0.59",
+     "1.00",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42563153",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.65",
+     "0.48",
+     "0.89",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.65",
+     "0.48",
+     "0.89",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42567535",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.39",
+     "1.05",
+     "1.85",
+     "odds",
+     null
+    ],
+    "read": [
+     "1.39",
+     "1.05",
+     "1.85",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42570798",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.99",
+     "0.39",
+     "2.50",
+     "hazard",
+     [
+      67,
+      68
+     ]
+    ],
+    "read": [
+     "0.99",
+     "0.39",
+     "2.50",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42570798",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "2.54",
+     "1.57",
+     "4.09",
+     "hazard",
+     [
+      67,
+      68
+     ]
+    ],
+    "read": [
+     "2.54",
+     "1.57",
+     "4.09",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42570798",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "5.20",
+     "2.56",
+     "10.58",
+     "hazard",
+     [
+      67,
+      68
+     ]
+    ],
+    "read": [
+     "5.20",
+     "2.56",
+     "10.58",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42571927",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.47",
+     "1.12",
+     "1.93",
+     "odds",
+     null
+    ],
+    "read": [
+     "1.47",
+     "1.12",
+     "1.93",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42575039",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.70",
+     "0.49",
+     "1.02",
+     "hazard",
+     [
+      63,
+      62
+     ]
+    ],
+    "read": [
+     "0.70",
+     "0.49",
+     "1.02",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42575039",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.15",
+     "0.77",
+     "1.72",
+     "hazard",
+     [
+      63,
+      62
+     ]
+    ],
+    "read": [
+     "1.15",
+     "0.77",
+     "1.72",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42579281",
+    "mark": "right",
+    "why": "",
+    "key": [
+     "1.34",
+     "0.61",
+     "2.92",
+     "odds",
+     [
+      97,
+      103
+     ]
+    ],
+    "read": [
+     "1.34",
+     "0.61",
+     "2.92",
+     "odds",
+     97,
+     103
+    ],
+    "fits": true
+   },
+   {
+    "id": "42585812",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.35",
+     "0.22",
+     "0.57",
+     "risk",
+     null
+    ],
+    "read": [
+     "0.35",
+     "0.22",
+     "0.57",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42585812",
+    "mark": "missed",
+    "why": "",
+    "key": [
+     "2.27",
+     "1.40",
+     "3.68",
+     "risk",
+     null
+    ],
+    "read": null,
+    "fits": null
+   },
+   {
+    "id": "42585812",
+    "mark": "missed",
+    "why": "",
+    "key": [
+     "2.91",
+     "1.84",
+     "4.60",
+     "risk",
+     null
+    ],
+    "read": null,
+    "fits": null
+   },
+   {
+    "id": "42586107",
+    "mark": "right",
+    "why": "",
+    "key": [
+     "1.29",
+     "1.10",
+     "1.51",
+     "risk",
+     [
+      1072,
+      1152
+     ]
+    ],
+    "read": [
+     "1.29",
+     "1.10",
+     "1.51",
+     "risk",
+     1072,
+     1152
+    ],
+    "fits": false
+   },
+   {
+    "id": "42586107",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "5.95",
+     "2.18",
+     "16.2",
+     "risk",
+     [
+      1072,
+      1152
+     ]
+    ],
+    "read": [
+     "5.95",
+     "2.18",
+     "16.2",
+     "risk",
+     null,
+     null
+    ],
+    "fits": false
+   },
+   {
+    "id": "42588169",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.93",
+     "0.65",
+     "1.33",
+     "hazard",
+     [
+      66,
+      70
+     ]
+    ],
+    "read": [
+     "0.93",
+     "0.65",
+     "1.33",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42594878",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.47",
+     "0.33",
+     "0.67",
+     "risk",
+     null
+    ],
+    "read": [
+     "0.47",
+     "0.33",
+     "0.67",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42594931",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.20",
+     "1.00",
+     "1.43",
+     "risk",
+     null
+    ],
+    "read": [
+     "1.20",
+     "1.00",
+     "1.43",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42594931",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.99",
+     "0.75",
+     "1.31",
+     "risk",
+     null
+    ],
+    "read": [
+     "0.99",
+     "0.75",
+     "1.31",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42595654",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.66",
+     "0.54",
+     "0.81",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.66",
+     "0.54",
+     "0.81",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42595654",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.20",
+     "0.08",
+     "0.44",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.20",
+     "0.08",
+     "0.44",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42595654",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.55",
+     "0.20",
+     "1.38",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.55",
+     "0.20",
+     "1.38",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42595654",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.51",
+     "0.20",
+     "1.18",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.51",
+     "0.20",
+     "1.18",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42595654",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.20",
+     "0.07",
+     "0.48",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.20",
+     "0.07",
+     "0.48",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42595654",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.79",
+     "0.33",
+     "1.77",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.79",
+     "0.33",
+     "1.77",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42595654",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.57",
+     "0.24",
+     "1.27",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.57",
+     "0.24",
+     "1.27",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42600074",
+    "mark": "right",
+    "why": "",
+    "key": [
+     "1.76",
+     "0.95",
+     "3.27",
+     "odds",
+     [
+      100,
+      100
+     ]
+    ],
+    "read": [
+     "1.76",
+     "0.95",
+     "3.27",
+     "odds",
+     100,
+     100
+    ],
+    "fits": true
+   },
+   {
+    "id": "42601614",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "2.07",
+     "1.30",
+     "3.29",
+     "hazard",
+     null
+    ],
+    "read": [
+     "2.07",
+     "1.30",
+     "3.29",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42601614",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.81",
+     "1.14",
+     "2.88",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.81",
+     "1.14",
+     "2.88",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42607762",
+    "mark": "right",
+    "why": "",
+    "key": [
+     "0.73",
+     "0.63",
+     "0.86",
+     "hazard",
+     [
+      563,
+      562
+     ]
+    ],
+    "read": [
+     "0.73",
+     "0.63",
+     "0.86",
+     "hazard",
+     563,
+     562
+    ],
+    "fits": true
+   },
+   {
+    "id": "42607762",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.49",
+     "0.42",
+     "0.57",
+     "hazard",
+     [
+      563,
+      562
+     ]
+    ],
+    "read": [
+     "0.49",
+     "0.42",
+     "0.57",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42608232",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.52",
+     "0.25",
+     "1.1",
+     "hazard",
+     [
+      75,
+      76
+     ]
+    ],
+    "read": [
+     "0.52",
+     "0.25",
+     "1.1",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": false
+   },
+   {
+    "id": "42613086",
+    "mark": "right",
+    "why": "",
+    "key": [
+     "1.23",
+     "0.94",
+     "1.60",
+     "odds",
+     [
+      441,
+      445
+     ]
+    ],
+    "read": [
+     "1.23",
+     "0.94",
+     "1.60",
+     "odds",
+     441,
+     445
+    ],
+    "fits": true
+   },
+   {
+    "id": "42613086",
+    "mark": "right",
+    "why": "",
+    "key": [
+     "1.36",
+     "1.02",
+     "1.81",
+     "odds",
+     [
+      347,
+      445
+     ]
+    ],
+    "read": [
+     "1.36",
+     "1.02",
+     "1.81",
+     "odds",
+     347,
+     445
+    ],
+    "fits": true
+   },
+   {
+    "id": "42623314",
+    "mark": "right",
+    "why": "",
+    "key": [
+     "0.23",
+     "0.09",
+     "0.59",
+     "odds",
+     [
+      161,
+      161
+     ]
+    ],
+    "read": [
+     "0.23",
+     "0.09",
+     "0.59",
+     "odds",
+     161,
+     161
+    ],
+    "fits": true
+   },
+   {
+    "id": "42625281",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.88",
+     "0.57",
+     "1.34",
+     "risk",
+     null
+    ],
+    "read": [
+     "0.88",
+     "0.57",
+     "1.34",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42625281",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.57",
+     "0.37",
+     "0.86",
+     "risk",
+     null
+    ],
+    "read": [
+     "0.57",
+     "0.37",
+     "0.86",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42628649",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.13",
+     "0.02",
+     "0.92",
+     "risk",
+     null
+    ],
+    "read": [
+     "0.13",
+     "0.02",
+     "0.92",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42628649",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.95",
+     "0.38",
+     "2.39",
+     "risk",
+     null
+    ],
+    "read": [
+     "0.95",
+     "0.38",
+     "2.39",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42632258",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.73",
+     "1.13",
+     "2.65",
+     "risk",
+     null
+    ],
+    "read": [
+     "1.73",
+     "1.13",
+     "2.65",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42632258",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.46",
+     "1.04",
+     "2.04",
+     "risk",
+     null
+    ],
+    "read": [
+     "1.46",
+     "1.04",
+     "2.04",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42632258",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "2.17",
+     "1.55",
+     "3.03",
+     "risk",
+     null
+    ],
+    "read": [
+     "2.17",
+     "1.55",
+     "3.03",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42633754",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "3.7",
+     "1.7",
+     "8.0",
+     "hazard",
+     null
+    ],
+    "read": [
+     "3.7",
+     "1.7",
+     "8.0",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42633754",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.90",
+     "1.29",
+     "2.81",
+     "hazard",
+     [
+      168,
+      163
+     ]
+    ],
+    "read": [
+     "1.90",
+     "1.29",
+     "2.81",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42636977",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.65",
+     "0.53",
+     "0.78",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.65",
+     "0.53",
+     "0.78",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42636977",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.65",
+     "0.53",
+     "0.81",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.65",
+     "0.53",
+     "0.81",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42636977",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.72",
+     "0.56",
+     "0.93",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.72",
+     "0.56",
+     "0.93",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42637114",
+    "mark": "wrong",
+    "why": "groups swapped",
+    "key": [
+     "1.00",
+     "0.76",
+     "1.33",
+     "risk",
+     [
+      104,
+      96
+     ]
+    ],
+    "read": [
+     "1.00",
+     "0.76",
+     "1.33",
+     "risk",
+     96,
+     104
+    ],
+    "fits": true
+   },
+   {
+    "id": "42637879",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.67",
+     "0.55",
+     "0.82",
+     "hazard",
+     [
+      368,
+      369
+     ]
+    ],
+    "read": [
+     "0.67",
+     "0.55",
+     "0.82",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42637879",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.51",
+     "0.41",
+     "0.63",
+     "hazard",
+     [
+      368,
+      369
+     ]
+    ],
+    "read": [
+     "0.51",
+     "0.41",
+     "0.63",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42642691",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.19",
+     "0.87",
+     "1.65",
+     "risk",
+     null
+    ],
+    "read": [
+     "1.19",
+     "0.87",
+     "1.65",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42648022",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.16",
+     "0.70",
+     "1.93",
+     "odds",
+     null
+    ],
+    "read": [
+     "1.16",
+     "0.70",
+     "1.93",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42648022",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.96",
+     "0.71",
+     "1.31",
+     "odds",
+     null
+    ],
+    "read": [
+     "0.96",
+     "0.71",
+     "1.31",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42648022",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.59",
+     "0.36",
+     "0.96",
+     "odds",
+     null
+    ],
+    "read": [
+     "0.59",
+     "0.36",
+     "0.96",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42648022",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.57",
+     "0.35",
+     "0.94",
+     "odds",
+     null
+    ],
+    "read": [
+     "0.57",
+     "0.35",
+     "0.94",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42648022",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.69",
+     "1.16",
+     "2.46",
+     "odds",
+     null
+    ],
+    "read": [
+     "1.69",
+     "1.16",
+     "2.46",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42648160",
+    "mark": "right",
+    "why": "",
+    "key": [
+     "1.02",
+     "0.49",
+     "2.12",
+     "risk",
+     [
+      52,
+      44
+     ]
+    ],
+    "read": [
+     "1.02",
+     "0.49",
+     "2.12",
+     "risk",
+     52,
+     44
+    ],
+    "fits": true
+   },
+   {
+    "id": "42648300",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.95",
+     "0.67",
+     "1.32",
+     "hazard",
+     [
+      225,
+      174
+     ]
+    ],
+    "read": [
+     "0.95",
+     "0.67",
+     "1.32",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": false
+   },
+   {
+    "id": "42649257",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.78",
+     "0.65",
+     "0.94",
+     "odds",
+     null
+    ],
+    "read": [
+     "0.78",
+     "0.65",
+     "0.94",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42649257",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.88",
+     "0.68",
+     "1.13",
+     "odds",
+     null
+    ],
+    "read": [
+     "0.88",
+     "0.68",
+     "1.13",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42659762",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.26",
+     "0.8",
+     "1.9",
+     "odds",
+     null
+    ],
+    "read": [
+     "1.26",
+     "0.8",
+     "1.9",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42659762",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.91",
+     "0.7",
+     "1.1",
+     "odds",
+     null
+    ],
+    "read": [
+     "0.91",
+     "0.7",
+     "1.1",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42659762",
+    "mark": "right",
+    "why": "",
+    "key": [
+     "1.95",
+     "1.4",
+     "2.7",
+     "odds",
+     [
+      940,
+      1261
+     ]
+    ],
+    "read": [
+     "1.95",
+     "1.4",
+     "2.7",
+     "odds",
+     940,
+     1261
+    ],
+    "fits": false
+   },
+   {
+    "id": "42660066",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "4.79",
+     "1.14",
+     "26.4",
+     "odds",
+     null
+    ],
+    "read": [
+     "4.79",
+     "1.14",
+     "26.4",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42666029",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.76",
+     "0.72",
+     "0.81",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.76",
+     "0.72",
+     "0.81",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42666029",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.79",
+     "0.73",
+     "0.85",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.79",
+     "0.73",
+     "0.85",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42666029",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.58",
+     "1.39",
+     "1.79",
+     "risk",
+     null
+    ],
+    "read": [
+     "1.58",
+     "1.39",
+     "1.79",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42666029",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.38",
+     "1.23",
+     "1.56",
+     "risk",
+     null
+    ],
+    "read": [
+     "1.38",
+     "1.23",
+     "1.56",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42675189",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.78",
+     "0.66",
+     "0.92",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.78",
+     "0.66",
+     "0.92",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42675189",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.65",
+     "0.47",
+     "0.92",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.65",
+     "0.47",
+     "0.92",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42675189",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.80",
+     "0.69",
+     "0.93",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.80",
+     "0.69",
+     "0.93",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42677894",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "2.29",
+     "1.48",
+     "3.56",
+     "hazard",
+     [
+      160,
+      160
+     ]
+    ],
+    "read": [
+     "2.29",
+     "1.48",
+     "3.56",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": false
+   },
+   {
+    "id": "42679007",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.16",
+     "1.12",
+     "1.20",
+     "hazard",
+     [
+      59239,
+      69671
+     ]
+    ],
+    "read": [
+     "1.16",
+     "1.12",
+     "1.20",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42679007",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.50",
+     "0.45",
+     "0.55",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.50",
+     "0.45",
+     "0.55",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42679007",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.14",
+     "1.05",
+     "1.25",
+     "risk",
+     null
+    ],
+    "read": [
+     "1.14",
+     "1.05",
+     "1.25",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42679007",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.19",
+     "1.05",
+     "1.35",
+     "risk",
+     [
+      59239,
+      69671
+     ]
+    ],
+    "read": [
+     "1.19",
+     "1.05",
+     "1.35",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42685256",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.86",
+     "0.72",
+     "1.03",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.86",
+     "0.72",
+     "1.03",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42685256",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.04",
+     "0.67",
+     "1.62",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.04",
+     "0.67",
+     "1.62",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42685256",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.80",
+     "0.66",
+     "0.97",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.80",
+     "0.66",
+     "0.97",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42685256",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.06",
+     "0.65",
+     "1.71",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.06",
+     "0.65",
+     "1.71",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42685256",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.79",
+     "0.64",
+     "0.96",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.79",
+     "0.64",
+     "0.96",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42685256",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.13",
+     "0.60",
+     "2.13",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.13",
+     "0.60",
+     "2.13",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42685343",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "2.59",
+     "1.11",
+     "6.01",
+     "odds",
+     null
+    ],
+    "read": [
+     "2.59",
+     "1.11",
+     "6.01",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42685343",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "3.31",
+     "1.16",
+     "9.42",
+     "odds",
+     null
+    ],
+    "read": [
+     "3.31",
+     "1.16",
+     "9.42",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42685343",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "3.57",
+     "1.19",
+     "10.75",
+     "odds",
+     null
+    ],
+    "read": [
+     "3.57",
+     "1.19",
+     "10.75",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42685733",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.23",
+     "0.83",
+     "1.82",
+     "hazard",
+     [
+      385,
+      386
+     ]
+    ],
+    "read": [
+     "1.23",
+     "0.83",
+     "1.82",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42686507",
+    "mark": "right",
+    "why": "",
+    "key": [
+     "1.24",
+     "1.02",
+     "1.52",
+     "odds",
+     [
+      1109,
+      1001
+     ]
+    ],
+    "read": [
+     "1.24",
+     "1.02",
+     "1.52",
+     "odds",
+     1109,
+     1001
+    ],
+    "fits": true
+   },
+   {
+    "id": "42686507",
+    "mark": "right",
+    "why": "",
+    "key": [
+     "1.22",
+     "1.00",
+     "1.49",
+     "odds",
+     [
+      1109,
+      1001
+     ]
+    ],
+    "read": [
+     "1.22",
+     "1.00",
+     "1.49",
+     "odds",
+     1109,
+     1001
+    ],
+    "fits": true
+   },
+   {
+    "id": "42686507",
+    "mark": "missed",
+    "why": "",
+    "key": [
+     "1.51",
+     "1.06",
+     "2.15",
+     "odds",
+     [
+      1109,
+      1001
+     ]
+    ],
+    "read": null,
+    "fits": null
+   },
+   {
+    "id": "42686507",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.11",
+     "1.06",
+     "1.17",
+     "rate",
+     [
+      1109,
+      1001
+     ]
+    ],
+    "read": [
+     "1.11",
+     "1.06",
+     "1.17",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42686507",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.15",
+     "0.99",
+     "1.33",
+     "rate",
+     [
+      1109,
+      1001
+     ]
+    ],
+    "read": [
+     "1.15",
+     "0.99",
+     "1.33",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42686507",
+    "mark": "missed",
+    "why": "",
+    "key": [
+     "1.15",
+     "0.99",
+     "1.35",
+     "rate",
+     [
+      1109,
+      1001
+     ]
+    ],
+    "read": null,
+    "fits": null
+   },
+   {
+    "id": "42686507",
+    "mark": "missed",
+    "why": "",
+    "key": [
+     "1.06",
+     "0.54",
+     "2.06",
+     "rate",
+     [
+      1109,
+      1001
+     ]
+    ],
+    "read": null,
+    "fits": null
+   },
+   {
+    "id": "42686507",
+    "mark": "missed",
+    "why": "",
+    "key": [
+     "1.11",
+     "0.48",
+     "2.60",
+     "rate",
+     [
+      1109,
+      1001
+     ]
+    ],
+    "read": null,
+    "fits": null
+   },
+   {
+    "id": "42686507",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.10",
+     "0.95",
+     "1.27",
+     "rate",
+     [
+      1109,
+      1001
+     ]
+    ],
+    "read": [
+     "1.10",
+     "0.95",
+     "1.27",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42686507",
+    "mark": "wrong",
+    "why": "not a keyed result",
+    "key": null,
+    "read": [
+     "1.27",
+     "1.10",
+     "1.27",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42687162",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.1875",
+     "0.0864",
+     "0.4069",
+     "risk",
+     [
+      48,
+      48
+     ]
+    ],
+    "read": [
+     "0.1875",
+     "0.0864",
+     "0.4069",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42692034",
+    "mark": "right",
+    "why": "",
+    "key": [
+     "26.2",
+     "13.1",
+     "52.5",
+     "odds",
+     [
+      278,
+      132
+     ]
+    ],
+    "read": [
+     "26.2",
+     "13.1",
+     "52.5",
+     "odds",
+     278,
+     132
+    ],
+    "fits": true
+   },
+   {
+    "id": "42693329",
+    "mark": "right",
+    "why": "",
+    "key": [
+     "0.84",
+     "0.57",
+     "1.24",
+     "rate",
+     [
+      188,
+      180
+     ]
+    ],
+    "read": [
+     "0.84",
+     "0.57",
+     "1.24",
+     "rate",
+     188,
+     180
+    ],
+    "fits": true
+   },
+   {
+    "id": "42693329",
+    "mark": "right",
+    "why": "",
+    "key": [
+     "0.89",
+     "0.63",
+     "1.26",
+     "hazard",
+     [
+      188,
+      180
+     ]
+    ],
+    "read": [
+     "0.89",
+     "0.63",
+     "1.26",
+     "hazard",
+     188,
+     180
+    ],
+    "fits": true
+   }
+  ]
+ },
+ "reader without the arithmetic": {
+  "total": {
+   "right": 13,
+   "asked": 124,
+   "wrong": 10,
+   "missed": 9
+  },
+  "why": {
+   "asked: sizes not printed": 91,
+   "wrong: sizes not printed": 2,
+   "asked: sizes were printed": 33,
+   "wrong: not a keyed result": 7,
+   "missed": 9,
+   "wrong: groups swapped": 1
+  },
+  "rows": [
+   {
+    "id": "41696912",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.19",
+     "0.55",
+     "2.58",
+     "rate",
+     null
+    ],
+    "read": [
+     "1.19",
+     "0.55",
+     "2.58",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41728915",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.79",
+     "0.69",
+     "0.89",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.79",
+     "0.69",
+     "0.89",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41728915",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.63",
+     "0.52",
+     "0.76",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.63",
+     "0.52",
+     "0.76",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41728915",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.93",
+     "0.79",
+     "1.11",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.93",
+     "0.79",
+     "1.11",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41728915",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.53",
+     "0.39",
+     "0.72",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.53",
+     "0.39",
+     "0.72",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41728915",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.90",
+     "0.58",
+     "1.39",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.90",
+     "0.58",
+     "1.39",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41793760",
+    "mark": "wrong",
+    "why": "sizes not printed",
+    "key": [
+     "0.4",
+     "0.2",
+     "0.9",
+     "odds",
+     null
+    ],
+    "read": [
+     "0.4",
+     "0.2",
+     "0.9",
+     "odds",
+     183,
+     205
+    ],
+    "fits": null
+   },
+   {
+    "id": "41800780",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.43",
+     "0.68",
+     "2.97",
+     "risk",
+     [
+      30,
+      35
+     ]
+    ],
+    "read": [
+     "1.43",
+     "0.68",
+     "2.97",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41837534",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.07",
+     "0.93",
+     "1.22",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.07",
+     "0.93",
+     "1.22",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41837534",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.01",
+     "0.86",
+     "1.17",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.01",
+     "0.86",
+     "1.17",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41837534",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.17",
+     "1.00",
+     "1.38",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.17",
+     "1.00",
+     "1.38",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41837534",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.94",
+     "0.73",
+     "1.21",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.94",
+     "0.73",
+     "1.21",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41837534",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.08",
+     "0.94",
+     "1.24",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.08",
+     "0.94",
+     "1.24",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41837534",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.92",
+     "0.59",
+     "1.43",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.92",
+     "0.59",
+     "1.43",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41837534",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.76",
+     "0.58",
+     "0.99",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.76",
+     "0.58",
+     "0.99",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41837534",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.18",
+     "0.79",
+     "1.76",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.18",
+     "0.79",
+     "1.76",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41837534",
+    "mark": "wrong",
+    "why": "not a keyed result",
+    "key": null,
+    "read": [
+     "1.72",
+     "1.92",
+     "2.81",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41837534",
+    "mark": "wrong",
+    "why": "not a keyed result",
+    "key": null,
+    "read": [
+     "1.66",
+     "2",
+     "2",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41967904",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.47",
+     "0.29",
+     "0.77",
+     "hazard",
+     [
+      189,
+      192
+     ]
+    ],
+    "read": [
+     "0.47",
+     "0.29",
+     "0.77",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41967904",
+    "mark": "missed",
+    "why": "",
+    "key": [
+     "0.82",
+     "0.70",
+     "0.96",
+     "hazard",
+     null
+    ],
+    "read": null,
+    "fits": null
+   },
+   {
+    "id": "41967904",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "2.09",
+     "0.82",
+     "5.31",
+     "hazard",
+     null
+    ],
+    "read": [
+     "2.09",
+     "0.82",
+     "5.31",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41967904",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "2.40",
+     "1.58",
+     "3.65",
+     "hazard",
+     null
+    ],
+    "read": [
+     "2.40",
+     "1.58",
+     "3.65",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41967904",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.30",
+     "1.15",
+     "1.48",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.30",
+     "1.15",
+     "1.48",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41967904",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.80",
+     "0.72",
+     "0.89",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.80",
+     "0.72",
+     "0.89",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41967904",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.39",
+     "1.16",
+     "1.66",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.39",
+     "1.16",
+     "1.66",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41967904",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.52",
+     "0.36",
+     "0.75",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.52",
+     "0.36",
+     "0.75",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41967904",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.07",
+     "0.94",
+     "1.20",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.07",
+     "0.94",
+     "1.20",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41967904",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.88",
+     "0.69",
+     "1.13",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.88",
+     "0.69",
+     "1.13",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41985940",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.16",
+     "0.60",
+     "2.24",
+     "rate",
+     [
+      67,
+      76
+     ]
+    ],
+    "read": [
+     "1.16",
+     "0.60",
+     "2.24",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41985940",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.93",
+     "0.60",
+     "6.20",
+     "odds",
+     [
+      67,
+      76
+     ]
+    ],
+    "read": [
+     "1.93",
+     "0.60",
+     "6.20",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41985940",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.01",
+     "0.71",
+     "1.74",
+     "rate",
+     [
+      67,
+      76
+     ]
+    ],
+    "read": [
+     "1.01",
+     "0.71",
+     "1.74",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41985940",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.68",
+     "0.17",
+     "2.63",
+     "rate",
+     [
+      67,
+      76
+     ]
+    ],
+    "read": [
+     "0.68",
+     "0.17",
+     "2.63",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42148875",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.85",
+     "0.76",
+     "0.96",
+     "rate",
+     null
+    ],
+    "read": [
+     "0.85",
+     "0.76",
+     "0.96",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42148875",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.88",
+     "0.78",
+     "0.99",
+     "rate",
+     null
+    ],
+    "read": [
+     "0.88",
+     "0.78",
+     "0.99",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42148875",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.68",
+     "0.52",
+     "0.87",
+     "rate",
+     null
+    ],
+    "read": [
+     "0.68",
+     "0.52",
+     "0.87",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42302394",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.18",
+     "1.06",
+     "1.31",
+     "risk",
+     null
+    ],
+    "read": [
+     "1.18",
+     "1.06",
+     "1.31",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42302394",
+    "mark": "missed",
+    "why": "",
+    "key": [
+     "1.23",
+     "1.12",
+     "1.36",
+     "risk",
+     null
+    ],
+    "read": null,
+    "fits": null
+   },
+   {
+    "id": "42302394",
+    "mark": "missed",
+    "why": "",
+    "key": [
+     "1.11",
+     "1.00",
+     "1.24",
+     "risk",
+     null
+    ],
+    "read": null,
+    "fits": null
+   },
+   {
+    "id": "42302394",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.20",
+     "1.09",
+     "1.33",
+     "risk",
+     null
+    ],
+    "read": [
+     "1.20",
+     "1.09",
+     "1.33",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42307918",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "3.82",
+     "1.02",
+     "15.91",
+     "odds",
+     null
+    ],
+    "read": [
+     "3.82",
+     "1.02",
+     "15.91",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42307918",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "5.37",
+     "1.15",
+     "32.04",
+     "odds",
+     null
+    ],
+    "read": [
+     "5.37",
+     "1.15",
+     "32.04",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42307918",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "5.73",
+     "1.38",
+     "33.5",
+     "odds",
+     null
+    ],
+    "read": [
+     "5.73",
+     "1.38",
+     "33.5",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42359543",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.62",
+     "0.51",
+     "0.75",
+     "rate",
+     null
+    ],
+    "read": [
+     "0.62",
+     "0.51",
+     "0.75",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42406366",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.12",
+     "0.78",
+     "1.58",
+     "rate",
+     null
+    ],
+    "read": [
+     "1.12",
+     "0.78",
+     "1.58",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42507455",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.92",
+     "0.64",
+     "1.33",
+     "rate",
+     [
+      569,
+      589
+     ]
+    ],
+    "read": [
+     "0.92",
+     "0.64",
+     "1.33",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42507455",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.80",
+     "0.55",
+     "1.16",
+     "rate",
+     null
+    ],
+    "read": [
+     "0.80",
+     "0.55",
+     "1.16",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42507456",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.72",
+     "0.54",
+     "0.96",
+     "risk",
+     null
+    ],
+    "read": [
+     "0.72",
+     "0.54",
+     "0.96",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42508427",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.91",
+     "0.68",
+     "1.23",
+     "hazard",
+     [
+      280,
+      284
+     ]
+    ],
+    "read": [
+     "0.91",
+     "0.68",
+     "1.23",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42557878",
+    "mark": "right",
+    "why": "",
+    "key": [
+     "0.153",
+     "0.02",
+     "1.52",
+     "hazard",
+     [
+      30,
+      30
+     ]
+    ],
+    "read": [
+     "0.153",
+     "0.02",
+     "1.52",
+     "hazard",
+     30,
+     30
+    ],
+    "fits": null
+   },
+   {
+    "id": "42557878",
+    "mark": "wrong",
+    "why": "not a keyed result",
+    "key": null,
+    "read": [
+     "130.5",
+     "79.4",
+     "215.9",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42557878",
+    "mark": "wrong",
+    "why": "not a keyed result",
+    "key": null,
+    "read": [
+     "104.1",
+     "86.4",
+     "152.7",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42561993",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.02",
+     "0.78",
+     "1.31",
+     "hazard",
+     [
+      599,
+      604
+     ]
+    ],
+    "read": [
+     "1.02",
+     "0.78",
+     "1.31",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42561993",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.82",
+     "0.56",
+     "1.14",
+     "hazard",
+     [
+      599,
+      604
+     ]
+    ],
+    "read": [
+     "0.82",
+     "0.56",
+     "1.14",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42561993",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.73",
+     "1.49",
+     "2.00",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.73",
+     "1.49",
+     "2.00",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42561993",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.77",
+     "0.59",
+     "1.00",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.77",
+     "0.59",
+     "1.00",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42563153",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.65",
+     "0.48",
+     "0.89",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.65",
+     "0.48",
+     "0.89",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42567535",
+    "mark": "wrong",
+    "why": "sizes not printed",
+    "key": [
+     "1.39",
+     "1.05",
+     "1.85",
+     "odds",
+     null
+    ],
+    "read": [
+     "1.39",
+     "1.05",
+     "1.85",
+     "odds",
+     212,
+     224
+    ],
+    "fits": null
+   },
+   {
+    "id": "42570798",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.99",
+     "0.39",
+     "2.50",
+     "hazard",
+     [
+      67,
+      68
+     ]
+    ],
+    "read": [
+     "0.99",
+     "0.39",
+     "2.50",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42570798",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "2.54",
+     "1.57",
+     "4.09",
+     "hazard",
+     [
+      67,
+      68
+     ]
+    ],
+    "read": [
+     "2.54",
+     "1.57",
+     "4.09",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42570798",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "5.20",
+     "2.56",
+     "10.58",
+     "hazard",
+     [
+      67,
+      68
+     ]
+    ],
+    "read": [
+     "5.20",
+     "2.56",
+     "10.58",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42571927",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.47",
+     "1.12",
+     "1.93",
+     "odds",
+     null
+    ],
+    "read": [
+     "1.47",
+     "1.12",
+     "1.93",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42575039",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.70",
+     "0.49",
+     "1.02",
+     "hazard",
+     [
+      63,
+      62
+     ]
+    ],
+    "read": [
+     "0.70",
+     "0.49",
+     "1.02",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42575039",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.15",
+     "0.77",
+     "1.72",
+     "hazard",
+     [
+      63,
+      62
+     ]
+    ],
+    "read": [
+     "1.15",
+     "0.77",
+     "1.72",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42575039",
+    "mark": "wrong",
+    "why": "not a keyed result",
+    "key": null,
+    "read": [
+     "2.6",
+     "3.0",
+     "8.3",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42579281",
+    "mark": "right",
+    "why": "",
+    "key": [
+     "1.34",
+     "0.61",
+     "2.92",
+     "odds",
+     [
+      97,
+      103
+     ]
+    ],
+    "read": [
+     "1.34",
+     "0.61",
+     "2.92",
+     "odds",
+     97,
+     103
+    ],
+    "fits": null
+   },
+   {
+    "id": "42585812",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.35",
+     "0.22",
+     "0.57",
+     "risk",
+     null
+    ],
+    "read": [
+     "0.35",
+     "0.22",
+     "0.57",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42585812",
+    "mark": "missed",
+    "why": "",
+    "key": [
+     "2.27",
+     "1.40",
+     "3.68",
+     "risk",
+     null
+    ],
+    "read": null,
+    "fits": null
+   },
+   {
+    "id": "42585812",
+    "mark": "missed",
+    "why": "",
+    "key": [
+     "2.91",
+     "1.84",
+     "4.60",
+     "risk",
+     null
+    ],
+    "read": null,
+    "fits": null
+   },
+   {
+    "id": "42586107",
+    "mark": "right",
+    "why": "",
+    "key": [
+     "1.29",
+     "1.10",
+     "1.51",
+     "risk",
+     [
+      1072,
+      1152
+     ]
+    ],
+    "read": [
+     "1.29",
+     "1.10",
+     "1.51",
+     "risk",
+     1072,
+     1152
+    ],
+    "fits": null
+   },
+   {
+    "id": "42586107",
+    "mark": "right",
+    "why": "",
+    "key": [
+     "5.95",
+     "2.18",
+     "16.2",
+     "risk",
+     [
+      1072,
+      1152
+     ]
+    ],
+    "read": [
+     "5.95",
+     "2.18",
+     "16.2",
+     "risk",
+     1072,
+     1152
+    ],
+    "fits": null
+   },
+   {
+    "id": "42588169",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.93",
+     "0.65",
+     "1.33",
+     "hazard",
+     [
+      66,
+      70
+     ]
+    ],
+    "read": [
+     "0.93",
+     "0.65",
+     "1.33",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42594878",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.47",
+     "0.33",
+     "0.67",
+     "risk",
+     null
+    ],
+    "read": [
+     "0.47",
+     "0.33",
+     "0.67",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42594931",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.20",
+     "1.00",
+     "1.43",
+     "risk",
+     null
+    ],
+    "read": [
+     "1.20",
+     "1.00",
+     "1.43",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42594931",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.99",
+     "0.75",
+     "1.31",
+     "risk",
+     null
+    ],
+    "read": [
+     "0.99",
+     "0.75",
+     "1.31",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42595654",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.66",
+     "0.54",
+     "0.81",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.66",
+     "0.54",
+     "0.81",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42595654",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.20",
+     "0.08",
+     "0.44",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.20",
+     "0.08",
+     "0.44",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42595654",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.55",
+     "0.20",
+     "1.38",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.55",
+     "0.20",
+     "1.38",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42595654",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.51",
+     "0.20",
+     "1.18",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.51",
+     "0.20",
+     "1.18",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42595654",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.20",
+     "0.07",
+     "0.48",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.20",
+     "0.07",
+     "0.48",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42595654",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.79",
+     "0.33",
+     "1.77",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.79",
+     "0.33",
+     "1.77",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42595654",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.57",
+     "0.24",
+     "1.27",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.57",
+     "0.24",
+     "1.27",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42600074",
+    "mark": "right",
+    "why": "",
+    "key": [
+     "1.76",
+     "0.95",
+     "3.27",
+     "odds",
+     [
+      100,
+      100
+     ]
+    ],
+    "read": [
+     "1.76",
+     "0.95",
+     "3.27",
+     "odds",
+     100,
+     100
+    ],
+    "fits": null
+   },
+   {
+    "id": "42601614",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "2.07",
+     "1.30",
+     "3.29",
+     "hazard",
+     null
+    ],
+    "read": [
+     "2.07",
+     "1.30",
+     "3.29",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42601614",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.81",
+     "1.14",
+     "2.88",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.81",
+     "1.14",
+     "2.88",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42607762",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.73",
+     "0.63",
+     "0.86",
+     "hazard",
+     [
+      563,
+      562
+     ]
+    ],
+    "read": [
+     "0.73",
+     "0.63",
+     "0.86",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42607762",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.49",
+     "0.42",
+     "0.57",
+     "hazard",
+     [
+      563,
+      562
+     ]
+    ],
+    "read": [
+     "0.49",
+     "0.42",
+     "0.57",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42608232",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.52",
+     "0.25",
+     "1.1",
+     "hazard",
+     [
+      75,
+      76
+     ]
+    ],
+    "read": [
+     "0.52",
+     "0.25",
+     "1.1",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42613086",
+    "mark": "right",
+    "why": "",
+    "key": [
+     "1.23",
+     "0.94",
+     "1.60",
+     "odds",
+     [
+      441,
+      445
+     ]
+    ],
+    "read": [
+     "1.23",
+     "0.94",
+     "1.60",
+     "odds",
+     441,
+     445
+    ],
+    "fits": null
+   },
+   {
+    "id": "42613086",
+    "mark": "right",
+    "why": "",
+    "key": [
+     "1.36",
+     "1.02",
+     "1.81",
+     "odds",
+     [
+      347,
+      445
+     ]
+    ],
+    "read": [
+     "1.36",
+     "1.02",
+     "1.81",
+     "odds",
+     347,
+     445
+    ],
+    "fits": null
+   },
+   {
+    "id": "42623314",
+    "mark": "right",
+    "why": "",
+    "key": [
+     "0.23",
+     "0.09",
+     "0.59",
+     "odds",
+     [
+      161,
+      161
+     ]
+    ],
+    "read": [
+     "0.23",
+     "0.09",
+     "0.59",
+     "odds",
+     161,
+     161
+    ],
+    "fits": null
+   },
+   {
+    "id": "42625281",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.88",
+     "0.57",
+     "1.34",
+     "risk",
+     null
+    ],
+    "read": [
+     "0.88",
+     "0.57",
+     "1.34",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42625281",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.57",
+     "0.37",
+     "0.86",
+     "risk",
+     null
+    ],
+    "read": [
+     "0.57",
+     "0.37",
+     "0.86",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42628649",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.13",
+     "0.02",
+     "0.92",
+     "risk",
+     null
+    ],
+    "read": [
+     "0.13",
+     "0.02",
+     "0.92",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42628649",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.95",
+     "0.38",
+     "2.39",
+     "risk",
+     null
+    ],
+    "read": [
+     "0.95",
+     "0.38",
+     "2.39",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42632258",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.73",
+     "1.13",
+     "2.65",
+     "risk",
+     null
+    ],
+    "read": [
+     "1.73",
+     "1.13",
+     "2.65",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42632258",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.46",
+     "1.04",
+     "2.04",
+     "risk",
+     null
+    ],
+    "read": [
+     "1.46",
+     "1.04",
+     "2.04",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42632258",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "2.17",
+     "1.55",
+     "3.03",
+     "risk",
+     null
+    ],
+    "read": [
+     "2.17",
+     "1.55",
+     "3.03",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42633754",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "3.7",
+     "1.7",
+     "8.0",
+     "hazard",
+     null
+    ],
+    "read": [
+     "3.7",
+     "1.7",
+     "8.0",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42633754",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.90",
+     "1.29",
+     "2.81",
+     "hazard",
+     [
+      168,
+      163
+     ]
+    ],
+    "read": [
+     "1.90",
+     "1.29",
+     "2.81",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42636977",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.65",
+     "0.53",
+     "0.78",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.65",
+     "0.53",
+     "0.78",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42636977",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.65",
+     "0.53",
+     "0.81",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.65",
+     "0.53",
+     "0.81",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42636977",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.72",
+     "0.56",
+     "0.93",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.72",
+     "0.56",
+     "0.93",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42637114",
+    "mark": "wrong",
+    "why": "groups swapped",
+    "key": [
+     "1.00",
+     "0.76",
+     "1.33",
+     "risk",
+     [
+      104,
+      96
+     ]
+    ],
+    "read": [
+     "1.00",
+     "0.76",
+     "1.33",
+     "risk",
+     96,
+     104
+    ],
+    "fits": null
+   },
+   {
+    "id": "42637879",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.67",
+     "0.55",
+     "0.82",
+     "hazard",
+     [
+      368,
+      369
+     ]
+    ],
+    "read": [
+     "0.67",
+     "0.55",
+     "0.82",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42637879",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.51",
+     "0.41",
+     "0.63",
+     "hazard",
+     [
+      368,
+      369
+     ]
+    ],
+    "read": [
+     "0.51",
+     "0.41",
+     "0.63",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42642691",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.19",
+     "0.87",
+     "1.65",
+     "risk",
+     null
+    ],
+    "read": [
+     "1.19",
+     "0.87",
+     "1.65",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42648022",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.16",
+     "0.70",
+     "1.93",
+     "odds",
+     null
+    ],
+    "read": [
+     "1.16",
+     "0.70",
+     "1.93",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42648022",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.96",
+     "0.71",
+     "1.31",
+     "odds",
+     null
+    ],
+    "read": [
+     "0.96",
+     "0.71",
+     "1.31",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42648022",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.59",
+     "0.36",
+     "0.96",
+     "odds",
+     null
+    ],
+    "read": [
+     "0.59",
+     "0.36",
+     "0.96",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42648022",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.57",
+     "0.35",
+     "0.94",
+     "odds",
+     null
+    ],
+    "read": [
+     "0.57",
+     "0.35",
+     "0.94",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42648022",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.69",
+     "1.16",
+     "2.46",
+     "odds",
+     null
+    ],
+    "read": [
+     "1.69",
+     "1.16",
+     "2.46",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42648160",
+    "mark": "right",
+    "why": "",
+    "key": [
+     "1.02",
+     "0.49",
+     "2.12",
+     "risk",
+     [
+      52,
+      44
+     ]
+    ],
+    "read": [
+     "1.02",
+     "0.49",
+     "2.12",
+     "risk",
+     52,
+     44
+    ],
+    "fits": null
+   },
+   {
+    "id": "42648300",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.95",
+     "0.67",
+     "1.32",
+     "hazard",
+     [
+      225,
+      174
+     ]
+    ],
+    "read": [
+     "0.95",
+     "0.67",
+     "1.32",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42649257",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.78",
+     "0.65",
+     "0.94",
+     "odds",
+     null
+    ],
+    "read": [
+     "0.78",
+     "0.65",
+     "0.94",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42649257",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.88",
+     "0.68",
+     "1.13",
+     "odds",
+     null
+    ],
+    "read": [
+     "0.88",
+     "0.68",
+     "1.13",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42659762",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.26",
+     "0.8",
+     "1.9",
+     "odds",
+     null
+    ],
+    "read": [
+     "1.26",
+     "0.8",
+     "1.9",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42659762",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.91",
+     "0.7",
+     "1.1",
+     "odds",
+     null
+    ],
+    "read": [
+     "0.91",
+     "0.7",
+     "1.1",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42659762",
+    "mark": "right",
+    "why": "",
+    "key": [
+     "1.95",
+     "1.4",
+     "2.7",
+     "odds",
+     [
+      940,
+      1261
+     ]
+    ],
+    "read": [
+     "1.95",
+     "1.4",
+     "2.7",
+     "odds",
+     940,
+     1261
+    ],
+    "fits": null
+   },
+   {
+    "id": "42660066",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "4.79",
+     "1.14",
+     "26.4",
+     "odds",
+     null
+    ],
+    "read": [
+     "4.79",
+     "1.14",
+     "26.4",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42666029",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.76",
+     "0.72",
+     "0.81",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.76",
+     "0.72",
+     "0.81",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42666029",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.79",
+     "0.73",
+     "0.85",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.79",
+     "0.73",
+     "0.85",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42666029",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.58",
+     "1.39",
+     "1.79",
+     "risk",
+     null
+    ],
+    "read": [
+     "1.58",
+     "1.39",
+     "1.79",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42666029",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.38",
+     "1.23",
+     "1.56",
+     "risk",
+     null
+    ],
+    "read": [
+     "1.38",
+     "1.23",
+     "1.56",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42675189",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.78",
+     "0.66",
+     "0.92",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.78",
+     "0.66",
+     "0.92",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42675189",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.65",
+     "0.47",
+     "0.92",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.65",
+     "0.47",
+     "0.92",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42675189",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.80",
+     "0.69",
+     "0.93",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.80",
+     "0.69",
+     "0.93",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42677894",
+    "mark": "right",
+    "why": "",
+    "key": [
+     "2.29",
+     "1.48",
+     "3.56",
+     "hazard",
+     [
+      160,
+      160
+     ]
+    ],
+    "read": [
+     "2.29",
+     "1.48",
+     "3.56",
+     "hazard",
+     160,
+     160
+    ],
+    "fits": null
+   },
+   {
+    "id": "42679007",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.16",
+     "1.12",
+     "1.20",
+     "hazard",
+     [
+      59239,
+      69671
+     ]
+    ],
+    "read": [
+     "1.16",
+     "1.12",
+     "1.20",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42679007",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.50",
+     "0.45",
+     "0.55",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.50",
+     "0.45",
+     "0.55",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42679007",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.14",
+     "1.05",
+     "1.25",
+     "risk",
+     null
+    ],
+    "read": [
+     "1.14",
+     "1.05",
+     "1.25",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42679007",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.19",
+     "1.05",
+     "1.35",
+     "risk",
+     [
+      59239,
+      69671
+     ]
+    ],
+    "read": [
+     "1.19",
+     "1.05",
+     "1.35",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42685256",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.86",
+     "0.72",
+     "1.03",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.86",
+     "0.72",
+     "1.03",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42685256",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.04",
+     "0.67",
+     "1.62",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.04",
+     "0.67",
+     "1.62",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42685256",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.80",
+     "0.66",
+     "0.97",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.80",
+     "0.66",
+     "0.97",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42685256",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.06",
+     "0.65",
+     "1.71",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.06",
+     "0.65",
+     "1.71",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42685256",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.79",
+     "0.64",
+     "0.96",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.79",
+     "0.64",
+     "0.96",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42685256",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.13",
+     "0.60",
+     "2.13",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.13",
+     "0.60",
+     "2.13",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42685343",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "2.59",
+     "1.11",
+     "6.01",
+     "odds",
+     null
+    ],
+    "read": [
+     "2.59",
+     "1.11",
+     "6.01",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42685343",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "3.31",
+     "1.16",
+     "9.42",
+     "odds",
+     null
+    ],
+    "read": [
+     "3.31",
+     "1.16",
+     "9.42",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42685343",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "3.57",
+     "1.19",
+     "10.75",
+     "odds",
+     null
+    ],
+    "read": [
+     "3.57",
+     "1.19",
+     "10.75",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42685733",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.23",
+     "0.83",
+     "1.82",
+     "hazard",
+     [
+      385,
+      386
+     ]
+    ],
+    "read": [
+     "1.23",
+     "0.83",
+     "1.82",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42686507",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.24",
+     "1.02",
+     "1.52",
+     "odds",
+     [
+      1109,
+      1001
+     ]
+    ],
+    "read": [
+     "1.24",
+     "1.02",
+     "1.52",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42686507",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.22",
+     "1.00",
+     "1.49",
+     "odds",
+     [
+      1109,
+      1001
+     ]
+    ],
+    "read": [
+     "1.22",
+     "1.00",
+     "1.49",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42686507",
+    "mark": "missed",
+    "why": "",
+    "key": [
+     "1.51",
+     "1.06",
+     "2.15",
+     "odds",
+     [
+      1109,
+      1001
+     ]
+    ],
+    "read": null,
+    "fits": null
+   },
+   {
+    "id": "42686507",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.11",
+     "1.06",
+     "1.17",
+     "rate",
+     [
+      1109,
+      1001
+     ]
+    ],
+    "read": [
+     "1.11",
+     "1.06",
+     "1.17",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42686507",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.15",
+     "0.99",
+     "1.33",
+     "rate",
+     [
+      1109,
+      1001
+     ]
+    ],
+    "read": [
+     "1.15",
+     "0.99",
+     "1.33",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42686507",
+    "mark": "missed",
+    "why": "",
+    "key": [
+     "1.15",
+     "0.99",
+     "1.35",
+     "rate",
+     [
+      1109,
+      1001
+     ]
+    ],
+    "read": null,
+    "fits": null
+   },
+   {
+    "id": "42686507",
+    "mark": "missed",
+    "why": "",
+    "key": [
+     "1.06",
+     "0.54",
+     "2.06",
+     "rate",
+     [
+      1109,
+      1001
+     ]
+    ],
+    "read": null,
+    "fits": null
+   },
+   {
+    "id": "42686507",
+    "mark": "missed",
+    "why": "",
+    "key": [
+     "1.11",
+     "0.48",
+     "2.60",
+     "rate",
+     [
+      1109,
+      1001
+     ]
+    ],
+    "read": null,
+    "fits": null
+   },
+   {
+    "id": "42686507",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.10",
+     "0.95",
+     "1.27",
+     "rate",
+     [
+      1109,
+      1001
+     ]
+    ],
+    "read": [
+     "1.10",
+     "0.95",
+     "1.27",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42686507",
+    "mark": "wrong",
+    "why": "not a keyed result",
+    "key": null,
+    "read": [
+     "0.80",
+     "1.15",
+     "1.35",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42686507",
+    "mark": "wrong",
+    "why": "not a keyed result",
+    "key": null,
+    "read": [
+     "1.27",
+     "1.10",
+     "1.27",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42687162",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.1875",
+     "0.0864",
+     "0.4069",
+     "risk",
+     [
+      48,
+      48
+     ]
+    ],
+    "read": [
+     "0.1875",
+     "0.0864",
+     "0.4069",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42692034",
+    "mark": "right",
+    "why": "",
+    "key": [
+     "26.2",
+     "13.1",
+     "52.5",
+     "odds",
+     [
+      278,
+      132
+     ]
+    ],
+    "read": [
+     "26.2",
+     "13.1",
+     "52.5",
+     "odds",
+     278,
+     132
+    ],
+    "fits": null
+   },
+   {
+    "id": "42693329",
+    "mark": "right",
+    "why": "",
+    "key": [
+     "0.84",
+     "0.57",
+     "1.24",
+     "rate",
+     [
+      188,
+      180
+     ]
+    ],
+    "read": [
+     "0.84",
+     "0.57",
+     "1.24",
+     "rate",
+     188,
+     180
+    ],
+    "fits": null
+   },
+   {
+    "id": "42693329",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.89",
+     "0.63",
+     "1.26",
+     "hazard",
+     [
+      188,
+      180
+     ]
+    ],
+    "read": [
+     "0.89",
+     "0.63",
+     "1.26",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   }
+  ]
+ },
+ "plain rules": {
+  "total": {
+   "right": 5,
+   "asked": 128,
+   "wrong": 5,
+   "missed": 13
+  },
+  "why": {
+   "asked: sizes not printed": 91,
+   "asked: sizes were printed": 37,
+   "missed": 13,
+   "wrong: not a keyed result": 2,
+   "wrong: groups swapped": 2,
+   "wrong: sizes not printed": 1
+  },
+  "rows": [
+   {
+    "id": "41696912",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.19",
+     "0.55",
+     "2.58",
+     "rate",
+     null
+    ],
+    "read": [
+     "1.19",
+     "0.55",
+     "2.58",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41728915",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.79",
+     "0.69",
+     "0.89",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.79",
+     "0.69",
+     "0.89",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41728915",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.63",
+     "0.52",
+     "0.76",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.63",
+     "0.52",
+     "0.76",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41728915",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.93",
+     "0.79",
+     "1.11",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.93",
+     "0.79",
+     "1.11",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41728915",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.53",
+     "0.39",
+     "0.72",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.53",
+     "0.39",
+     "0.72",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41728915",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.90",
+     "0.58",
+     "1.39",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.90",
+     "0.58",
+     "1.39",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41793760",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.4",
+     "0.2",
+     "0.9",
+     "odds",
+     null
+    ],
+    "read": [
+     "0.4",
+     "0.2",
+     "0.9",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41800780",
+    "mark": "right",
+    "why": "",
+    "key": [
+     "1.43",
+     "0.68",
+     "2.97",
+     "risk",
+     [
+      30,
+      35
+     ]
+    ],
+    "read": [
+     "1.43",
+     "0.68",
+     "2.97",
+     "risk",
+     30,
+     35
+    ],
+    "fits": null
+   },
+   {
+    "id": "41837534",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.07",
+     "0.93",
+     "1.22",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.07",
+     "0.93",
+     "1.22",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41837534",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.01",
+     "0.86",
+     "1.17",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.01",
+     "0.86",
+     "1.17",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41837534",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.17",
+     "1.00",
+     "1.38",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.17",
+     "1.00",
+     "1.38",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41837534",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.94",
+     "0.73",
+     "1.21",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.94",
+     "0.73",
+     "1.21",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41837534",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.08",
+     "0.94",
+     "1.24",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.08",
+     "0.94",
+     "1.24",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41837534",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.92",
+     "0.59",
+     "1.43",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.92",
+     "0.59",
+     "1.43",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41837534",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.76",
+     "0.58",
+     "0.99",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.76",
+     "0.58",
+     "0.99",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41837534",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.18",
+     "0.79",
+     "1.76",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.18",
+     "0.79",
+     "1.76",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41967904",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.47",
+     "0.29",
+     "0.77",
+     "hazard",
+     [
+      189,
+      192
+     ]
+    ],
+    "read": [
+     "0.47",
+     "0.29",
+     "0.77",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41967904",
+    "mark": "missed",
+    "why": "",
+    "key": [
+     "0.82",
+     "0.70",
+     "0.96",
+     "hazard",
+     null
+    ],
+    "read": null,
+    "fits": null
+   },
+   {
+    "id": "41967904",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "2.09",
+     "0.82",
+     "5.31",
+     "hazard",
+     null
+    ],
+    "read": [
+     "2.09",
+     "0.82",
+     "5.31",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41967904",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "2.40",
+     "1.58",
+     "3.65",
+     "hazard",
+     null
+    ],
+    "read": [
+     "2.40",
+     "1.58",
+     "3.65",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41967904",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.30",
+     "1.15",
+     "1.48",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.30",
+     "1.15",
+     "1.48",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41967904",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.80",
+     "0.72",
+     "0.89",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.80",
+     "0.72",
+     "0.89",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41967904",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.39",
+     "1.16",
+     "1.66",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.39",
+     "1.16",
+     "1.66",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41967904",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.52",
+     "0.36",
+     "0.75",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.52",
+     "0.36",
+     "0.75",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41967904",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.07",
+     "0.94",
+     "1.20",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.07",
+     "0.94",
+     "1.20",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41967904",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.88",
+     "0.69",
+     "1.13",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.88",
+     "0.69",
+     "1.13",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41985940",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.16",
+     "0.60",
+     "2.24",
+     "rate",
+     [
+      67,
+      76
+     ]
+    ],
+    "read": [
+     "1.16",
+     "0.60",
+     "2.24",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41985940",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.93",
+     "0.60",
+     "6.20",
+     "odds",
+     [
+      67,
+      76
+     ]
+    ],
+    "read": [
+     "1.93",
+     "0.60",
+     "6.20",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41985940",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.01",
+     "0.71",
+     "1.74",
+     "rate",
+     [
+      67,
+      76
+     ]
+    ],
+    "read": [
+     "1.01",
+     "0.71",
+     "1.74",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "41985940",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.68",
+     "0.17",
+     "2.63",
+     "rate",
+     [
+      67,
+      76
+     ]
+    ],
+    "read": [
+     "0.68",
+     "0.17",
+     "2.63",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42148875",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.85",
+     "0.76",
+     "0.96",
+     "rate",
+     null
+    ],
+    "read": [
+     "0.85",
+     "0.76",
+     "0.96",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42148875",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.88",
+     "0.78",
+     "0.99",
+     "rate",
+     null
+    ],
+    "read": [
+     "0.88",
+     "0.78",
+     "0.99",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42148875",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.68",
+     "0.52",
+     "0.87",
+     "rate",
+     null
+    ],
+    "read": [
+     "0.68",
+     "0.52",
+     "0.87",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42302394",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.18",
+     "1.06",
+     "1.31",
+     "risk",
+     null
+    ],
+    "read": [
+     "1.18",
+     "1.06",
+     "1.31",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42302394",
+    "mark": "missed",
+    "why": "",
+    "key": [
+     "1.23",
+     "1.12",
+     "1.36",
+     "risk",
+     null
+    ],
+    "read": null,
+    "fits": null
+   },
+   {
+    "id": "42302394",
+    "mark": "missed",
+    "why": "",
+    "key": [
+     "1.11",
+     "1.00",
+     "1.24",
+     "risk",
+     null
+    ],
+    "read": null,
+    "fits": null
+   },
+   {
+    "id": "42302394",
+    "mark": "missed",
+    "why": "",
+    "key": [
+     "1.20",
+     "1.09",
+     "1.33",
+     "risk",
+     null
+    ],
+    "read": null,
+    "fits": null
+   },
+   {
+    "id": "42307918",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "3.82",
+     "1.02",
+     "15.91",
+     "odds",
+     null
+    ],
+    "read": [
+     "3.82",
+     "1.02",
+     "15.91",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42307918",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "5.37",
+     "1.15",
+     "32.04",
+     "odds",
+     null
+    ],
+    "read": [
+     "5.37",
+     "1.15",
+     "32.04",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42307918",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "5.73",
+     "1.38",
+     "33.5",
+     "odds",
+     null
+    ],
+    "read": [
+     "5.73",
+     "1.38",
+     "33.5",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42359543",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.62",
+     "0.51",
+     "0.75",
+     "rate",
+     null
+    ],
+    "read": [
+     "0.62",
+     "0.51",
+     "0.75",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42406366",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.12",
+     "0.78",
+     "1.58",
+     "rate",
+     null
+    ],
+    "read": [
+     "1.12",
+     "0.78",
+     "1.58",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42507455",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.92",
+     "0.64",
+     "1.33",
+     "rate",
+     [
+      569,
+      589
+     ]
+    ],
+    "read": [
+     "0.92",
+     "0.64",
+     "1.33",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42507455",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.80",
+     "0.55",
+     "1.16",
+     "rate",
+     null
+    ],
+    "read": [
+     "0.80",
+     "0.55",
+     "1.16",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42507456",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.72",
+     "0.54",
+     "0.96",
+     "risk",
+     null
+    ],
+    "read": [
+     "0.72",
+     "0.54",
+     "0.96",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42508427",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.91",
+     "0.68",
+     "1.23",
+     "hazard",
+     [
+      280,
+      284
+     ]
+    ],
+    "read": [
+     "0.91",
+     "0.68",
+     "1.23",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42557878",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.153",
+     "0.02",
+     "1.52",
+     "hazard",
+     [
+      30,
+      30
+     ]
+    ],
+    "read": [
+     "0.153",
+     "0.02",
+     "1.52",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42557878",
+    "mark": "wrong",
+    "why": "not a keyed result",
+    "key": null,
+    "read": [
+     "130.5",
+     "79.4",
+     "215.9",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42557878",
+    "mark": "wrong",
+    "why": "not a keyed result",
+    "key": null,
+    "read": [
+     "104.1",
+     "86.4",
+     "152.7",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42561993",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.02",
+     "0.78",
+     "1.31",
+     "hazard",
+     [
+      599,
+      604
+     ]
+    ],
+    "read": [
+     "1.02",
+     "0.78",
+     "1.31",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42561993",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.82",
+     "0.56",
+     "1.14",
+     "hazard",
+     [
+      599,
+      604
+     ]
+    ],
+    "read": [
+     "0.82",
+     "0.56",
+     "1.14",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42561993",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.73",
+     "1.49",
+     "2.00",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.73",
+     "1.49",
+     "2.00",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42561993",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.77",
+     "0.59",
+     "1.00",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.77",
+     "0.59",
+     "1.00",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42563153",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.65",
+     "0.48",
+     "0.89",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.65",
+     "0.48",
+     "0.89",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42567535",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.39",
+     "1.05",
+     "1.85",
+     "odds",
+     null
+    ],
+    "read": [
+     "1.39",
+     "1.05",
+     "1.85",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42570798",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.99",
+     "0.39",
+     "2.50",
+     "hazard",
+     [
+      67,
+      68
+     ]
+    ],
+    "read": [
+     "0.99",
+     "0.39",
+     "2.50",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42570798",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "2.54",
+     "1.57",
+     "4.09",
+     "hazard",
+     [
+      67,
+      68
+     ]
+    ],
+    "read": [
+     "2.54",
+     "1.57",
+     "4.09",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42570798",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "5.20",
+     "2.56",
+     "10.58",
+     "hazard",
+     [
+      67,
+      68
+     ]
+    ],
+    "read": [
+     "5.20",
+     "2.56",
+     "10.58",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42571927",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.47",
+     "1.12",
+     "1.93",
+     "odds",
+     null
+    ],
+    "read": [
+     "1.47",
+     "1.12",
+     "1.93",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42575039",
+    "mark": "wrong",
+    "why": "groups swapped",
+    "key": [
+     "0.70",
+     "0.49",
+     "1.02",
+     "hazard",
+     [
+      63,
+      62
+     ]
+    ],
+    "read": [
+     "0.70",
+     "0.49",
+     "1.02",
+     "hazard",
+     62,
+     63
+    ],
+    "fits": null
+   },
+   {
+    "id": "42575039",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.15",
+     "0.77",
+     "1.72",
+     "hazard",
+     [
+      63,
+      62
+     ]
+    ],
+    "read": [
+     "1.15",
+     "0.77",
+     "1.72",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42579281",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.34",
+     "0.61",
+     "2.92",
+     "odds",
+     [
+      97,
+      103
+     ]
+    ],
+    "read": [
+     "1.34",
+     "0.61",
+     "2.92",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42585812",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.35",
+     "0.22",
+     "0.57",
+     "risk",
+     null
+    ],
+    "read": [
+     "0.35",
+     "0.22",
+     "0.57",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42585812",
+    "mark": "missed",
+    "why": "",
+    "key": [
+     "2.27",
+     "1.40",
+     "3.68",
+     "risk",
+     null
+    ],
+    "read": null,
+    "fits": null
+   },
+   {
+    "id": "42585812",
+    "mark": "missed",
+    "why": "",
+    "key": [
+     "2.91",
+     "1.84",
+     "4.60",
+     "risk",
+     null
+    ],
+    "read": null,
+    "fits": null
+   },
+   {
+    "id": "42586107",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.29",
+     "1.10",
+     "1.51",
+     "risk",
+     [
+      1072,
+      1152
+     ]
+    ],
+    "read": [
+     "1.29",
+     "1.10",
+     "1.51",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42586107",
+    "mark": "missed",
+    "why": "",
+    "key": [
+     "5.95",
+     "2.18",
+     "16.2",
+     "risk",
+     [
+      1072,
+      1152
+     ]
+    ],
+    "read": null,
+    "fits": null
+   },
+   {
+    "id": "42588169",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.93",
+     "0.65",
+     "1.33",
+     "hazard",
+     [
+      66,
+      70
+     ]
+    ],
+    "read": [
+     "0.93",
+     "0.65",
+     "1.33",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42594878",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.47",
+     "0.33",
+     "0.67",
+     "risk",
+     null
+    ],
+    "read": [
+     "0.47",
+     "0.33",
+     "0.67",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42594931",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.20",
+     "1.00",
+     "1.43",
+     "risk",
+     null
+    ],
+    "read": [
+     "1.20",
+     "1.00",
+     "1.43",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42594931",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.99",
+     "0.75",
+     "1.31",
+     "risk",
+     null
+    ],
+    "read": [
+     "0.99",
+     "0.75",
+     "1.31",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42595654",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.66",
+     "0.54",
+     "0.81",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.66",
+     "0.54",
+     "0.81",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42595654",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.20",
+     "0.08",
+     "0.44",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.20",
+     "0.08",
+     "0.44",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42595654",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.55",
+     "0.20",
+     "1.38",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.55",
+     "0.20",
+     "1.38",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42595654",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.51",
+     "0.20",
+     "1.18",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.51",
+     "0.20",
+     "1.18",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42595654",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.20",
+     "0.07",
+     "0.48",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.20",
+     "0.07",
+     "0.48",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42595654",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.79",
+     "0.33",
+     "1.77",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.79",
+     "0.33",
+     "1.77",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42595654",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.57",
+     "0.24",
+     "1.27",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.57",
+     "0.24",
+     "1.27",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42600074",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.76",
+     "0.95",
+     "3.27",
+     "odds",
+     [
+      100,
+      100
+     ]
+    ],
+    "read": [
+     "1.76",
+     "0.95",
+     "3.27",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42601614",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "2.07",
+     "1.30",
+     "3.29",
+     "hazard",
+     null
+    ],
+    "read": [
+     "2.07",
+     "1.30",
+     "3.29",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42601614",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.81",
+     "1.14",
+     "2.88",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.81",
+     "1.14",
+     "2.88",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42607762",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.73",
+     "0.63",
+     "0.86",
+     "hazard",
+     [
+      563,
+      562
+     ]
+    ],
+    "read": [
+     "0.73",
+     "0.63",
+     "0.86",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42607762",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.49",
+     "0.42",
+     "0.57",
+     "hazard",
+     [
+      563,
+      562
+     ]
+    ],
+    "read": [
+     "0.49",
+     "0.42",
+     "0.57",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42608232",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.52",
+     "0.25",
+     "1.1",
+     "hazard",
+     [
+      75,
+      76
+     ]
+    ],
+    "read": [
+     "0.52",
+     "0.25",
+     "1.1",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42613086",
+    "mark": "right",
+    "why": "",
+    "key": [
+     "1.23",
+     "0.94",
+     "1.60",
+     "odds",
+     [
+      441,
+      445
+     ]
+    ],
+    "read": [
+     "1.23",
+     "0.94",
+     "1.60",
+     "odds",
+     442,
+     445
+    ],
+    "fits": null
+   },
+   {
+    "id": "42613086",
+    "mark": "right",
+    "why": "",
+    "key": [
+     "1.36",
+     "1.02",
+     "1.81",
+     "odds",
+     [
+      347,
+      445
+     ]
+    ],
+    "read": [
+     "1.36",
+     "1.02",
+     "1.81",
+     "odds",
+     347,
+     445
+    ],
+    "fits": null
+   },
+   {
+    "id": "42623314",
+    "mark": "right",
+    "why": "",
+    "key": [
+     "0.23",
+     "0.09",
+     "0.59",
+     "odds",
+     [
+      161,
+      161
+     ]
+    ],
+    "read": [
+     "0.23",
+     "0.09",
+     "0.59",
+     "odds",
+     161,
+     161
+    ],
+    "fits": null
+   },
+   {
+    "id": "42625281",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.88",
+     "0.57",
+     "1.34",
+     "risk",
+     null
+    ],
+    "read": [
+     "0.88",
+     "0.57",
+     "1.34",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42625281",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.57",
+     "0.37",
+     "0.86",
+     "risk",
+     null
+    ],
+    "read": [
+     "0.57",
+     "0.37",
+     "0.86",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42628649",
+    "mark": "wrong",
+    "why": "sizes not printed",
+    "key": [
+     "0.13",
+     "0.02",
+     "0.92",
+     "risk",
+     null
+    ],
+    "read": [
+     "0.13",
+     "0.02",
+     "0.92",
+     "risk",
+     14,
+     26
+    ],
+    "fits": null
+   },
+   {
+    "id": "42628649",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.95",
+     "0.38",
+     "2.39",
+     "risk",
+     null
+    ],
+    "read": [
+     "0.95",
+     "0.38",
+     "2.39",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42632258",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.73",
+     "1.13",
+     "2.65",
+     "risk",
+     null
+    ],
+    "read": [
+     "1.73",
+     "1.13",
+     "2.65",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42632258",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.46",
+     "1.04",
+     "2.04",
+     "risk",
+     null
+    ],
+    "read": [
+     "1.46",
+     "1.04",
+     "2.04",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42632258",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "2.17",
+     "1.55",
+     "3.03",
+     "risk",
+     null
+    ],
+    "read": [
+     "2.17",
+     "1.55",
+     "3.03",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42633754",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "3.7",
+     "1.7",
+     "8.0",
+     "hazard",
+     null
+    ],
+    "read": [
+     "3.7",
+     "1.7",
+     "8.0",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42633754",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.90",
+     "1.29",
+     "2.81",
+     "hazard",
+     [
+      168,
+      163
+     ]
+    ],
+    "read": [
+     "1.90",
+     "1.29",
+     "2.81",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42636977",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.65",
+     "0.53",
+     "0.78",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.65",
+     "0.53",
+     "0.78",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42636977",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.65",
+     "0.53",
+     "0.81",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.65",
+     "0.53",
+     "0.81",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42636977",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.72",
+     "0.56",
+     "0.93",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.72",
+     "0.56",
+     "0.93",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42637114",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.00",
+     "0.76",
+     "1.33",
+     "risk",
+     [
+      104,
+      96
+     ]
+    ],
+    "read": [
+     "1.00",
+     "0.76",
+     "1.33",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42637879",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.67",
+     "0.55",
+     "0.82",
+     "hazard",
+     [
+      368,
+      369
+     ]
+    ],
+    "read": [
+     "0.67",
+     "0.55",
+     "0.82",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42637879",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.51",
+     "0.41",
+     "0.63",
+     "hazard",
+     [
+      368,
+      369
+     ]
+    ],
+    "read": [
+     "0.51",
+     "0.41",
+     "0.63",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42642691",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.19",
+     "0.87",
+     "1.65",
+     "risk",
+     null
+    ],
+    "read": [
+     "1.19",
+     "0.87",
+     "1.65",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42648022",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.16",
+     "0.70",
+     "1.93",
+     "odds",
+     null
+    ],
+    "read": [
+     "1.16",
+     "0.70",
+     "1.93",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42648022",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.96",
+     "0.71",
+     "1.31",
+     "odds",
+     null
+    ],
+    "read": [
+     "0.96",
+     "0.71",
+     "1.31",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42648022",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.59",
+     "0.36",
+     "0.96",
+     "odds",
+     null
+    ],
+    "read": [
+     "0.59",
+     "0.36",
+     "0.96",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42648022",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.57",
+     "0.35",
+     "0.94",
+     "odds",
+     null
+    ],
+    "read": [
+     "0.57",
+     "0.35",
+     "0.94",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42648022",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.69",
+     "1.16",
+     "2.46",
+     "odds",
+     null
+    ],
+    "read": [
+     "1.69",
+     "1.16",
+     "2.46",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42648160",
+    "mark": "right",
+    "why": "",
+    "key": [
+     "1.02",
+     "0.49",
+     "2.12",
+     "risk",
+     [
+      52,
+      44
+     ]
+    ],
+    "read": [
+     "1.02",
+     "0.49",
+     "2.12",
+     "risk",
+     52,
+     44
+    ],
+    "fits": null
+   },
+   {
+    "id": "42648300",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.95",
+     "0.67",
+     "1.32",
+     "hazard",
+     [
+      225,
+      174
+     ]
+    ],
+    "read": [
+     "0.95",
+     "0.67",
+     "1.32",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42649257",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.78",
+     "0.65",
+     "0.94",
+     "odds",
+     null
+    ],
+    "read": [
+     "0.78",
+     "0.65",
+     "0.94",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42649257",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.88",
+     "0.68",
+     "1.13",
+     "odds",
+     null
+    ],
+    "read": [
+     "0.88",
+     "0.68",
+     "1.13",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42659762",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.26",
+     "0.8",
+     "1.9",
+     "odds",
+     null
+    ],
+    "read": [
+     "1.26",
+     "0.8",
+     "1.9",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42659762",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.91",
+     "0.7",
+     "1.1",
+     "odds",
+     null
+    ],
+    "read": [
+     "0.91",
+     "0.7",
+     "1.1",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42659762",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.95",
+     "1.4",
+     "2.7",
+     "odds",
+     [
+      940,
+      1261
+     ]
+    ],
+    "read": [
+     "1.95",
+     "1.4",
+     "2.7",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42660066",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "4.79",
+     "1.14",
+     "26.4",
+     "odds",
+     null
+    ],
+    "read": [
+     "4.79",
+     "1.14",
+     "26.4",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42666029",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.76",
+     "0.72",
+     "0.81",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.76",
+     "0.72",
+     "0.81",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42666029",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.79",
+     "0.73",
+     "0.85",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.79",
+     "0.73",
+     "0.85",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42666029",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.58",
+     "1.39",
+     "1.79",
+     "risk",
+     null
+    ],
+    "read": [
+     "1.58",
+     "1.39",
+     "1.79",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42666029",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.38",
+     "1.23",
+     "1.56",
+     "risk",
+     null
+    ],
+    "read": [
+     "1.38",
+     "1.23",
+     "1.56",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42675189",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.78",
+     "0.66",
+     "0.92",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.78",
+     "0.66",
+     "0.92",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42675189",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.65",
+     "0.47",
+     "0.92",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.65",
+     "0.47",
+     "0.92",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42675189",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.80",
+     "0.69",
+     "0.93",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.80",
+     "0.69",
+     "0.93",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42677894",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "2.29",
+     "1.48",
+     "3.56",
+     "hazard",
+     [
+      160,
+      160
+     ]
+    ],
+    "read": [
+     "2.29",
+     "1.48",
+     "3.56",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42679007",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.16",
+     "1.12",
+     "1.20",
+     "hazard",
+     [
+      59239,
+      69671
+     ]
+    ],
+    "read": [
+     "1.16",
+     "1.12",
+     "1.20",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42679007",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.50",
+     "0.45",
+     "0.55",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.50",
+     "0.45",
+     "0.55",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42679007",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.14",
+     "1.05",
+     "1.25",
+     "risk",
+     null
+    ],
+    "read": [
+     "1.14",
+     "1.05",
+     "1.25",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42679007",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.19",
+     "1.05",
+     "1.35",
+     "risk",
+     [
+      59239,
+      69671
+     ]
+    ],
+    "read": [
+     "1.19",
+     "1.05",
+     "1.35",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42685256",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.86",
+     "0.72",
+     "1.03",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.86",
+     "0.72",
+     "1.03",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42685256",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.04",
+     "0.67",
+     "1.62",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.04",
+     "0.67",
+     "1.62",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42685256",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.80",
+     "0.66",
+     "0.97",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.80",
+     "0.66",
+     "0.97",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42685256",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.06",
+     "0.65",
+     "1.71",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.06",
+     "0.65",
+     "1.71",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42685256",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "0.79",
+     "0.64",
+     "0.96",
+     "hazard",
+     null
+    ],
+    "read": [
+     "0.79",
+     "0.64",
+     "0.96",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42685256",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "1.13",
+     "0.60",
+     "2.13",
+     "hazard",
+     null
+    ],
+    "read": [
+     "1.13",
+     "0.60",
+     "2.13",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42685343",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "2.59",
+     "1.11",
+     "6.01",
+     "odds",
+     null
+    ],
+    "read": [
+     "2.59",
+     "1.11",
+     "6.01",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42685343",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "3.31",
+     "1.16",
+     "9.42",
+     "odds",
+     null
+    ],
+    "read": [
+     "3.31",
+     "1.16",
+     "9.42",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42685343",
+    "mark": "asked",
+    "why": "sizes not printed",
+    "key": [
+     "3.57",
+     "1.19",
+     "10.75",
+     "odds",
+     null
+    ],
+    "read": [
+     "3.57",
+     "1.19",
+     "10.75",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42685733",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.23",
+     "0.83",
+     "1.82",
+     "hazard",
+     [
+      385,
+      386
+     ]
+    ],
+    "read": [
+     "1.23",
+     "0.83",
+     "1.82",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42686507",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.24",
+     "1.02",
+     "1.52",
+     "odds",
+     [
+      1109,
+      1001
+     ]
+    ],
+    "read": [
+     "1.24",
+     "1.02",
+     "1.52",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42686507",
+    "mark": "missed",
+    "why": "",
+    "key": [
+     "1.22",
+     "1.00",
+     "1.49",
+     "odds",
+     [
+      1109,
+      1001
+     ]
+    ],
+    "read": null,
+    "fits": null
+   },
+   {
+    "id": "42686507",
+    "mark": "missed",
+    "why": "",
+    "key": [
+     "1.51",
+     "1.06",
+     "2.15",
+     "odds",
+     [
+      1109,
+      1001
+     ]
+    ],
+    "read": null,
+    "fits": null
+   },
+   {
+    "id": "42686507",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.11",
+     "1.06",
+     "1.17",
+     "rate",
+     [
+      1109,
+      1001
+     ]
+    ],
+    "read": [
+     "1.11",
+     "1.06",
+     "1.17",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42686507",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "1.15",
+     "0.99",
+     "1.33",
+     "rate",
+     [
+      1109,
+      1001
+     ]
+    ],
+    "read": [
+     "1.15",
+     "0.99",
+     "1.33",
+     "rate",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42686507",
+    "mark": "missed",
+    "why": "",
+    "key": [
+     "1.15",
+     "0.99",
+     "1.35",
+     "rate",
+     [
+      1109,
+      1001
+     ]
+    ],
+    "read": null,
+    "fits": null
+   },
+   {
+    "id": "42686507",
+    "mark": "missed",
+    "why": "",
+    "key": [
+     "1.06",
+     "0.54",
+     "2.06",
+     "rate",
+     [
+      1109,
+      1001
+     ]
+    ],
+    "read": null,
+    "fits": null
+   },
+   {
+    "id": "42686507",
+    "mark": "missed",
+    "why": "",
+    "key": [
+     "1.11",
+     "0.48",
+     "2.60",
+     "rate",
+     [
+      1109,
+      1001
+     ]
+    ],
+    "read": null,
+    "fits": null
+   },
+   {
+    "id": "42686507",
+    "mark": "missed",
+    "why": "",
+    "key": [
+     "1.10",
+     "0.95",
+     "1.27",
+     "rate",
+     [
+      1109,
+      1001
+     ]
+    ],
+    "read": null,
+    "fits": null
+   },
+   {
+    "id": "42687162",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.1875",
+     "0.0864",
+     "0.4069",
+     "risk",
+     [
+      48,
+      48
+     ]
+    ],
+    "read": [
+     "0.1875",
+     "0.0864",
+     "0.4069",
+     "risk",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42692034",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "26.2",
+     "13.1",
+     "52.5",
+     "odds",
+     [
+      278,
+      132
+     ]
+    ],
+    "read": [
+     "26.2",
+     "13.1",
+     "52.5",
+     "odds",
+     null,
+     null
+    ],
+    "fits": null
+   },
+   {
+    "id": "42693329",
+    "mark": "wrong",
+    "why": "groups swapped",
+    "key": [
+     "0.84",
+     "0.57",
+     "1.24",
+     "rate",
+     [
+      188,
+      180
+     ]
+    ],
+    "read": [
+     "0.84",
+     "0.57",
+     "1.24",
+     "rate",
+     180,
+     188
+    ],
+    "fits": null
+   },
+   {
+    "id": "42693329",
+    "mark": "asked",
+    "why": "sizes were printed",
+    "key": [
+     "0.89",
+     "0.63",
+     "1.26",
+     "hazard",
+     [
+      188,
+      180
+     ]
+    ],
+    "read": [
+     "0.89",
+     "0.63",
+     "1.26",
+     "hazard",
+     null,
+     null
+    ],
+    "fits": null
+   }
+  ]
+ },
+ "plain rules, every setting": [
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 0,
+    "reg": 0,
+    "pair": "no",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 4,
+    "asked": 131,
+    "wrong": 3,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 0,
+    "reg": 0,
+    "pair": "no",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 4,
+    "asked": 131,
+    "wrong": 3,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 0,
+    "reg": 0,
+    "pair": "no",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 4,
+    "asked": 131,
+    "wrong": 3,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 0,
+    "reg": 0,
+    "pair": "no",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 4,
+    "asked": 131,
+    "wrong": 3,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 0,
+    "reg": 0,
+    "pair": "one",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 5,
+    "asked": 128,
+    "wrong": 5,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 0,
+    "reg": 0,
+    "pair": "one",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 5,
+    "asked": 127,
+    "wrong": 6,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 0,
+    "reg": 0,
+    "pair": "one",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 14,
+    "asked": 104,
+    "wrong": 20,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 0,
+    "reg": 0,
+    "pair": "one",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 14,
+    "asked": 103,
+    "wrong": 21,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 0,
+    "reg": 0,
+    "pair": "last",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 5,
+    "asked": 127,
+    "wrong": 6,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 0,
+    "reg": 0,
+    "pair": "last",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 5,
+    "asked": 126,
+    "wrong": 7,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 0,
+    "reg": 0,
+    "pair": "last",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 14,
+    "asked": 76,
+    "wrong": 48,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 0,
+    "reg": 0,
+    "pair": "last",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 14,
+    "asked": 78,
+    "wrong": 46,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 0,
+    "reg": 1,
+    "pair": "no",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 4,
+    "asked": 131,
+    "wrong": 3,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 0,
+    "reg": 1,
+    "pair": "no",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 4,
+    "asked": 131,
+    "wrong": 3,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 0,
+    "reg": 1,
+    "pair": "no",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 4,
+    "asked": 131,
+    "wrong": 3,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 0,
+    "reg": 1,
+    "pair": "no",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 4,
+    "asked": 131,
+    "wrong": 3,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 0,
+    "reg": 1,
+    "pair": "one",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 5,
+    "asked": 128,
+    "wrong": 5,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 0,
+    "reg": 1,
+    "pair": "one",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 5,
+    "asked": 127,
+    "wrong": 6,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 0,
+    "reg": 1,
+    "pair": "one",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 14,
+    "asked": 105,
+    "wrong": 19,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 0,
+    "reg": 1,
+    "pair": "one",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 14,
+    "asked": 104,
+    "wrong": 20,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 0,
+    "reg": 1,
+    "pair": "last",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 5,
+    "asked": 127,
+    "wrong": 6,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 0,
+    "reg": 1,
+    "pair": "last",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 5,
+    "asked": 126,
+    "wrong": 7,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 0,
+    "reg": 1,
+    "pair": "last",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 14,
+    "asked": 87,
+    "wrong": 37,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 0,
+    "reg": 1,
+    "pair": "last",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 14,
+    "asked": 89,
+    "wrong": 35,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 1,
+    "reg": 0,
+    "pair": "no",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 4,
+    "asked": 131,
+    "wrong": 3,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 1,
+    "reg": 0,
+    "pair": "no",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 4,
+    "asked": 131,
+    "wrong": 3,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 1,
+    "reg": 0,
+    "pair": "no",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 4,
+    "asked": 131,
+    "wrong": 3,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 1,
+    "reg": 0,
+    "pair": "no",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 4,
+    "asked": 131,
+    "wrong": 3,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 1,
+    "reg": 0,
+    "pair": "one",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 5,
+    "asked": 128,
+    "wrong": 5,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 1,
+    "reg": 0,
+    "pair": "one",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 5,
+    "asked": 127,
+    "wrong": 6,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 1,
+    "reg": 0,
+    "pair": "one",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 14,
+    "asked": 106,
+    "wrong": 18,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 1,
+    "reg": 0,
+    "pair": "one",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 14,
+    "asked": 105,
+    "wrong": 19,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 1,
+    "reg": 0,
+    "pair": "last",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 5,
+    "asked": 128,
+    "wrong": 5,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 1,
+    "reg": 0,
+    "pair": "last",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 5,
+    "asked": 127,
+    "wrong": 6,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 1,
+    "reg": 0,
+    "pair": "last",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 14,
+    "asked": 84,
+    "wrong": 40,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 1,
+    "reg": 0,
+    "pair": "last",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 14,
+    "asked": 86,
+    "wrong": 38,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 1,
+    "reg": 1,
+    "pair": "no",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 4,
+    "asked": 131,
+    "wrong": 3,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 1,
+    "reg": 1,
+    "pair": "no",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 4,
+    "asked": 131,
+    "wrong": 3,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 1,
+    "reg": 1,
+    "pair": "no",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 4,
+    "asked": 131,
+    "wrong": 3,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 1,
+    "reg": 1,
+    "pair": "no",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 4,
+    "asked": 131,
+    "wrong": 3,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 1,
+    "reg": 1,
+    "pair": "one",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 5,
+    "asked": 128,
+    "wrong": 5,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 1,
+    "reg": 1,
+    "pair": "one",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 5,
+    "asked": 127,
+    "wrong": 6,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 1,
+    "reg": 1,
+    "pair": "one",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 14,
+    "asked": 106,
+    "wrong": 18,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 1,
+    "reg": 1,
+    "pair": "one",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 14,
+    "asked": 105,
+    "wrong": 19,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 1,
+    "reg": 1,
+    "pair": "last",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 5,
+    "asked": 128,
+    "wrong": 5,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 1,
+    "reg": 1,
+    "pair": "last",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 5,
+    "asked": 127,
+    "wrong": 6,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 1,
+    "reg": 1,
+    "pair": "last",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 14,
+    "asked": 90,
+    "wrong": 34,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 0,
+    "sub": 1,
+    "reg": 1,
+    "pair": "last",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 14,
+    "asked": 92,
+    "wrong": 32,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 0,
+    "reg": 0,
+    "pair": "no",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 15,
+    "asked": 113,
+    "wrong": 10,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 0,
+    "reg": 0,
+    "pair": "no",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 15,
+    "asked": 113,
+    "wrong": 10,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 0,
+    "reg": 0,
+    "pair": "no",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 15,
+    "asked": 113,
+    "wrong": 10,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 0,
+    "reg": 0,
+    "pair": "no",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 15,
+    "asked": 113,
+    "wrong": 10,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 0,
+    "reg": 0,
+    "pair": "one",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 15,
+    "asked": 112,
+    "wrong": 11,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 0,
+    "reg": 0,
+    "pair": "one",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 15,
+    "asked": 112,
+    "wrong": 11,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 0,
+    "reg": 0,
+    "pair": "one",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 22,
+    "asked": 92,
+    "wrong": 24,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 0,
+    "reg": 0,
+    "pair": "one",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 22,
+    "asked": 92,
+    "wrong": 24,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 0,
+    "reg": 0,
+    "pair": "last",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 15,
+    "asked": 111,
+    "wrong": 12,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 0,
+    "reg": 0,
+    "pair": "last",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 15,
+    "asked": 111,
+    "wrong": 12,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 0,
+    "reg": 0,
+    "pair": "last",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 22,
+    "asked": 74,
+    "wrong": 42,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 0,
+    "reg": 0,
+    "pair": "last",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 22,
+    "asked": 75,
+    "wrong": 41,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 0,
+    "reg": 1,
+    "pair": "no",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 15,
+    "asked": 113,
+    "wrong": 10,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 0,
+    "reg": 1,
+    "pair": "no",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 15,
+    "asked": 113,
+    "wrong": 10,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 0,
+    "reg": 1,
+    "pair": "no",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 15,
+    "asked": 113,
+    "wrong": 10,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 0,
+    "reg": 1,
+    "pair": "no",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 15,
+    "asked": 113,
+    "wrong": 10,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 0,
+    "reg": 1,
+    "pair": "one",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 15,
+    "asked": 112,
+    "wrong": 11,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 0,
+    "reg": 1,
+    "pair": "one",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 15,
+    "asked": 112,
+    "wrong": 11,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 0,
+    "reg": 1,
+    "pair": "one",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 22,
+    "asked": 93,
+    "wrong": 23,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 0,
+    "reg": 1,
+    "pair": "one",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 22,
+    "asked": 93,
+    "wrong": 23,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 0,
+    "reg": 1,
+    "pair": "last",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 15,
+    "asked": 111,
+    "wrong": 12,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 0,
+    "reg": 1,
+    "pair": "last",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 15,
+    "asked": 111,
+    "wrong": 12,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 0,
+    "reg": 1,
+    "pair": "last",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 22,
+    "asked": 85,
+    "wrong": 31,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 0,
+    "reg": 1,
+    "pair": "last",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 22,
+    "asked": 86,
+    "wrong": 30,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 1,
+    "reg": 0,
+    "pair": "no",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 15,
+    "asked": 113,
+    "wrong": 10,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 1,
+    "reg": 0,
+    "pair": "no",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 15,
+    "asked": 113,
+    "wrong": 10,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 1,
+    "reg": 0,
+    "pair": "no",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 15,
+    "asked": 113,
+    "wrong": 10,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 1,
+    "reg": 0,
+    "pair": "no",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 15,
+    "asked": 113,
+    "wrong": 10,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 1,
+    "reg": 0,
+    "pair": "one",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 15,
+    "asked": 112,
+    "wrong": 11,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 1,
+    "reg": 0,
+    "pair": "one",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 15,
+    "asked": 112,
+    "wrong": 11,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 1,
+    "reg": 0,
+    "pair": "one",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 22,
+    "asked": 94,
+    "wrong": 22,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 1,
+    "reg": 0,
+    "pair": "one",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 22,
+    "asked": 94,
+    "wrong": 22,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 1,
+    "reg": 0,
+    "pair": "last",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 15,
+    "asked": 112,
+    "wrong": 11,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 1,
+    "reg": 0,
+    "pair": "last",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 15,
+    "asked": 112,
+    "wrong": 11,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 1,
+    "reg": 0,
+    "pair": "last",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 22,
+    "asked": 81,
+    "wrong": 35,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 1,
+    "reg": 0,
+    "pair": "last",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 22,
+    "asked": 82,
+    "wrong": 34,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 1,
+    "reg": 1,
+    "pair": "no",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 15,
+    "asked": 113,
+    "wrong": 10,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 1,
+    "reg": 1,
+    "pair": "no",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 15,
+    "asked": 113,
+    "wrong": 10,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 1,
+    "reg": 1,
+    "pair": "no",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 15,
+    "asked": 113,
+    "wrong": 10,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 1,
+    "reg": 1,
+    "pair": "no",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 15,
+    "asked": 113,
+    "wrong": 10,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 1,
+    "reg": 1,
+    "pair": "one",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 15,
+    "asked": 112,
+    "wrong": 11,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 1,
+    "reg": 1,
+    "pair": "one",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 15,
+    "asked": 112,
+    "wrong": 11,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 1,
+    "reg": 1,
+    "pair": "one",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 22,
+    "asked": 94,
+    "wrong": 22,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 1,
+    "reg": 1,
+    "pair": "one",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 22,
+    "asked": 94,
+    "wrong": 22,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 1,
+    "reg": 1,
+    "pair": "last",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 15,
+    "asked": 112,
+    "wrong": 11,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 1,
+    "reg": 1,
+    "pair": "last",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 15,
+    "asked": 112,
+    "wrong": 11,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 1,
+    "reg": 1,
+    "pair": "last",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 22,
+    "asked": 87,
+    "wrong": 29,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 1,
+    "near": 1,
+    "sub": 1,
+    "reg": 1,
+    "pair": "last",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 22,
+    "asked": 88,
+    "wrong": 28,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 0,
+    "reg": 0,
+    "pair": "no",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 11,
+    "asked": 123,
+    "wrong": 4,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 0,
+    "reg": 0,
+    "pair": "no",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 11,
+    "asked": 123,
+    "wrong": 4,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 0,
+    "reg": 0,
+    "pair": "no",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 11,
+    "asked": 123,
+    "wrong": 4,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 0,
+    "reg": 0,
+    "pair": "no",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 11,
+    "asked": 123,
+    "wrong": 4,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 0,
+    "reg": 0,
+    "pair": "one",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 11,
+    "asked": 122,
+    "wrong": 5,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 0,
+    "reg": 0,
+    "pair": "one",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 11,
+    "asked": 122,
+    "wrong": 5,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 0,
+    "reg": 0,
+    "pair": "one",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 19,
+    "asked": 100,
+    "wrong": 19,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 0,
+    "reg": 0,
+    "pair": "one",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 19,
+    "asked": 100,
+    "wrong": 19,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 0,
+    "reg": 0,
+    "pair": "last",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 11,
+    "asked": 121,
+    "wrong": 6,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 0,
+    "reg": 0,
+    "pair": "last",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 11,
+    "asked": 121,
+    "wrong": 6,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 0,
+    "reg": 0,
+    "pair": "last",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 19,
+    "asked": 76,
+    "wrong": 43,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 0,
+    "reg": 0,
+    "pair": "last",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 19,
+    "asked": 78,
+    "wrong": 41,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 0,
+    "reg": 1,
+    "pair": "no",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 11,
+    "asked": 123,
+    "wrong": 4,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 0,
+    "reg": 1,
+    "pair": "no",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 11,
+    "asked": 123,
+    "wrong": 4,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 0,
+    "reg": 1,
+    "pair": "no",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 11,
+    "asked": 123,
+    "wrong": 4,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 0,
+    "reg": 1,
+    "pair": "no",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 11,
+    "asked": 123,
+    "wrong": 4,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 0,
+    "reg": 1,
+    "pair": "one",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 11,
+    "asked": 122,
+    "wrong": 5,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 0,
+    "reg": 1,
+    "pair": "one",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 11,
+    "asked": 122,
+    "wrong": 5,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 0,
+    "reg": 1,
+    "pair": "one",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 19,
+    "asked": 101,
+    "wrong": 18,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 0,
+    "reg": 1,
+    "pair": "one",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 19,
+    "asked": 101,
+    "wrong": 18,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 0,
+    "reg": 1,
+    "pair": "last",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 11,
+    "asked": 121,
+    "wrong": 6,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 0,
+    "reg": 1,
+    "pair": "last",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 11,
+    "asked": 121,
+    "wrong": 6,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 0,
+    "reg": 1,
+    "pair": "last",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 19,
+    "asked": 86,
+    "wrong": 33,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 0,
+    "reg": 1,
+    "pair": "last",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 19,
+    "asked": 88,
+    "wrong": 31,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 1,
+    "reg": 0,
+    "pair": "no",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 11,
+    "asked": 123,
+    "wrong": 4,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 1,
+    "reg": 0,
+    "pair": "no",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 11,
+    "asked": 123,
+    "wrong": 4,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 1,
+    "reg": 0,
+    "pair": "no",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 11,
+    "asked": 123,
+    "wrong": 4,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 1,
+    "reg": 0,
+    "pair": "no",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 11,
+    "asked": 123,
+    "wrong": 4,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 1,
+    "reg": 0,
+    "pair": "one",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 11,
+    "asked": 122,
+    "wrong": 5,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 1,
+    "reg": 0,
+    "pair": "one",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 11,
+    "asked": 122,
+    "wrong": 5,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 1,
+    "reg": 0,
+    "pair": "one",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 19,
+    "asked": 102,
+    "wrong": 17,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 1,
+    "reg": 0,
+    "pair": "one",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 19,
+    "asked": 102,
+    "wrong": 17,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 1,
+    "reg": 0,
+    "pair": "last",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 11,
+    "asked": 122,
+    "wrong": 5,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 1,
+    "reg": 0,
+    "pair": "last",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 11,
+    "asked": 122,
+    "wrong": 5,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 1,
+    "reg": 0,
+    "pair": "last",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 19,
+    "asked": 84,
+    "wrong": 35,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 1,
+    "reg": 0,
+    "pair": "last",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 19,
+    "asked": 86,
+    "wrong": 33,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 1,
+    "reg": 1,
+    "pair": "no",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 11,
+    "asked": 123,
+    "wrong": 4,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 1,
+    "reg": 1,
+    "pair": "no",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 11,
+    "asked": 123,
+    "wrong": 4,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 1,
+    "reg": 1,
+    "pair": "no",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 11,
+    "asked": 123,
+    "wrong": 4,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 1,
+    "reg": 1,
+    "pair": "no",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 11,
+    "asked": 123,
+    "wrong": 4,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 1,
+    "reg": 1,
+    "pair": "one",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 11,
+    "asked": 122,
+    "wrong": 5,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 1,
+    "reg": 1,
+    "pair": "one",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 11,
+    "asked": 122,
+    "wrong": 5,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 1,
+    "reg": 1,
+    "pair": "one",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 19,
+    "asked": 102,
+    "wrong": 17,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 1,
+    "reg": 1,
+    "pair": "one",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 19,
+    "asked": 102,
+    "wrong": 17,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 1,
+    "reg": 1,
+    "pair": "last",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 11,
+    "asked": 122,
+    "wrong": 5,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 1,
+    "reg": 1,
+    "pair": "last",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 11,
+    "asked": 122,
+    "wrong": 5,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 1,
+    "reg": 1,
+    "pair": "last",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 19,
+    "asked": 89,
+    "wrong": 30,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 0,
+    "sub": 1,
+    "reg": 1,
+    "pair": "last",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 19,
+    "asked": 91,
+    "wrong": 28,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 0,
+    "reg": 0,
+    "pair": "no",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 17,
+    "asked": 112,
+    "wrong": 9,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 0,
+    "reg": 0,
+    "pair": "no",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 17,
+    "asked": 112,
+    "wrong": 9,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 0,
+    "reg": 0,
+    "pair": "no",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 17,
+    "asked": 112,
+    "wrong": 9,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 0,
+    "reg": 0,
+    "pair": "no",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 17,
+    "asked": 112,
+    "wrong": 9,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 0,
+    "reg": 0,
+    "pair": "one",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 17,
+    "asked": 111,
+    "wrong": 10,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 0,
+    "reg": 0,
+    "pair": "one",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 17,
+    "asked": 111,
+    "wrong": 10,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 0,
+    "reg": 0,
+    "pair": "one",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 24,
+    "asked": 91,
+    "wrong": 23,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 0,
+    "reg": 0,
+    "pair": "one",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 24,
+    "asked": 91,
+    "wrong": 23,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 0,
+    "reg": 0,
+    "pair": "last",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 17,
+    "asked": 110,
+    "wrong": 11,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 0,
+    "reg": 0,
+    "pair": "last",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 17,
+    "asked": 110,
+    "wrong": 11,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 0,
+    "reg": 0,
+    "pair": "last",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 24,
+    "asked": 74,
+    "wrong": 40,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 0,
+    "reg": 0,
+    "pair": "last",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 24,
+    "asked": 75,
+    "wrong": 39,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 0,
+    "reg": 1,
+    "pair": "no",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 17,
+    "asked": 112,
+    "wrong": 9,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 0,
+    "reg": 1,
+    "pair": "no",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 17,
+    "asked": 112,
+    "wrong": 9,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 0,
+    "reg": 1,
+    "pair": "no",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 17,
+    "asked": 112,
+    "wrong": 9,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 0,
+    "reg": 1,
+    "pair": "no",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 17,
+    "asked": 112,
+    "wrong": 9,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 0,
+    "reg": 1,
+    "pair": "one",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 17,
+    "asked": 111,
+    "wrong": 10,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 0,
+    "reg": 1,
+    "pair": "one",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 17,
+    "asked": 111,
+    "wrong": 10,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 0,
+    "reg": 1,
+    "pair": "one",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 24,
+    "asked": 92,
+    "wrong": 22,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 0,
+    "reg": 1,
+    "pair": "one",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 24,
+    "asked": 92,
+    "wrong": 22,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 0,
+    "reg": 1,
+    "pair": "last",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 17,
+    "asked": 110,
+    "wrong": 11,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 0,
+    "reg": 1,
+    "pair": "last",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 17,
+    "asked": 110,
+    "wrong": 11,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 0,
+    "reg": 1,
+    "pair": "last",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 24,
+    "asked": 84,
+    "wrong": 30,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 0,
+    "reg": 1,
+    "pair": "last",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 24,
+    "asked": 85,
+    "wrong": 29,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 1,
+    "reg": 0,
+    "pair": "no",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 17,
+    "asked": 112,
+    "wrong": 9,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 1,
+    "reg": 0,
+    "pair": "no",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 17,
+    "asked": 112,
+    "wrong": 9,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 1,
+    "reg": 0,
+    "pair": "no",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 17,
+    "asked": 112,
+    "wrong": 9,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 1,
+    "reg": 0,
+    "pair": "no",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 17,
+    "asked": 112,
+    "wrong": 9,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 1,
+    "reg": 0,
+    "pair": "one",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 17,
+    "asked": 111,
+    "wrong": 10,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 1,
+    "reg": 0,
+    "pair": "one",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 17,
+    "asked": 111,
+    "wrong": 10,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 1,
+    "reg": 0,
+    "pair": "one",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 24,
+    "asked": 93,
+    "wrong": 21,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 1,
+    "reg": 0,
+    "pair": "one",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 24,
+    "asked": 93,
+    "wrong": 21,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 1,
+    "reg": 0,
+    "pair": "last",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 17,
+    "asked": 111,
+    "wrong": 10,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 1,
+    "reg": 0,
+    "pair": "last",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 17,
+    "asked": 111,
+    "wrong": 10,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 1,
+    "reg": 0,
+    "pair": "last",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 24,
+    "asked": 81,
+    "wrong": 33,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 1,
+    "reg": 0,
+    "pair": "last",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 24,
+    "asked": 82,
+    "wrong": 32,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 1,
+    "reg": 1,
+    "pair": "no",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 17,
+    "asked": 112,
+    "wrong": 9,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 1,
+    "reg": 1,
+    "pair": "no",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 17,
+    "asked": 112,
+    "wrong": 9,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 1,
+    "reg": 1,
+    "pair": "no",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 17,
+    "asked": 112,
+    "wrong": 9,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 1,
+    "reg": 1,
+    "pair": "no",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 17,
+    "asked": 112,
+    "wrong": 9,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 1,
+    "reg": 1,
+    "pair": "one",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 17,
+    "asked": 111,
+    "wrong": 10,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 1,
+    "reg": 1,
+    "pair": "one",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 17,
+    "asked": 111,
+    "wrong": 10,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 1,
+    "reg": 1,
+    "pair": "one",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 24,
+    "asked": 93,
+    "wrong": 21,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 1,
+    "reg": 1,
+    "pair": "one",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 24,
+    "asked": 93,
+    "wrong": 21,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 1,
+    "reg": 1,
+    "pair": "last",
+    "order": 0,
+    "narrow": 0
+   },
+   "total": {
+    "right": 17,
+    "asked": 111,
+    "wrong": 10,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 1,
+    "reg": 1,
+    "pair": "last",
+    "order": 0,
+    "narrow": 1
+   },
+   "total": {
+    "right": 17,
+    "asked": 111,
+    "wrong": 10,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 1,
+    "reg": 1,
+    "pair": "last",
+    "order": 1,
+    "narrow": 0
+   },
+   "total": {
+    "right": 24,
+    "asked": 86,
+    "wrong": 28,
+    "missed": 13
+   }
+  },
+  {
+   "setting": {
+    "tier": 2,
+    "near": 1,
+    "sub": 1,
+    "reg": 1,
+    "pair": "last",
+    "order": 1,
+    "narrow": 1
+   },
+   "total": {
+    "right": 24,
+    "asked": 87,
+    "wrong": 27,
+    "missed": 13
+   }
+  }
+ ]
+}
