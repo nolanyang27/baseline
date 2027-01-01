@@ -252,3 +252,9 @@ test('every way of saying suicide or self-harm reaches the 988 line, on both pag
   assert.match(usual, /B\.own\.crisis\(now\.text\)[\s\S]{0,400}problems\.crisis/);
   assert.match(check, /O\.crisis\(typed\.name\)\) \{ message\(W\.problems\.crisis\)/);
 });
+
+test('more people having autism or ADHD is never drawn in red', () => {
+  const read = text => ({ kind: 'neutral', text, names: {}, claim: { direction: 'higher' } });
+  assert.equal(B.own.look(read('1 in 36 children has autism, up from 1 in 44')), 'have');
+  assert.equal(B.own.look(read('1 in 36 children has asthma, up from 1 in 44')), 'harmed');
+});
