@@ -7,7 +7,7 @@
   const B = root.Baseline = root.Baseline || {};
 
   const LOWER = /\b(cut|cuts|cutting|reduc\w*|lower(?! (?:back|legs?|limbs?|body|respiratory))\w*|less|fewer|decreas\w*|drop\w*|fall|falls|fell|fallen|sank|sunk|slump\w*|prevent\w*|protect\w*|slash\w*|halv\w*|effective|efficacy|down|shrink\w*|curb\w*|declin\w*|trim\w*|smaller|avoid\w*|plung\w*|plummet\w*|tumbl\w*|dipped|knock(?:s|ed)|shav(?:es|ed)|chopped)\b/gi;
-  const HIGHER = /\b(rais\w*|increas\w*|higher|more|greater|(?<!-)up(?!-)|jump\w*|(?:doubl|tripl|trebl|quadrupl|quintupl)(?:es|ed|ing)|hikes?|hiked|ups|upped|bump(?:s|ed)|heighten\w*|soar\w*|skyrocket\w*|balloon(?:s|ed)|boost\w*|elevat\w*|climb\w*|surg(?:e|es|ed|ing)|spik\w*|grow\w*|rise|rises|risen|rose|extra|worse)\b/gi;
+  const HIGHER = /\b(rais\w*|increas\w*|higher|more|greater|(?<!-)up(?!-)|jump\w*|(?:doubl|tripl|trebl|quadrupl|quintupl)(?:es|ed|ing)|hikes?|hiked|ups|upped|bump(?:s|ed)|heighten\w*|soar\w*|skyrocket\w*|balloon(?:s|ed)|boost\w*|elevat\w*|climb\w*|surg(?:e|es|ed|ing)|spik\w*|grow\w*|rise|rises|risen|rose|extra|worse|likelier|riskier|deadlier)\b/gi;
   const LOOSE = /\b(about|around|nearly|almost|roughly|approximately|approx\.?|some|over|more than|at least|close to|as much as)\s+(a\s+|an\s+)?$/i;
   const PEOPLE = 'people|persons?|adults|women|woman|men|man|patients?|participants?|volunteers?|subjects|students|children|kids|babies|infants|teens|teenagers|adolescents|nurses|workers|americans|britons|individuals|users|smokers|cases|girls|boys|mothers|veterans|residents|seniors|pensioners|toddlers|youngsters|newborns|pupils|schoolchildren|mums|moms|dads|males|females|employees|athletes|twins|volunteers|(?:health|medical|patient|hospital) records|drivers|runners|doctors|health\\s?workers|births|pregnancies|nuns|soldiers|firefighters|pilots|cyclists|teachers|retirees|vegetarians|vegans|diabetics|members|recruits|respondents|survivors|sufferers|swedes|danes|finns|norwegians|germans|canadians|australians|koreans|europeans|asians';
 
@@ -56,7 +56,7 @@
   // Words that end the reach of a verb: "cutting salt is linked to 20% ..."
   const BREAK = /[.;:!?]|\b(?:linked|tied|associated|connected|have|has|had|is|are|was|were|face|faces|faced|see|sees|saw|finds?|found|shows?|leads?|led|than)\b/i;
   // These can describe something else ("people on lower incomes"), so a clearer sign beats them
-  const DESCRIBES = /^(?:less|fewer|more|greater|higher|lower|smaller|extra|worse|effective|efficacy)$/i;
+  const DESCRIBES = /^(?:less|fewer|more|greater|higher|lower|smaller|extra|worse|likelier|riskier|deadlier|effective|efficacy)$/i;
 
   // "the risk of falls" and "fewer cuts" name what happened, not which way it went
   const THINGS = /^(?:falls?|falling|cuts?|drops?|rises?|jumps?|surges?|spikes?|climbs?|growths?)$/i;
@@ -204,7 +204,7 @@
 
   // A percentage tied to the change: "by 30%", "cuts deaths 30%", "30% lower"
   const TIED_BEFORE = new RegExp('(?:\\bby|\\b(?:up|down)|\\b' + MOVES + '(?:\\s+(?!(?:to|from|at|had|in|were|was|below|under|above|between|and)\\b)[a-z-]+){0,5})\\s+(?:about |around |nearly |almost |roughly |some |as high as |at least |more than |over )?$', 'i');
-  const TIED_AFTER = /^\s+(?:[a-z]+\s+){0,2}(?:lower|less|fewer|smaller|higher|more|greater|extra|reduction|decrease|increase|rise|drop|cut|fall|decline|jump|effective|efficacy)\b/i;
+  const TIED_AFTER = /^\s+(?:[a-z]+\s+){0,2}(?:lower|less|fewer|smaller|higher|more|greater|extra|reduction|decrease|increase|rise|drop|cut|fall|decline|jump|likelier|riskier|deadlier|effective|efficacy)\b/i;
 
   /*
    * Is this percentage a change ("strokes fell 20%", "95% effective") and not a share of people ("to 4%",
@@ -213,9 +213,9 @@
   const EFFECT = /\b(?:efficacy|(?<!cost[- ])effective(?:ness)?)\b/i;
   function isChange(text, at, length) {
     const rest = text.slice(at + length), clause = text.slice(0, at).split(/[.;:,(]\s|\(|\b(?:vs|versus|against|compared|than)\b/i).pop();
-    if (TIED_AFTER.test(rest) || /\bby\s+(?:[a-z]+\s+){0,2}$/i.test(clause)) return true;
+    if (TIED_AFTER.test(rest) || /^\s+(?:[a-z]+\s+){0,2}(?:safer|change|difference|gap)\b/i.test(rest) || /\bby\s+(?:[a-z]+\s+){0,2}$/i.test(clause)) return true;
     if (new RegExp('^\\s+of\\s+(?:(?!(?:in|on|with)\\b)[a-z-]+\\s+){0,3}(?:non-?)?(?:' + PEOPLE.replace('|cases|', '|') + ')\\b', 'i').test(rest) || /\b(?:to|from|in|among|for|at|had|below|under|above)\s+(?:(?:about|around|nearly|almost|just|only|roughly|over)\s+)?$/i.test(clause)) return false;
-    return EFFECT.test(clause) || /\b(?:improv\w*|shr[au]nk\w*)\b/i.test(clause) || directionWords(clause).some(w => !DESCRIBES.test(w.word));
+    return EFFECT.test(clause) || /\b(?:changes?|changed|differences?|gap|eas(?:es?|ed)|off|gains?|gained|adds?|added|slic(?:es?|ed)|minus|plus|excess|relative|sav(?:es?|ed))\b|(?:^|\s)[+-]$/i.test(clause) || /\b(?:improv\w*|shr[au]nk\w*)\b/i.test(clause) || directionWords(clause).some(w => !DESCRIBES.test(w.word));
   }
 
   // "20% and deaths 30%": a second change in the same breath

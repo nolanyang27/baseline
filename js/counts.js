@@ -33,11 +33,20 @@
   const WHO = '(?:non-?)?(?:' + B.PEOPLE.replace('|cases|', '|') + '|those|them|everyone|groups?|arm|drinkers|vapers|takers|eaters|exercisers|graders|parents|couples|families|customers)';
   const OF_PEOPLE = new RegExp('^\\s+of\\s+(?:(?!(?:in|on|with|who)\\b)[a-z\'\u2019-]+\\s+){0,4}' + WHO + '\\b', 'i');
   const BETTER = /\b(?:relief|reliev\w*|shr[aiu]nk\w*|improv\w*|heal(?:s|ed|ing)?|better|eased|felt well|slept (?:well|better)|pain-free|lost weight)\b/i;
+  const LESS = /^[^.;,]*\b(?:less|more|fewer)(?: often)?\s*(?:$|[,.;]|(?:vs|versus|compared|against|on|with|in)\b)/i;
+  const NEXT = new RegExp('^\\s*(?:$|[^\\sa-z]|(?:of|on|in|among|for|with|without|who|to|at|after|by|from|and|but|while|vs|versus|v|against|compared|more|than|taking|given|using|did|had|have|has|got|get|were|was|are|felt|feel|slept|quit|die|vape|smoke|drink|use|say|[a-z]+ed|' + NONE + '|' + B.PEOPLE + ')\\b)', 'i');
+  const NAMED = new RegExp('\\b(?:' + NONE + '|(?:on|with|in|among|for|taking|without|after|who|given)\\s+[a-z]+|' + B.PEOPLE.replace('|cases|', '|') + ')\\b', 'i');
+  const LEAD = new RegExp('(?:^|[^\\sa-z]\\s*|\\b(?:hit|reached|in|to|from|at|was|were|is|are|of|just|only|about|around|nearly|almost|compared with|vs|versus|against|than|and|but|while|drugs?|pills?|vaccines?|treatment|survival|' + NONE + '|' + B.PEOPLE + ')\\.?\\s+)$', 'i');
   function ofPeople(s, list) {
     const after = list.map(f => s.slice(f.end));
     if (B.isAmount(s) || list.some(f => /\b(?:protect|prevent|stop|spar|block)\w*\s+(?:[a-z]+\s+){0,2}$/i.test(s.slice(0, f.start))) || after.some(a => /^\s+of\s/i.test(a) && !OF_PEOPLE.test(a))) return false;
-    return after.some(a => OF_PEOPLE.test(a)) || /\b(?:rates?|prevalence|risks?)\b/i.test(s) || !!O.happened(s) || B.isGood(s) || BETTER.test(s) ||
-      O.bad(s.replace(/\b(?:pain|symptoms?|tumou?rs?|stress)\b(?! (?:attacks?|relief))/gi, ' '));
+    // "20% died less", "patients with 20% blockage"
+    if (after.some(a => LESS.test(a) || !NEXT.test(a)) || list.some(f => /(?<!\bcompared )\b(?:with|having|has|had|have)\s+$/i.test(s.slice(0, f.start)))) return false;
+    if (after.some(a => OF_PEOPLE.test(a)) || /(?<!\bheart )\b(?:rates?|prevalence|risks?)\b/i.test(s) || what(s)) return true;
+    // An illness or a cure is enough only when a group is named too: not "Strokes: 20% vs 5%". "From 12% to 8%" names two times
+    // and the word before each one isn't a verb Baseline doesn't know: not "strokes nudged 20%"
+    if (!list.every(f => LEAD.test(s.slice(0, f.start)) || O.bad((/(?:side )?\S+\s*$/i.exec(s.slice(0, f.start)) || [''])[0]))) return false;
+    return (NAMED.test(s) || /\bfrom\s+$/i.test(s.slice(0, list[0].start))) && (!!O.happened(s) || B.isGood(s) || BETTER.test(s) || O.bad(s.replace(/\b(?:pain|symptoms?|tumou?rs?|stress)\b(?! (?:attacks?|relief))/gi, ' ')));
   }
 
   /*
@@ -70,7 +79,7 @@
     const flip = then ? rises || !!y2 && !!y1 && y2 > y1 : rises || first && !second, clear = rises || then || first !== second;
     if (!rises && !AGAINST.test(between) && !(clear && (mine || theirs) && /\b(?:and|but|while|whereas)\b|[,;]/i.test(between))) return null;
     const [t, c] = flip ? [b, a] : [a, b];
-    return { t: t.n, nt: t.of, c: c.n, nc: c.of, clear, then, treated, percent, rest: percent && /\bin\s+$/i.test(before) ? '' : s.slice(0, a.start) + s.slice(a.end, b.start) + s.slice(b.end), had: mine || theirs || O.happened(s) };
+    return { t: t.n, nt: t.of, c: c.n, nc: c.of, clear, then, treated, percent, lead: s.slice(0, a.start), tail: s.slice(b.end), rest: percent && /\bin\s+$/i.test(before) ? '' : s.slice(0, a.start) + s.slice(a.end, b.start) + s.slice(b.end), had: mine || theirs || O.happened(s) };
   }
 
   // "got flu", "died", "had a stroke": what happened to the people counted
@@ -109,8 +118,11 @@
   const LUCK = 'A gap this size could be luck alone.';
 
   // Does the headline's own percentage agree with the counts beside it?
-  function clash(text, claim, { t, nt, c, nc, rest }) {
-    const r = B.parse(rest);
+  function clash(text, claim, { t, nt, c, nc, rest, lead, tail }) {
+    // "Strokes fell 20%" after a count of dropouts, or "cuts strokes by 20%, but ..." before one, is about something else
+    if (O.bad(tail) && B.parse(tail).change && !B.parse(lead).change) return '';
+    const r = B.parse(rest), other = /[,;]\s*(?:but|and|although|though|while|yet)?\s*$|\b(?:but|and|although|though|while|yet)\s*$/i.test(lead);
+    if (other && r.direction !== claim.direction) return '';
     if (!r.change || !c || claim.change == null) return '';
     const odds = r.measure === 'odds' && t < nt && c < nc, ratio = odds ? t / (nt - t) / (c / (nc - c)) : t / nt / (c / nc);
     const change = Math.abs(ratio - 1) * 100, slack = r.within || (r.loose ? 5 : .5 / Math.pow(10, (r.change.split('.')[1] || '').length)) + .01;

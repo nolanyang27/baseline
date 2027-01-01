@@ -148,3 +148,18 @@ test('a treatment gives \u201cwithout\u201d and \u201cwith\u201d, time gives \u2
   assert.equal(C.answer('Drug cut deaths by 33%, from 12% to 8%').text, 'Of every 10,000 people, 1,200 without it died and 800 with it did. That\u2019s 400 fewer.');
   for (const s of ['Teen vaping rises from 1 in 10 to 1 in 5', 'Deaths fell from 12% to 8%', 'Vaccine era: flu deaths fell from 12% in 2000 to 8% in 2020', 'Autism rises from 1 in 1,000 to 2 in 1,000']) { const a = C.answer(s); assert.ok(a, s); assert.match(a.text, /before and .+ after/, s); }
 });
+
+test('a percentage counts people only when the words beside it say so', () => {
+  const changes = ['Patients were 20% likelier to die on drug vs 5% on placebo', 'Drug users 20% riskier vs 5% on placebo', 'Smoking 20% deadlier vs 5% for vaping', 'Stroke rate change of 20% on drug vs 5% on placebo', 'Stroke rate difference 20% on drug vs 5% on placebo', 'A 20% change in strokes on drug vs 5% on placebo', 'New pill 20% safer vs 5% for the old one',
+    'Strokes eased 20% on drug vs 5% on placebo', 'Drug slices stroke deaths 20% vs 5% on placebo', 'Strokes off 20% on drug vs 5% on placebo', 'Excess stroke risk 20% in smokers vs 5% in vapers', 'Stroke gains of 20% on drug vs 5% on placebo', 'Drug adds 20% to survival vs 5% on placebo'];
+  for (const s of changes) { assert.equal(check(s).problem, 'two-changes', s); assert.equal(C.read(s), null, s); }
+  const unclear = ['Stroke risk: minus 20% on drug vs minus 5% on placebo', 'Stroke risk +20% in smokers vs +5% in vapers', 'Strokes: 20% vs 5%', 'Deaths 20% vs 5%', '20% of patients on drug died less vs 5%', '20% of patients had strokes less often vs 5% on placebo', 'Strokes nudged 20% on drug vs 5% on placebo', 'Strokes wobbled 20% on drug vs 5% on placebo', 'Patients with 20% blockage had a stroke vs 5% blockage', 'Patients with 20% body fat had a stroke vs 5% on placebo'];
+  for (const s of unclear) { assert.equal(C.read(s), null, s); assert.doesNotMatch(check(s).words, /^Nothing is missing|already gives both/, s); }
+  assert.match(check('Strokes: 20% vs 5%').words, /^If 20% and 5% are how many people it happened to in each group/);
+  for (const s of ['Strokes: 20% on drug vs 5% on placebo', 'Side effects 12% on drug vs 3% on placebo', 'Death rate 12% vs 8%', '12% died vs 8%', '12% of patients died on the drug, more than the 8% on placebo', 'Strokes: drug 20% vs placebo 5%']) assert.ok(C.read(s), s);
+});
+
+test('a change in something else isn\u2019t set against the two numbers', () => {
+  for (const s of ['12% dropped out on drug vs 8% on placebo, and strokes fell 20%', 'Drug cuts strokes by 20%, but 12% dropped out vs 8% on placebo']) { const a = C.answer(s); assert.ok(a, s); assert.equal(a.clash, '', s); }
+  assert.match(C.answer('18 of 167 got flu vs 31 of 167 on placebo, a 50% drop').clash, /50% lower, but its own counts give 42% lower/);
+});

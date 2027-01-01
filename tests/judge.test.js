@@ -316,3 +316,7 @@ test('a second change in the same breath isn\u2019t dropped', () => {
     const r = B.parse(s); assert.equal(r.problem, 'two-figures', s); assert.deepEqual((r.figures || []).map(f => f.change + f.direction), ['12higher', '8higher'], s);
   }
 });
+
+test('likelier, riskier and deadlier point up', () => {
+  for (const s of ['Smokers 20% likelier to die, study of 9,000 people', 'Night shifts 20% riskier for the heart, study of 9,000 people']) { const r = B.parse(s); assert.deepEqual([r.change, r.direction], ['20', 'higher'], s); }
+});
