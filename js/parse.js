@@ -194,6 +194,9 @@
   const AND_IN = /(?:%|per\s?cent)[^.;%]{0,60}?(?:,|\b(?:and|but|while|versus|vs\.?))\s*(?:and\s+|but\s+)?(?:by\s+|about\s+|only\s+|just\s+|nearly\s+)*$/i;
   const rival = (text, p) => AND_IN.test(text.slice(0, p.at)) && /^\s*(?:$|[,.;]|(?:in|for|among)\s+(?:[a-z]|(?:19|20)\d\d\b))/i.test(text.slice(p.at + p.length));
   const GROUP = /^\s+(?:in|for|among)\s+(?:(?!and\b|but\b|while\b|versus\b)(?:[a-z-]+|(?:19|20)\d\d(?![\d,]))\s?){1,3}(?=\s*(?:$|[,.;]|and\b|but\b|while\b|versus\b))/i;
+  // "Stroke 20%, heart attack 30% lower": the "lower" is for both
+  const shares = (text, p) => new RegExp('(?:\\brisks?|' + ILLNESS.source + ')\\s+(?:about |around |nearly |by )?$', 'i').test(text.slice(0, p.at)) &&
+    /^\s*(?:,|&|\band\b)\s*(?:and\s+)?(?:[a-z-]+\s+){1,5}\d[\d.]*\s?(?:%|per\s?cent)\s+(?:lower|higher|less|more|fewer|greater)\b/i.test(text.slice(p.at + p.length));
   const TIED_NEXT = /(?:%|per\s?cent)(?:\s+[a-z-]+){0,4}?\s*(?:,|\band\b|\bor\b|\bbut\b)\s*(?:and\s+)?(?:[a-z-]+\s+){1,4}$/i;
 
   // "OR 0.75", in capitals only, and sayings that have nothing to do with a ratio
@@ -232,7 +235,7 @@
     const percents = all.filter(p => p.near);
     const found = multiples(text);
     if (percents.length > 1) {
-      const tied = all.filter(p => p.near && (TIED_BEFORE.test(text.slice(0, p.at)) || TIED_NEXT.test(text.slice(0, p.at)) || TIED_AFTER.test(text.slice(p.at + p.length))) || rival(text, p));
+      const tied = all.filter(p => p.near && (TIED_BEFORE.test(text.slice(0, p.at)) || TIED_NEXT.test(text.slice(0, p.at)) || TIED_AFTER.test(text.slice(p.at + p.length))) || rival(text, p) || shares(text, p));
       tied.forEach((p, i) => { if (i && p.direction === 'unsure' && AND_IN.test(text.slice(0, p.at))) p.direction = tied[i - 1].direction; });
       if (values.size > 1 && new Set(tied.map(p => Number(p.change))).size === 1) return clash(tied[0], found);
       // Each one that has a clear direction, so the visitor can pick
@@ -284,10 +287,11 @@
   // "3 times the risk", "doubles", "by a third". Every one that's about the risk, in case two disagree
   function multiples(text) {
     const found = [];
-    for (const m of text.matchAll(new RegExp('(\\d+(?:\\.\\d+)?|\\b(?:' + WORDS + '))[- ]?(?:times|fold)\\b', 'gi'))) {
+    for (const m of text.matchAll(new RegExp('(\\d+(?:\\.\\d+)?|\\b(?:' + WORDS + '))[- ]?(?:times|fold|x)\\b', 'gi'))) {
       const raw = m[1].toLowerCase(), times = SMALL[raw] || Number(raw), decimals = (String(times).split('.')[1] || '').length;
       if (!(times > 1) || !timesTheRisk(text, m.index, m[0].length) && !(/fold$/i.test(m[0]) && FOLD.test(text.slice(0, m.index)))) continue;
       const at = m.index, length = m[0].length;
+      if (NOT.test(text.slice(0, at))) continue;
       found.push(times === 2 && !decimals ? { change: '100', direction: 'higher', loose: true, at, length } // the same as "twice"
         : { change: String(Math.round((times - 1) * 1000) / 10), direction: 'higher', loose: false, within: 50 / Math.pow(10, decimals), at, length });
     }
@@ -298,7 +302,7 @@
         // "A third as likely" is two-thirds lower
         const left = about && !fixed && LEFT.test(text.slice(at + length)) && !STOPS.test(text.slice(0, at));
         const direction = about && (fixed || left && 'lower' || directionNear(text, at, length));
-        if (direction) found.push({ change: left ? String(100 - change) : change, direction, loose: !within, within, at, length });
+        if (direction && !NOT.test(text.slice(0, at))) found.push({ change: left ? String(100 - change) : change, direction, loose: !within, within, at, length });
       }
     }
     return found;
@@ -313,6 +317,8 @@
   const TIMES_RISK = new RegExp('^\\s+(?:as\\s+(?:likely|high|great|common|many|often|much|prone|deadly|big|large)\\b|(?:the|their|your|a|an|his|her|its)?\\s*' + NO_VERB + '{0,3}?' + RISK + '\\b|(?:more|higher|greater|likelier)\\b|(?:increase|rise|jump)\\b)', 'i');
   const ROSE = /\b(?:rose|risen|rises?|rising|increas\w*|rais\w*|jump\w*|grew|up|soar\w*|climb\w*|went up|higher)\s+(?:by\s+)?(?:about |around |nearly |almost |roughly |more than |over )*(?:an?\s+)?$/i;
   const timesTheRisk = (text, at, length) => TIMES_RISK.test(text.slice(at + length)) && !(/^\s+as\s+(?:much|many|often)\b/i.test(text.slice(at + length)) && SUBJECT.test(text.slice(at + length))) || ROSE.test(text.slice(0, at));
+  // "No longer doubled", "does not double", but not "not only doubles" or "not sleeping doubles"
+  const NOT = /(?:\b(?:no longer|never|not|cannot|without)|n['\u2019]t)\s+(?:(?:have|has|had|face|at|an?|the|be|been|being|to|found|shown|seen|even|quite|really|actually|significantly|likely)\s+)*$/i;
   const FOLD = new RegExp('\\b' + RISK + '\\b(?:\\s+(?:of|from|for)(?:\\s+[a-z-]+){1,4}?)?\\s+(?:(?:by|about|around|nearly|almost|up|rises?|rose|increased)\\s+)*$', 'i'); // "raises the risk of death twofold"
   const AMOUNTS = '(?:doses?|dosage|intake|steps|speed|time|amount|size|servings?|portions?|exercise|sleep|therapy|sugar|salt|fib(?:er|re))';
   // "Doubled dose lowers risk": what was doubled is the subject of another verb

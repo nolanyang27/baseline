@@ -168,3 +168,12 @@ test('twice as much of something else is not the change, and a year can tell two
   assert.deepEqual(B.parse('Risk of stroke rose 20% in 2019 and 30% in 2020').figures.map(O.label), ['20% higher, stroke in 2019', '30% higher, stroke in 2020']);
   assert.equal(B.parse('Pills double risk of dementia').change, '100');
 });
+test('no longer doubled, 2x, and a direction shared by two percentages', () => {
+  for (const s of ['Stroke risk no longer doubled in smokers', 'Pill does not double stroke risk', 'Coffee doesn\u2019t double stroke risk', 'Stroke risk not doubled in pill users', 'Smokers no longer have twice the risk of stroke', 'Pill never doubled stroke risk', 'Pill did not halve stroke risk', 'Smokers are not three times as likely to have a stroke']) {
+    const c = check(s); assert.equal(c.r.change, null, s + ' ' + c.r.change); assert.ok(c.problem, s);
+  }
+  for (const [s, c] of [['2x the risk of stroke for smokers', '100'], ['Smokers have 3x higher risk of stroke', '200'], ['Smokers are 2.5x as likely to have a stroke', '150'], ['Pill doubles stroke risk, not cancer risk', '100'], ['Pill not only doubles stroke risk but worries doctors', '100']]) assert.equal(B.parse(s).change, c, s);
+  assert.equal(B.parse('2x daily pill lowers stroke risk').change, null);
+  assert.deepEqual(B.parse('Risk of stroke 20%, heart attack 30% lower').figures.map(O.label), ['20% lower, stroke', '30% lower, heart attack']);
+  assert.deepEqual(B.parse('Risk of stroke 20% and heart attack 30% higher in smokers').figures.map(O.label), ['20% higher, stroke', '30% higher, heart attack']);
+});
