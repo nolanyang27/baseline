@@ -104,6 +104,9 @@
 
   // "two percentages, 30% and 20%"
   const figures = list => (['', '', 'two', 'three', 'four', 'five'][list.length] || 'several') + ' percentages, ' + list.map(f => f.change + '%').join(', ').replace(/, (?=[^,]*$)/, ' and ');
+  // One number of people, with words beside it that say it may be one group
+  const everyone = n => 'Is ' + whole(n) + ' everyone in the study, or one group? Type the size of each group. If it\u2019s everyone, put half in each.';
+  const sure = 'Are these the group sizes? If not, fix them. Then press \u201cSee what could fit\u201d.';
   function problem(reading) {
     if (reading.problem === 'points') {
       const n = Math.ceil(100 / reading.points - 1e-9);
@@ -280,7 +283,7 @@
   B.words = {
     say,
     whole, up, people, outOf, baseFor, baseForTwo, share, risk, risks, eitherShare, counts, treatedPer, changeText, notClear,
-    problem, problems, figures, lessCertain, agreeNote, printed, mine, soft
+    problem, problems, everyone, sure, figures, lessCertain, agreeNote, printed, mine, soft
   };
 
   B.groupNames = {

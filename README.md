@@ -12,7 +12,7 @@
 2. It opens on a real trial: "Drug cuts deaths by 9%." Press **See what could fit**. 502,909 results do.
 3. Press **Add the interval**, then **Use this clue**. Baseline works out the missing number, then shows what the paper counted beside it.
 
-Then paste a headline of your own. If it brings its interval and the number of people, the answer comes at once. If it gives no interval, press **No interval? Use the usual rate**. A headline with no interval and no study size goes straight there. Baseline shows what the percentage would mean at the usual rate for people in general, with the source, and says it isn't the study's own number.
+Then paste a headline of your own. If it brings its interval and the number of people, the answer comes at once. If the group sizes aren't plain, it asks about them first. If it gives no interval, press **No interval? Use the usual rate**. A headline with no interval and no study size goes straight there. Baseline shows what the percentage would mean at the usual rate for people in general, with the source, and says it isn't the study's own number.
 
 **Copy link** opens the same answer for someone else. For the whole story, start at the top and press the right arrow key.
 

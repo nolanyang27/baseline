@@ -114,7 +114,9 @@
     }));
     if (!points) spell();
   }
+  let told = false; // has the visitor, or the link they opened, said what the group sizes are?
   function readIt() {
+    told = false;
     reading = B.parse($('own-text').value);
     for (const [k, v] of Object.entries(O.fields(reading))) if (typeof v === 'boolean') $(BOXES[k]).checked = v; else $(BOXES[k]).value = v;
     for (const b of $('own-examples').querySelectorAll('[data-text]')) b.setAttribute('aria-pressed', b.dataset.text === $('own-text').value.trim());
@@ -166,6 +168,9 @@
       message(r.words, r.box ? $(BOXES[r.box]) : $('own-text'));
       return;
     }
+    // Sizes that aren't plain are a guess. They go in the boxes, and the next press says they're right.
+    if ($('own-fields').hidden && !told && O.unsure(reading, r)) { openFields(true, ['nt', 'nc']); message(W.sure, $('own-nt')); return; }
+    told = true;
     read = r;
     if (example()) read.names.had = example().had;
     all = B.count(read.claim);
@@ -451,7 +456,7 @@
   let used = {}; // the clue behind the answer on screen
   function linked(yes) { for (const p of box.querySelectorAll('[data-linked]')) p.hidden = !yes; }
   $('own-link').addEventListener('click', async () => {
-    const url = L.make(location.href, Object.assign({ headline: $('own-text').value }, L.changed(typed(), reading), used));
+    const url = L.make(location.href, Object.assign({ headline: $('own-text').value }, L.changed(typed(), reading), O.unsure(reading, read) ? { nt: typed().nt, nc: typed().nc } : {}, used));
     try { await navigator.clipboard.writeText(url); } catch (e) { prompt('Copy this link', url); return; }
     text('own-link', 'Link copied');
     setTimeout(() => text('own-link', 'Copy link'), 1800);
@@ -467,6 +472,7 @@
     readIt();
     openFields(false);
     for (const [k, id] of Object.entries(BOXES)) if (k in v) { if (typeof v[k] === 'boolean') $(id).checked = v[k]; else $(id).value = v[k]; }
+    told = !!(v.nt && v.nc);
     how();
     linked(!!v.headline && !example()); // the page's own trials are real
     if (!v.headline && !v.change) { $('own-text').focus({ preventScroll: true }); return; }

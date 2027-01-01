@@ -316,23 +316,27 @@
    * places and the people who got sick are left out. list.skipped holds the numbers that count people
    * with the outcome: the 8 in "8 of 145" and the 50 in "50 children (7.7%)".
    */
+  // "243 strokes", "243 people had a stroke": how many got sick
+  const SICK = '(?:[a-z]+\\s+){0,2}(?:events?|deaths?|cases|strokes?|attacks?|infections?|cancers?|problems?|died|falls?|fractures?|tumou?rs?)\\b(?!\\s+(?:patients?|survivors?))|(?:people |patients )?(?:got|fell) (?:sick|ill)|(?:people |patients )?(?:had|got|developed) (?:an? |the )?(?:[a-z]+ )?(?:stroke|attack|problem|infection|cancer|event|disease|fall|fracture)s?';
+  const EVENT = new RegExp('^[\\s-]?(?:' + SICK + ')\\b', 'i');
   const NOT_SIZE = new RegExp('^[\\s-]?(?:m?c?g|\\u00b5g|kg|m?l|iu|units?|mm|cm|km|doses?|times|fold|(?:hour|day|week|month|year|minute|decade)s?|hospitals?|clinics?|sites?|cent(?:er|re)s?|countries|schools?|villages?|cities|states|towns|studies|trials|foods?|genes?|calories|kcal|steps|points?|degrees?|pounds?|miles?|' +
-    '(?:[a-z]+\\s+){0,2}(?:events?|deaths?|cases|strokes?|attacks?|infections?|cancers?|problems?|died|falls?|fractures?|tumou?rs?)\\b(?!\\s+(?:patients?|survivors?))|(?:people |patients )?(?:of (?:them|whom) (?:were |are )?|(?:were|are) )(?:women|men|girls|boys|female|male|sick|ill)|(?:people |patients )?(?:got|fell) (?:sick|ill)|(?:people |patients )?(?:had|got|developed) (?:an? |the )?(?:[a-z]+ )?(?:stroke|attack|problem|infection|cancer|event|disease|fall|fracture))\\b', 'i');
+    SICK + '|(?:people |patients )?(?:of (?:them|whom) (?:were |are )?|(?:were|are) )(?:women|men|girls|boys|female|male|sick|ill))\\b', 'i');
   const AGES = /\b(?:aged?|ages|over|under|above|below|older than|younger than)\s+\d{1,2}(?:\s*(?:to|-|and|or)\s*\d{1,3})?(?![\d,])|\b\d{1,2}(?:\s*(?:to|-)\s*\d{1,2})?[- ]years?[- ]olds?\b/gi;
   const YEARS = /\b(?:19|20)\d\d\s*(?:to|-)\s*(?:19|20)\d\d\b|\b(?:in|since|from|until|during|before|after|early|late|by|January|February|March|April|May|June|July|August|September|October|November|December)\s+(?:19|20)\d\d\b(?!\s+(?:and\s+\d|people|patients|adults|women|men|children))/gi;
   function countsOfPeople(text) {
-    const blank = m => ' '.repeat(m.length), s = withoutCI(text).replace(AGES, blank).replace(YEARS, blank), found = [], skipped = [], events = [];
+    const blank = m => ' '.repeat(m.length), s = withoutCI(text).replace(AGES, blank).replace(YEARS, blank), found = [], skipped = [], events = [], stops = [];
     const slash = (s.match(/\d\s?\/\s?\d/g) || []).length > 1 ? '|\\/' : '', of = '(?:\\s*[(\\[][^)\\]]*[)\\]])?\\s*(?:\\bof' + slash + ')\\s*(?:the\\s+)?';
     const partOf = new RegExp('^' + of + '\\d[\\d,]*(?![\\d.]*%)'), wholeOf = new RegExp('\\d' + of + '$'), share = /^(?:\s+[a-z]+){0,3}\s*[(\[]\s*\d+(?:\.\d+)?\s?(?:%|per\s?cent)?\s*[)\]]/i;
     for (const m of s.matchAll(/(?<![\d.,\w-])(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(?:\s?(k|thousand|million)\b)?(?![\d.,]*\d|\s?%|\s?per\s?cent)/gi)) {
       const n = scaled(m[1], m[2]), end = m.index + m[0].length;
       if (!m[2] && /\./.test(m[1])) continue;
-      const whole = wholeOf.test(s.slice(0, m.index));
+      const whole = wholeOf.test(s.slice(0, m.index)), had = found.length;
       if (!whole && (partOf.test(s.slice(end)) || share.test(s.slice(end)))) skipped.push(n);
       else if (n >= 10 && (whole || !NOT_SIZE.test(s.slice(end)))) found.push({ n, start: m.index, end, whole });
-      else events.push(n);
+      else if (EVENT.test(s.slice(end))) events.push(n);
+      if (found.length > had || skipped.includes(n) || events.includes(n)) stops.push(m.index);
     }
-    const list = found.map((f, i) => Object.assign(f, { before: s.slice(i ? found[i - 1].end : 0, f.start), after: s.slice(f.end, i + 1 < found.length ? found[i + 1].start : s.length) }));
+    const list = found.map((f, i) => Object.assign(f, { before: s.slice(i ? found[i - 1].end : 0, f.start), after: s.slice(f.end, stops.find(at => at >= f.end)) }));
     return Object.assign(list, { skipped, events });
   }
 
@@ -346,6 +350,10 @@
    * "n=4678 vs n=4683", "placebo 4,683, drug 4,678". Two numbers are the two groups when they're
    * about the same size, when they add up to a third, or when one is plainly the comparison group.
    */
+  // The words that go with one number, up to the next pause
+  const clause = f => f.after.split(/[,.;:()]|\b(?:cut|lower|reduc|rais|prevent|against|for)/i)[0];
+  const GOT_SICK = /\b(?:strokes?|attacks?|cancers?|infections?|died|deaths?|events?|falls?|fractures?|problems?)\b(?!\s+(?:patients?|survivors?))/i;
+  const ALL = new RegExp('^\\s*(?:[a-z-]+\\s+)?(?:(?:' + PEOPLE + ')\\s*)?(?:took part|enrol\\w*|in all|in total|randomi[sz]ed|and|with|\\s)*$', 'i'); // "9,361 people", "3,000 adults took part"
   const STOPPED = /\b(?:did(?: not|n['\u2019]?t)|(?:were|was) not)\s+(?!(?:get|have|take|use|receive|try|given|treated|vaccinated)\b)[a-z]/i; // "900 did not finish"
   function pairOf(list) {
     const near = (a, b) => Math.max(a, b) <= 1.25 * Math.min(a, b);
@@ -359,19 +367,20 @@
       const named = f => { const m = LABEL.exec(f.before); return !!m && (CONTROL.test(m[1]) || TREATED.test(m[1])); }, labels = named(a) && named(b);
       const ra = role(a, labels), rb = role(b, labels), clear = (ra === 'control') !== (rb === 'control');
       if (!(clear && (ra && rb || near(a.n, b.n)) || near(a.n, b.n) || total && clear)) continue;
-      return ra === 'control' && rb !== 'control' ? { nc: a.n, nt: b.n, clear } : { nt: a.n, nc: b.n, clear };
+      const sick = !total && !(a.whole && b.whole) && (GOT_SICK.test(clause(a)) || GOT_SICK.test(clause(b))), both = clear && !!ra && !!rb;
+      return Object.assign(ra === 'control' && rb !== 'control' ? { nc: a.n, nt: b.n } : { nt: a.n, nc: b.n }, { clear, both, sick, sure: true });
     }
     // "3,000 adults, 1,500 on placebo" and "9,361 people, 4,678 of them treated": the rest are the other group
     const [whole, part] = list, kind = list.length === 2 && !role(whole) && !ILL.test(whole.after) && !STOPPED.test(part.after) && role(part);
-    if (!kind || part.n < 0.2 * whole.n || part.n > 0.8 * whole.n) return null;
-    return kind === 'control' ? { nc: part.n, nt: whole.n - part.n, clear: true } : { nt: part.n, nc: whole.n - part.n, clear: true };
+    if (!kind || list.events.length || part.n >= whole.n || whole.n - part.n < 10) return null;
+    return Object.assign(kind === 'control' ? { nc: part.n, nt: whole.n - part.n } : { nt: part.n, nc: whole.n - part.n }, { clear: true, sure: part.n >= 0.4 * whole.n && part.n <= 0.6 * whole.n && ALL.test(clause(whole)) });
   }
   // "Two groups of 4,680" and "4,680 in each group"
   const EACH = new RegExp('\\b(?:2|two)\\s+(?:equal\\s+|similar\\s+)?(?:groups|arms)\\s+of\\s+(?:about\\s+)?(' + NUMBER + ')(?!\\s*(?:and|vs|versus|,|\\/)\\s*\\d)|(?<![\\d.,])(' + NUMBER + ')\\s+(?:(?:' + PEOPLE + ')\\s+)?(?:(?:in|to)\\s+(?:each|both)|per)\\s+(?:study\\s+)?(?:groups?|arms?)\\b', 'i');
   const MANY = /\b(?:[3-9]|three|four|five|six|several)\s+(?:equal\s+|similar\s+)?(?:groups|arms)\b/i;
   function eachOf(text) {
     const m = EACH.exec(text), n = m && scaled(m[1] || m[2]);
-    return m && !MANY.test(text) && !/\d\s*(?:and|vs\.?|versus|,|\/)\s*$/i.test(text.slice(0, m.index)) ? { nt: n, nc: n, clear: true } : null;
+    return m && !MANY.test(text) && !/\d\s*(?:and|vs\.?|versus|,|\/)\s*$/i.test(text.slice(0, m.index)) ? { nt: n, nc: n, clear: true, sure: true } : null;
   }
   // A number about as big as the study that nothing accounts for
   const leftOver = (list, people, groups) => !(groups && groups.nt) && list.some(f => f.whole && (TREATED.test(f.after) || CONTROL.test(f.after))) || // "3,000 of 9,000 took it"
@@ -379,6 +388,22 @@
     !list.some(g => g !== f && g.n + f.n === people) && !(groups && groups.nt && f.n === people)) ||
     // or what was read as the study is really how many people got sick
     [groups && groups.nt ? groups.nt : people, groups && groups.nt ? groups.nc : people].some(n => list.skipped.includes(n) && !list.some(f => f.n === n));
+  /*
+   * "4,678 people on the drug", "4,678 vaccinated people", "the drug group (n=4,678)": one group, not
+   * the whole study. Returns 'nt', 'nc', or 'unsure' when both groups are named and nothing says "or".
+   */
+  const IN_ARM = /\b(?:on(?! average)|took(?! part)|tak(?:es?|ing)|given|got|gets?|getting|receiv\w*|us(?:ed|ing|ers?)|dr[aiu]nk\w*|ate|eat\w*|treated|vaccinated|(?:assigned|allocated|randomi[sz]ed) to|drugs?|pills?|vaccines?|group|arm|intervention)\b/i;
+  const NAMED = /\b(?:drug|pill|vaccine|treatment|treated|vaccinated|intervention|placebo|control|comparison|gave|giving)(?:\s+(?:group|arm))?(?:\s+of)?\s*[:(]?\s*(?:n\s*=\s*)?$/i;
+  const NO_DRUG = /\b(?:placebos?|controls?|dummy|sham|sugar pills?|untreated|unvaccinated|usual care|standard (?:care|treatment)|nothing)\b/i;
+  function armOf(f) {
+    const words = clause(f).split(/\s+/).slice(0, 10).join(' '), name = NAMED.exec(f.before), none = NO_DRUG.test(words);
+    if (/\b(?:or|either|groups|arms)\b/i.test(words)) return null;
+    if (none) return IN_ARM.test(words.replace(NO_DRUG, '').replace(/\b(?:on|in|got|took|had|given|receiv\w*|assigned to|group|arm)\b/gi, '')) ? 'unsure' : 'nc';
+    if (!name && !IN_ARM.test(words) && /\bwho\s+(?!(?:were|was|are|had|have|joined|enrol|took part|complet|participat|lived?|surviv)\w*)[a-z]/i.test(words)) return 'unsure'; // "who exercised"
+    return name ? /placebo|control|comparison/i.test(name[0]) ? 'nc' : 'nt' : IN_ARM.test(words) ? 'nt' : null;
+  }
+  const UNEVEN = /\b(?:one|two|a|three)[ -](?:third|quarter|fifth)s?\b|\b(?!1:1\b)[1-9]\s?:\s?[1-9]\b(?![:\d])|\b[1-9] (?:in|out of) (?:every )?[2-9]\b[^,.;]{0,20}\b(?:got|given|took|drug|placebo|treated)\b/i;
+  const SEXES = /\b(?:women|woman|men|man|girls|boys|males?|females?|children|adults|kids|mothers|babies)\b/i;
   // "4,678 people treated" is one group, unless it's "a trial of 4,678 people treated with ..."
   const ONE_GROUP = new RegExp('(?<!\\b(?:of|in|with|involving|among)\\s+)(?<![\\d.,])(' + NUMBER + ')\\s+(?:(?:' + PEOPLE + ')\\s+)?(?:(?:were|was)\\s+)?treated(?=\\s*(?:$|[,.;]))', 'i');
 
@@ -472,7 +497,7 @@
 
     const counts = withoutRates(text), list = countsOfPeople(counts), arms = eachOf(counts) || pairOf(list);
     let groups = findGroups(counts);
-    if (arms && (!groups || groups.people && arms.clear)) groups = arms;
+    if (arms && (!groups || (groups.people || arms.both) && arms.clear)) groups = arms;
     if (groups && groups.people) { out.people = groups.people; out.assumed.groups = true; } else if (groups) {
       out.nc = groups.nc; out.nt = groups.nt; out.people = groups.nc + groups.nt;
     } else {
@@ -485,6 +510,22 @@
     if (single) { out.people = null; out.nt = list[0].n; } else if (out.people != null && (MANY.test(counts) || leftOver(list, out.people, groups))) {
       out.people = out.nc = out.nt = null;
       out.spare = true;
+    }
+    /*
+     * Only plain sizes are used as they are: two groups that are each described, or one number of people
+     * with nothing beside it that says it's one group, and no other number left over. Anything else is a
+     * guess (out.unsure), which the page puts in the boxes and asks about.
+     */
+    if (out.people != null) {
+      const two = groups && groups.nt ? [groups.nt, groups.nc] : null, all = two ? two[0] + two[1] : out.people;
+      const people = groups && groups.people && list.length === 2 ? list : null, only = !two && !people && list.length === 1 ? armOf(list[0]) : null;
+      const extra = list.some(f => !(two && two.includes(f.n)) && !(people && people.includes(f)) && Math.abs(f.n - all) > 0.02 * all);
+      if (groups && groups.sick || two && list.some(f => f.n > 1.5 * all) || list.events.length && (extra || two && two.some(n => list.events.includes(n)) || !two && list.length > 1 || only)) {
+        out.people = out.nc = out.nt = null; // these may be the people who got sick, so the boxes stay empty
+        out.spare = true;
+      } else if (only === 'nt' || only === 'nc') out.arm = only;
+      else if (people && !people.every(f => SEXES.test(f.after))) { out.unsure = true; out.pair = people.map(f => f.n); }
+      else if (extra || only || !two && UNEVEN.test(text) || two && !(arms && arms.sure && arms.nt === two[0] && arms.nc === two[1])) out.unsure = true;
     }
 
     const points = new RegExp('(' + NUMBER + '|\\b(?:' + WORDS + '))[ -]?(?:percentage|percent|%)[- ]points?', 'i').exec(text);
