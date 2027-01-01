@@ -375,6 +375,19 @@
     return out;
   }
 
+  // The text cut at every number, [{ text, number }], so each one can be a button on check.html
+  function cut(text) {
+    const out = [];
+    let from = 0;
+    for (const m of text.matchAll(/\d+(?:[,\u202f\u00a0]\d{3})+(?:\.\d+)?|\d+(?:[.\u00b7]\d+)?|[.\u00b7]\d+/g)) {
+      if (m.index > from) out.push({ text: text.slice(from, m.index) });
+      out.push({ text: m[0], number: true });
+      from = m.index + m[0].length;
+    }
+    if (from < text.length) out.push({ text: text.slice(from) });
+    return out;
+  }
+
   // What to doubt, in the order a careful reader would ask
   // said is true when the sentence beside it already gives the chance range
   function doubts(read, got, said) {
@@ -475,5 +488,5 @@
     };
   }
 
-  B.own = { counted, plain, fields, how, happened, happenedTo, unit, isStudy, carried, good, bad: text => BAD.test(text), welcome, split, luck, printedRows, about, label, check, unsure, eventsNote, eventsMean, look, topEnd, stops, ends, people, interval, solve, fitting, doubts, chance, key, last, sentence, answer, sampleAnswer };
+  B.own = { counted, plain, fields, how, happened, happenedTo, unit, isStudy, carried, good, bad: text => BAD.test(text), welcome, split, luck, printedRows, cut, about, label, check, unsure, eventsNote, eventsMean, look, topEnd, stops, ends, people, interval, solve, fitting, doubts, chance, key, last, sentence, answer, sampleAnswer };
 })(typeof window !== 'undefined' ? window : globalThis);

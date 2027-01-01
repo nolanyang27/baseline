@@ -38,6 +38,20 @@ How often is the interval there when the starting risk isn't? In [100 trial summ
 
 Is Baseline right on summaries like those? 16 of the 28 have a free full paper. [Its answers for all 16](../results/left-out/README.md) were published, with the rule and the goals, in commit bf77b01, before any of those papers was opened. 10 could then be checked, and the paper's count was inside the answer for 9 of the 10. Four of those 9 answers span 30 points or more, so they say less. The other 6 papers couldn't be used: 4 publishers and one license reserve text and data mining, and one paper gives no usable count. On the same 10, the standard formulas get 4, and the best single range for every trial, picked with hindsight, gets 5. It's a small set, and it isn't added to the others.
 
+### A neural network that reads studies: tested once, and left out
+
+Could you paste a study's summary instead of typing its numbers? A small neural network, trained from scratch, was given 60 new summaries with 149 results. Its [goals](../results/rules/reader-goals.md) were published first. [The full test](../results/reader/README.md) has every mark.
+
+| Goal | Result | |
+|---|---|---|
+| Wrong on 8 at most | 4 | Met |
+| Read in full at least 24 of the 51 that print both group sizes | 16 of 51 | **Missed** |
+| Ratio, interval and type right for at least 140 of 149 | 139 of 149 | **Missed** |
+| Read in full at least 1.5 times as many as plain rules that make no more mistakes | 16 against 11, 1.45 times | **Missed** |
+| More wrong without Baseline's arithmetic checking it | 10 against 4 | Met |
+
+So it isn't on the site, and visitors type the numbers themselves.
+
 <details>
 <summary>The first version, and the checks made while building it</summary>
 
