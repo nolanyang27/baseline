@@ -2,7 +2,7 @@
 
 **The number health headlines leave out.** "Cuts risk by 50%" can mean 12 people helped in 10,000, or 5,049. Baseline works out which, and shows the people in it as the lit windows of a city.
 
-![A city at dusk. Its windows light up to spell 50%, under the headline "New pill cuts risk by"](docs/screenshot.jpg)
+![A woman at her window at night, holding a pack of pills, beside the words "October 1995. The news says newer birth control pills, like hers, double the risk of blood clots."](docs/opening.jpg)
 
 **Live: [baseline-headlines.vercel.app](https://baseline-headlines.vercel.app)**
 
@@ -50,13 +50,14 @@ If the numbers fit, each result becomes a tower of 10,000 windows, side by side 
 
 ### What the page shows
 
+- **One window, October 1995.** British women were told that newer pills doubled the risk of a blood clot. Double meant 1 or 2 more a year in every 10,000. The woman is made up. The figures are linked on the page.
 - **10,000 windows, one for each person.** They spell the headline's number. That first headline is made up. Then gold marks only the people it helped, and red the ones who got sick anyway.
 - **500,039 stars, one for each result that fits.** Your browser finds them all, out of 100 million, while you watch.
 - **A real trial.** SPRINT's headline fits 109,520 results. The interval printed in its paper leaves 227, or 150 to 196 people helped in every 10,000. The study's own counts give 162. Those counts are a 23.7% cut, because the printed 25% also takes timing into account. So the real result isn't one of the 227 stars, or of the 109,520, but it lands inside their range.
 - **10,000 simulated trials.** Every window becomes a trial, so you can see how far luck alone moves a result.
 - **One trial, four scary percentages.** 113%, 41%, 29% and 26% more, and each is about 37 to 46 extra women in every 10,000, over about 5 years.
 
-![One interval leaves 227 of 109,520 stars, so 150 to 196 of every 10,000 were helped](docs/clue.jpg)
+![227 stars left above a city at night, a bracket from 150 to 196, and a line at 162, the study's own count](docs/clue.jpg)
 
 ### The city
 
