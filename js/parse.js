@@ -217,7 +217,7 @@
   const withoutAmounts = text => text.replace(AFFECTED, m => ' '.repeat(m.length)).replace(KIND_OF, m => m.replace(/\d/g, ' ')).replace(TIMES, m => ' '.repeat(m.length)).replace(MONEY, m => ' '.repeat(m.length)).replace(OTHER_UNITS, m => ' '.repeat(m.length)).replace(NOT_PERSONS, m => PERSON.test(m) ? m : ' '.repeat(m.length));
   // "3,000 counties", "2,000 mice"
   const ANIMALS = '(?:mice|mouse|rats|monkeys|macaques|dogs|cats|pigs|rabbits|hamsters|zebrafish|worms|flies|ferrets|primates|guinea pigs|sheep)';
-  const NOT_PERSONS = new RegExp('(?<![\\d.,])\\d[\\d,]*(?:\\s?(?:k|thousand|million))?\\s+(?:(?!(?:and|or|in|at|of|from|with)\\b)[a-z-]+\\s+){0,2}?(?:count(?:y|ies)|schools|hospitals|clinics|cities|towns|villages|states|districts|neighbou?rhoods|zip codes|countries|regions|cells|' + ANIMALS + ')\\b(?:\\s+and\\s+(?:towns|cities|villages|clinics|hospitals|schools))?(?!\\s+(?:' + PEOPLE + ')\\b)', 'gi');
+  const NOT_PERSONS = new RegExp('\\b(?:of|from|in|across|pooled|combined|reviewed) (?:about |over |more than |nearly )?\\d[\\d,]*\\s+(?:[a-z-]+\\s+){0,2}?(?:studies|trials|papers)\\b(?!\\s+(?:of|in|with)\\s+\\d)|(?<![\\d.,])\\d[\\d,]*(?:\\s?(?:k|thousand|million))?\\s+(?:(?!(?:and|or|in|at|of|from|with)\\b)[a-z-]+\\s+){0,2}?(?:count(?:y|ies)|schools|hospitals|clinics|cities|towns|villages|states|districts|neighbou?rhoods|zip codes|countries|regions|cells|' + ANIMALS + ')\\b(?:\\s+and\\s+(?:towns|cities|villages|clinics|hospitals|schools))?(?!\\s+(?:' + PEOPLE + ')\\b)', 'gi');
   const withoutRates = text => withoutAmounts(text).replace(RATE, m => ' '.repeat(m.length)).replace(PER_RATE, m => ' '.repeat(m.length)).replace(TWO_OTHERS, m => ' '.repeat(m.length));
   // "From 309 to 247 per 100,000 person-years", "12 vs 9 per 1,000"
   const EACH_OF = '(?:per|(?:for|of|in|among|out of)(?:\\s+every)?)\\s+', ROUND = '(100|1,?000|10,?000|100,?000)(?![\\d,]*\\d)';
@@ -750,9 +750,9 @@
   function parse(input) {
     const whole = tidy(input);
     // "Up to", "as much as": the best case, not the usual one
-    const best = new RegExp('\\b(?:up to|as (?:much|many|high) as|at most|no more than|a maximum of)(?=\\s+(?:(?:about |around |nearly )?(?:' + NUMBER + ')\\s?(?:%|per\\s?cent|pc\\b|times\\b|fold\\b)|an?\\b|one\\b|half\\b|two[- ]thirds|three[- ]quarters))', 'gi');
+    const best = new RegExp('\\b(?:up to|as (?:much|many|high) as|at most|no more than|a maximum of)(?=\\s+(?:(?:about |around |nearly )?(?:' + NUMBER + '|' + WORDS + ')\\s?(?:%|per\\s?cent|pc\\b|times\\b|fold\\b)|an?\\b|one\\b|half\\b|two[- ]thirds|three[- ]quarters))', 'gi');
     const upTo = best.test(whole);
-    let text = american(unquoted(whole).replace(best, 'as high as')).replace(MADE_OF, m => ' '.repeat(m.length));
+    let text = american(unquoted(whole).replace(best, 'as high as').replace(new RegExp('\\b(\\d|' + WORDS + ') and a half(?=[- ]times\\b)', 'gi'), (m, n) => (SMALL[n.toLowerCase()] || n) + '.5').replace(/\b(?:push|driv|bring)e?s? (up|down)(?= (?:your |the |their |his |her )?(?:risks?|odds|chances?)\b)/gi, (m, way) => /^up$/i.test(way) ? 'raises' : 'lowers')).replace(MADE_OF, m => ' '.repeat(m.length));
     const out = {
       text: whole, change: null, direction: null, people: null, nc: null, nt: null,
       measure: null, significance: 'yes', loose: false, within: null, adjusted: false, upTo,

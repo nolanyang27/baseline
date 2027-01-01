@@ -171,3 +171,18 @@ test('people the usual rate already counts, and babies who get ill years later',
   assert.equal(U.about('RSV shot cuts hospital stays by 80% in babies')[1], 'babies'); assert.ok(U.named('High school football linked to 61% higher risk of Parkinson\u2019s disease').length);
   assert.deepEqual(U.named('The pill linked to a 24% increase in breast cancer risk'), []); assert.ok(U.named('Pill for diabetes cuts stroke risk by 20%').length);
 });
+test('studies aren\u2019t people, a day isn\u2019t a year, and a cause isn\u2019t left out', () => {
+  const notes = (s, id) => U.cautions(U.offered(s).find(r => r.id === id), s), at = (s, id) => U.offered(s).find(r => r.id === id);
+  for (const s of ['Coffee cuts stroke risk by 20%, analysis of 26 studies finds', 'Second-hand smoke 40% more likely to cause asthma, review of 79 studies shows']) assert.equal(B.parse(s).people, null, s);
+  assert.equal(B.parse('Pill cuts stroke risk by 20% in 3 trials of 5,000 people').people, 5000);
+  const day = 'Cocaine users six times more likely to suffer a stroke on the day they take it'; assert.equal(U.brief(at(day, 'stroke-adults'), day).over, '1 day');
+  assert.deepEqual(U.named('Hormone replacement therapy doubles risk of blood clots, new analysis shows'), []);
+  assert.match(notes('Fast food: children 39% more likely to have severe asthma', 'asthma-have-children'), /counts every case/);
+  assert.match(notes('Smokers who quit cut their risk of a heart attack by half', 'heart-attack'), /starts from people who smoke/);
+  for (const [s, id] of [['South Asian people up to four times more likely to have type 2 diabetes', 'diabetes'], ['Poorest Britons 60% more likely to get dementia than the richest', 'dementia']]) assert.ok(U.mixed(at(s, id), s), s);
+  assert.equal(kind('Covid patients 72% more likely to suffer heart failure a year on'), 'none'); assert.doesNotMatch(notes('Covid raises risk of stroke by 50% a year on', 'stroke-adults'), /for each year/);
+  for (const [s, id] of [['Depression in midlife raises dementia risk by 72%', 'dementia'], ['Obese men are 75% more likely to get kidney cancer', 'kidney-cancer']]) assert.doesNotMatch(notes(s, id), /leaves that out/, s);
+  assert.match(notes('Statins cut heart attacks and strokes by 25%', 'heart-attack'), /also names stroke/);
+  for (const s of ['Childhood abuse raises risk of heart disease in later life by 50%', 'Older fathers\u2019 babies 14% more likely to be born premature', 'Binge drinking raises irregular heartbeat risk by 50%', 'Caesarean babies face 21% higher risk of asthma']) assert.ok(U.named(s).length, s);
+  assert.equal(B.parse('Footballers three and a half times more likely to get dementia').change, '250');
+});
