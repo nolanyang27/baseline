@@ -235,8 +235,12 @@ test('two percentages are both named and offered, instead of "no clear change"',
   assert.deepEqual(B.parse('Pill cuts strokes by 20% but raises bleeding by 30%, 9,000 people').figures.map(f => f.direction), ['lower', 'higher']);
   // once one is picked it reads like any other headline
   assert.match(O.how(Object.assign(O.fields(r), { change: '20', direction: 'lower' }), r), /^Read as 20% lower risk/);
-  // a spread is one figure with two ends, so there's nothing to pick
-  assert.equal(B.parse('Coffee lowers risk by 20% to 30% in 9,000 people').figures, undefined);
+  // a spread is one figure with two ends, so the visitor picks an end
+  for (const s of ['Coffee lowers risk by 20% to 30% in 9,000 people', 'Coffee lowers risk by 20-30%', 'Coffee lowers risk by between 20% and 30%']) {
+    assert.deepEqual(B.parse(s).figures.map(f => f.change + ' ' + f.direction), ['20 lower', '30 lower'], s);
+    assert.match(B.words.problem(B.parse(s)), /^This gives a range, 20 to 30%\. Pick one end/, s);
+  }
+  assert.equal(B.parse('Deaths fell in 20-30% of towns').figures, undefined);
 });
 test('a headline with no figure never sounds like a study that found nothing', () => {
   const t = 'New pill helps hearts, trial of 9,000 people', s = O.how(typed(t), B.parse(t));

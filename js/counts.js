@@ -24,14 +24,21 @@
    */
   const BREAKS = [[/;|[.](?=\s)/, 3], [/\b(?:and|but|while|whereas|vs|versus|v|compared|against|than)\b/i, 2], [/,|:/, 1]], BARE = /^(?:not|nothing|without)$/i;
   const strength = s => (BREAKS.find(([p]) => p.test(s)) || [0, 0])[1];
-  const EVERY_CONTROL = new RegExp(CONTROL.source, 'gi'), GIVEN = /\b(?:drugs?|vaccines?|shots?|jabs?|boosters?|pills?|treatment|treated|vaccinated|medicines?|medications?|therapy|aspirin|statins?)\b/gi;
+  const EVERY_CONTROL = new RegExp(CONTROL.source, 'gi'), GIVEN = /\b(?:drugs?|vaccines?|shots?|jabs?|boosters?|pills?|treatment|treated|vaccinated|boosted|screened|immuni[sz]ed|medicines?|medications?|therapy|aspirin|statins?)\b/gi;
   const WITHOUT = /(?:\b(?:without|no|not|never|nothing|usual|standard|dummy|sugar|placebo|sham)|n['\u2019]t)\s+(?:[a-z]+\s+){0,2}$/i;
   const OPENS = /(?:^|[,;:.]\s*)(?:compared (?:with|to)|versus|vs\.?|against)\s+(?:about |nearly |around |just )?$/i, OPENS_NAMED = new RegExp('(?:^|[,;:.]\\s*)(?:compared (?:with|to)|versus|vs\\.?|against|unlike)\\s+(?:the\\s+|an?\\s+)?' + NONE + '(?:\\s+(?:group|arm|pills?))?\\s*[,:]\\s*$', 'i');
   function owner(between, at, length) { // 1 for the number before it, 2 for the one after, 0 when it could be either
     const left = strength(between.slice(0, at)), right = strength(between.slice(at + length).replace(/:\s*$/, ''));
     return left > right ? 2 : right > left || !left ? 1 : 0;
   }
-  function sides(before, between, after) {
+  // "Who skipped the shot", "refusing treatment": the group without it. "20% of parents refused the vaccine" is what happened
+  const IT = '(?:\\s+(?:taking|getting|having|receiving))?\\s+(?:(?:the|their|his|her|its|a|an|any|all)\\s+)?(?:(?!(?:got|had|died|and|or|for|in|at|on|with|from|after|to|of|by|while|when|than|but|vs|versus)\\b)[a-z-]+\\s+){0,2}?(?:drugs?|vaccines?|vaccination|shots?|jabs?|boosters?|doses?|pills?|treatments?|medicines?|medications?|meds|therapy|chemo(?:therapy)?|surgery|screening|aspirin|statins?|antibiotics?|inhalers?|insulin|tablets?|it|them|one)\\b';
+  const REFUSE = '(?:skipp?(?:ed|ing)?|refus(?:ed?|ing)|miss(?:ed|ing)?|declin(?:ed?|ing)|reject(?:ed|ing)?|avoid(?:ed|ing)?|forgo(?:ing)?|forwent|lack(?:ed|ing)?|delay(?:ed|ing)?|postpon(?:ed?|ing)|quit(?:ting)?|stopp?(?:ed|ing)?|dropp?(?:ed|ing)?|ditch(?:ed|ing)?|discontinu(?:ed?|ing)|came off|went off|turn(?:ed|ing)? down|pass(?:ed|ing)? (?:on|up)|opt(?:ed|ing)? out of|(?:go|going|went) without|(?:(?:are|were|was) )?(?:late|overdue) for|forg[eo]t(?:ting)?|(?:had|got|have) no)';
+  const REFUSED = new RegExp('\\b(?:who|that|whose|after|when|if|by)\\s+(?:(?:had|have|has)\\s+)?' + REFUSE + IT + '|\\b(?!(?:during|being)\\b)(?:lacking|[a-z]+ing(?: (?:down|on|up|without|out of))?)(?<=\\b(?:lacking|skipping|refusing|missing|declining|rejecting|avoiding|forgoing|delaying|postponing|quitting|stopping|dropping|ditching|discontinuing|turning down|passing on|passing up|forgetting|opting out of|going without))' + IT + '|\\b(?:un|non-?)(?:boosted|screened|immuni[sz]ed|jabbed|medicated|vaccinated|treated)\\b', 'gi');
+  const REFUSAL = new RegExp('\\b' + REFUSE + IT, 'gi');
+  const plainly = s => s.replace(REFUSED, m => 'untreated'.padEnd(m.length).slice(0, Math.max(9, m.length))).replace(REFUSAL, m => ' '.repeat(m.length));
+  function sides(...parts) {
+    const [before, between, after] = parts.map(plainly);
     const owners = (pattern, skip) => [...between.matchAll(pattern)].filter(m => !skip(m)).map(m => owner(between, m.index, m[0].length));
     const control = owners(EVERY_CONTROL, m => BARE.test(m[0]) && !between.slice(m.index + m[0].length).trim()), given = owners(GIVEN, m => WITHOUT.test(between.slice(0, m.index)));
     if (OPENS_NAMED.test(before)) control.push(2);
@@ -41,11 +48,12 @@
     for (const [s, n] of [[last, 1], [tail, 2]]) if ([...s.matchAll(GIVEN)].some(m => !WITHOUT.test(s.slice(0, m.index)) && (n === 2 || /[,:]\s*$/.test(s)))) given.push(n);
     const [c, g] = [control, given].map(list => new Set(list.filter(Boolean)));
     if (c.size > 1 || control.length && !c.size && g.size !== 1) return false;
-    const mine = c.size ? [...c][0] : control.length ? 3 - [...g][0] : 0;
+    if (!control.length && g.size > 1) return false; // both sound treated
+    const mine = c.size ? [...c][0] : g.size ? 3 - [...g][0] : 0;
     if (mine && g.size === 1 && g.has(mine)) return false;
     // What's said between them, up to where the second number's own words start
     const spot = mine === 2 && [...between.matchAll(EVERY_CONTROL)].find(m => owner(between, m.index, m[0].length) !== 1), cut = spot && LABEL.exec(between.slice(0, spot.index + spot[0].length));
-    return { first: mine === 1, second: mine === 2, zone: cut ? between.slice(0, cut.index) : spot ? between.slice(0, spot.index) : between };
+    return { first: mine === 1, second: mine === 2, zone: cut ? between.slice(0, cut.index) : spot ? between.slice(0, spot.index) : between, rest: after };
   }
   const YEAR = /\b(?:in|since|by|during)\s+((?:19|20)\d\d)\b/i, AGO = /\b(?:years?|decades?|generation) (?:ago|earlier|before)\b|\blast (?:year|decade)\b/i;
   // "Never got sick", "had no strokes", "avoided flu": the count is of people it didn't happen to
@@ -141,8 +149,8 @@
     const rises = steps || /\bfrom\s+(?:about |nearly |around )?$/i.test(before) && /\bto\s+(?:about |nearly |around )?$/i.test(between);
     const split = sides(before, between, after);
     if (!split) return null;
-    const { first, second, zone } = split, mine = what(zone), theirs = what(after);
-    if (SPARED.test(zone) || SPARED.test(after) || mine && theirs && same(mine) !== same(theirs) || AGAINST.test(after)) return null;
+    const { first, second, zone } = split, mine = what(zone), theirs = what(split.rest);
+    if (SPARED.test(zone) || SPARED.test(split.rest) || mine && theirs && same(mine) !== same(theirs) || AGAINST.test(after)) return null;
     // "1 in 5 teens vape, compared with 1 in 10 in 2015": one group, at two times
     const [y1, y2] = [zone, after].map(z => Number((YEAR.exec(z) || [])[1]) || 0), treated = (rises || was) && !(y1 || y2) && !AGO.test(s) && CAUSE.test(s), then = !treated && first === second && (rises || was || !!(y1 || y2) || AGO.test(after));
     const flip = then ? rises || !!y2 && !!y1 && y2 > y1 : rises || first && !second, clear = rises || was || then || first !== second;
@@ -179,7 +187,7 @@
   }
 
   // "got flu", "died, "had a stroke": what happened to the people counted
-  const STOP = '(?!(?:vs|versus|v|compared|against|than|on|in|with|and|while|but|who|after|of|from|to|had|got|did|within|at|by|when|if|without|before|despite|using|taking)\\b)';
+  const STOP = '(?!(?:vs|versus|v|compared|against|than|on|in|with|and|while|but|who|after|of|from|to|had|got|did|within|at|by|when|if|without|before|despite|using|taking|untreated)\\b)';
   function what(s) {
     const free = /\b(?:stayed|were|was|remained|went|became) smoke-free\b/i.exec(s);
     if (free) return free[0].toLowerCase();

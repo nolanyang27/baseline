@@ -1,0 +1,45 @@
+/*
+ * Counts the marks for the test on real headlines. Rules: ../rules/headlines-100-goals.md
+ *
+ *   node results/headlines-100/score.js first.json second.json settled.json headlines.json [used.json]
+ *
+ * Each marks file maps a headline's id to { mark: "people" | "question" | "no help" | "wrong", confident: true or false }.
+ * settled.json holds only the headlines where the two sets of marks differ. used.json lists ids already used to build Baseline.
+ */
+'use strict';
+const fs = require('fs'), read = f => JSON.parse(fs.readFileSync(f, 'utf8'));
+const MARKS = ['people', 'question', 'no help', 'wrong'];
+
+function settle(first, second, settled, ids) {
+  const final = {}, differ = [];
+  for (const id of ids) {
+    const a = first[id], b = second[id];
+    for (const m of [a, b]) if (!m || !MARKS.includes(m.mark)) throw new Error('No mark for ' + id);
+    const same = a.mark === b.mark && !!a.confident === !!b.confident;
+    if (!same) differ.push(id);
+    if (!same && !settled[id]) throw new Error('Not settled: ' + id);
+    final[id] = same ? a : settled[id];
+    if (!MARKS.includes(final[id].mark) || final[id].confident && final[id].mark !== 'wrong') throw new Error('Bad mark for ' + id);
+  }
+  return { final, differ };
+}
+
+function count(final, ids) {
+  const n = mark => ids.filter(id => final[id].mark === mark).length, all = ids.length;
+  const r = { all, people: n('people'), question: n('question'), noHelp: n('no help'), wrong: n('wrong'), confident: ids.filter(id => final[id].confident).length };
+  r.helped = r.people + r.question;
+  // Shares of 100, rounded against Baseline when there are fewer headlines.
+  r.goals = [r.helped >= Math.ceil(all * 0.8), r.people >= Math.ceil(all * 0.25), r.wrong <= Math.floor(all * 0.1), r.confident <= Math.floor(all * 0.03)];
+  return r;
+}
+
+module.exports = { settle, count };
+
+if (require.main === module) {
+  const [first, second, settled, list, used] = process.argv.slice(2), items = read(list);
+  const ids = (Array.isArray(items) ? items : items.headlines).map(h => String(h.id));
+  const { final, differ } = settle(read(first), read(second), read(settled), ids), skip = new Set((used ? read(used) : []).map(String));
+  console.log('All', count(final, ids));
+  if (skip.size) console.log('Without the ' + skip.size + ' used before', count(final, ids.filter(id => !skip.has(id))));
+  console.log('Marked differently at first: ' + (differ.join(', ') || 'none'));
+}

@@ -272,7 +272,7 @@
    */
   const MYSELF = '(?:him|her|them|my|your|our|one)sel(?:f|ves)', WENT_UP = '(?:rises?|rose|risen|rising|jump(?:s|ed)?|climb(?:s|ed)?|soar(?:s|ed)?|surg(?:es?|ed)|spik(?:es?|ed)|grow(?:s|n)?|grew|doubl(?:es?|ed)|tripl(?:es?|ed)|(?:up|down|falls?|fell|drop(?:s|ped)?|increase[sd]?|decrease[sd]?)\\s+(?:by\\s+)?(?:about |nearly |almost )?\\d+(?:\\.\\d+)?\\s?(?:%|per\\s?cent))';
   const CRISIS = [
-    /\b(?:para)?suicid|\bunaliv|\bself[- ]?(?:harm|injur|inflict|mutilat|poison|cutting)/i,
+    /\bsad(?:ness)? (?:or|and) hopeless|\b(?:para)?suicid|\bunaliv|\bself[- ]?(?:harm|injur|inflict|mutilat|poison|cutting)/i,
     new RegExp('\\b(?:hurt|harm|injur|cut|kill|hang|poison|starv|burn)[a-z]*\\s+' + MYSELF + '\\b', 'i'),
     /\b(?:took|take[sn]?|taking|end(?:s|ed|ing)?)\s+(?:(?:his|her|their|my|your|our)\s+(?:own\s+)?|own\s+)(?:life|lives)\b/i,
     /\b(?:want|wish|hop)(?:s|es|ed|ing)?\s+(?:to\s+(?:die|be dead)|(?:they|she|he|i) (?:was|were) dead)\b|\b(?:thoughts? (?:of|about)|think(?:s|ing)? (?:of|about)|thought about)\s+(?:dying|death|ending)\b|(?:\bnot|n['\u2019]t)\s+want(?:ing)?\s+to\s+(?:live|be alive)\b|\bbetter off dead\b|\blife (?:is|was)(?: not|n['\u2019]t) worth\b|\bnot worth living\b|\bby (?:(?:his|her|their) )?own hands?\b/i,

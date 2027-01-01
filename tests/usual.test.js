@@ -45,14 +45,14 @@ test('a big rise in something already common is not multiplied', () => {
 test('a headline finds its illness, and the rest stay on offer', () => {
   const ids = s => U.named(s).map(r => r.id);
   assert.deepEqual(ids('Bacon raises bowel cancer risk 18%'), ['bowel-cancer']);
-  assert.deepEqual(ids('Pill cuts stroke risk by 28%'), ['stroke-women', 'stroke-men']);
+  assert.deepEqual(ids('Pill cuts stroke risk by 28%'), ['stroke-adults', 'stroke-women', 'stroke-men']);
   assert.deepEqual(ids('Shot linked to 50% higher risk of brain tumor'), ['brain-cancer']);
   assert.deepEqual(ids('Sleeping pills linked to dementia, up 35%'), ['dementia']);
   for (const s of ['Something fluent about 20%', 'Broken bones up 20%']) assert.deepEqual(ids(s), [], s);
   assert.deepEqual(ids('Cuts heart disease risk 20%'), ['heart-disease-have']);
   assert.deepEqual(ids('Soda raises diabetes risk 20%'), ['diabetes', 'type-2-diabetes-teens']);
   assert.deepEqual(ids('Soda raises diabetes risk 20% in teens'), ['type-2-diabetes-teens']);
-  assert.deepEqual(ids('Energy drinks double the risk of kidney stones in teenagers'), ['kidney-stones-girls', 'kidney-stones-boys']);
+  assert.deepEqual(ids('Energy drinks double the risk of kidney stones in teenagers'), ['kidney-stones-15-19', 'kidney-stones-girls', 'kidney-stones-boys']);
   assert.deepEqual(ids('Long flights double the risk of blood clots'), ['clot-no-pill']);
   for (const s of ['Painkiller pills raise blood clot risk 20%', 'Morning-after pill linked to clots']) assert.equal(ids(s)[0], 'clot-no-pill', s);
   for (const s of ['The pill doubles the risk of blood clots', 'Blood clots twice as likely on birth control']) assert.deepEqual(ids(s), ['clot-no-pill', 'clot-older-pill-now'], s);
@@ -80,11 +80,11 @@ test('deaths, heart attacks and miscarriage find the right people', () => {
 test('the illness that changed is told from who took part and what a drug treats', () => {
   const at = s => { const n = U.named(s)[0]; return n ? [n.id, U.role(n, s), U.clear(n, s)].join(' ') : 'none'; };
   for (const [s, want] of [
-    ['Diabetes drug cuts stroke risk 17%', 'stroke-women changed true'], ['Flu shot cuts dementia risk 40%', 'dementia changed true'],
+    ['Diabetes drug cuts stroke risk 17%', 'stroke-adults changed true'], ['Flu shot cuts dementia risk 40%', 'dementia changed true'],
     ['Breast cancer drug raises risk of blood clots 50%', 'clot-no-pill changed true'], ['Diabetes drug cuts risk of kidney failure by 24% in 3,500 patients', 'none'],
     ['Stroke survivors: exercise cuts falls 20%', 'none'], ['People with diabetes have double the risk of dementia', 'dementia changed true'],
-    ['Breast cancer deaths down 44% since 1989', 'breast-cancer dead false'], ['Coffee drinkers have a 20% lower risk of dying from stroke', 'stroke-women dead false'],
-    ['Weight loss drug cuts heart attacks and strokes by 20%', 'heart-attack changed false'], ['Kidney stones double in teens who drink soda', 'kidney-stones-girls changed true'],
+    ['Breast cancer deaths down 44% since 1989', 'breast-cancer dead false'], ['Coffee drinkers have a 20% lower risk of dying from stroke', 'stroke-adults dead false'],
+    ['Weight loss drug cuts heart attacks and strokes by 20%', 'heart-attack changed false'], ['Kidney stones double in teens who drink soda', 'kidney-stones-15-19 changed true'],
     ['Concussions up 40% among high school athletes', 'concussion-teens changed true'], ['A stroke doubles the risk of dementia', 'dementia changed true'],
     ['Asthma inhaler halves risk of severe attacks', 'none'], ['The pill doubles the risk of blood clots', 'clot-no-pill changed true']
   ]) assert.equal(at(s), want, s);
@@ -128,7 +128,7 @@ test('the three numbers shown always add up', () => {
   }
 });
 test('every rate has a source, a link, a group, a time and how serious it is', () => {
-  assert.equal(new Set(B.usual.map(r => r.id)).size, B.usual.length); assert.equal(B.usual.length, 97);
+  assert.equal(new Set(B.usual.map(r => r.id)).size, B.usual.length); assert.equal(B.usual.length, 102);
   for (const r of B.usual) {
     for (const k of ['name', 'who', 'source'].concat(/^(?:death|having a|trouble|vaping|smoking|sleeping|a sports|maternal)/.test(r.illness) && !r.serious ? [] : 'serious', /^(?:autism|adhd|trouble|anxiety|obesity|eczema|food-allergy|peanut|asthma-have|heart-disease-have|depression-\d|blood-pressure|hay-fever|vaping|smoking|short-sleep)/.test(r.id) ? [] : 'over')) assert.ok(r[k], r.id + ' ' + k);
     assert.ok(r.group && r.illness, r.id + ' needs its group and illness for the question');
@@ -159,7 +159,7 @@ test('the teen rates match what changed, not the habit behind it', () => {
   const top = s => { const n = U.named(s); return [n[0] && n[0].id, !!n[0] && U.clear(n[0], s)]; };
   for (const [s, id, at] of [['Social media doubles teen anxiety risk', 'anxiety-teens', true], ['Sugary drinks raise risk of obesity in teens 20%', 'obesity-teens', true],
     ['Flavor ban cuts teen vaping 20%', 'vaping-high-school', true], ['Vaping doubles the risk of asthma', 'asthma-teens', false],
-    ['Higher risk of stroke linked to vaping', 'stroke-women', true], ['RSV shot cuts RSV hospital stays in babies 80%', 'rsv-babies', true], ['RSV shot cuts baby hospital stays 80%', 'rsv-babies', false],
+    ['Higher risk of stroke linked to vaping', 'stroke-adults', true], ['RSV shot cuts RSV hospital stays in babies 80%', 'rsv-babies', true], ['RSV shot cuts baby hospital stays 80%', 'rsv-babies', false],
     ['New vaccine cuts whooping cough 80% in teens', undefined, false], ['Cannabis triples the risk of psychosis in young adults', 'psychosis-young', true], ['Cannabis doubles schizophrenia risk', undefined, false],
     ['Virus raises risk of type 1 diabetes 50% in children', 'type-1-diabetes-young', true], ['Texting raises the risk of dying in a car crash 50%', 'car-crash-death', true], ['Cannabis raises car crash risk 30%', undefined, false],
     ['Warm-ups cut ACL injuries 50% in teen girls', 'acl-girls', true], ['Plain packs cut teen smoking 20%', 'smoking-high-school', true], ['Less sleep raises depression risk 40% in teens', 'depression-teens', true], ['Flu shot cuts hospital stays 40%', 'flu-hospital', false],
@@ -253,4 +253,19 @@ test('the children\u2019s rate fits a headline about children', () => {
   assert.notEqual(U.otherAge(U.named('Eczema risk in babies cut 50% by lotion')[0], 'Eczema risk in babies cut 50% by lotion'), '');
   assert.ok(!U.named('Boys with asthma twice as likely to have ADHD').some(r => /asthma/.test(r.id)));
   for (const h of ['Autism diagnoses 4 times higher in boys than girls', 'Women are twice as likely as men to have migraines']) assert.match(U.plainly(h), /in each group/);
+});
+
+test('a risk over days or weeks gets its share of the year, not the whole year', () => {
+  const short = s => U.brief(rate('heart-attack'), s);
+  const week = short('Ibuprofen raises heart attack risk by 48% within a week');
+  assert.equal(week.over, '1 week'); assert.ok(Math.abs(week.count[0] * 52.18 - 208) < .01); assert.match(week.who, /even share of it for 1 week/);
+  for (const [s, over] of [['Heart attack risk 6 times higher in week after flu', '1 week'], ['COVID raises stroke risk tenfold in the first three days', '3 days'], ['Heavy meal quadruples heart attack risk in the next two hours', '2 hours'], ['Pill cuts heart attacks 20% in 12 weeks', '12 weeks']]) assert.equal(short(s).over, over, s);
+  for (const s of ['Statins cut heart attack risk by 25%', 'Heart attack risk up 20% in people who sleep 6 hours a night', 'Working 55 hours a week raises heart attack risk 13%', 'Walking 2 hours a week cuts heart attack risk 30%', 'Heart attack risk doubles in months after divorce']) assert.equal(short(s), null, s);
+  assert.equal(U.brief(rate('dementia-x') || Object.assign({}, rate('asthma-have-teens')), 'Asthma up 20% in a week'), null);
+});
+
+test('smoking as a comparison, and serious RSV, are read for what they are', () => {
+  assert.equal(U.named('Loneliness raises risk of early death by 26%, as bad as 15 cigarettes a day')[0].id, 'death-15-24');
+  assert.equal(U.named('New RSV shot 82% effective at preventing severe illness in babies')[0].id, 'rsv-babies');
+  assert.equal(U.otherAge(rate('flu-hospital-5-17'), 'Flu shot cuts risk of flu hospitalization by 41% in kids'), '');
 });

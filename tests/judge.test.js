@@ -142,7 +142,7 @@ test('one percentage given to two outcomes asks which', () => {
   assert.equal(O.happened(O.about(r, { change: '30', direction: 'lower' })), 'got dementia');
   r.picked = null; // a link says 30% lower but not which one
   assert.equal(O.happened(O.about(r, { change: '30', direction: 'lower' })), null);
-  assert.equal(B.words.problem(r), 'This gives 30% twice. Pick one to check.');
+  assert.equal(B.words.problem(r), 'This gives 30% twice. Pick one to check. Either way, ask how many of every 10,000 people it happens to without this.');
   // said twice about the same thing is one change
   for (const s of ['Pill cuts strokes by 30%. Stroke risk fell 30% in the trial', 'Stroke risk 30% lower: pill cuts strokes by 30%']) assert.equal(check(s).r.change, '30', s);
 });
@@ -537,4 +537,19 @@ test('the two groups are never swapped, whatever order and words they come in', 
 });
 test('two shares that can\u2019t be placed are never called one group', () => {
   for (const s of ['5% of controls had strokes, 4% of treated patients', '5% of kids who didn\u2019t get the shot got flu, 4% who did']) { const c = check(s); if (B.counts.read(s)) continue; assert.equal(c.problem, 'absolute', s); assert.match(c.words, /^If 5% and 4% are how many people it happened to in each group/); }
+});
+test('people who skipped, refused or missed a treatment are the group without it', () => {
+  const no = ['who skipped the shot', 'who refused the shot', 'who missed their shots', 'who declined the vaccine', 'who turned down the vaccine', 'who passed on the shot', 'who went without the vaccine', 'who avoided the shot', 'who never got the shot', 'lacking the vaccine', 'skipping the vaccine', 'who were late for the shot', 'who stopped taking the drug', 'who quit the drug', 'who had no shot', 'who rejected treatment', 'who delayed the shot', 'who forgot the shot', 'who opted out of the vaccine'];
+  const yes = ['with the vaccine', 'who got the shot', 'on the drug', 'who took it'];
+  let read = 0, all = 0;
+  for (const n of no) for (const y of yes) for (const [c, t] of [['5%', '4%'], ['50 of 1,000', '40 of 1,000']]) for (const s of [`${c} ${n} got flu against ${t} ${y}`, `${t} ${y} got flu vs ${c} ${n}`, `${c} of kids ${n} got flu, ${t} ${y} did`, `Compared with ${c} ${n}, ${t} ${y} got flu`, `${t} got flu ${y}; ${c} ${n}`]) {
+    const r = B.counts.read(s); all++; if (!r) continue; read++;
+    assert.ok(r.clear && Math.abs(r.t / r.nt / (r.c / r.nc) - .8) < 1e-9, s);
+  }
+  assert.ok(read > all * .7, read + ' of ' + all + ' read');
+  for (const s of ['5% of unboosted adults got Covid vs 4% of boosted adults', '4% of screened women died vs 5% of unscreened women', '5% of kids who ignored advice got flu vs 4% with the shot']) { const r = B.counts.read(s); assert.deepEqual([r.t, r.c, r.clear, r.had.startsWith('got') || r.had === 'died'], [4, 5, true, true], s); }
+  for (const s of ['5% on the old drug had a stroke vs 4% on the new drug', '5% of kids who hated the shot got flu vs 4% with the shot']) { assert.equal(B.counts.read(s), null, s); assert.equal(check(s).problem, 'absolute', s); assert.match(check(s).words, /^If 5% and 4% are how many people/); } // both sound treated, so it asks
+  const r = B.counts.read('5% of men had a stroke vs 4% of women'); assert.deepEqual([r.t, r.c, r.clear], [5, 4, false]);
+  assert.equal(B.counts.read('5% got flu after turning down the shot, 4% after getting it').had, 'got flu');
+  const q = B.counts.read('20% of parents refused the vaccine vs 10% of nurses'); assert.ok(!q || !q.clear); // refusing is what happened here
 });
