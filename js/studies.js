@@ -21,8 +21,14 @@
    */
   const FLU = {
     title: 'Do flu shots keep kids from catching flu?',
-    lead: 'Ask five trials at once. Baseline sees only each one\u2019s ratio, interval and group sizes. From those it works out how common flu was, then puts them together.',
+    lead: 'Five results from four trials. Baseline sees only each one\u2019s ratio, interval and group sizes. From those it works out how common flu was, then puts them together.',
     had: 'caught flu', treated: 'vaccinated', without: 'without the shot', review: [0.36, 0.28, 0.48],
+    notes: on => [
+      on[1] && on[2] && 'The two family results aren\u2019t separate trials: about 70% of the 1986\u201387 families were also in the 1985\u201386 one, with the same vaccine or placebo.',
+      on[3] && on[4] && 'The two toddler results are one study in two winters.',
+      'Most of the five counted flu by virus tests, and some also by blood tests.',
+      'They ran from 1974 to 2001. Flu and flu vaccines change, so this isn\u2019t a forecast for this winter.'
+    ].filter(Boolean),
     trials: [
       { name: 'School, 1974\u201375', measure: 'risk', ratio: '0.31', low: '0.21', high: '0.47', nt: '300', nc: '275', counts: [28, 300, 82, 275] },
       { name: 'Families, 1985\u201386', measure: 'risk', ratio: '0.39', low: '0.21', high: '0.71', nt: '54', nc: '77', counts: [10, 54, 37, 77] },
@@ -158,38 +164,45 @@
       $('st-unit').textContent = 'Put together, the range of what\u2019s possible still includes no change.';
     } else {
       big.className = 'st-big' + (down ? '' : ' is-more'); big.textContent = amount(r.change);
-      $('st-unit').textContent = story.had + ', for every 10,000 ' + story.treated;
+      $('st-unit').textContent = story.had + ' in these trials, per 10,000 ' + story.treated;
     }
     $('st-differ').textContent = differ(r, used, story);
-    $('st-note').textContent = big.textContent === (r.change && amount(r.change)) ? 'It\u2019s a range because studies round their numbers and don\u2019t all use the same formula. Chance makes it wider: ' + amount(r.chance) + '.' : '';
+    $('st-note').textContent = big.textContent === (r.change && amount(r.change)) ? 'It\u2019s a range because Baseline works back from rounded numbers, and studies don\u2019t all use the same formula. Chance makes it wider: ' + amount(r.chance) + '.' : '';
     agree(r, used, story, n, odds);
     draw(r);
   }
 
+  // A trial's ratio and interval on the answer's scale. When the kinds are mixed, that's a risk ratio at its worked-out starting risk.
+  function onScale(r, t) {
+    const k = t.interval;
+    if (!r.converted || t.measure === 'risk' || !t.start) return k;
+    const p = Math.sqrt(t.start[0] * t.start[1]), to = v => B.treatedShare(t.measure, v, p) / p;
+    return { ratio: to(k.ratio), low: to(k.low), high: to(k.high) };
+  }
   // One or two plain sentences on who says what
   function differ(r, used, story) {
-    const down = used.filter(t => t.interval.high < 1), up = used.filter(t => t.interval.low > 1), not = r.trials.filter(t => t.interval.low <= 1 && t.interval.high >= 1), n = used.length;
+    const down = r.trials.filter(t => t.interval.high < 1), up = r.trials.filter(t => t.interval.low > 1), not = r.trials.filter(t => t.interval.low <= 1 && t.interval.high >= 1), n = used.length;
     const each = g => g.length === n ? (n === 2 ? 'Both' : 'All ' + NUMBERS[n]) : Cap(NUMBERS[g.length]) + ' of the ' + NUMBERS[n];
     if (down.length && up.length) return each(down) + (down.length === 1 ? ' finds' : ' find') + ' fewer people ' + story.had.replace(/^had/, 'having').replace(/^caught/, 'catching') + ', and ' + NUMBERS[up.length] + (up.length === 1 ? ' finds' : ' find') + ' more.';
     const main = down.length ? down : up;
     if (!main.length) return 'None of them finds a clear difference alone.';
-    const cuts = main.map(t => Math.round(Math.abs(t.interval.ratio - 1) * 100)), a = Math.min(...cuts), b = Math.max(...cuts);
-    let s = each(main) + (main.length === 1 ? ' finds ' : ' find ') + (a === b ? a : a + '% to ' + b) + '% ' + (down.length ? 'less' : 'more') + (r.scale === 'odds' ? ' in odds' : '') + '.';
+    const cuts = main.map(t => Math.round(Math.abs(onScale(r, t).ratio - 1) * 100)), a = Math.min(...cuts), b = Math.max(...cuts);
+    let s = each(main) + (main.length === 1 ? ' finds ' : ' find ') + (a === b ? a : a + '% to ' + b) + '% ' + (down.length ? 'less' : 'more') + (r.scale === 'odds' ? ' in odds' : '') + (r.converted ? ', once they\u2019re all risk ratios' : '') + '.';
     if (not.length) {
       const rare = not.length === 1 && not[0].start && main.length > 1 && r.trials.every(t => t === not[0] || (t.start && t.start[0] > 3 * not[0].start[1]));
-      s += rare ? ' The other can\u2019t tell, because only about ' + Math.max(1, Math.round(not[0].start[0] * 100)) + ' in 100 ' + story.had + ' ' + story.without + ' that time.'
+      s += rare ? ' The other can\u2019t tell. ' + (story.review ? 'In that winter, the mildest, only about ' : 'In that trial only about ') + Math.max(1, Math.round(not[0].start[0] * 100)) + ' in 100 ' + story.had + ' ' + story.without + ', so there was far less to prevent.'
         : not.length === 1 ? ' The other can\u2019t tell either way.' : ' The other ' + NUMBERS[not.length] + ' can\u2019t tell either way.';
     }
     return s;
   }
 
   function agree(r, used, story, n, odds) {
-    const i2 = Math.round(r.pooled.i2);
+    const i2 = Math.round(r.pooled.i2), plain = r.trials.reduce((s, t) => s + onScale(r, t).ratio, 0) / n;
     $('agree-say').textContent = r.agree === 'yes' ? 'The gaps between them are about what chance alone would give.'
       : r.agree === 'partly' ? 'They differ by somewhat more than chance usually gives, so the answer has to stretch to fit them.'
       : 'They differ by far more than chance gives.';
     plot(r, story);
-    $('st-average').textContent = r.agree === 'no' ? 'Any average lands between them and describes neither. Find out what was different first: the people, the dose, or how the outcome was counted.' : 'A plain average of the ratios says ' + less(r.plain) + (odds ? ' in odds' : '') + '. It counts every trial the same, however little each one knows. ' + (Math.abs(r.plain - r.answer.ratio) < 0.03 ? 'Here that makes little difference, but one small, odd trial can drag it a long way.' : 'Baseline says ' + less(r.answer.ratio) + (odds ? ' in odds' : '') + ', because a trial with a narrow interval counts for more.');
+    $('st-average').textContent = r.agree === 'no' ? 'Any average lands between them and describes neither. Find out what was different first: the people, the dose, or how the outcome was counted.' : 'A plain average of the ratios' + (r.converted ? ', once they\u2019re all risk ratios,' : '') + ' says ' + less(plain) + (odds ? ' in odds' : '') + '. It counts every trial the same, however little each one knows. ' + (Math.abs(plain - r.answer.ratio) < 0.03 ? 'Here that makes little difference, but one small, odd trial can drag it a long way.' : 'Baseline says ' + less(r.answer.ratio) + (odds ? ' in odds' : '') + ', because a trial with a narrow interval counts for more.');
     const say = [], far = r.trials.filter(t => !t.start);
     if (r.cautions.includes('two')) say.push('Two trials are too few to show how much results like these really vary.');
     if (r.cautions.includes('unknown-start')) say.push('Baseline couldn\u2019t work out how common the outcome was in ' + list(far.map(t => t.name)) + ', so the number of people comes from the others.');
@@ -197,13 +210,14 @@
     if (r.cautions.includes('one-leads')) say.push('One trial makes up most of this answer.');
     if (r.cautions.includes('two-risks')) say.push('An odds ratio here fits two answers for how common the outcome was. If you can find out whether it was more than half, say so below.');
     if (r.cautions.includes('lopsided')) say.push('One interval isn\u2019t centered on its ratio. Check it for a typo.');
-    if (r.converted) say.push('These print different kinds of ratio. Baseline used how common the outcome was to bring them onto one scale.');
+    if (r.converted) say.push('These print different kinds of ratio. Baseline used how common the outcome was to turn them all into risk ratios.');
+    if (story.review) say.push(...story.notes(shown.on));
     if (!say.length) say.push('Check that the trials gave the same treatment to the same kind of people. The numbers alone can\u2019t show that.');
     $('st-cautions').replaceChildren(...say.map(s => make('li', '', s)));
     $('st-rows').replaceChildren(...r.trials.map((t, i) => {
       const row = make('tr'), k = t.interval, f = (v, key) => v.toFixed(k.each[key]), c = used[i].counts, name = make('th', '', t.name);
       name.scope = 'row';
-      row.append(name, make('td', '', f(k.ratio, 'ratio') + ' (' + f(k.low, 'low') + ' to ' + f(k.high, 'high') + ')'), make('td', '', whole(t.nt) + ' and ' + whole(t.nc)), make('td', '', t.start ? risk(t.start) : 'Can\u2019t be worked out'), make('td', 'st-real', c ? whole(c[2]) + ' of ' + whole(c[3]) + ', ' + (c[2] / c[3] * 100).toFixed(1) + '%' : ''));
+      row.append(name, make('td', '', (r.converted || t.measure !== 'risk' ? { risk: 'Risk', odds: 'Odds', hazard: 'Hazard' }[t.measure] + ' ratio ' : '') + f(k.ratio, 'ratio') + ' (' + f(k.low, 'low') + ' to ' + f(k.high, 'high') + ')'), make('td', '', whole(t.nt) + ' and ' + whole(t.nc)), make('td', '', t.start ? risk(t.start) : 'Can\u2019t be worked out'), make('td', 'st-real', c ? whole(c[2]) + ' of ' + whole(c[3]) + ', ' + (c[2] / c[3] * 100).toFixed(1) + '%' : ''));
       return row;
     }));
     $('st-foot').textContent = 'Each bar is a trial\u2019s 95% interval, where its true answer probably lies. The white mark is its ratio, and a thicker bar counts for more.' + (r.trials.some(t => t.interval.low <= 1 && t.interval.high >= 1) ? ' A blue bar can\u2019t tell either way.' : '') + (r.agree === 'no' ? '' : ' The dotted line and shaded band are the answer with all of them together.');
@@ -212,7 +226,7 @@
     if (story.review && n === shown.trials.length) {
       const [x, y, z] = story.review, sum = i => used.reduce((s, t) => s + t.counts[i], 0), p = sum(2) / sum(3), link = make('a', '', 'Cochrane review');
       link.href = 'https://doi.org/10.1002/14651858.CD004879.pub5'; link.rel = 'noopener';
-      check.append(' The ', link, ' these trials come from had all the counts, and got ' + x.toFixed(2) + ' (' + y.toFixed(2) + ' to ' + z.toFixed(2) + '). With the real starting risk, ' + Math.round(p * 100) + '%, that means ' + whole((1 - x) * p * 10000) + ' fewer in 10,000. The printed column comes from there too. The two toddler rows are one study in two winters.');
+      check.append(' The ', link, ' these trials come from had all the counts, and got ' + x.toFixed(2) + ' (' + y.toFixed(2) + ' to ' + z.toFixed(2) + '). With the real starting risk, ' + Math.round(p * 100) + '%, that means ' + whole((1 - x) * p * 10000) + ' fewer in 10,000. The printed column comes from there too.');
     }
   }
 
@@ -221,9 +235,9 @@
   const NS = 'http://www.w3.org/2000/svg';
   function plot(r, story) {
     const W = Math.max(320, Math.round($('st-plot').clientWidth || 900)), slim = W < 700, left = slim ? 0 : 250, right = slim ? 8 : 130, gap = slim ? 74 : 58, top = 46, H = top + gap * (r.trials.length + (r.agree === 'no' ? 0 : 1)) + 30;
-    const svg = document.createElementNS(NS, 'svg'), put = (tag, at, s) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (s != null) e.textContent = s; svg.append(e); return e; };
+    const svg = document.createElementNS(NS, 'svg'), trials = r.trials.map(t => ({ name: t.name, weight: t.weight, k: onScale(r, t) })), put = (tag, at, s) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (s != null) e.textContent = s; svg.append(e); return e; };
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('aria-hidden', 'true');
-    const all = r.trials.flatMap(t => [t.interval.low, t.interval.high]).concat(1), lo = Math.max(0.02, Math.min(...all) * 0.9), hi = Math.min(50, Math.max(...all, 1.2) * 1.1);
+    const all = trials.flatMap(t => [t.k.low, t.k.high]).concat(1), lo = Math.max(0.02, Math.min(...all) * 0.9), hi = Math.min(50, Math.max(...all, 1.2) * 1.1);
     const x = v => left + (Math.log(Math.min(hi, Math.max(lo, v))) - Math.log(lo)) / (Math.log(hi) - Math.log(lo)) * (W - left - right), a = r.answer, size = 17;
     const split = r.agree === 'no';
     if (!split) put('rect', { x: x(a.low), y: top - 8, width: Math.max(2, x(a.high) - x(a.low)), height: H - top - 18, fill: '#FFC861', opacity: .13 });
@@ -239,10 +253,10 @@
       put('rect', { x: x(k.ratio) - 2, y: at - Math.max(9, thick / 2 + 4), width: 4, height: 2 * Math.max(9, thick / 2 + 4), fill: '#fff' });
       put('text', { x: W, y: slim ? y - 8 : y + 6, 'text-anchor': 'end', 'font-size': size, 'font-weight': bold ? 800 : 600, stroke: '#070b18', 'stroke-width': 7, 'paint-order': 'stroke' }, less(k.ratio));
     };
-    r.trials.forEach((t, i) => row(top + gap * (i + .5), t.name, t.interval, t.interval.low <= 1 && t.interval.high >= 1 ? '#7e8bb0' : t.interval.high < 1 ? '#d9a748' : '#ff5b4d', 4 + 26 * t.weight));
+    trials.forEach((t, i) => row(top + gap * (i + .5), t.name, t.k, t.k.low <= 1 && t.k.high >= 1 ? '#7e8bb0' : t.k.high < 1 ? '#d9a748' : '#ff5b4d', 4 + 26 * t.weight));
     if (!split) row(top + gap * (r.trials.length + .5), 'Together', a, a.high < 1 ? '#FFC861' : a.low > 1 ? '#ff5b4d' : '#c3cbe0', 16, true);
     $('st-plot').replaceChildren(svg);
-    $('st-plot').setAttribute('aria-label', r.trials.map(t => t.name + ': ' + less(t.interval.ratio) + ', interval ' + t.interval.low + ' to ' + t.interval.high).join('. ') + '. Together: ' + less(a.ratio) + ', interval ' + a.low.toFixed(2) + ' to ' + a.high.toFixed(2) + '.');
+    $('st-plot').setAttribute('aria-label', trials.map(t => t.name + ': ' + less(t.k.ratio) + ', interval ' + t.k.low.toFixed(2) + ' to ' + t.k.high.toFixed(2)).join('. ') + '. Together: ' + less(a.ratio) + ', interval ' + a.low.toFixed(2) + ' to ' + a.high.toFixed(2) + '.');
   }
 
   /* ---------- towers ---------- */
@@ -253,7 +267,7 @@
     box.replaceChildren(...trials.map((t, i) => {
       const li = make('li'), b = make('button');
       b.type = 'button'; b.setAttribute('aria-pressed', 'true');
-      b.append(make('canvas'), make('span', 'st-name', t.name), make('span', 'st-count'));
+      b.append(make('canvas'), make('span', 'st-name', t.name.replace(/\u2013/g, '\u2060\u2013\u2060')), make('span', 'st-count'));
       b.addEventListener('click', () => {
         if (on[i] && on.filter(Boolean).length <= 2) { const s = b.lastChild, was = s.dataset.was = s.dataset.was || s.textContent; s.textContent = 'Keep two'; setTimeout(() => { if (s.textContent === 'Keep two') s.textContent = was; delete s.dataset.was; }, 1500); return; }
         on[i] = !on[i]; b.setAttribute('aria-pressed', on[i]); work();
@@ -312,7 +326,7 @@
       const li = items[i], count = li.querySelector('.st-count'), canvas = li.querySelector('canvas');
       if (!on[i] || !r) { count.textContent = on[i] ? '' : 'Left out'; towers.push(tower(canvas, 50, null, null, 0, 'none', true)); return; }
       const got = r.trials[at++], k = got.interval, way = k.high < 1 ? 'down' : k.low > 1 ? 'up' : 'none';
-      count.textContent = got.asks ? 'Two possible risks' : r.agree === 'no' ? less(k.ratio) + (got.measure === 'odds' ? ' in odds' : '') : 'Counts for ' + Math.round(got.weight * 100) + '%';
+      count.textContent = got.asks ? 'Two possible risks' : r.agree === 'no' ? less(k.ratio) + (got.measure === 'odds' ? ' in odds' : '') : 'Counts for\n' + Math.round(got.weight * 100) + '%';
       const one = got.start && B.workOut([{ name: '', p: null, change: '', direction: k.ratio <= 1 ? 'lower' : 'higher', interval: k }], { nc: got.nc, nt: got.nt }, { measure: got.measure === 'hazard' ? null : got.measure })[0];
       towers.push(tower(canvas, 50, got.start, got.asks ? null : one && one.exact, got.start ? B.treatedShare(got.measure, k.ratio, (got.start[0] + got.start[1]) / 2) : 0, way, false));
     });

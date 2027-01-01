@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Five trials, one answer | Baseline</title>
+  <title>Several trials, one answer | Baseline</title>
   <meta name="description" content="Put two to five trials of one question together. Baseline works out the starting risk each one left out, combines them, and shows how far they disagree.">
   <meta name="theme-color" content="#070B18">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -21,17 +21,17 @@
 <section class="low st-top" id="together" aria-labelledby="st-title">
   <div class="st-say">
     <h1 id="st-title">Do flu shots keep kids from catching flu?</h1>
-    <p class="lead" id="st-lead">Ask five trials at once. Baseline sees only each one’s ratio, interval and group sizes. From those it works out how common flu was, then puts them together.</p>
+    <p class="lead" id="st-lead">Five results from four trials. Baseline sees only each one’s ratio, interval and group sizes. From those it works out how common flu was, then puts them together.</p>
     <div class="st-answer" aria-live="polite">
       <p class="st-big" id="st-big">1,516 to 2,149 fewer</p>
-      <p class="st-unit" id="st-unit">caught flu, for every 10,000 vaccinated</p>
-      <p class="st-note" id="st-note">It’s a range because studies round their numbers and don’t all use the same formula. Chance makes it wider: 1,232 to 2,442 fewer.</p>
-      <p class="st-differ" id="st-differ">Four of the five find 61% to 69% less. The other can’t tell, because only about 3 in 100 caught flu without the shot that time.</p>
+      <p class="st-unit" id="st-unit">caught flu in these trials, per 10,000 vaccinated</p>
+      <p class="st-note" id="st-note">It’s a range because Baseline works back from rounded numbers, and studies don’t all use the same formula. Chance makes it wider: 1,232 to 2,442 fewer.</p>
+      <p class="st-differ" id="st-differ">Four of the five find 61% to 69% less. The other can’t tell. In that winter, the mildest, only about 3 in 100 caught flu without the shot, so there was far less to prevent.</p>
     </div>
   </div>
   <div class="st-scene">
     <ol class="st-street" id="st-street" aria-label="The trials"></ol>
-    <p class="st-press">Each tower is 10,000 people, one window each. Press one to leave that trial out.</p>
+    <p class="st-press">Each tower is 10,000 people, one window each. Press one to leave it out.</p>
     <ul class="st-key" id="st-key"><li>would have caught flu, but didn’t</li><li>maybe</li><li>caught flu either way</li></ul>
   </div>
 </section>
@@ -65,6 +65,7 @@
   <div class="st-tested">
     <h3>How it did in its test</h3>
     <p>This is the second version. It was tested once, on 10 published reviews. Its combined ratio matched 9 of them, and the real number of people was inside its range for 9. The first version missed its goal, matching 7 of 10 on other reviews. On these 10, the first version’s method would have matched 8. <a href="https://github.com/nolanyang27/baseline/tree/main/results/studies-2" rel="noopener">Every result</a></p>
+    <p>The flu shot trials above are an example, not part of the test.</p>
     <p>It combines only the trials typed in, so it isn’t a full review.</p>
   </div>
 </section>
