@@ -174,7 +174,8 @@ test('leg clots: 107% and about 71 extra', () => {
 /* ---------- below the city ---------- */
 
 const words = s => s.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
-const part = id => { const from = page.indexOf(`id="${id}"`); return words(page.slice(from, page.indexOf('</section>', from))); };
+const second = fs.readFileSync(at('math.html'), 'utf8'); // the curve, the practice trials and version 1's tests
+const part = (id, on = page) => { const from = on.indexOf(`id="${id}"`); assert.ok(from > 0, id); return words(on.slice(from, on.indexOf('</section>', from))); };
 {
   globalThis.window = { Baseline: B };
   for (const f of ['trials', 'results', 'second', 'page-data']) vm.runInThisContext(fs.readFileSync(at('js/' + f + '.js'), 'utf8').replace(/\}\)\((?:typeof [^)]*|window|this)\);?\s*$/, '})(window);'));
@@ -182,20 +183,20 @@ const part = id => { const from = page.indexOf(`id="${id}"`); return words(page.
 }
 
 test('the locked tests: every count beside the windows is the count of the results', () => {
-  const say = part('tests'), R = B.results, n = (l, f) => l.filter(f).length;
+  const say = part('tests'), before = part('earlier', second), R = B.results, n = (l, f) => l.filter(f).length;
   assert.deepEqual([R.second.length, n(R.second, r => r.inside), n(R.second, r => r.first)], [20, 16, 12]);
-  assert.match(say, /20 new trials\. One run\. 16 landed inside/); assert.match(say, /Version 1: 12 of the same 20/);
+  assert.match(say, /20 new trials\. One run\. 16 landed inside/); assert.match(before, /Version 1 gets 12 of those/);
   const two = R.second.filter(r => r.ranges && r.ranges.length > 1), sure = n(R.second, r => r.inside) - n(two, r => r.inside);
   assert.deepEqual([two.length, n(two, r => r.inside), sure], [5, 4, 12]);
-  assert.match(say, /Five of the 20 print odds ratios/); assert.match(say, /Four of the 16 are right in one of those two/); assert.match(say, /Count all five as misses and version 2 also has 12/);
+  assert.match(say, /Five of the 20 print odds ratios/); assert.match(say, /Four of the 16 are right in one of those two/); assert.match(say, /Count all five as misses and it’s 12/);
   const shut = n(R.second, r => !r.ranges || !r.ranges.length), out = 20 - 16 - shut; assert.deepEqual([out, shut], [3, 1]); assert.match(say, /Three landed outside and one was turned down/);
-  assert.deepEqual([R.trials.length, n(R.trials, r => r.inside), n(R.trials, r => r.first)], [18, 17, 10]); assert.match(say, /With only one formula it was 10/);
-  assert.deepEqual([R.extra.length, n(R.extra, r => r.inside), n(R.extra, r => !r.range)], [20, 8, 11]); assert.match(say, /turned down 11 that print odds ratios/);
+  assert.deepEqual([R.trials.length, n(R.trials, r => r.inside), n(R.trials, r => r.first)], [18, 17, 10]); assert.match(before, /17 of 18 well-known trials, and only 8 of the next 20/); assert.match(before, /With only one formula it was 10/);
+  assert.deepEqual([R.extra.length, n(R.extra, r => r.inside), n(R.extra, r => !r.range)], [20, 8, 11]); assert.match(before, /turned down 11 that print odds ratios/);
   assert.match(say, /No person has reviewed the marks/);
 });
 
 test('31 trials, 20 stories, and what each picture says about them', () => {
-  assert.equal(B.trials.length, 31); assert.match(part('run'), /31 practice trials/);
+  assert.equal(B.trials.length, 31); assert.match(part('run', second), /31 practice trials/);
   const has = w => B.pageData.stories.filter(s => s.has === w).length;
   assert.deepEqual([B.pageData.stories.length, has('no'), has('yes'), has('unknown')], [20, 11, 7, 2]);
   assert.match(part('why'), /At least 11 of 20/); assert.match(part('why'), /Seven gave it/); assert.match(part('why'), /Two wouldn’t open/);
@@ -203,7 +204,7 @@ test('31 trials, 20 stories, and what each picture says about them', () => {
 });
 
 test('treated for each one helped: 2 to 834, or 2 to 715 with Fisher’s exact test', () => {
-  const say = part('how'); assert.match(say, /from 2 to 715 treated for each one helped, instead of 2 to 834/);
+  const say = part('how', second); assert.match(say, /from 2 to 715 treated for each one helped, instead of 2 to 834/);
   const made = B.count(B.makeClaim({ change: '50', direction: 'lower', people: 20000 }));
   assert.deepEqual([Math.round(10000 / made.most.helped), Math.ceil(10000 / made.least.helped)], [2, 834]);
   const lf = [0]; for (let i = 1; i <= 20000; i++) lf[i] = lf[i - 1] + Math.log(i);

@@ -77,9 +77,6 @@
   let touched = false;
   function showGuess() {
     fill(guess); text('guess-out', whole(guessed()));
-  // A link to one part opens there, without scrolling past the rest
-  const part = /^#[\w-]+$/.test(location.hash) && $(location.hash.slice(1));
-  if (part) requestAnimationFrame(() => part.scrollIntoView({ behavior: 'instant' }));
     guess.setAttribute('aria-valuetext', whole(guessed()) + ' of 10,000 people');
     if (touched) { City.people({ changed: guessed(), still: 0 }); $('guess-head').innerHTML = 'New drug cuts risk by 50%<span class="vh"> in a study of 20,000 people</span>'; }
   }
@@ -419,6 +416,13 @@
   function jump(id) { $(id).scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); }
 
   /* ---------- start ---------- */
+  // A link to one part opens there, without scrolling past the rest
+  const part = /^#[\w-]+$/.test(location.hash) && $(location.hash.slice(1));
+  if (part) {
+    const page = document.documentElement.style, go = () => part.scrollIntoView({ behavior: 'instant' });
+    page.scrollBehavior = 'auto'; requestAnimationFrame(go);
+    addEventListener('load', () => { go(); setTimeout(() => { page.scrollBehavior = ''; }, 300); });
+  }
   fill(guess); text('guess-out', whole(guessed()));
   const font = Promise.race([document.fonts.load('900 40px "Schibsted Grotesk"'), new Promise(r => setTimeout(r, 1500))]);
   font.then(() => {

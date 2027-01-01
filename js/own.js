@@ -152,6 +152,8 @@
   const NARROW = $('own-narrow').textContent;
   $('own-read').addEventListener('submit', e => {
     e.preventDefault();
+    // Enter pressed while the page is still scrolling here would stop it on another scene
+    if (box.getBoundingClientRect().top > innerHeight * .2) box.scrollIntoView({ behavior: 'instant', block: 'start' });
     const r = O.check(reading, typed());
     if (r.problem === 'study' && window.Study) { window.Study.open($('own-text').value); return; }
     if (r.problem === 'study') { // its text goes along, and each number is picked there by hand
@@ -170,6 +172,8 @@
     }
     // Sizes that aren't plain are a guess. They go in the boxes, and the next press says they're right.
     if ($('own-fields').hidden && !told && O.unsure(reading, r)) { openFields(true, ['nt', 'nc']); message(W.sure, $('own-nt')); return; }
+    const clue = O.carried(reading), got = clue && O.interval(clue, r), clash = O.eventsNote(reading, r, got);
+    if ($('own-fields').hidden && !told && clash) { openFields(true, ['nt', 'nc']); message(clash + ' ' + W.clash, $('own-nt')); return; }
     told = true;
     read = r;
     if (example()) read.names.had = example().had;
@@ -184,7 +188,10 @@
     fromStudy(false);
     city('go', 'own');
     // A headline that brings its interval gets its answer at once. The range is one press back.
-    const clue = O.carried(reading), got = clue && O.interval(clue, read);
+    const counted = clue ? '' : O.eventsMean(reading, read);
+    $('own-events').hidden = !counted;
+    text('own-events', counted);
+    text('own-cant', clue ? 'The percentage alone can\u2019t tell you.' : 'You can\u2019t tell from this headline.');
     text('own-narrow', clue ? 'Your headline gives the 95% interval, and that narrows this.' : NARROW);
     if (!got || got.problem) { range(true); return; }
     $('own-clue').value = clue;
@@ -201,7 +208,7 @@
     box.classList.toggle('is-study', yes); // more to say, so a wider card
     $('own-link').hidden = yes; // a link holds a headline, not a pasted study
     text('own-undo', yes ? 'Back to the study' : 'Put the stars back');
-    text('own-again', yes ? 'Paste another study' : 'Try another headline');
+    text('own-again', yes ? 'Paste another study' : 'Try another');
     $('own-printed').hidden = true;
   }
   // From study.js: numbers out of a study's text, already worked out by study-read.js
@@ -244,10 +251,10 @@
     text('own-unit', unit() + '.');
     const top = O.topEnd(read, all);
     text('own-top', top);
-    text('own-count', W.whole(all.total) + (all.total === 1 ? ' result fits' : ' results fit') + ' this headline' +
-      (points.sampled ? '. The sky shows ' + W.whole(points.n) + ' of them.' : ', one star each. Drag to walk through them.') + (c.significance === 'no' ? ' ' + W.notClear : '') + (c.measure === 'odds' ? ' ' + say.odds : ''));
-    if (fresh && !still.matches && here) { sweepFrom(0, 150); return; }
-    if (fresh) $('own-slider').value = 150;
+    text('own-count', W.whole(all.total) + (all.total === 1 ? ' result fits' : ' results fit') +
+      (points.sampled ? '. The sky shows ' + W.whole(points.n) + '.' : ' this headline, one star each. Drag to walk through them.') + (c.significance === 'no' ? ' ' + W.notClear : '') + (c.measure === 'odds' ? ' ' + say.odds : ''));
+    if (fresh && !still.matches && here) { sweepFrom(0, 0); return; }
+    if (fresh) $('own-slider').value = 0;
     stop();
   }
   function stop() {
@@ -263,7 +270,7 @@
     return rows;
   }
   const upper = s => s.replace(/^./, c => c.toUpperCase());
-  // The city runs once from the lowest result to the highest, then rests in the middle
+  // The city runs once from the lowest result to the highest, then goes back to the lowest. The middle would look like an answer, and it isn't one
   function sweepFrom(from, rest) {
     const s = $('own-slider'), began = performance.now(), up = 2600, down = 900, ease = x => x * x * (3 - 2 * x);
     (function step(now) {
@@ -339,8 +346,9 @@
     $('own-left').hidden = $('own-result-key').hidden = false;
     text('own-left', (used.interval && used.interval === O.carried(reading) ? 'Worked out from the interval in your headline, ' + used.interval + '. ' : '') + (left.total ? say.left(left.total, all.total) : say.onlyRange));
     const doubt = got.found ? O.doubts(read, Object.assign({}, got, { left, parts }), !two) : got.sample ? 'This used an example number, not one from a study.' : read.names.trial ? '' : say.notTrial;
-    $('own-doubts').hidden = !doubt;
-    text('own-doubts', doubt);
+    const clash = !study && used.interval && O.eventsNote(reading, read, Object.assign({}, got, { parts })), doubts = [clash, doubt].filter(Boolean).join(' ');
+    $('own-doubts').hidden = !doubts;
+    text('own-doubts', doubts);
     $('own-full').hidden = two;
     $('own-risk').hidden = !two && !exact; // the sentence below already says it
     $('own-either-label').hidden = !two;

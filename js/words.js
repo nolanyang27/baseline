@@ -107,12 +107,17 @@
   // One number of people, with words beside it that say it may be one group
   const everyone = n => 'Is ' + whole(n) + ' everyone in the study, or one group? Type the size of each group. If it\u2019s everyone, put half in each.';
   const sure = 'Are these the group sizes? If not, fix them. Then press \u201cSee what could fit\u201d.';
+  const clash = 'Type the real size of each group if you can find it, or press \u201cSee what could fit\u201d to go on.';
   function problem(reading) {
     if (reading.problem === 'points') {
       const n = Math.ceil(100 / reading.points - 1e-9);
       return 'This one already gives you the real difference: ' + reading.points + ' in every 100, or ' + whole(n) + ' treated for each one it changed.';
     }
+    if (reading.problem === 'difference') {
+      return 'This headline already gives the difference: ' + reading.difference + '. Ask two things: how many it happened to without the change, and over how long.';
+    }
     if (reading.problem === 'absolute') {
+      if (reading.per) return 'Nothing is missing. This story gives both rates: ' + reading.pair.join(' and ') + ' per ' + reading.per + '. ' + (/years/.test(reading.per) ? 'Each rate already counts time: one person followed for one year is one person-year.' : 'Ask how long the study ran.');
       return 'Nothing is missing. This story gives both numbers: ' + reading.pair[0] + '% and ' + reading.pair[1] + '%. Ask how long the study ran.';
     }
     if (reading.problem === 'two-figures' && reading.figures) return 'This gives ' + figures(reading.figures) + '. Pick one to check.';
@@ -283,7 +288,7 @@
   B.words = {
     say,
     whole, up, people, outOf, baseFor, baseForTwo, share, risk, risks, eitherShare, counts, treatedPer, changeText, notClear,
-    problem, problems, everyone, sure, figures, lessCertain, agreeNote, printed, mine, soft
+    problem, problems, everyone, sure, clash, figures, lessCertain, agreeNote, printed, mine, soft
   };
 
   B.groupNames = {
