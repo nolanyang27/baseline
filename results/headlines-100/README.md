@@ -58,7 +58,7 @@ Twelve showed no number, but said something false:
 
 ## After the run
 
-The rules allow a change after the run only for a clear error, and the score stays what it was. All 17 wrong answers were clear errors, so each was fixed, and the fixes are [tests](../../tests/news.test.js) now. The other 80 answers weren't tuned. Two of them changed anyway: for the two other Spanish headlines, Baseline now says it only reads English. To see the code that was tested, open commit 1073d37.
+The rules allow a change after the run only for a clear error, and the score stays what it was. All 17 wrong answers were clear errors, so each was fixed, and the fixes are [tests](../../tests/news.test.js) now. Later the same day, other headlines, none of them from this list, showed more mistakes, and those were fixed too. So the reader on the site now isn't the one that was tested, and the new one hasn't been scored. To see the code that was tested, open commit 1073d37.
 
 Nothing was done about the 38 it couldn't help with. Reading amounts and counts is the next thing to build.
 

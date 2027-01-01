@@ -53,7 +53,7 @@
   const AFTER_WHO = /^(?:['\u2019]s)?(?:-(?:linked|causing|fighting|like|associated)|-related (?!deaths?|mortality))\b|^(?:['\u2019]s)?[\s-]*(?:drugs?|inhalers?|injections?|creams?|supplements?|medicines?|medications?|meds?|pills?|shots?|vaccin\w+|jabs?|boosters?|treatments?|therap\w+|patients?|survivors?|sufferers?|screening|tests?|scans?|season|history|clinics?|doctors?|surgery|diagnos\w+|(?:can |may |could |might )?(?:rais|cut|lower|increas|doubl|tripl|reduc|link|tied|leads?|caus)\w*(?=.*\b(?:risks?|odds|chances?|linked|tied|to)\b))\b/i;
   const MOVED = /^ (?:up|down|ris(?:e|es|ing)|rose|fall(?:s|ing)?|fell|drop(?:s|ped)?|climb(?:s|ed)?|jump(?:s|ed)?|doubl(?:e|es|ed)|tripl(?:e|es|ed)|halv(?:e|es|ed)|(?:by )?\d+(?:%| percent) (?:lower|higher|more|less|fewer)|(?:about |nearly )?(?:twice|half|(?:two|three|four|five) times))\b/i;
   const BEFORE_WHO = /\b(?:(?:people|patients?|adults?|wom[ae]n|m[ae]n|boys?|girls?|babies|teenagers?|students?|seniors|workers?|athletes?|parents?|dads?|moms?|those|kids?|children|teens?|anyone|someone|mothers?|survivors?) (?:with|who (?:have|had|survived)|living with|recovering from)|(?:improvements?|boost|gains?|decline|drop|progress|remission|results?|patients?) in(?= (?:\w+ )?)|history of|after|following|treat(?:s|ing|ment for)?|(?:drugs?|pills?|medicines?|shots?|jabs?|vaccines?|screening|tests?) (?:for|against))(?: (?:an?|the|their|type \d|first|early|mild|severe|advanced))* $/i;
-  const KIND = '(?: (?:an?|the|new|first|early|serious|severe|major|getting|having|developing|later|future|childhood|late-life|ischemic|type \\d|cases of|dangerous|deadly|fatal|invasive|advanced))* $';
+  const KIND = '(?: (?:an?|the|new|first|early|serious|severe|major|getting|catching|contracting|having|developing|later|future|childhood|late-life|ischemic|type \\d|cases of|dangerous|deadly|fatal|invasive|advanced))* $';
   const RISK_OF = new RegExp('\\b(?:risks?|odds|chances?|likelihood|danger|threat|rates?|cases|incidence)(?: [\\w%]+){0,3}? (?:of|for|from)' + KIND + '|\\blikely (?:(?:than|as) [\\w ]{2,20} )?to (?:get|have|develop|catch|suffer(?: from)?|be diagnosed with)' + KIND, 'i');
   const VERB = new RegExp('\\b(?:cuts?|cutting|lower(?:s|ed|ing)?|reduc(?:e|es|ed|ing)|slash(?:es|ed)?|halv(?:e|es|ed)|doubl(?:e|es|ed|ing)|tripl(?:e|es|ed|ing)|rais(?:e|es|ed|ing)|increas(?:e|es|ed|ing)|boosts?|prevent(?:s|ed|ing)?|ward(?:s|ed)? off|caus(?:e|es|ed|ing)|trigger(?:s|ed)?|linked (?:to|with)|tied to|associated with|leads? to|against|develop(?:s|ed|ing)?|get|have|suffer(?:ed|ing)?|(?:more|less|as) likely to be|fewer|more|less)' + KIND, 'i');
   const DEAD = /\b(?:deaths?|dying|die[sd]?|killed|mortality|fatalit\w+) (?:from|of|by|due to|caused by)(?: (?:an?|the))* $/i, KILLS = /^(?:[\s-]+(?:now|still))? (?:kills?|killed|killing|claims?|claimed|claiming|takes?|took) (?=.*\b(?:lives|people|adults|women|men|teens|kids|children|smokers|americans|patients|workers|users|drinkers|walkers|fewer|more|less|\d)\b)/i;
@@ -81,6 +81,8 @@
     if (rate.lifetime && /\b(?:cancer|melanoma|tumou?r|personali[sz]ed(?: mRNA)?) vaccines?\b/i.test(text) && !/\b(?:HPV|cervical)\b/i.test(text)) return 'who';
     // One flu rate counts hospital stays and the other counts children who got ill
     if (/^flu-/.test(rate.id) && /hospital/i.test(text) !== /^flu-hospital/.test(rate.id)) return 'who';
+    // "Flu vaccine 40% effective" is about catching flu
+    if (rate.id === 'flu-children' && /\b(?:flu|influenza) (?:vaccines?|shots?|jabs?)\b.{0,40}?\d\s?(?:%|percent|per cent) effective\b/i.test(text)) return '';
     for (const m of text.matchAll(words)) {
       const before = text.slice(0, m.index), after = text.slice(m.index + m[0].length);
       if (rate.self) { found.add(/^[\s-]*(?:deaths?|mortality)\b/i.test(after) || KILLS.test(after) ? 'dead' : LATER.test(after) || AFTER_WHO.test(after) || /^ in remission/i.test(after) ? 'who' : 'changed'); continue; }
@@ -153,6 +155,8 @@
     const two = !rate.sexes && sides(rate, text), other = two && B.usual.find(r => r.kind && r.kind === rate.kind && String(r.ages) === String(rate.ages) && sexOf(r) && sexOf(r) !== sexOf(rate));
     return other ? { has: other.count.map(n => n / other.per * got.per), to: two.to, from: two.from } : null;
   }
+  // Nearly everyone on birth control is under 50, and most cancers and strokes come later
+  const PILL_USERS = /\b(?:birth control|contracepti(?:on|ves?)|women (?:who (?:are |were )?)?(?:on|using|use|taking|take) the pill(?!.*\bplacebo)|mini-?pills?|IUDs?)\b/i;
   // A rate for other people entirely: 65 and older for a headline about kids, children for one about adults, or a cancer
   // rate for all ages, which is mostly older adults, for one about teenagers
   function apart(rate, text) {
@@ -161,6 +165,7 @@
     if (/^dementia/.test(rate.id) && who && who[0][0] >= 30 && who[0][1] <= 69) return false;
     const vaccine = /\b(?:vaccin\w*|shots?|jabs?)\b/i.test(text);
     if (rate.only) return false;
+    if (PILL_USERS.test(text) && rate.ages[1] > 19 && overlap(rate.ages, [15, 49]) < .6) return true;
     if (!who) return rate.ages[1] <= 19 && /\badults?\b/i.test(text);
     if (rate.ages[0] >= 18 && who[0][1] <= 19) return true;
     return !overlap(rate.ages, who[0]) && !(rate.young && who[0][1] <= 19) || !!rate.lifetime && who[0][1] <= 19 && !vaccine;
@@ -250,7 +255,9 @@
   }
   const DRUG = /\b(?:drugs?|pills?|medicines?|medications?|meds|statins?|hormones?|hormone therapy|treatments?|tablets?|inhalers?|antidepressants?|antibiotics?|painkillers?|birth control|contracepti\w+|injections?|aspirin|ibuprofen|tylenol|accutane|isotretinoin|ozempic|wegovy|mounjaro|zoloft|prozac|lexapro|ssris?|adderall|ritalin|metformin|prednisone|the patch|\w+(?:mab|tide|pril|statin|sartan|prazole|cycline|oxetine))\b/i;
   const ABUSE = /\b(?:alcohol (?:and|or) (?:other )?|alcohol, |illegal |illicit |street |recreational |other )drugs?(?: (?:use|abuse|misuse|users?|problems?|addiction|overdoses?))?\b|\bdrug (?:abuse|misuse|addiction|overdoses?)\b/gi;
-  const stop = s => DRUG.test((s || '').replace(ABUSE, ' ')) ? ' If I take this medicine, what happens if I stop?' : '';
+  // A medicine someone had as a small child is long over
+  const LONG_AGO = /\b(?:before (?:the )?age (?:of )?(?:\d|one|two|three|four|five)\b|(?:children|kids|babies|infants|toddlers) (?:who were )?exposed)/i;
+  const stop = s => DRUG.test((s || '').replace(ABUSE, ' ')) && !LONG_AGO.test(s) ? ' If I take this medicine, what happens if I stop?' : '';
   const said = s => s && s.length < 200 ? 'I read \u201c' + s + '.\u201d ' : '';
   // When there's no percentage, or no rate for the illness, this still gets the number that's missing
   const plainly = headline => (against(headline) || {}).both || race(headline).from ? said(String(headline || '').trim().replace(/[.\s]+$/, '')) + 'Out of every 10,000 people in each group, how many does this happen to? Over how long?' : said(String(headline || '').trim().replace(/[.\s]+$/, '')) +
@@ -316,7 +323,7 @@
     if (read.change && /^[^:,;]*\b(?:cases|infections|deaths|hospitali[sz]ations|diagnoses|rates?) (?:up|down|rose|rise|fell|fall|climb(?:ed)?|jump(?:ed)?|surged?|soar(?:ed)?|drop(?:ped)?|plunged?|plummet(?:ed)?|doubled?|tripled?)\b.*\bdespite\b/i.test(s) && !/\b(?:study|trial|after|with|linked|tied|than|on|taking|using|who|whose|given|getting|from|thanks|treated|vaccinated|users?|takers?|drinkers?|eaters?|patients?)\b/i.test(s)) return TREND;
     // "Deaths up 50% in Texas" and "Skin cancer up 27% in Gen Z" name nothing that did it, and no second group
     const moved = '(?: rates?| numbers| cases| diagnoses)?(?: (?:among|in|for) (?:(?:young|older|US|American|high school) )?[a-z]+)? (?:is |are |has |have )?(?:nearly |almost |more than |about |roughly )?(?:up|down|rose|ris(?:e|es|en|ing)|fell|fall(?:s|en|ing)?|climb(?:s|ed)?|jump(?:s|ed)?|surge[sd]?|soar(?:s|ed)?|drop(?:s|ped)?|plunge[sd]?|doubled?|tripled?)\\b';
-    const counted = new RegExp('^[^:,;]*\\b(?:deaths?|mortality|cases(?: of [a-z]+(?: [a-z]+)?)?|infections|hospitali[sz]ations|hospital stays|diagnoses|rates?)' + moved, 'i').test(s) || new RegExp('^(?:[a-z-]+ ){0,3}(?:cancers?|syphilis|measles|gonorrhea|chlamydia|diabetes|obesity|autism|asthma|dementia|strokes|heart attacks|allergies|anxiety|depression)' + moved, 'i').test(s);
+    const counted = new RegExp('^[^:,;]*\\b(?:deaths?|mortality|cases(?: of [a-z]+(?: [a-z]+)?)?|infections|hospitali[sz]ations|hospital stays|diagnoses|rates?)' + moved, 'i').test(s) || new RegExp('^(?:[a-z-]+ ){0,3}(?:cancers?|syphilis|measles|gonorrhea|chlamydia|diabetes|obesity|autism|asthma|dementia|strokes|heart attacks|concussions|allergies|anxiety|depression)' + moved, 'i').test(s);
     if (counted && !/\b(?:after|thanks|due|from|linked|tied|with|without|than|versus|vs|who|whose|study|trial|risk|on|when|where|users?|takers?|drinkers?|eaters?|smokers?|vaccinated|treated|patients?|workers?|taking|using|getting|given|eating|drinking|[a-z]+(?:cycline|mab|tide|pril|statin|sartan|prazole|vir|cillin))\b/i.test(s)
       && !/\b(?:in|among) (?!the\b|a\b|\d|[A-Z]|adults?\b|teens?\b|teenagers|children|kids|babies|women|men|girls|boys|young|older|white|millennials|seniors)[a-z]+/.test(s) && !/\b(?:kids|children|babies|teens|teenagers|women|men|girls|boys|adults|people|students) (?:near|of|living|exposed|born|raised|fed|from|by|under (?!\d)|[a-z]+ing)\b/i.test(s)) return TREND;
     // A habit or a count of cases that went up or down, with nothing named that did it
@@ -336,6 +343,7 @@
   // "Cuts risk of death by 44% in lung cancer trial"
   const studied = (r, s) => !!r.words && [...s.matchAll(new RegExp(r.words.source, 'gi'))].some(m => /\b(?:in|with|among|for|after)\s+(?:[\w-]+\s+){0,3}$/i.test(s.slice(0, m.index)) && !/\b(?:or|and|from|of)\s+(?:[\w-]+\s+){0,1}$/i.test(s.slice(0, m.index)));
   const ill = (rate, s) => rate.kind === DEATH && (ILL_WITH.test(s) || !/\b(?:vaccin\w*|shots?|jabs?|boosters?|screening|tests?|scans?)\b/i.test(s) && B.usual.some(r => !r.habit && r.kind !== DEATH && ((!SUBJECT.test(s) || TREATED.test(s)) && role(r, s) === 'who' || studied(r, s)))) && !/\b(?:with|who have) .{2,40}? (?:have|had|face[sd]?|are|were|at)\b.*\b(?:higher|more|twice|double|times)\b/i.test(s);
+  const STEP = /\b(?:each|every|per)\s+(?:(?:extra|additional|daily|weekly|single)\s+)?(?:drinks?|glass|servings?|cups?|slices?|cigarettes?|hours?|cans?|portions?)\b(?! (?:a|per|each|every) (?:day|week))|\bfor every\b(?! \d[\d,]* (?:people|adults|patients|women|men|children))/i;
   const FADING = /\b(?:mild )?cognitive (?:impairment|decline)\b/i;
   // "Almost 5 times", "more than double": the word, when it goes with the size of the change and not with "three times a week"
   const ROUGHLY = /\b(more than|over|at least|almost|nearly|close to|just under|just over)\s+(?:an? |one[ -])?(?:(doubl\w+|twice)|(tripl\w+)|(quadrupl\w+)|(halv\w+|half)|(two[ -]thirds)|(three[ -]quarters)|(third)|(quarter)|(fifth)|(\d[\d.]*)\s?(?:%|percent|per cent)|(\d[\d.]*|two|three|four|five|six|seven|eight|nine|ten)(?:\s|-)?(?:times|x\b|fold))(?! (?:an?|per|each|every|daily|weekly) ?(?:day|week|month|year|night|hour)?\b)/gi, SIZES = [100, 200, 300, 50, 66.7, 75, 33.3, 25, 20];
@@ -364,11 +372,13 @@
       !/\bdeath\b/.test(rate.illness) && /\b(?:deaths?|deadly|dies?|dying|died|fatal|mortality|kills?)\b/i.test(s) && 'The headline mentions deaths. This rate counts people who get it, not people who die.',
       rate.kind !== DEATH && SICK.test(s) && 'The headline is about people who may already be at higher risk, so the real numbers could be larger.',
       against(s) && against(s).both && !sexOf(rate) && 'The headline compares women with men, and this rate counts both.',
-      !against(s) && !sexOf(rate) && WOMEN.test(s) !== MEN.test(s) && !/\b(?:child\w*|kids?|bab(?:y|ies)|infants?|newborns?|offspring|birth)\b/i.test(s) && /\b(?:people|adults|children|young people|babies|teenagers|8-year-olds)\b/.test(rate.group) && !rate.each && 'The headline is about ' + (WOMEN.test(s) ? 'women or girls' : 'men or boys') + ', and this rate counts everyone.',
+      !against(s) && !sexOf(rate) && WOMEN.test(s) !== MEN.test(s) && !/\b(?:child\w*|kids?|bab(?:y|ies)|infants?|newborns?|offspring|birth)\b/i.test(s) && !(rate.ages[1] <= 19 && /\b(?:pregnan\w+|mothers?|moms?)\b/i.test(s)) && /\b(?:people|adults|children|young people|babies|teenagers|8-year-olds)\b/.test(rate.group) && !rate.each && 'The headline is about ' + (WOMEN.test(s) ? 'women or girls' : 'men or boys') + ', and this rate counts everyone.',
       also(rate, s),
       /^dementia/.test(rate.id) && /\balzheimer/i.test(s) && !/\bdementias?\b/i.test(s) && 'This rate counts every kind of dementia, not only Alzheimer\u2019s, so the number for Alzheimer\u2019s alone is smaller.',
       /^dementia/.test(rate.id) && FADING.test(s) && 'The headline also names ' + FADING.exec(s)[0].toLowerCase() + ', and this number leaves that out.',
       beyond(rate, s),
+      !about(s) && !rate.only && (/^(?:heart-failure-older|dementia|parkinsons-older|hip-fracture)$/.test(rate.id) ? 'The headline gives no ages, and this rate is only for ' + rate.group + '. It\u2019s far less common in younger people.' : rate.id === 'heart-disease-death' && 'The headline gives no ages, and this risk climbs steeply with age.'),
+      STEP.test(s) && 'The percentage is for each step the headline names, not for the whole habit.',
       rough && 'The headline says \u201c' + rough + ',\u201d but this number uses the figure as if it were exact.',
       rate.lifetime && /\b(?:vaccin\w*|shots?|jabs?)\b/i.test(s) && 'A vaccine can protect for many years, so one year shows only a small part of it.',
       rate.habit !== 'smoke' && /\bsmok(?:ers?|ing|ed?)\b/i.test(unlike(s)) && !/\b(?:quit\w*|stop\w*|giving up)\b/i.test(s) && 'The usual rate already counts people who smoke, so the real numbers could be quite different.',
@@ -462,14 +472,15 @@
     $('usual-not').hidden = false;
     const left = !named(now.text).length && offered(now.text).find(r => !/^(?:none|who)$/.test(role(r, now.text || '')) && (role(r, now.text || '') === 'changed' || !offered(now.text).some(x => x.kind === r.kind && !apart(x, now.text || ''))) && apart(r, now.text || ''));
     const listed = !button && !left && !named(now.text).length && offered(now.text).find(r => role(r, now.text || '') === '');
-    text('usual-not', now.change ? (/\b(?:whooping cough|pertussis)\b/i.test(now.text || '') ? 'Whooping cough swings too much from year to year to have a usual rate.' : button ? 'Baseline has no usual rate for it.' : left ? 'Baseline\u2019s usual rate for ' + left.illness + ' counts ' + (left.lifetime ? left.group + ' of all ages' : left.group) + ', so it doesn\u2019t fit this headline.' : listed ? 'The list has a usual rate for ' + listed.illness + ', in ' + listed.group + '. Baseline can\u2019t tell if that\u2019s what this percentage is about.' : 'Baseline has no usual rate for what this headline names. It may go by another name in the list.') + (/^higher/.test(now.direction) && (B.isGood(now.text || '') || B.own && B.own.welcome(now.text || '')) ? ' ' + said2(nearly(true)) + (/as many$/.test(nearly(true)) ? ' as what?' : ' than what?') + ' Ask how common it is without this.' : /^higher/.test(now.direction) ? ' If it\u2019s rare, ' + nearly(true) + ' can still be rare, so ask how common it is.' : /\b(?:vaccin\w*|shots?|jabs?|boosters?)\b/i.test((now.text || '').replace(/\bvaccin\w* (?:hesitancy|hesitant|refusal|skeptic\w*|misinformation|doubts?)\b/gi, ' ')) && !/\b(?:return\w*|recur\w*|relaps\w*|com(?:es?|ing) back)\b/i.test(now.text) ? ' ' + said2(nearly(false)) + ' means compared with people who didn\u2019t get the shot. Ask how many of them got sick.' : ' ' + said2(nearly(false)) + ' than what? Ask how common it is without this.') : SHARE.test(now.text || '') ? 'This gives a share of people, not a change, so there\u2019s no starting number missing from it.' : 'This headline gives no percentage that Baseline can work with. You can still ask for the two numbers that matter.');
+    text('usual-not', now.change ? (/\b(?:whooping cough|pertussis)\b/i.test(now.text || '') ? 'Whooping cough swings too much from year to year to have a usual rate.' : button ? 'Baseline has no usual rate for it.' : left ? 'Baseline\u2019s usual rate for ' + left.illness + ' counts ' + (left.lifetime ? left.group + ' of all ages' : left.group) + ', so it doesn\u2019t fit this headline.' : listed ? 'The list has a usual rate for ' + listed.illness + ', in ' + listed.group + '. Baseline can\u2019t tell if that\u2019s what this percentage is about.' : 'Baseline couldn\u2019t match this headline to one of its usual rates. Look in the list, in case it\u2019s there by another name.') + (/^higher/.test(now.direction) && (B.isGood(now.text || '') || B.own && B.own.welcome(now.text || '')) ? ' ' + said2(nearly(true)) + (/as many$/.test(nearly(true)) ? ' as what?' : ' than what?') + ' Ask how common it is without this.' : /^higher/.test(now.direction) ? ' If it\u2019s rare, ' + nearly(true) + ' can still be rare, so ask how common it is.' : /\b(?:vaccin\w*|shots?|jabs?|boosters?)\b/i.test((now.text || '').replace(/\bvaccin\w* (?:hesitancy|hesitant|refusal|skeptic\w*|misinformation|doubts?)\b/gi, ' ')) && !/\b(?:return\w*|recur\w*|relaps\w*|com(?:es?|ing) back)\b/i.test(now.text) ? ' ' + said2(nearly(false)) + ' means compared with people who didn\u2019t get the shot. Ask how many of them got sick.' : ' ' + said2(nearly(false)) + ' than what? Ask how common it is without this.') : SHARE.test(now.text || '') ? 'This gives a share of people, not a change, so there\u2019s no starting number missing from it.' : 'This headline gives no percentage that Baseline can work with. You can still ask for the two numbers that matter.');
     text('usual-question', !now.change && SHARE.test(now.text || '') ? said(String(now.text).trim().replace(/[.\s]+$/, '')) + 'Who was asked, and how many people? How many was it before, or in other groups?' : plainly(now.text));
     now.people(DARK);
   }
   // "Up to 71% less". From ten times up, "840 times as many" is easier to picture than "83900% more"
   const nearly = higher => { const w = roughly(now.text, now.change), size = much(higher); return w && !/^up to /.test(size) ? w + ' ' + size : size; };
   const much = higher => (/^up to /.test(now.size || '') ? 'up to ' : '') + (higher && now.change >= 900 ? whole(Math.round(now.change / 10) / 10 + 1) + ' times as many' : now.change + '% ' + (higher ? 'more' : 'less'));
-  const by = got => got.higher && now.change === '100' ? 'the risk doubled' : got.higher && now.change === '200' ? 'the risk tripled' : much(got.higher);
+  const byOdds = higher => now.change === '100' && higher ? 'the odds doubled' : now.change === '200' && higher ? 'the odds tripled' : (/^up to /.test(now.size || '') ? 'up to ' : '') + (higher && now.change >= 900 ? whole(Math.round(now.change / 10) / 10 + 1) + ' times the odds' : now.change + '% ' + (higher ? 'higher' : 'lower') + ' odds');
+  const by = got => /odds/.test(now.direction) ? byOdds(got.higher) : got.higher && now.change === '100' ? 'the risk doubled' : got.higher && now.change === '200' ? 'the risk tripled' : much(got.higher);
   // "Women who smoke have a higher risk than men who smoke"
   // "Hospitalized with flu have 20% higher risk of death": a rate for getting ill can't stand for dying
   function dies(rate, s) { return rate.kind !== DEATH && !/\bdeaths?\b/.test(rate.illness) && /\b(?:(?:risks?|odds|chances?|likelihood) of (?:early |premature )?(?:death|dying|mortality)|(?:death|mortality) risks?|likely to die)\b(?!,|\s+(?:and|or)\b)/i.test(s || ''); }
@@ -503,7 +514,7 @@
     const say = shown(got);
     text('usual-n', say.gap); text('usual-more', got.higher ? 'more' : 'fewer');
     $('usual-ends').style.setProperty('--n', say.gap.length + 4);
-    const two = sides(rate, now.text), usual = two ? 'in ' + two.from : 'usually', then = two ? 'in ' + two.to + ', ' + much(got.higher) : 'with ' + by(got);
+    const two = sides(rate, now.text), usual = two ? 'in ' + two.from : 'usually', then = two ? 'in ' + two.to + ', ' + (/odds/.test(now.direction) ? byOdds(got.higher) : much(got.higher)) : 'with ' + by(got);
     const unit = !two ? outOf(rate, got.per) : rate.each ? outOf(rate, got.per) + ', in ' + two.to + ' than in ' + two.from : 'in every ' + whole(got.per) + ' ' + two.to + ' than in every ' + whole(got.per) + ' ' + rate.group + time(rate);
     text('usual-if', rate.sexes ? 'At the usual rate for ' + rate.illness : 'If ' + (rate.only ? 'women on older pills had this rate' : (two ? two.from : 'the study\u2019s people') + ' had the usual rate for ' + rate.illness));
     text('usual-unit', unit + '.');

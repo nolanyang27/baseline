@@ -125,3 +125,18 @@ test('the fixes after that test don\u2019t reach too far', () => {
   assert.ok(!U.named('Stroke death risk 30% higher in smokers').some(r => /^death/.test(r.id)));
   assert.match(notes('Heart attack risk 40% lower in adults 65 and older', 'heart-attack'), /about people 65 and older, and this rate is for adults 30 and older/);
 });
+test('rates for the wrong ages are refused or flagged, and odds are called odds', () => {
+  const notes = (s, id) => U.cautions(U.offered(s).find(r => r.id === id), s);
+  for (const s of ['Birth control pill raises breast cancer risk by 24%, major study finds', 'Hormonal IUD raises breast cancer risk by 40%', 'Women on the pill have double the risk of stroke']) assert.deepEqual(U.named(s), [], s);
+  assert.ok(U.named('Bacon raises breast cancer risk by 24%').length); assert.ok(U.named('Birth control pills may triple blood clot risk').length); assert.ok(U.named('Pill cuts strokes by 20%, 4,400 people on the pill and 4,600 on placebo').length);
+  assert.ok(U.named('Mothers on birth control: autism risk 20% higher in their kids').some(r => r.id === 'autism'));
+  assert.match(notes('Vaping doubles the risk of heart failure, new research warns', 'heart-failure-older'), /gives no ages, and this rate is only for adults 60 and older/);
+  assert.match(notes('Marijuana use may double risk of dying from heart disease', 'heart-disease-death'), /climbs steeply with age/);
+  for (const id of ['depression-60', 'depression-20-39']) assert.doesNotMatch(notes('Coffee cuts depression risk 20%', id), /younger/);
+  assert.match(notes('Each daily drink raises breast cancer risk by 7%', 'breast-cancer'), /for each step/); assert.doesNotMatch(notes('Three drinks a day raise breast cancer risk by 7%', 'breast-cancer'), /for each step/);
+  assert.deepEqual(U.named('Flu shot cuts kids\u2019 risk of catching flu by 40%').map(r => r.id), ['flu-children']); assert.deepEqual(U.named('Flu vaccine 40% effective this season, CDC says').map(r => r.id), ['flu-children']);
+  assert.ok(!U.clear(U.named('Flu vaccine 40% effective this season, CDC says')[0], 'Flu vaccine 40% effective this season, CDC says'));
+  assert.doesNotMatch(notes('Taking Tylenol during pregnancy increases autism risk by 20%', 'autism'), /women or girls/);
+  assert.doesNotMatch(U.plainly('Children exposed to antibiotics before age 2 have 24% greater odds of asthma'), /medicine/); assert.match(U.plainly('Kids given drug had 20% fewer seizures'), /medicine/);
+  assert.match(kind('Concussions rise 60% among teen soccer players'), /change over time/); assert.match(kind('Acne drug cuts pimples by half in 12 weeks'), /amount/);
+});
