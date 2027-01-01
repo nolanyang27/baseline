@@ -22,13 +22,31 @@
 
   // "12 percent of teens", but not "by 12%", "cuts deaths 12%", "12% lower" or "95% CI"
   const SHARE = /(?<![\w.,/-])(\d+(?:\.\d+)?)\s?(?:%|per\s?cent\b)(?!\s*(?:confidence|credible|CI\b|interval|effective|efficacy|(?:[a-z]+\s+){0,2}(?:lower|less|fewer|smaller|higher|more|greater|extra|reduction|decrease|increase|rise|drop|cut|fall|decline|jump)\b))/gi;
-  const CHANGES = /\b(?:by|up|down|cut\w*|reduc\w*|lower\w*|rais\w*|increas\w*|decreas\w*|drop\w*|f[ae]ll\w*|rose|ris\w*|jump\w*|slash\w*|boost\w*|declin\w*)\s+(?:(?!from\b)[a-z-]+\s+){0,4}$/i;
   function shares(s) {
     const list = [...s.matchAll(SHARE)].filter(m => Number(m[1]) <= 100).map(m => ({ n: Number(m[1]), of: 100, start: m.index, end: m.index + m[0].length }));
     // "From 12% to 8%": the verb before it doesn't make either one a change
     const pair = list.length === 2 && /\bfrom\s+(?:about |nearly |around )?$/i.test(s.slice(0, list[0].start)) && /^\s*to\s+$/i.test(s.slice(list[0].end, list[1].start));
-    return pair ? list : list.filter(f => !CHANGES.test(s.slice(0, f.start)));
+    return pair ? list : list.filter(f => !B.isChange(s, f.start, f.end - f.start));
   }
+
+  // "15% of their weight" isn't people, and two bare percentages need a word that says what happened to whom
+  const WHO = '(?:non-?)?(?:' + B.PEOPLE.replace('|cases|', '|') + '|those|them|everyone|groups?|arm|drinkers|vapers|takers|eaters|exercisers|graders|parents|couples|families|customers)';
+  const OF_PEOPLE = new RegExp('^\\s+of\\s+(?:(?!(?:in|on|with|who)\\b)[a-z\'\u2019-]+\\s+){0,4}' + WHO + '\\b', 'i');
+  const BETTER = /\b(?:relief|reliev\w*|shr[aiu]nk\w*|improv\w*|heal(?:s|ed|ing)?|better|eased|felt well|slept (?:well|better)|pain-free|lost weight)\b/i;
+  function ofPeople(s, list) {
+    const after = list.map(f => s.slice(f.end));
+    if (B.isAmount(s) || list.some(f => /\b(?:protect|prevent|stop|spar|block)\w*\s+(?:[a-z]+\s+){0,2}$/i.test(s.slice(0, f.start))) || after.some(a => /^\s+of\s/i.test(a) && !OF_PEOPLE.test(a))) return false;
+    return after.some(a => OF_PEOPLE.test(a)) || /\b(?:rates?|prevalence|risks?)\b/i.test(s) || !!O.happened(s) || B.isGood(s) || BETTER.test(s) ||
+      O.bad(s.replace(/\b(?:pain|symptoms?|tumou?rs?|stress)\b(?! (?:attacks?|relief))/gi, ' '));
+  }
+
+  /*
+   * "Drug cut deaths by 33%, from 12% to 8%": a treatment or a habit did it, so it's without and with.
+   * "Deaths fell from 12% to 8%" is time passing.
+   */
+  const DOES = '(?:cuts?|lower(?:s|ed)|reduc(?:es|ed)|rais(?:es|ed)|increas(?:es|ed)|doubl(?:es|ed)|tripl(?:es|ed)|halv(?:es|ed)|slash(?:es|ed)|prevent(?:s|ed)|boost(?:s|ed)|drops?)';
+  const TAKEN = '(?:drugs?|pills?|vaccines?|jabs?|shots?|medicines?|medications?|treatments?|therapy|surgery|screening|supplements?|vitamins?(?: [a-z])?|diets?|exercise|aspirin|ibuprofen|statins?|ozempic|wegovy|hormones?|antibiotics?|coffee|alcohol|wine|soda|energy drinks|salt|sugar|red meat|bacon|fasting|[a-z]{2,}[kp]ing)';
+  const CAUSE = new RegExp('\\b' + TAKEN + '\\s+' + DOES + '\\s+(?!from\\b)|\\b(?:on|with|after|taking|using|by)\\s+(?:the |an? |this |new )?(?:[a-z-]+\\s+){0,2}' + TAKEN + '\\b', 'i');
 
   // The two counts: t of nt in the group the headline is about, c of nc in the other. null when it isn't plain.
   function read(text) {
@@ -40,7 +58,7 @@
       found.push({ n, of, start: m.index, end: m.index + m[0].length });
     }
     const percent = !found.length, pair = percent ? shares(s) : found;
-    if (pair.length !== 2) return null;
+    if (pair.length !== 2 || percent && !ofPeople(s, pair)) return null;
     const [a, b] = pair, before = s.slice(0, a.start), between = s.slice(a.end, b.start), after = s.slice(b.end).split(/[.;]/)[0];
     if (/[.;]\s+[A-Z]/.test(between)) return null;
     const rises = /\bfrom\s+(?:about |nearly |around )?$/i.test(before) && /\bto\s+(?:about |nearly |around )?$/i.test(between);
@@ -48,11 +66,11 @@
     if (SPARED.test(zone) || SPARED.test(after) || mine && theirs && same(mine) !== same(theirs) || AGAINST.test(after)) return null;
     const first = LABEL.test(before) || /\bwithout\b[^:;.]*:\s*$/i.test(before) || CONTROL.test(zone), second = !!late || CONTROL.test(after);
     // "1 in 5 teens vape, compared with 1 in 10 in 2015": one group, at two times
-    const [y1, y2] = [zone, after].map(z => Number((YEAR.exec(z) || [])[1]) || 0), then = first === second && (rises || !!(y1 || y2) || AGO.test(after));
+    const [y1, y2] = [zone, after].map(z => Number((YEAR.exec(z) || [])[1]) || 0), treated = rises && !(y1 || y2) && !AGO.test(s) && CAUSE.test(s), then = !treated && first === second && (rises || !!(y1 || y2) || AGO.test(after));
     const flip = then ? rises || !!y2 && !!y1 && y2 > y1 : rises || first && !second, clear = rises || then || first !== second;
     if (!rises && !AGAINST.test(between) && !(clear && (mine || theirs) && /\b(?:and|but|while|whereas)\b|[,;]/i.test(between))) return null;
     const [t, c] = flip ? [b, a] : [a, b];
-    return { t: t.n, nt: t.of, c: c.n, nc: c.of, clear, then, percent, rest: s.slice(0, a.start) + s.slice(a.end, b.start) + s.slice(b.end), had: mine || theirs || O.happened(s) };
+    return { t: t.n, nt: t.of, c: c.n, nc: c.of, clear, then, treated, percent, rest: percent && /\bin\s+$/i.test(before) ? '' : s.slice(0, a.start) + s.slice(a.end, b.start) + s.slice(b.end), had: mine || theirs || O.happened(s) };
   }
 
   // "got flu", "died", "had a stroke": what happened to the people counted
@@ -70,10 +88,10 @@
   function answer(text) {
     const both = read(text);
     if (!both) return null;
-    const { t, nt, c, nc, clear, then } = both, rt = t / nt, rc = c / nc, gap = Math.abs(rt - rc) * 10000, n = Math.round(gap);
+    const { t, nt, c, nc, clear, then, treated } = both, rt = t / nt, rc = c / nc, gap = Math.abs(rt - rc) * 10000, n = Math.round(gap);
     const direction = rt > rc ? 'higher' : 'lower', trial = clear && !then && B.isTrial(text), { sized, luck } = chance(both, text);
-    const nice = B.isGood(text) || O.good(text) || direction === 'higher' && O.welcome(text);
-    const names = Object.assign({}, B.groupNames[trial ? 'own' : 'other'], clear ? {} : { comparison: 'in the second group', treated: 'in the first group' });
+    const nice = B.isGood(text) || BETTER.test(both.had || text) || O.good(text) || direction === 'higher' && O.welcome(text);
+    const names = Object.assign({}, B.groupNames[trial ? 'own' : 'other'], treated ? { comparison: 'without it', treated: 'with it' } : clear ? {} : { comparison: 'in the second group', treated: 'in the first group' });
     if (nice || luck) names.neutral = true; // what could be luck didn't help or harm anyone for sure
     names.had = both.had || names.had;
     const claim = { direction, sign: rt > rc ? 1 : -1, measure: 'risk', nc, nt, people: nc + nt, change: rc ? Math.abs(rt / rc - 1) * 100 : null };

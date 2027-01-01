@@ -121,8 +121,10 @@
     }
     if (reading.problem === 'absolute') {
       if (reading.per) return 'Nothing is missing. This story gives both rates: ' + reading.pair.join(' and ') + ' per ' + reading.per + '. ' + (/years/.test(reading.per) ? 'Each rate already counts time: one person followed for one year is one person-year.' : 'Ask how long the study ran.');
+      if (reading.bare) return 'If ' + reading.pair[0] + '% and ' + reading.pair[1] + '% are how many people it happened to in each group, this story gives both numbers. If they\u2019re changes, ask how many people it happened to in each group.';
       return 'Nothing is missing. This story gives both numbers: ' + reading.pair[0] + '% and ' + reading.pair[1] + '%. Ask how long the study ran.';
     }
+    if (reading.problem === 'two-changes') return reading.pair[0] + '% and ' + reading.pair[1] + '% look like two changes, not two rates. Ask how many people it happened to in each group.';
     if (reading.problem === 'two-figures' && reading.span && reading.figures) return 'This gives a range, ' + reading.span.join(' to ') + ' times. Pick one end to check.';
     if (reading.problem === 'two-figures' && reading.figures) return 'This gives ' + figures(reading.figures) + '. Pick one to check.';
     return problems[reading.problem] || problems['no-change'];

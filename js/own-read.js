@@ -28,7 +28,7 @@
 
   // "Read as 9% lower risk, 10,063 people treated and 10,064 not, in a randomized trial."
   // Nothing when there's nothing to read, or when the headline is one Baseline turns down.
-  const TURNED_DOWN = ['points', 'difference', 'absolute', 'not-risk', 'per-step', 'share'];
+  const TURNED_DOWN = ['points', 'difference', 'absolute', 'two-changes', 'not-risk', 'per-step', 'share'];
   function how(typed, reading) {
     const { change, nt, nc } = typed;
     if (!change && (!nt && !nc || reading && TURNED_DOWN.includes(reading.problem))) return '';
@@ -162,7 +162,7 @@
     const sign = reading.direction === 'higher' ? 1 : -1, k = B.readInterval(m[1] + ' to ' + m[2], { sign, change: Number(reading.change), direction: reading.direction });
     return k && k.low < k.high ? { k, text: m[1].trim() + ' to ' + m[2].trim() } : null;
   }
-  const NO_NUMBER = ['points', 'difference', 'absolute'], CHANGE = ['change', 'direction'];
+  const NO_NUMBER = ['points', 'difference', 'absolute', 'two-changes'], CHANGE = ['change', 'direction'];
 
   /*
    * Returns { problem, words, box, opens } or { claim, names, kind, text, adjusted }.
@@ -475,5 +475,5 @@
     };
   }
 
-  B.own = { counted, plain, fields, how, happened, happenedTo, unit, isStudy, carried, good, welcome, split, luck, printedRows, about, label, check, unsure, eventsNote, eventsMean, look, topEnd, stops, ends, people, interval, solve, fitting, doubts, chance, key, last, sentence, answer, sampleAnswer };
+  B.own = { counted, plain, fields, how, happened, happenedTo, unit, isStudy, carried, good, bad: text => BAD.test(text), welcome, split, luck, printedRows, about, label, check, unsure, eventsNote, eventsMean, look, topEnd, stops, ends, people, interval, solve, fitting, doubts, chance, key, last, sentence, answer, sampleAnswer };
 })(typeof window !== 'undefined' ? window : globalThis);
