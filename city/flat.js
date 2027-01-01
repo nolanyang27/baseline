@@ -20,7 +20,7 @@
   let day = 0, dim = 1, sunk = false, state = { type: 'dark' }, mask = null;
   const light = new Float32Array(N * 4);                    // gold, red, white, low: how each window is lit
   const layer = () => { const c = document.createElement('canvas'); return { c, x: c.getContext('2d') }; };
-  let scene, old, lit, soft, dots, copy;
+  let scene, old, lit, soft, glowed, dots, copy;
 
   /* ---------- color: light in, screen color out ---------- */
 
@@ -225,9 +225,11 @@
       soft.forEach((s, i) => {
         w = s.c.width = Math.max(2, w >> 1); h = s.c.height = Math.max(2, h >> 1);
         s.x.drawImage(from.c, 0, 0, w, h); from = s;
-        x.globalAlpha = [.26, .26, .24, .22][i]; x.drawImage(s.c, 0, 0, W, H);
       });
-      x.globalAlpha = 1;
+      // added up while small, so the screen is covered once and not four times
+      const g = glowed, gw = g.c.width = soft[0].c.width, gh = g.c.height = soft[0].c.height; g.x.globalCompositeOperation = 'lighter';
+      soft.forEach((s, i) => { g.x.globalAlpha = [.26, .26, .24, .22][i]; g.x.drawImage(s.c, 0, 0, gw, gh); });
+      x.globalAlpha = 1; x.drawImage(g.c, 0, 0, W, H);
     } else for (let j = 0; j < glow.length; j += 5) {
       const c = glow[j + 4], k = Math.max(...c), s = clamp(5 + 4.5 * k, 6, 26) * clamp(W / 1000, .6, 1.3), cx = glow[j] + glow[j + 2] / 2, cy = glow[j + 1] + glow[j + 3] / 2;
       x.globalAlpha = clamp(k * .5, .12, 1);
@@ -314,7 +316,9 @@
     return { n, low: lo, high: hi };
   }
 
-  // Each star adds its light to the pixel it falls on
+  // Each star adds its light to the pixel it falls on. Only the part of the sky it touches is drawn again
+  let box = null, all = null;
+  const reach = () => [1e9, 1e9, -1, -1];
   function addStars(from, to, sign, only) {
     // the more stars share a pixel, the less light each one brings
     const room = Math.PI / 2 * A[2] * A[3] * 4 * G[2] * W * H * ratio * ratio / 4, lum = clamp(.62 * room / field.n * (1 + (clamp(Math.sqrt(field.n / (field.left || 1)) * 1.3, 1, 9) - 1) * flat), .012, .8);
@@ -326,6 +330,7 @@
       spot(pos[i * 2], pos[i * 2 + 1], out);
       const px = (out[0] + 1) / 2 * w | 0, py = (1 - out[1]) / 2 * h | 0;
       if (px < 0 || py < 0 || px >= w || py >= h) continue;
+      if (px < box[0]) box[0] = px; if (py < box[1]) box[1] = py; if (px > box[2]) box[2] = px; if (py > box[3]) box[3] = py;
       const s = seed[i], k = (py * w + px) * 3, warm = smooth(0, .75, (pos[i * 2] - span[0]) / (span[1] - span[0] || 1)), v = sign * (.14 + 1.9 * Math.pow(s, 7)) * lum;
       sum[k] += v * mix(.52, 1, warm); sum[k + 1] += v * mix(.70, .68, warm); sum[k + 2] += v * mix(1, .28, warm);
       drawn += sign;
@@ -338,22 +343,29 @@
     flat = calm.matches ? wantFlat : wantFlat ? Math.min(1, flat + dt * .55) : Math.max(0, flat - dt * .55);
     const upTo = Math.floor(field.n * clamp(born, 0, 1)), cut = Math.floor(field.n * swept);
     if (!starDirty && was[0] === born && was[1] === swept && was[2] === flat) return false;
-    const w = dots.c.width, h = dots.c.height;
+    const w = dots.c.width, h = dots.c.height, whole = starDirty || was[2] !== flat || wantSweep && field.left < 5000;
+    box = reach();
     if (starDirty || was[2] !== flat) {
-      if (!sum || sum.length !== w * h * 3) { sum = new Float32Array(w * h * 3); image = dots.x.createImageData(w, h); } else sum.fill(0);
+      if (!sum || sum.length !== w * h * 3) { sum = new Float32Array(w * h * 3); image = dots.x.createImageData(w, h); all = null; } else sum.fill(0);
       drawn = 0; addStars(0, upTo, 1);
       if (wantSweep && swept < 1) addStars(0, cut, -1, true);
     } else {
       if (upTo > paintedBorn) addStars(paintedBorn, upTo, 1);
       if (cut > paintedSweep) addStars(paintedSweep, cut, -1, true);
     }
-    paintedBorn = upTo; paintedSweep = cut; starDirty = false;
+    paintedBorn = upTo; paintedSweep = cut;
+    const was4 = all || [0, 0, w - 1, h - 1], part = whole ? [Math.min(box[0], was4[0]), Math.min(box[1], was4[1]), Math.max(box[2], was4[2]), Math.max(box[3], was4[3])] : box;
+    all = starDirty || was[2] !== flat ? box : [Math.min(box[0], was4[0]), Math.min(box[1], was4[1]), Math.max(box[2], was4[2]), Math.max(box[3], was4[3])];
+    starDirty = false;
     const d = image.data;
-    for (let i = 0, k = 0, n = w * h; i < n; i++, k += 3) {
-      const o = i * 4;
-      if (sum[k + 1] > 1e-4) { const c = film(sum[k], sum[k + 1], sum[k + 2]); d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255; } else d[o + 3] = 0;
+    for (let y = part[1]; y <= part[3]; y++) for (let i = y * w + part[0], e = y * w + part[2], k = i * 3, o = i * 4; i <= e; i++, k += 3, o += 4) {
+      if (sum[k + 1] > 1e-4) {                              // film(), without making a list for every pixel
+        const R = sum[k] * 1.35, G = sum[k + 1] * 1.35, B = sum[k + 2] * 1.35, m = Math.max(R, G, B) + 1e-5, q = curve(m) / m * .58;
+        d[o] = show[(R * q + curve(R) * .42) * 4095 | 0]; d[o + 1] = show[(G * q + curve(G) * .42) * 4095 | 0]; d[o + 2] = show[(B * q + curve(B) * .42) * 4095 | 0]; d[o + 3] = 255;
+      } else d[o + 3] = 0;
     }
-    dots.x.putImageData(image, 0, 0);
+    if (whole) dots.x.clearRect(0, 0, w, h);
+    if (part[2] >= part[0]) dots.x.putImageData(image, 0, 0, part[0], part[1], part[2] - part[0] + 1, part[3] - part[1] + 1);
     if (wantSweep && field.left < 5000) {
       const x = dots.x, out = [0, 0]; x.globalCompositeOperation = 'lighter';
       for (let i = 0; i < field.n; i++) {
@@ -453,7 +465,7 @@
   function go(name) { Object.assign(cam, typeof name === 'string' ? pose(name) : name); turnPage(); }
 
   function draw() {
-    if (dirty) paintCity();
+    if (dirty) { const t = performance.now(); paintCity(); painted = performance.now(); took = painted - t; }
     dirty = false;
     const x = ctx, w = canvas.width, h = canvas.height;
     x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.drawImage(scene.c, 0, 0);
@@ -461,9 +473,11 @@
     if (shown && field) { x.globalCompositeOperation = 'lighter'; x.drawImage(dots.c, 0, 0); x.globalCompositeOperation = 'source-over'; }
     if (dim < 1) { x.fillStyle = `rgba(3,5,12,${1 - dim})`; x.fillRect(0, 0, w, h); }
   }
-  let last = 0, touched = true;
+  let last = 0, touched = true, took = 0, painted = 0;
   function step(dt) {
-    const change = dirty || fade > 0 || touched; touched = false;
+    // the city is the slow part. While it keeps changing, the numbers and the slider get the frames in between
+    const now = performance.now(), wait = dirty && took > 10 && now - painted < took * 2 + 8;
+    const change = dirty && !wait || fade > 0 || touched && !wait; if (!wait) touched = false;
     fade = Math.max(0, fade - dt * 1.8);
     return paintStars(dt) || change;
   }
@@ -501,7 +515,7 @@
     }
     Object.assign(City, calls); delete City.visit;
     document.documentElement.classList.add('flat-city');
-    scene = layer(); old = layer(); lit = layer(); soft = [0, 1, 2, 3].map(layer); dots = layer(); copy = layer();
+    scene = layer(); old = layer(); lit = layer(); soft = [0, 1, 2, 3].map(layer); glowed = layer(); dots = layer(); copy = layer();
     size(); build(); dark();
     let w0 = W;
     addEventListener('resize', () => {

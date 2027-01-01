@@ -20,13 +20,20 @@
   const LOW = .003, place = risk => clamp(Math.log(risk / LOW) / Math.log(1 / LOW), 0, 1);
 
   // A canvas that keeps its size and sharpness, and draws only while it can be seen
-  function stage(canvas, draw) {
-    const g = canvas.getContext('2d'), s = { g, w: 0, h: 0, k: 1, seen: false, first: null };
-    let asked = 0;
+  // Slow pictures come in parts. Each part is built in a quiet moment, before the canvas scrolls into view
+  const quiet = window.requestIdleCallback ? f => window.requestIdleCallback(f, { timeout: 900 }) : f => setTimeout(f, 40);
+  const copyOf = c => { const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; o.getContext('2d').drawImage(c, 0, 0); return o; };
+  function stage(canvas, draw, parts) {
+    const g = canvas.getContext('2d'), s = { g, w: 0, h: 0, k: 1, seen: false, near: false, built: 0, first: null };
+    let asked = 0, queued = false;
+    s.build = upTo => { while (s.built < upTo) parts[s.built++](s); };
+    s.again = () => { s.built = 0; s.ahead(); s.ask(); };
+    s.ahead = () => { if (!parts || queued || !s.near || !s.w || s.built >= parts.length) return; queued = true; quiet(() => { queued = false; if (s.w && s.built < parts.length) parts[s.built++](s); s.ahead(); }); };
     const go = now => { asked = 0; if (!s.w) return; g.setTransform(s.k, 0, 0, s.k, 0, 0); g.clearRect(0, 0, s.w, s.h); if (draw(s, now)) s.ask(); };
     s.ask = () => { if (!asked && s.seen) asked = requestAnimationFrame(go); };
-    new ResizeObserver(() => { s.w = canvas.clientWidth; s.h = canvas.clientHeight; s.k = Math.min(2, devicePixelRatio || 1); canvas.width = Math.round(s.w * s.k); canvas.height = Math.round(s.h * s.k); s.fresh = true; s.ask(); }).observe(canvas);
+    new ResizeObserver(() => { s.w = canvas.clientWidth; s.h = canvas.clientHeight; s.k = Math.min(2, devicePixelRatio || 1); canvas.width = Math.round(s.w * s.k); canvas.height = Math.round(s.h * s.k); s.fresh = true; s.built = 0; s.ahead(); s.ask(); }).observe(canvas);
     new IntersectionObserver(e => { s.seen = e[0].isIntersecting; s.ask(); }, { rootMargin: '80px' }).observe(canvas);
+    if (parts) new IntersectionObserver(e => { s.near = e[0].isIntersecting; s.ahead(); }, { rootMargin: '2400px' }).observe(canvas);
     return s;
   }
   const whenSeen = (target, run, part) => { const o = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { o.disconnect(); run(); } }, { threshold: part || .35 }); o.observe(target); };
@@ -306,8 +313,8 @@
       }
       // the street: a curb, and the front again in the wet road
       const deep = Math.min(h - base, 96); g.fillStyle = alone ? 'rgba(0,0,0,0)' : '#0d0b1c'; if (!alone) g.fillRect(0, base, w, deep);
-      const tall = Math.min(base - top, deep * 2.2); g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
-      for (let d = 0; d < deep - 6; d += 2) { const from = base - (d + 2) / deep * tall, sway = Math.sin(d * .7) * d * .05; g.globalAlpha = .5 * (1 - d / deep) ** 1.3; g.drawImage(g.canvas, 0, from * k, w * k, tall / deep * 2 * k, sway * k, (base + 6 + d) * k, w * k, 2 * k + 1); }
+      const tall = Math.min(base - top, deep * 2.2), pic = copyOf(g.canvas); g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+      for (let d = 0; d < deep - 6; d += 2) { const from = base - (d + 2) / deep * tall, sway = Math.sin(d * .7) * d * .05; g.globalAlpha = .5 * (1 - d / deep) ** 1.3; g.drawImage(pic, 0, from * k, w * k, tall / deep * 2 * k, sway * k, (base + 6 + d) * k, w * k, 2 * k + 1); }
       g.restore(); g.fillStyle = '#5b4560'; g.fillRect(alone ? x0 - 14 : 0, base, alone ? x1 - x0 + 28 : w, 5); g.fillStyle = 'rgba(255,200,170,.4)'; g.fillRect(alone ? x0 - 14 : 0, base, alone ? x1 - x0 + 28 : w, 1);
       if (!alone) { const end = g.createLinearGradient(0, base + deep - 30, 0, base + deep); end.addColorStop(0, 'rgba(7,11,24,0)'); end.addColorStop(1, NIGHT); g.fillStyle = end; g.fillRect(0, base + deep - 30, w, 30); g.fillStyle = NIGHT; g.fillRect(0, base + deep - 1, w, h); }
       // what holds the letters up
@@ -321,23 +328,25 @@
     function building(host, offset) {
       const canvas = host.querySelector('canvas'), holes = () => [...host.querySelectorAll('.pane')], alone = !host.classList.contains('facade-big') && !host.classList.contains('facade-left'); let off = null, on = null, began = 0, wins = [];
       const order = holes().map((_, i) => i).sort((a, b) => hash(a, 77 + offset) - hash(b, 77 + offset)), late = holes().length * 62 + 460;
-      const view = stage(canvas, (s, now) => {
-        if (s.fresh || !on) {
-          s.fresh = false; const o = canvas.getBoundingClientRect(), at = e => { const r = e.getBoundingClientRect(); return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height }; }, wallBox = at(host.querySelector('.wall'));
+      let make = null;
+      const measure = s => {
+          const o = canvas.getBoundingClientRect(), at = e => { const r = e.getBoundingClientRect(); return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height }; }, wallBox = at(host.querySelector('.wall'));
           wins = holes().map((b, i) => ({ ...at(b.querySelector('.hole')), kind: b.dataset.kind, half: b.dataset.half, n: (i * (alone ? 7 : 1) + offset) % 20 }));
           for (const q of wins) if (q.n === 14 && q.kind === 'in') q.n = 16; // the one empty room
           const plates = holes().map(b => b.querySelector('.pane-plate')).filter(p => p && p.offsetHeight > 4).map(at), bands = [...new Map(plates.map(p => [Math.round(p.y), p])).values()].map(p => ({ y: p.y, h: Math.max(...plates.filter(q => Math.round(q.y) === Math.round(p.y)).map(q => q.h)) }));
           const way = host.querySelector('.door'), sign = host.querySelector('.sign'), sb = sign && at(sign.querySelector('.sign-text')), rest = host.querySelector('.tally'); if (rest) { const last = at(rest.lastElementChild); sb.h = last.y + last.h + 12 - sb.y; }
           const wall = { x0: wallBox.x, x1: wallBox.x + wallBox.w, top: wallBox.y, base: wallBox.y + wallBox.h, bands, words: host.dataset.set === 'left' && wallBox.x > 200 ? wallBox.x - 6 : 0, sign: sb && { x: sb.x + 8, w: sb.w - 16, y: sb.y + sb.h } };
-          const make = lights => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = canvas.width; c.height = canvas.height; g.setTransform(s.k, 0, 0, s.k, 0, 0); front(g, s, wins, wall, lights, alone); if (way && way.offsetHeight) door(g, at(way)); return c; };
-          off = make(false); on = make(true);
-        }
+          make = lights => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = canvas.width; c.height = canvas.height; g.setTransform(s.k, 0, 0, s.k, 0, 0); front(g, s, wins, wall, lights, alone); if (way && way.offsetHeight) door(g, at(way)); return c; };
+          off = make(false);
+      };
+      const view = stage(canvas, (s, now) => {
+        s.build(2);
         const g = s.g, k = s.k, t = !began ? 0 : still.matches ? 1e6 : now - began; g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
         if (t > late + 500) g.drawImage(on, 0, 0);
         else { g.drawImage(off, 0, 0); order.forEach((i, n) => { const a = clamp((t - n * 62) / 160, 0, 1), q = wins[i], e = Math.max(5, q.w * .07); if (!a) return; g.globalAlpha = a; const x = (q.x - e) * k, y = (q.y - e * 1.5) * k, w = (q.w + 2 * e) * k, h = (q.h + 2.6 * e) * k; g.drawImage(on, x, y, w, h, x, y, w, h); }); if (t > late) { g.globalAlpha = (t - late) / 500; g.drawImage(on, 0, 0); } }
         g.restore(); return began && t <= late + 500;
-      });
-      new ResizeObserver(() => { s_fresh(); }).observe(host.querySelector('.wall')); function s_fresh() { on = null; view.ask(); }
+      }, [measure, () => { on = make(true); }]);
+      new ResizeObserver(() => { s_fresh(); }).observe(host.querySelector('.wall')); function s_fresh() { view.again(); }
       document.fonts.ready.then(s_fresh);
       whenSeen(host.querySelector('.wall'), () => { began = performance.now(); view.ask(); }, .3);
     }
@@ -415,8 +424,8 @@
     }
     function quay(c, g, s, ground) {
       const { w, h, k } = s;
-      const deep = h - ground; g.fillStyle = '#0b0d1d'; g.fillRect(0, ground, w, deep); g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
-      for (let d = 0; d < deep; d += 2) { const sway = Math.sin(d * .9) * (1 + d * .05) + Math.sin(d * .23) * d * .05, from = ground - 4 - (d + 2) * 1.5; if (from < 0) break; g.globalAlpha = .95 * (1 - d / deep) ** .7 * (.72 + .28 * Math.sin(d * 1.7)); g.drawImage(c, 0, from * k, w * k, 3 * k, sway * k, (ground + 8 + d) * k, w * k, 2 * k + 1); } g.restore();
+      const deep = h - ground, pic = copyOf(c); g.fillStyle = '#0b0d1d'; g.fillRect(0, ground, w, deep); g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+      for (let d = 0; d < deep; d += 2) { const sway = Math.sin(d * .9) * (1 + d * .05) + Math.sin(d * .23) * d * .05, from = ground - 4 - (d + 2) * 1.5; if (from < 0) break; g.globalAlpha = .95 * (1 - d / deep) ** .7 * (.72 + .28 * Math.sin(d * 1.7)); g.drawImage(pic, 0, from * k, w * k, 3 * k, sway * k, (ground + 8 + d) * k, w * k, 2 * k + 1); } g.restore();
       const dim = g.createLinearGradient(0, ground, 0, h); dim.addColorStop(0, 'rgba(7,11,24,.08)'); dim.addColorStop(.22, 'rgba(7,11,24,.34)'); dim.addColorStop(.42, 'rgba(7,11,24,.86)'); dim.addColorStop(1, NIGHT); g.fillStyle = dim; g.fillRect(0, ground, w, deep);
       g.fillStyle = '#3b3247'; g.fillRect(0, ground - 3, w, 10); g.fillStyle = 'rgba(255,196,172,.4)'; g.fillRect(0, ground - 3, w, 1);
       for (let a = 20, i = 0; a < w; a += 46 + hash(i, 96) * 40, i++) { const glow = g.createRadialGradient(a, ground - 7, 0, a, ground - 7, 11); glow.addColorStop(0, 'rgba(255,250,235,1)'); glow.addColorStop(.2, 'rgba(255,236,205,.8)'); glow.addColorStop(1, 'rgba(255,220,180,0)'); g.fillStyle = glow; g.fillRect(a - 11, ground - 18, 22, 22); }
@@ -443,14 +452,14 @@
       return c;
     }
     const canvas = $('teens'), view = stage(canvas, (s, now) => {
-      if (s.fresh || !on) { shape = plan(s); off = draw(s, false); on = draw(s, true); s.fresh = false; }
+      s.build(3);
       const t = !began ? 0 : still.matches ? 9 : (now - began) / 1000, g = s.g, k = s.k; g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
       if (t > 2.3) g.drawImage(on, 0, 0);
       else { g.drawImage(off, 0, 0); const many = LIT * ease(clamp(t / 1.8, 0, 1)), { q, kept } = shape, a = q * k, b = q * 1.3 * k; for (const [x, y, n] of kept) if (n < many) g.drawImage(on, x * k, y * k, a, b, x * k, y * k, a, b); if (t > 1.8) { g.globalAlpha = (t - 1.8) * 2; g.drawImage(on, 0, 0); } }
       g.restore(); return began && t < 2.3;
-    });
+    }, [s => { shape = plan(s); }, s => { off = draw(s, false); }, s => { on = draw(s, true); }]);
     whenSeen(canvas, () => { began = performance.now(); view.ask(); }, .4);
-    document.fonts.ready.then(() => { on = null; view.ask(); });
+    document.fonts.ready.then(() => view.again());
 
     // 100 summaries of trials, one window each: 51 give the starting risk, 28 don't but Baseline can be used, and 21 stay dark
     const GIVEN = '#ffdfa4', BACK = '#ffbe4a'; let dark = null, lamps = null, studied = 0;
@@ -487,7 +496,9 @@
           g.fillStyle = on ? 'rgba(74,40,34,.8)' : 'rgba(120,120,160,.25)'; g.fillRect(X + W / 2 - .7, Y, 1.4, H); if (!small) g.fillRect(X, Y + H * .36, W, 1.4); g.fillStyle = walls[0]; g.fillRect(X - 3, Y + H + 1, W + 6, small ? 2 : 3.5);
         }
       }
-      g.save(); g.globalCompositeOperation = 'lighter'; g.filter = `blur(${u * .3 * k}px)`; g.globalAlpha = .3; for (const [X, Y, W, H, hue] of shine) { g.fillStyle = hue; g.fillRect(X, Y, W, H); } g.restore();
+      g.save(); g.globalCompositeOperation = 'lighter'; g.filter = `blur(${u * .3 * k}px)`; g.globalAlpha = .3;
+      const lit = document.createElement('canvas'), e = lit.getContext('2d'); lit.width = Math.ceil(w / 4); lit.height = Math.ceil(h / 4); e.scale(.25, .25); for (const [X, Y, W, H, hue] of shine) { e.fillStyle = hue; e.fillRect(X, Y, W, H); }
+      g.drawImage(lit, 0, 0, lit.width * 4, lit.height * 4); g.restore(); // one blur for all of them
       // the count stands on each roof
       const say = (text, x, y, size, color, weight) => { g.font = `${weight} ${size}px ${FONT}`; g.letterSpacing = weight > 800 ? -size * .035 + 'px' : '0px'; g.textAlign = 'center'; g.fillStyle = color; g.fillText(text, x, y); };
       blocks.forEach((b, i) => { const m = b.x + b.w / 2, lines = small ? [['give it'], ['Baseline can', 'be used'], ['it can’t']][i] : [['give the starting risk'], ['Baseline can be used'], ['it can’t be']][i], size = small ? clamp(u * .5, 15, 20) : clamp(u * .4, 17, 21), y = b.top - (small ? 16 : 24), up = (lines.length - 1) * size * 1.15, color = ['#fff1d2', '#ffc861', '#c9cfe4'][i];
@@ -495,14 +506,14 @@
       quay(c, g, s, ground); return c;
     }
     const studies = $('studies'), later = stage(studies, (s, now) => {
-      if (s.fresh || !dark) { dark = night(s, false); lamps = night(s, true); s.fresh = false; }
+      s.build(2);
       const g = s.g, k = s.k, t = !studied ? 0 : still.matches ? 9 : (now - studied) / 1000; g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
       if (t > 3.4) g.drawImage(lamps, 0, 0);
       else { g.drawImage(dark, 0, 0); const { u, ch, blocks } = street(s), many = 28 * clamp((t - .7) / 2, 0, 1); for (const [x, y, , n] of blocks[1].win) if (n < many) g.drawImage(lamps, x * k, y * k, u * k, ch * k, x * k, y * k, u * k, ch * k); if (t > 2.8) { g.globalAlpha = clamp((t - 2.8) / .6, 0, 1); g.drawImage(lamps, 0, 0); } }
       g.restore(); return studied && t < 3.4;
-    });
+    }, [s => { dark = night(s, false); }, s => { lamps = night(s, true); }]);
     whenSeen(studies, () => { studied = performance.now(); later.ask(); }, .45);
-    document.fonts.ready.then(() => { dark = null; later.ask(); });
+    document.fonts.ready.then(() => later.again());
 
     // Each story is a clipping. Where the starting risk should be, there's a hole
     const rough = (i, n, d) => { // paper cut by hand: a few points along each side, a little off the line

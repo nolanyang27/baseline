@@ -25,7 +25,7 @@
 
   let gl, renderer, camera, main, wide = 1.6, W = 0, H = 0, ratio = 1, canvas;
   let windows, walls, sky, stars, water, far, lights;
-  let reflect, film, half = [], full, quality = 2, tired = false;
+  let reflect, film, half = [], full, quality = 2, tired = false, finer = true;
   const u = {
     uTime: { value: 0 }, uMirror: { value: 0 }, uEye: { value: null }, uDay: { value: 0 }, uHorizon: { value: 0 }, uAspect: { value: 1.6 }, uGlow: { value: 1 },
     uMove: { value: 0 }, uSink: { value: 0 }, uBig: { value: 1 }, uCell: { value: null }, uPower: { value: 1 }, uReflect: { value: null }, uTouch: { value: null }, uBoat: { value: null },
@@ -569,6 +569,8 @@
     if (!w || !h) return false;
     W = w; H = h;
     ratio = tired ? .7 : Math.min([1, 1.25, 2][quality], Math.max(1, (root.devicePixelRatio || 1) * (quality > 1 && (root.devicePixelRatio || 1) < 1.5 ? 1.35 : 1)));
+    // a big sharp screen has more pixels than the picture needs
+    if (!City.fixed && quality > 1) ratio = Math.max(1, Math.min(ratio, Math.sqrt((finer ? 4e6 : 2.2e6) / (W * H))));
     renderer.setPixelRatio(1);
     renderer.setSize(Math.round(W * ratio), Math.round(H * ratio), false);
     u.uAspect.value = W / H; u.uHigh.value = H * ratio;
@@ -605,8 +607,23 @@
     u.uTouch.value.set(camera.position.x + v.x * t, camera.position.z + v.z * t, Math.min(1, u.uTouch.value.z + .12));
   }
 
-  let last = 0, running = false, slow = 0, wantDim = 1, wantDay = 0, wantGlow = 1, frames = 0;
+  let last = 0, running = false, wantDim = 1, wantDay = 0, wantGlow = 1, frames = 0;
   const near = (v, to, step) => v < to ? Math.min(to, v + step) : Math.max(to, v - step);
+  // Keep the picture moving: when frames come slower than about 50 a second, draw a little less. If that doesn't
+  // help, the screen itself is slow (a phone saving its battery does that), so put the detail back and leave it
+  const levels = [[2, true, false], [2, false, false], [1, false, false], [0, false, false], [0, false, true]];
+  let time = 0, count = 0, first = null, settled = false;
+  const level = () => levels.findIndex(l => l[0] === quality && l[2] === tired && (quality < 2 || l[1] === finer));
+  function setLevel(n) { [quality, finer, tired] = levels[n]; time = count = frames = 0; size(); }
+  function pace(dt) {
+    time += dt; count++;
+    if (settled || count < (time > 1.5 ? 20 : 50)) return;
+    const each = time / count, n = level(); time = count = 0;
+    if (each < .0205) { first = null; return; }
+    if (n < levels.length - 1) { if (!first) first = { n, each }; setLevel(n + 1); return; }
+    settled = true;
+    if (first && each < .04 && each > first.each * .9) setLevel(first.n);
+  }
   function tick(ms) {
     if (!running) return;
     requestAnimationFrame(tick);
@@ -615,8 +632,7 @@
     step(dt, now);
     draw();
     frames++;
-    // step down when frames come late, never back up
-    if (frames > 20 && document.visibilityState === 'visible') { slow = dtReal > .034 && dtReal < .5 ? slow + 1 : Math.max(0, slow - .5); if (slow > 40 && (quality > 0 || !tired) && !City.fixed) { if (quality > 0) quality--; else tired = true; slow = 0; frames = 0; size(); } }
+    if (!City.fixed && frames > 20 && document.visibilityState === 'visible' && dtReal < .5) pace(dtReal);
     for (const f of City.onframe) f(now);
   }
   function step(dt, now) {
@@ -663,7 +679,7 @@
     renderer.outputColorSpace = T.LinearSRGBColorSpace;
     renderer.toneMapping = 0;
     renderer.setClearColor(0, 1);
-    quality = options && options.quality != null ? options.quality : Math.min(innerWidth, innerHeight) < 600 ? 1 : 2;
+    quality = options && options.quality != null ? options.quality : Math.min(innerWidth, innerHeight) < 600 ? 1 : 2; finer = quality > 1;
     City.fixed = options && options.quality != null;
     camera = new T.PerspectiveCamera(plan.fov, 1, 1, 4000);
     u.uEye.value = new T.Vector3(); u.uTouch.value = new T.Vector3(); u.uFrame.value = new T.Vector4(); u.uPickAt.value = new T.Vector4(); u.uHerSeed.value = new T.Vector4(); u.uBoat.value = [0, 1, 2, 3].map(() => new T.Vector4());
