@@ -1,0 +1,59 @@
+'use strict';
+const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
+for (const f of ['usual-rates', 'usual']) require(path.join(__dirname, '../js', f + '.js'));
+const B = globalThis.Baseline, U = B.usually, rate = id => B.usual.find(r => r.id === id);
+const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, a + ' is not ' + b);
+
+test('her 1995 headline: 15 in 100,000 doubled is 15 more, which is 1 or 2 windows', () => {
+  assert.deepEqual(U.named(U.STORY).map(r => r.id)[0], 'clot-older-pill-1995');
+  const g = U.work(rate('clot-older-pill-1995'), '100', 'higher');
+  assert.equal(g.per, 100000); near(g.before[0], 15); near(g.after[0], 30); near(g.gap[0], 15);
+  assert.equal(U.windows(g.city.gap), 'That\u2019s 1 or 2 of the city\u2019s 10,000 windows.');
+});
+test('the 1995 rate is offered with no other headline', () => {
+  for (const s of ['', 'New pill doubles risk of blood clots', U.STORY + '!']) assert.ok(!U.offered(s).some(r => r.only), s);
+});
+test('a range keeps both ends', () => {
+  const g = U.work(rate('clot-older-pill-now'), '100', 'higher');
+  assert.equal(U.span(g.before), '5 to 7'); assert.equal(U.span(g.after), '10 to 14'); assert.equal(U.span(g.gap), '5 to 7');
+  assert.equal(U.windows(g.city.gap), 'That\u2019s 5 to 7 of the city\u2019s 10,000 windows.');
+});
+test('less than one window says so, and the count is given in enough people to have one', () => {
+  const g = U.work(rate('brain-cancer'), '50', 'higher');
+  assert.equal(U.span(g.gap), '3.1'); assert.match(U.windows(g.city.gap), /less than one window/);
+  assert.equal(U.work(rate('brain-cancer'), '1', 'higher').per, 10000000);
+});
+test('lower, and odds, go the right way', () => {
+  const r = { count: [20, 20], per: 100 };
+  near(U.work(r, '50', 'lower').after[0], 10);
+  const p = U.work(r, '50', 'lower odds').after[0] / 100; near(p / (1 - p), .5 * .2 / .8);
+  const q = U.work(r, '100', 'higher odds').after[0] / 100; near(q / (1 - q), 2 * .2 / .8);
+  assert.equal(U.work(r, '100', 'lower').after[0], 0);
+});
+test('it refuses what can\u2019t be', () => {
+  const r = { count: [60, 60], per: 100 };
+  assert.equal(U.work(r, '100', 'higher').problem, 'too-common');
+  for (const c of ['0', '', 'x', '-5']) assert.equal(U.work(r, c, 'higher').problem, 'change');
+  assert.equal(U.work(r, '120', 'lower').problem, 'change');
+});
+test('a headline finds its illness, and the rest stay on offer', () => {
+  const ids = s => U.named(s).map(r => r.id);
+  assert.deepEqual(ids('Bacon raises bowel cancer risk 18%'), ['bowel-cancer']);
+  assert.deepEqual(ids('Pill cuts stroke risk by 28%'), ['stroke-women', 'stroke-men']);
+  assert.deepEqual(ids('Shot linked to 50% higher risk of brain tumor'), ['brain-cancer']);
+  assert.deepEqual(ids('Sleeping pills linked to dementia, up 35%'), ['dementia']);
+  assert.deepEqual(ids('Something fluent about 20%'), []);
+});
+test('every rate has a source, a link, a group, a time and how serious it is', () => {
+  assert.equal(new Set(B.usual.map(r => r.id)).size, B.usual.length); assert.equal(B.usual.length, 15);
+  for (const r of B.usual) {
+    for (const k of ['name', 'who', 'over', 'serious', 'source']) assert.ok(r[k], r.id + ' ' + k);
+    assert.match(r.url, /^https:\/\//); assert.ok(r.count.length === 2 && r.count[0] > 0 && r.count[0] <= r.count[1] && r.count[1] < r.per, r.id);
+    assert.ok(r.only || r.words, r.id);
+  }
+});
+test('the question for a pharmacist carries the numbers and never says helped or harmed', () => {
+  const r = rate('brain-cancer'), q = U.question(r, U.work(r, '50', 'higher'), 'Shot linked to 50% higher risk of brain tumor.');
+  assert.match(q, /6\.1 in every 100,000 people in 1 year, so that would be 9\.2/); assert.match(q, /someone like me/);
+  assert.doesNotMatch(q + fs.readFileSync(path.join(__dirname, '../js/usual.js'), 'utf8').replace(/\/\*[\s\S]*?\*\/|kind: [^}]*/g, ''), /\bhelped\b(?!')|\bwere harmed/);
+});

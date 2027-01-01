@@ -170,3 +170,15 @@
   .own .own-row { margin-top: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .own-step:not([hidden]) { animation: none; } .own * { transition: none !important; } .study mark.is-new { animation: none; } }
+
+/* the usual rate */
+.usual-list { max-height: 178px; overflow-y: auto; margin-top: 12px; padding: 2px; }
+.usual-list button { text-align: left; }
+#usual-out { margin-top: 18px; display: grid; gap: 10px; }
+#usual-ends .own-to { align-self: baseline; }
+.usual-list button { min-height: 40px; }
+.own-step[data-step=usual] .own-title { font-size: clamp(26px, 2.2vw, 34px); text-wrap: balance; }
+.own #usual-ends { justify-content: flex-start; gap: 14px; }
+.usual-two b { font-size: 24px; letter-spacing: -.02em; } .usual-two span { color: var(--muted); margin-right: 14px; }
+.own-row:has(#own-usual:not([hidden])) .own-go { order: 2; background: transparent; color: var(--paper); border-color: rgba(255, 255, 255, .34); }
+.own-row #own-usual { background: var(--paper); color: var(--night); border-color: var(--paper); font-weight: 750 !important; }

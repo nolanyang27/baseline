@@ -76,7 +76,7 @@
   const problems = {
     'empty': 'Type or paste a headline that gives a percentage and a number of people.',
     'no-change': 'I can\u2019t find how big the change is. Try \u201ccuts risk by 50%, 20,000 people\u201d.',
-    'no-people': 'The story doesn\u2019t say how many people. Type the size of each group in the two boxes. If you don\u2019t know, try 10,000 in each.',
+    'no-people': 'The story doesn\u2019t say how many people. Type the size of each group, or use the usual rate for that illness.',
     'one-group': 'One more number: how many people were in the other group? If you don\u2019t know, use the same size for both.',
     'two-figures': 'This gives more than one percentage. Type the change you want to check in the box marked \u201cChange,\u00a0%\u201d.',
     'direction': 'It isn\u2019t clear if the risk went up or down. Type the change in the box marked \u201cChange,\u00a0%\u201d and pick the direction beside it.',
