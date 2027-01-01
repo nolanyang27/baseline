@@ -8,8 +8,8 @@ test('the page shows the 16 summaries as the result files have them', () => {
   assert.deepEqual([rows.length, known.length, known.filter(r => r.inside).length], [16, 10, 9]);
   assert.deepEqual(known.filter(r => !r.inside).map(r => r.place), [64]);
   const page = fs.readFileSync(at('index.html'), 'utf8').split('id="left-out"')[1].split('</section>')[0].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
-  assert.match(page, /Baseline answered 16 first\. 10 could be checked, and 9 were inside\. The other 6 couldn’t be checked\./);
-  assert.match(page, /11 of the same 20, and 4 of the same 10/);
+  assert.match(page, /Baseline answered 16 summaries that leave it out, before any of the papers was opened\. 10 could be checked, and 9 were inside\. The other 6 couldn’t be checked\./);
+  assert.match(page, /Four of the 9 ranges are wide, 30 points or more/);
   assert.match(page, /No class, student or reporter has tried Baseline yet/);
   assert.match(page, /No person has reviewed the marks/);
 });
