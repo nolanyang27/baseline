@@ -351,3 +351,29 @@ test('people named by a habit weren\u2019t put in groups by chance, even in a tr
   for (const s of ['Analysis of trial data: coffee drinkers had 14% lower risk (HR 0.86, 95% CI 0.80-0.93), 472,377 people', 'Trial data: vegetarians have 14% lower cancer risk (HR 0.86, 95% CI 0.80-0.93), 472,377 people', 'Nut eaters 14% less likely to die (HR 0.86, 95% CI 0.80-0.93), trial of 47,000 people']) { const c = check(s); assert.equal(c.problem, 'uneven', s); assert.equal(B.isTrial(s), false, s); }
   for (const s of ['Trial: patches helped smokers quit, 2,000 people', 'Randomized trial: coffee drinkers had 14% lower risk, 2,000 people', 'Trial of 2,000 smokers: pill cuts cravings', 'Trial: drug cut strokes by 20% in 2,000 smokers']) assert.equal(B.isTrial(s), true, s);
 });
+test('how fast something declines, a hormone or calories is an amount', () => {
+  for (const s of ['New Alzheimer\u2019s drug slows decline by 27% in study of 1,795 people', 'Slows kidney decline by 30%, 4,304 people', 'Cognitive decline slowed by 27% on new drug, 1,795 people', 'Drug slowed disease progression 35% in trial of 1,700 people', 'Exercise delays aging by 9%, 2,000 adults', 'Memory loss was 20% slower on the diet, 900 people', 'Screen time before bed cuts melatonin by 50% in study of 4,000 kids', 'Standing desks burn 8% more calories', 'Yoga lowers cortisol 20% in 300 adults', 'Diet cuts inflammation by 30% in 900 people']) assert.equal(check(s).r.problem, 'not-risk', s);
+  for (const s of ['Insulin pill cuts stroke risk by 20% in 9,000 people', 'Drug for slow heart rate cuts strokes by 20% in 9,000 people', 'High cortisol raises stroke risk by 20% in 9,000 people']) assert.equal(check(s).r.problem, null, s);
+});
+test('counties, schools and mice are never people', () => {
+  for (const s of ['Teen pregnancy rate 4 times higher in rural counties, study of 3,000 counties', 'Asthma 30% higher near highways, study of 1,200 schools', 'Infections fell 20% in review of 4,000 hospitals', 'Flu deaths 30% higher in 2,500 cities and towns', 'Strokes 20% higher in 3,000 poor rural counties']) { const c = check(s); assert.deepEqual([c.r.people, c.r.nt, c.problem], [null, null, 'no-people'], s); }
+  for (const s of ['Pill cuts strokes by 30% in 2,000 mice', 'Pill cuts strokes by 30% in mice', 'Study of 1,200 rats: diet soda raises cancer risk 20%']) { const c = check(s); assert.equal(c.problem, 'animals', s); assert.match(c.words, /^This was tested in (?:mice|rats), not people\./); assert.equal(O.how(O.fields(c.r), c.r), ''); }
+  assert.equal(B.parse('Pill cuts strokes by 30% in 2,000 people at 40 schools').people, 2000);
+  assert.equal(B.parse('Pill that worked in mice cuts strokes by 30% in 2,000 people').problem, null);
+});
+test('a rate that went up or down by itself is a change over time', () => {
+  for (const s of ['Cancer survival rates up 20% in study of 30,000 patients', 'Teen depression rates rose 30%, survey of 9,000 teens', 'Diabetes cases jumped 40% in study of 90,000 adults', 'Vaping use fell by 20% among 12,000 teens']) { const c = check(s); assert.equal(c.problem, 'over-time', s); assert.match(c.words, /^This looks like a change over time/); assert.equal(O.how(O.fields(c.r), c.r), ''); }
+  for (const s of ['Death rates fell 20% with new pill, 5,000 people', 'Trial: infection rates fell 20%, 5,000 people', 'Cancer rates 20% higher in smokers, 5,000 people', 'Pill cuts infection rates 20% in 5,000 people']) assert.notEqual(check(s).problem, 'over-time', s);
+});
+test('equal groups in a study that isn\u2019t a trial are called an assumption', () => {
+  const s = 'Coffee drinkers have 15% lower risk of liver cancer, study of 500,000 finds', r = B.parse(s), f = O.fields(r);
+  assert.equal(O.how(f, r), 'Read as 15% lower risk. It gives 500,000 people in all, so this assumes two equal groups. It doesn\u2019t say it was a randomized trial.');
+  assert.equal(O.how(Object.assign({}, f, { nt: '', nc: '' }), r), 'Read as 15% lower risk. It gives 500,000 people in all, not the size of each group.');
+  assert.equal(O.how(Object.assign({}, f, { nt: '100,000', nc: '400,000' }), r), 'Read as 15% lower risk, in groups of 100,000 and 400,000 people. It doesn\u2019t say it was a randomized trial.');
+});
+test('an answer from an interval says an adjusted figure can differ from the plain counts', () => {
+  const s = 'Mediterranean diet slashes risk of type 2 diabetes by 31% (95% CI 0.59 to 0.82) in trial of 4,746 adults', { c, got } = wholeAnswer(s);
+  assert.match(O.doubts(c, got), /If the study adjusted its 31%, its plain counts can give a different number\./);
+  const hr = wholeAnswer('Drug cuts stroke risk by 25% (HR 0.75, 95% CI 0.64 to 0.89) in trial of 9,361 adults');
+  assert.doesNotMatch(O.doubts(hr.c, hr.got), /If the study adjusted/); // already says so in its own words
+});
