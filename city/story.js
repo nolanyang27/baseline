@@ -47,7 +47,7 @@
     $('her').dataset.step = n;
     for (let i = 0; i < 3; i++) $('her-' + i).inert = i !== n;
     if (!City.her) return;
-    const tall = innerWidth < innerHeight * .9, me = City.her(), home = [me, 0, 0, n ? 3.2 : 1.1, 1], lit = [[-.15, .30], [.235, .34], [-.005, .44], [.34, .18], [-.11, .13], [.13, .50]].map(p => tall ? City.near(p[0] * 1.3, p[1] * (n > 1 && innerHeight < 800 ? .46 : .62)) : City.near(...p));
+    const tall = innerWidth < innerHeight * .9, me = City.her(), home = [me, 0, 0, n ? 3.2 : 1.1, 1], lit = [[-.15, .30], [.235, .34], [-.005, .44], [.34, .18], [-.11, .13], [.13, .50]].map(p => tall ? City.near(p[0] * 1.3, p[1] * (innerHeight < (n > 1 ? 800 : 720) ? .46 : .62)) : City.near(...p));
     const red = (i, k) => [i, 0, 12 * (k || 1), 0, 0], tag = (key, i, words) => { mark(key + 'g', '', pinTo(() => City.at(i), .5, .5, 0, 3), 'mark glow' + (/hers/.test(key) ? ' is-hers' : '')); mark(key, words, pinTo(() => City.at(i), .5, 1, 0, -12), 'mark mid'); };
     // where the city isn't 3D her window is a picture, and it shrinks back into its place
     const spot = City.at(me); $('her-pic').style.setProperty('--x', spot[0] * 100 + '%'); $('her-pic').style.setProperty('--y', spot[1] * 100 + '%');
@@ -144,6 +144,12 @@
   let madeDots = null, real = null;
   const dotsOf = claim => B.points(claim) || B.sample(claim, 600000);
 
+  // Where the words of a scene end, so the stars start below them
+  function clearOf(id, more) {
+    const words = $(id).querySelector('.under'), high = $('city').clientHeight || innerHeight;
+    City.clearTop = (words.offsetTop + words.offsetHeight + (more || 14)) / high; City.lineRoom = high < 720 ? .2 : .27;
+    City.arch('');
+  }
   function arcEnds(low, high, unit, ends) {
     mark('low', `<b>${whole(low)}</b>${unit}${ends ? `<span>${ends[0]}</span>` : ''}`, pinTo(() => City.skyPoint(low, 0), .5, 0, 0, 26));
     mark('high', `<b>${whole(high)}</b>${unit}${ends ? `<span>${ends[1]}</span>` : ''}`, pinTo(() => City.skyPoint(high, 0), .5, 0, 0, 26));
@@ -175,7 +181,7 @@
   }
   function showTrial() {
     const r = trial();
-    City.go('sky'); City.dark(); City.sky(r.dots);
+    City.go('sky'); City.dark(); clearOf('trial'); City.sky(r.dots);
     roll('trial-n', r.all.total, 1400);
     later(900, () => arcEnds(r.all.least.helped, r.all.most.helped, 'helped'));
   }
@@ -198,11 +204,12 @@
       text('left-head', `One clue puts out ${whole(r.all.total - r.left.total)} stars.`);
       text('left-body', `${whole(r.left.total)} are left, and each has an interval as wide as the study’s.`);
       text('left-note', 'These all fit what the study printed. Counts have luck in them too, so the true number could be about 75 to 245.');
+      clearOf('left', 76);
       later(700, () => { City.keep(r.gone); roll('left-n', r.left.total, 2400); });
       later(3200, () => { City.unroll(135, 211); City.go('line', 1.8); });
       later(4900, () => { $('left-n').rolling = null; text('left-n', `${whole(lo)} to ${whole(hi)}`); text('left-of', 'people helped in every 10,000, over about 3 years'); City.people({ changed: lo, maybe: hi - lo, still }); scale(); });
     } else {
-      const c = 319 / 4683 * 10000, t = 243 / 4678 * 10000, own = c - t, top = () => City.skyPoint(own, 0)[1] - .102;
+      const c = 319 / 4683 * 10000, t = 243 / 4678 * 10000, own = c - t, top = () => City.skyPoint(own, 0)[1] - (innerHeight < 720 && innerWidth < innerHeight ? .06 : .102);
       City.keep(r.gone); City.unroll(135, 211); City.go('line', 1); scale();
       mark('pin', '', (m, w, h) => { m.style.left = x(own) * w - 1 + 'px'; m.style.top = top() * h + 'px'; m.style.height = (floor() - top()) * h + 46 + 'px'; }, 'pinpoint');
       later(700, () => { mark('own', `<b>${whole(own)}</b>`, pinTo(() => [x(own), floor()], .5, 0, 0, 52)); City.people({ changed: own, still: t }); });
@@ -352,7 +359,7 @@
     same() { City.day(1); City.hideSky(); City.home(); City.go('story'); text('same-you', !touched ? '' : guessed() < 12 ? `You said ${whole(guessed())}. The headline can’t mean that few.` : guessed() > 5049 ? `You said ${whole(guessed())}. The headline can’t mean that many.` : `You said ${whole(guessed())}. That fits the headline too.`); onScroll(); },
     sky() {
       City.day(1); City.home(); City.go('sky'); City.dark();
-      later(500, () => { if (!madeDots) { const t0 = performance.now(); madeDots = dotsOf(made); text('sky-time', `Your browser just found the ${whole(all.total)} that fit “cuts risk by 50%”, in ${Math.max(1, Math.round(performance.now() - t0))} milliseconds.`); } City.sky(madeDots); roll('sky-n', all.total, 2200); });
+      later(500, () => { if (!madeDots) { const t0 = performance.now(); madeDots = dotsOf(made); text('sky-time', `Your browser just found the ${whole(all.total)} that fit “cuts risk by 50%”, in ${Math.max(1, Math.round(performance.now() - t0))} milliseconds.`); } clearOf('sky'); City.sky(madeDots); roll('sky-n', all.total, 2200); });
       later(1700, () => arcEnds(all.least.helped, all.most.helped, 'helped', ['almost nobody', 'about half']));
     },
     trial() { City.day(1); City.home(); showTrial(); },
@@ -373,6 +380,9 @@
     if (SCENES[name]) SCENES[name]();
   }
   const onHer = fast => { const s = $('her'), p = (scrollY - s.offsetTop) / Math.max(1, s.offsetHeight - innerHeight); showHer(p < .25 ? 0 : p < .75 ? 1 : 2, fast); };
+  const lows = [...document.querySelectorAll('.low:not(.foot)')], bar = 64, foot = document.querySelector('.foot');
+  const footed = () => document.body.style.setProperty('--foot', foot.offsetHeight + 'px');
+  if (foot) { footed(); new ResizeObserver(footed).observe(foot); }
   function onScroll() {
     const h = innerHeight, mid = scrollY + h * .5;
     let now = null, over = false;
@@ -381,6 +391,8 @@
     if (now) enter(now.dataset.scene);
     over ? City.pause() : City.resume();
     document.body.classList.toggle('is-low', over);
+    // the top bar is solid whenever a lower section is passing under it
+    document.body.classList.toggle('is-over', !over && lows.some(e => { const r = e.getBoundingClientRect(); return r.top < bar && r.bottom > 0; }));
     if (at === 'her') onHer();
     if (inside && Math.abs(scrollY - held) > 40) outside();
     if (at === 'same' && !inside && Math.abs(scrollY - held) > (byHand ? h * .3 : 6)) {

@@ -440,9 +440,11 @@
       su.uLine.value.set(tall ? -.84 : from + .045, tall ? .84 : .9, tall ? .64 : .46, tall ? .12 : .2);
       return;
     }
-    su.uArch.value.set(0, tall ? -.34 : -.58, tall ? .84 : .87, tall ? .50 : 1.20);
+    // On a screen taller than it's wide the words stand above, so the arch takes the room that's left under them
+    const top = tall && City.clearTop ? 1 - 2 * City.clearTop : .245, high = clamp((top + .34) / 1.17, .2, .72);
+    su.uArch.value.set(0, tall ? -.34 : -.58, tall ? .84 : .87, tall ? high : 1.20);
     su.uAngles.value.set(tall ? .10 : .26, Math.PI - (tall ? .10 : .26), tall ? .17 : .155, 0);
-    su.uLine.value.set(tall ? -.84 : -.80, tall ? .84 : .80, tall ? .02 : -.02, tall ? .15 : .19);
+    su.uLine.value.set(tall ? -.84 : -.80, tall ? .84 : .80, tall ? (City.clearTop ? Math.max(-.42, top - (City.lineRoom || .27)) : .02) : -.02, tall ? (H < 720 ? .10 : .13) : .19);
   }
   function setSky(points, options) {
     if (!gl) return;
