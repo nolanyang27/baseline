@@ -122,7 +122,7 @@ If the numbers fit, each result becomes a tower of 10,000 windows, side by side 
 
 ## Headlines without an interval, links and the bookmark
 
-**No interval in the story?** Many health stories don't print one. Press **No interval? Use the usual rate** and pick what the headline is about. Baseline shows what the percentage would mean at the usual rate for people in general, with the source, and writes a question to take to a pharmacist. There are [21 rates](../js/usual-rates.js), 6 of them for teenagers. They're never the study's own number, and the page says so.
+**No interval in the story?** Many health stories don't print one. Press **No interval? Use the usual rate** and pick what the headline is about. Baseline shows what the percentage would mean at the usual rate for people in general, with the source, and writes a question to take to a pharmacist. There are [97 rates](../js/usual-rates.js), 22 of them counted in teenagers. They're never the study's own number, and the page says so.
 
 **Copy link** makes an address that opens the same answer for someone else. On a laptop, drag **Check with Baseline** to your bookmarks bar, select a headline on any page and press it. The headline sits after the `#` in the address, a part browsers don't send to a server.
 

@@ -11,7 +11,7 @@ test('the page shows the 16 summaries as the result files have them', () => {
   assert.match(page, /Baseline answered 16 summaries that leave it out, before any of the papers was opened\. 10 could be checked, and 9 were inside\. The other 6 couldn’t be checked\./);
   assert.match(page, /Four of the 9 ranges are wide, 30 points or more/);
   assert.match(page, /No class, student or reporter has tried Baseline yet/);
-  assert.match(page, /No person has reviewed the marks/);
+  assert.match(page, /no person has reviewed the marks in any of these tests/);
 });
 test('wide answers and the standard formulas match the score file', () => {
   const score = fs.readFileSync(at('results/left-out/score.md'), 'utf8');

@@ -254,3 +254,18 @@ test('the children\u2019s rate fits a headline about children', () => {
   assert.ok(!U.named('Boys with asthma twice as likely to have ADHD').some(r => /asthma/.test(r.id)));
   for (const h of ['Autism diagnoses 4 times higher in boys than girls', 'Women are twice as likely as men to have migraines']) assert.match(U.plainly(h), /in each group/);
 });
+
+test('a risk over days or weeks gets its share of the year, not the whole year', () => {
+  const short = s => U.brief(rate('heart-attack'), s);
+  const week = short('Ibuprofen raises heart attack risk by 48% within a week');
+  assert.equal(week.over, '1 week'); assert.ok(Math.abs(week.count[0] * 52.18 - 208) < .01); assert.match(week.who, /even share of it for 1 week/);
+  for (const [s, over] of [['Heart attack risk 6 times higher in week after flu', '1 week'], ['COVID raises stroke risk tenfold in the first three days', '3 days'], ['Heavy meal quadruples heart attack risk in the next two hours', '2 hours'], ['Pill cuts heart attacks 20% in 12 weeks', '12 weeks']]) assert.equal(short(s).over, over, s);
+  for (const s of ['Statins cut heart attack risk by 25%', 'Heart attack risk up 20% in people who sleep 6 hours a night', 'Working 55 hours a week raises heart attack risk 13%', 'Walking 2 hours a week cuts heart attack risk 30%', 'Heart attack risk doubles in months after divorce']) assert.equal(short(s), null, s);
+  assert.equal(U.brief(rate('dementia-x') || Object.assign({}, rate('asthma-have-teens')), 'Asthma up 20% in a week'), null);
+});
+
+test('smoking as a comparison, and serious RSV, are read for what they are', () => {
+  assert.equal(U.named('Loneliness raises risk of early death by 26%, as bad as 15 cigarettes a day')[0].id, 'death-15-24');
+  assert.equal(U.named('New RSV shot 82% effective at preventing severe illness in babies')[0].id, 'rsv-babies');
+  assert.equal(U.otherAge(rate('flu-hospital-5-17'), 'Flu shot cuts risk of flu hospitalization by 41% in kids'), '');
+});

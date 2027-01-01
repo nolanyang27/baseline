@@ -192,7 +192,7 @@ test('the locked tests: every count beside the windows is the count of the resul
   const shut = n(R.second, r => !r.ranges || !r.ranges.length), out = 20 - 16 - shut; assert.deepEqual([out, shut], [3, 1]); assert.match(say, /Three landed outside and one was turned down/);
   assert.deepEqual([R.trials.length, n(R.trials, r => r.inside), n(R.trials, r => r.first)], [18, 17, 10]); assert.match(before, /17 of 18 well-known trials, and only 8 of the next 20/); assert.match(before, /With only one formula it was 10/);
   assert.deepEqual([R.extra.length, n(R.extra, r => r.inside), n(R.extra, r => !r.range)], [20, 8, 11]); assert.match(before, /turned down 11 that print odds ratios/);
-  assert.match(say, /No person has reviewed the marks/);
+  assert.equal((page.match(/no person has reviewed the marks/gi) || []).length, 1);
 });
 
 test('31 trials, 20 stories, and what each picture says about them', () => {
