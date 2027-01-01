@@ -91,12 +91,12 @@ test('SPRINT: 109,520 results fit, one clue leaves 227 and 150 to 196 helped, an
   assert.match(p.say('left-body'), /^227 are left/); assert.match(p.say('left-head'), new RegExp(whole(109520 - 227)));
   const dots = p.last('sky')[0], gone = p.last('keep')[0]; assert.equal(gone.reduce((n, g) => n + !g, 0), 227);
   for (let i = 0; i < dots.n; i++) if (!gone[i]) assert.ok(!(Math.abs(dots.c[i] / dots.nc - 319 / 4683) < 1e-4 && Math.abs(dots.t[i] / dots.nt - 243 / 4678) < 1e-4), '162 is not one of the 227');
-  assert.equal(p.say('left-n'), '150 to 196'); assert.deepEqual(p.marks(), ['150', '196']);
+  assert.equal(p.say('left-n'), '150 to 196'); assert.deepEqual(p.marks(), ['Baseline’s range', '150', '196']);
   const city = p.last('people')[0]; assert.deepEqual([city.changed, city.changed + city.maybe].map(Math.round), [150, 196]);
   p.ids['left-go'].press(); p.settle();
   const own = (319 / 4683 - 243 / 4678) * 10000;
   assert.equal(whole(own), '162'); assert.equal(p.say('left-n'), '162'); assert.match(p.say('left-head'), /land inside/); assert.ok(own > 150 && own < 196);
-  assert.match(p.say('left-note'), /raw counts alone give 23\.7%/); assert.equal(((1 - 243 / 4678 / (319 / 4683)) * 100).toFixed(1), '23.7');
+  assert.match(p.say('left-note'), /plain counts alone give 23\.7%/); assert.equal(((1 - 243 / 4678 / (319 / 4683)) * 100).toFixed(1), '23.7');
 });
 
 test('by the study’s own interval, about 75 to 245 helped', () => {
