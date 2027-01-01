@@ -22,7 +22,7 @@ function open() {
   for (const [, tag, id] of page.matchAll(/<(\w+)[^>]*?\sid="([^"]+)"/g)) ids[id] = make(tag, id);
   for (const [, id, scene] of page.matchAll(/id="([^"]+)" data-scene="([^"]+)"/g)) { ids[id].dataset.scene = scene; ids[id].offsetTop = scenes.length * 2000; scenes.push(ids[id]); }
   if (ids['axis-try']) ids['axis-try'].children = [make('b'), make('b')];
-  const City = new Proxy({ onframe: [], chart: {}, skyPoint: () => [.5, .5], who: i => ['changed', 'still', 'fine'][i], find: () => 0 }, {
+  const City = new Proxy({ onframe: [], chart: {}, skyPoint: () => [.5, .5], who: i => ['changed', 'still', 'fine'][i], find: () => 0, her: () => 7, near: () => 5, at: () => [.5, .5] }, {
     get: (t, k) => k in t ? t[k] : (...a) => { calls.push([k, ...a]); return k === 'start' ? true : undefined; }
   });
   const window = { Baseline: B, City, addEventListener() {} };
@@ -57,7 +57,7 @@ test('"50%" in 20,000 people: 12 to 5,049 helped, and the city shows those peopl
   const made = B.count(B.makeClaim({ change: '50', direction: 'lower', people: 20000 }));
   assert.deepEqual([made.least.helped, made.most.helped].map(Math.round), [12, 5049]);
   const long = longWay(10000, 10000, 50); assert.equal(long.n, 500039); assert.deepEqual([long.low, long.high].map(Math.round), [12, 5049]);
-  assert.equal(p.say('same-n'), '12'); assert.match(p.say('same-body'), /Without the pill, 24 of 10,000 got sick\. With it, 12 did/);
+  assert.equal(p.say('same-n'), '12'); assert.match(p.say('same-body'), /Without the drug, 24 of 10,000 got sick\. With it, 12 did/);
   assert.deepEqual([p.last('people')[0].changed, p.last('people')[0].still], [12, 12]);
   p.ids['same-range'].value = '1000'; p.ids['same-range'].press('input');
   assert.equal(p.say('same-n'), '5,049');
@@ -212,8 +212,16 @@ test('treated for each one helped: 2 to 834, or 2 to 715 with Fisher’s exact t
   assert.equal(Math.ceil(10000 / least), 715);
 });
 
+test('October 1995: 15 and 30 clots in 100,000 a year is 1 or 2 more in 10,000, and the city lights that many', () => {
+  const say = words(page.slice(page.indexOf('id="her-1"'), page.indexOf('id="guess"'))), [, older, newer] = say.match(/(\d+) in 100,000 a year on older pills, (\d+) on newer/);
+  assert.equal((newer - older) / 10, 1.5); assert.match(say, /1 or 2 extra clots a year in every 10,000 women/); assert.match(say, /Older pills: 1 or 2\. Newer pills: 3\./);
+  assert.equal(older / 10, 1.5); assert.equal(newer / 10, 3);
+  // 55 extra in every 100,000 pregnancies, from the 2002 written answer
+  assert.deepEqual([Math.floor(55 / 10), Math.ceil(55 / 10)], [5, 6]);
+});
+
 test('no number in the story is missing from these tests', () => {
-  const known = new Set(['11', '36', '50', '20,000', '10,000', '24', '12', '5,049', '500,039', '109,520', '109,293', '227', '25', '9,361', '3', '2015', '95', '0.64', '0.89', '10', '100', '1,000', '2002', '37', '46', '5', '107', '71', '2', '150', '196', '1']);
+  const known = new Set(['11', '36', '50', '20,000', '10,000', '24', '12', '5,049', '500,039', '109,520', '109,293', '227', '25', '9,361', '3', '2015', '95', '0.64', '0.89', '10', '100', '1,000', '2002', '37', '46', '5', '107', '71', '2', '150', '196', '1', '1995', '15', '100,000', '30', '7', '6']);
   for (const n of words(page.slice(page.indexOf('<main'), page.indexOf('data-scene="own"'))).match(/\d[\d,]*(?:\.\d+)?/g)) assert.ok(known.has(n.replace(/,$/, '')), 'the page now says ' + n + ': add a test for it');
 });
 

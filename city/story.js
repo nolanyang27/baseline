@@ -38,6 +38,39 @@
     (function go(now) { if (el.rolling !== mine) return; const t = Math.min(1, (now - t0) / dur), v = from + (to - from) * (1 - Math.pow(1 - t, 3)); rolls.set(id, v); el.textContent = whole(v); if (t < 1) requestAnimationFrame(go); })(t0);
   }
 
+  /* ---------- 0. one woman, October 1995 ---------- */
+  let herStep = -1;
+  const clots = () => [City.near(-.15, .30), City.near(.235, .34), City.near(-.005, .44)];
+  function showHer(n, fast) {
+    if (n === herStep) return;
+    const was = herStep; herStep = n; turn++; unmark();
+    $('her').dataset.step = n;
+    for (let i = 0; i < 3; i++) $('her-' + i).inert = i !== n;
+    if (!City.her) return;
+    const me = City.her(), home = [me, 0, 0, n ? 3.2 : 1.1, 1], lit = [[-.15, .30], [.235, .34], [-.005, .44], [.34, .18], [-.27, .17], [.13, .50]].map(p => innerWidth < innerHeight * .9 ? City.near(p[0] * 1.3, p[1] * .62) : City.near(...p));
+    const red = (i, k) => [i, 0, 12 * (k || 1), 0, 0], tag = (key, i, words) => { mark(key + 'g', '', pinTo(() => City.at(i), .5, .5, 0, 3), 'mark glow' + (/hers/.test(key) ? ' is-hers' : '')); mark(key, words, pinTo(() => City.at(i), .5, 1, 0, -12), 'mark mid'); };
+    // where the city isn't 3D her window is a picture, and it shrinks back into its place
+    const spot = City.at(me); $('her-pic').style.setProperty('--x', spot[0] * 100 + '%'); $('her-pic').style.setProperty('--y', spot[1] * 100 + '%');
+    $('her-old').classList.toggle('is-now', n > 1); $('her-new').classList.toggle('is-now', n > 1);
+    if (n === 0) { City.few([home]); if (City.visit) City.visit(me, fast || was < 0 ? .01 : 2.6, .38); else City.go('story'); return; }
+    const from = was === 0 ? 2600 : 300;
+    if (was <= 0) City.go('story', fast ? .01 : 3);
+    later(from - 300, () => tag('hers', me, '<span>her window</span>'));
+    if (n === 1) {
+      // a still second on the dark city, then the older pills, then the newer ones
+      City.few([home]);
+      later(from + 1000, () => { City.few([home, red(lit[0]), red(lit[1], .25)]); tag('c0', lit[0], '<b>1</b>'); tag('c1', lit[1], '<b>or 2</b>'); $('her-old').classList.add('is-now'); });
+      later(from + 3400, () => { City.few([home, ...lit.slice(0, 3).map(i => red(i))]); tag('c1', lit[1], '<b>2</b>'); tag('c2', lit[2], '<b>3</b>'); $('her-new').classList.add('is-now'); });
+    } else {
+      City.few([home]);
+      later(from + 900, () => { City.few([home, ...lit.map((i, k) => red(i, k > 4 ? .25 : 1))]); lit.forEach((i, k) => k < 5 && tag('c' + k, i, '')); tag('c5', lit[5], '<b>5 or 6 extra clots</b><span>in every 10,000 pregnancies</span>'); });
+    }
+  }
+  const herTo = n => { const s = $('her'); scrollTo({ top: s.offsetTop + (s.offsetHeight - innerHeight) * [0, .5, .97][n], behavior: calm.matches ? 'auto' : 'smooth' }); };
+  $('her-what').addEventListener('click', () => herTo(1));
+  $('her-then').addEventListener('click', () => herTo(2));
+  $('her-guess').addEventListener('click', () => jump('guess'));
+
   /* ---------- 1. the guess ---------- */
   const guess = $('guess-range');
   const guessed = () => Math.round(Math.pow(10, guess.value / 250));
@@ -45,7 +78,7 @@
   function showGuess() {
     fill(guess); text('guess-out', whole(guessed()));
     guess.setAttribute('aria-valuetext', whole(guessed()) + ' of 10,000 people');
-    if (touched) { City.people({ changed: guessed(), still: 0 }); $('guess-head').innerHTML = 'New pill cuts risk by 50%<span class="vh"> in a study of 20,000 people</span>'; }
+    if (touched) { City.people({ changed: guessed(), still: 0 }); $('guess-head').innerHTML = 'New drug cuts risk by 50%<span class="vh"> in a study of 20,000 people</span>'; }
   }
   guess.addEventListener('input', () => { touched = true; showGuess(); });
   $('guess-form').addEventListener('submit', e => { e.preventDefault(); touched = true; jump('same'); });
@@ -65,19 +98,19 @@
     const r = result(share), helped = Math.round(r.helped), c = Math.round(r.c / made.nc * 10000), t = Math.round(r.t / made.nt * 10000);
     text('same-n', whole(helped)); rolls.set('same-n', helped);
     text('same-head', share < .02 ? '“Cuts risk by 50%” can mean this.' : share > .98 ? 'And it can mean this.' : 'Or anything in between.');
-    text('same-body', share > .98 ? `Without the pill, nearly everyone got sick. With it, about half did. Same headline.` : `Without the pill, ${whole(c)} of 10,000 got sick. With it, ${whole(t)} did.`);
+    text('same-body', share > .98 ? `Without the drug, nearly everyone got sick. With it, about half did. Same headline.` : `Without the drug, ${whole(c)} of 10,000 got sick. With it, ${whole(t)} did.`);
     same.value = share * 1000; fill(same);
     same.setAttribute('aria-valuetext', whole(helped) + ' people helped of 10,000');
     City.people({ changed: helped, still: t });
   }
-  let held = -1;
-  same.addEventListener('input', () => { held = scrollY; showSame(same.value / 1000); });
+  let held = -1, byHand = false;                             // a number set by hand stays until the page has really moved on
+  same.addEventListener('input', () => { held = scrollY; byHand = true; showSame(same.value / 1000); });
 
-  // Fly up to one window and say what the pill did for that person
+  // Fly up to one window and say what the drug did for that person
   const FATE = {
-    changed: ['Helped.', 'Without the pill, they’d have gotten sick. They’ll never know it.'],
-    still: ['Got sick anyway.', 'The pill didn’t stop it for them.'],
-    fine: ['Fine either way.', 'They took the pill and it changed nothing.']
+    changed: ['Helped.', 'Without the drug, they’d have gotten sick. They’ll never know it.'],
+    still: ['Got sick anyway.', 'The drug didn’t stop it for them.'],
+    fine: ['Fine either way.', 'They took the drug and it changed nothing.']
   };
   let inside = false;
   function meet(i) {
@@ -309,7 +342,8 @@
 
   /* ---------- which scene ---------- */
   const SCENES = {
-    guess() { City.day(0); City.hideSky(); City.home(); City.go('front', 1.6); $('guess-head').innerHTML = 'New pill cuts risk by <span class="vh">50% in a study of 20,000 people</span>'; City.sign('50%'); },
+    her() { City.day(1); City.hideSky(); City.home(); herStep = -1; onHer(true); },
+    guess() { City.day(0); City.hideSky(); City.home(); City.go('front', 1.6); $('guess-head').innerHTML = 'New drug cuts risk by <span class="vh">50% in a study of 20,000 people</span>'; City.sign('50%'); },
     same() { City.day(1); City.hideSky(); City.home(); City.go('story'); text('same-you', !touched ? '' : guessed() < 12 ? `You said ${whole(guessed())}. The headline can’t mean that few.` : guessed() > 5049 ? `You said ${whole(guessed())}. The headline can’t mean that many.` : `You said ${whole(guessed())}. That fits the headline too.`); onScroll(); },
     sky() {
       City.day(1); City.home(); City.go('sky'); City.dark();
@@ -333,6 +367,7 @@
     document.body.dataset.at = name;
     if (SCENES[name]) SCENES[name]();
   }
+  const onHer = fast => { const s = $('her'), p = (scrollY - s.offsetTop) / Math.max(1, s.offsetHeight - innerHeight); showHer(p < .25 ? 0 : p < .75 ? 1 : 2, fast); };
   function onScroll() {
     const h = innerHeight, mid = scrollY + h * .5;
     let now = null, over = false;
@@ -341,26 +376,27 @@
     if (now) enter(now.dataset.scene);
     over ? City.pause() : City.resume();
     document.body.classList.toggle('is-low', over);
+    if (at === 'her') onHer();
     if (inside && Math.abs(scrollY - held) > 40) outside();
-    if (at === 'same' && !inside && Math.abs(scrollY - held) > 6) {
-      held = -1;
+    if (at === 'same' && !inside && Math.abs(scrollY - held) > (byHand ? h * .3 : 6)) {
+      held = -1; byHand = false;
       const s = $('same'), p = (scrollY - s.offsetTop) / (s.offsetHeight - h);
       // rest at both ends
       showSame(Math.min(1, Math.max(0, (p - .14) / .66)));
     }
   }
   // The right and left arrows walk through every step, like slides
-  const STEPS = [['guess'], ['same', () => rest(0)], ['same', () => rest(1)], ['sky'], ['trial'], ['back'], ['left'], ['left', () => showLeft(1)], ['luck'], ['luck', () => showLuck('width')],
-    ['four'], ['four', () => $('four-go').click()], ['own'], ['tests'], ['end']].filter(s => $(s[0]));
+  const STEPS = [['her', () => herTo(0)], ['her', () => herTo(1)], ['her', () => herTo(2)], ['guess'], ['same', () => rest(0)], ['same', () => rest(1)], ['sky'], ['trial'], ['back'], ['left'], ['left', () => showLeft(1)], ['luck'], ['luck', () => showLuck('width')],
+    ['four'], ['four', () => $('four-go').click()], ['own'], ['tests'], ['left-out'], ['end']].filter(s => $(s[0]));
   let stepAt = 0;
   const topOf = (el, p) => el.offsetTop + (el.offsetHeight - innerHeight) * p;
   function rest(end) { scrollTo({ top: topOf($('same'), end ? .9 : .05), behavior: calm.matches ? 'auto' : 'smooth' }); }
   function walk(by) {
     const now = STEPS[stepAt][0];
-    if (now !== at && !(now === 'tests')) stepAt = Math.max(0, STEPS.findIndex(s => s[0] === at));
+    if (now !== at && !$(now).matches('.page, section:not(.scene)')) stepAt = Math.max(0, STEPS.findIndex(s => s[0] === at));
     const to = STEPS[stepAt = Math.min(STEPS.length - 1, Math.max(0, stepAt + by))], moved = to[0] !== at;
-    if (moved && to[0] !== 'same') { const el = $(to[0]); scrollTo({ top: el.classList.contains('scene') ? topOf(el, .5) : el.offsetTop, behavior: calm.matches ? 'auto' : 'smooth' }); }
-    if (to[1]) moved && to[0] !== 'same' ? whenThere(to[0], to[1]) : to[1]();
+    if (moved && to[0] !== 'same' && to[0] !== 'her') { const el = $(to[0]); scrollTo({ top: el.classList.contains('scene') ? topOf(el, .5) : el.offsetTop, behavior: calm.matches ? 'auto' : 'smooth' }); }
+    if (to[1]) moved && to[0] !== 'same' && to[0] !== 'her' ? whenThere(to[0], to[1]) : to[1]();
   }
   function whenThere(name, f) { const t0 = performance.now(); (function look() { if (at === name) f(); else if (performance.now() - t0 < 3000) requestAnimationFrame(look); })(); }
   addEventListener('keydown', e => {
@@ -415,6 +451,7 @@
     onScroll();
     document.body.classList.add('ready');
     window.ready = true;
+    if (City.visit) setTimeout(() => $('her-pic').classList.add('is-done'), 300);
   });
   window.Story = { enter, jump, meet, walk, get at() { return at; } };
 })();

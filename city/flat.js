@@ -418,6 +418,19 @@
   function find(what) { let best = -1, bd = 1e9; made.panes.forEach((p, i) => { if (who(i) === what) { const d = Math.hypot(p[0], p[1] - plan.tall * .18); if (d < bd) { bd = d; best = i; } } }); return best; }
   function paneAt(px, py) { let best = -1, bd = .022; made.panes.forEach((p, i) => { const q = project(p[0], p[1], p[2]), d = Math.hypot((q[0] - px) * wide, q[1] - py); if (d < bd) { bd = d; best = i; } }); return best; }
 
+  // The woman the page opens on, and lights that have to be found. Same choices as the 3D city.
+  let hers = -1, hersIn = null;
+  function her() {
+    if (hersIn !== made) {
+      let bd = 1e9; hersIn = made;
+      made.panes.forEach((p, i) => { const s = shapeOf(p[5]), d = Math.hypot(p[0] / plan.width - (wide < .9 ? .0 : .07), (p[1] / plan.tall - .22) * .8) + Math.abs(s[0] / s[1] - .78) * .4 - p[2] * .004; if (d < bd) { bd = d; hers = i; } });
+    }
+    return hers;
+  }
+  function closeTo(x, y) { let best = -1, bd = 1e9; made.panes.forEach((p, i) => { const d = Math.hypot(p[0] / plan.width - x, p[1] / plan.tall - y) - p[2] * .004; if (d < bd && i !== hers) { bd = d; best = i; } }); return best; }
+  function few(list) { dark(); for (let i = 0; i < N; i++) set(i, 0, 0, 0, .085); state = { type: 'few' }; for (const [i, g, r, w, l] of list) set(i, g || 0, r || 0, w || 0, l || 0); dirty = true; }
+  const tipOf = i => { const p = made.panes[i]; return project(p[0], p[1] + shapeOf(p[5])[1] * .5, p[2]); };
+
   function trials(value, paint) {
     const B = chart.bins, count = new Int32Array(B), slot = new Int32Array(N), bin = new Int16Array(N);
     for (let i = 0; i < N; i++) { const v = value(i); bin[i] = v == null || !isFinite(v) ? -1 : clamp(Math.floor((v - chart.low) / (chart.high - chart.low) * B), 0, B - 1); if (bin[i] >= 0) slot[i] = count[bin[i]]++; }
@@ -503,7 +516,7 @@
   }
 
   const calls = {
-    flat: true, field: () => field, go, sign, people, dark, sky: setSky, keep, skyPoint, starAt, trials, arch, project, who, find, paneAt, pause, resume, step, draw,
+    flat: true, field: () => field, go, sign, people, dark, sky: setSky, keep, skyPoint, starAt, trials, her, near: closeTo, few, at: tipOf, arch, project, who, find, paneAt, pause, resume, step, draw,
     home: () => { if (sunk) { sunk = false; turnPage(); } },
     unroll: (a, b) => { Z = [a, b]; wantFlat = 1; starDirty = true; }, roll: () => { wantFlat = 0; }, hideSky: () => { shown = false; touched = true; },
     chartPoint: (share, up) => project((share - chart.low) / (chart.high - chart.low) * chart.width - chart.width / 2, (up || 0) * chart.rows, 0),

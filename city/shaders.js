@@ -148,10 +148,10 @@
     vertex: HEAD + `
     in vec3 position; in vec3 iPos; in vec3 iTo; in vec4 iSeed; in vec4 iLight; in vec2 iShape;
     uniform mat4 viewMatrix, projectionMatrix; uniform float uMirror, uMove, uSink, uBig; uniform vec2 uCell;
-    out vec2 vUv, vSize; out vec3 vLocal; out vec4 vSeed, vLight; out float vHaze; out float vMove; uniform float uPick; out float vPick;
+    out vec2 vUv, vSize; out vec3 vLocal; out vec4 vSeed, vLight; out float vHaze; out float vMove; uniform float uPick, uHer; uniform vec4 uHerSeed; out float vPick, vHer;
     void main(){
-      vPick = uPick < 0. || abs(float(gl_InstanceID) - uPick) < .5 ? 1. : .0;
-      vUv = position.xy; vSeed = iSeed; vLight = iLight;
+      vPick = uPick < 0. || abs(float(gl_InstanceID) - uPick) < .5 ? 1. : .0; vHer = abs(float(gl_InstanceID) - uHer) < .5 ? 1. : 0.;
+      vUv = position.xy; vSeed = vHer > .5 ? uHerSeed : iSeed; vLight = iLight;
       float late = iSeed.y * .45, m = clamp((uMove - late) / .55, 0., 1.);
       m = m * m * (3. - 2. * m);
       vec3 from = iPos, to = iTo;
@@ -167,7 +167,7 @@
       gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
     }`,
     fragment: HEAD + NOISE + SKY + `
-    in vec2 vUv, vSize; in vec3 vLocal; in vec4 vSeed, vLight; in float vHaze, vMove, vPick; out vec4 color;
+    in vec2 vUv, vSize; in vec3 vLocal; in vec4 vSeed, vLight; in float vHaze, vMove, vPick, vHer; out vec4 color;
     uniform vec3 uEye; uniform float uTime, uPower; uniform vec2 uCell;
     float limb(vec2 p, vec2 a, vec2 b, float r){ vec2 q = p - a, e = b - a; return length(q - e * clamp(dot(q, e) / dot(e, e), 0., 1.)) - r; }
     float join(float a, float b, float k){ float h = clamp(.5 + .5 * (b - a) / k, 0., 1.); return mix(b, a, h) - k * h * (1. - h); }
@@ -250,7 +250,13 @@
         add(r, arm_(q, R, vec2(.125 * wide, -.045), vec2(.060, .060), .024, .019), arm, 2.); add(r, length((q - vec2(.064, .066)) * vec2(1., .85)) - .019, skin, 1.); add(r, max(abs(q.x - .048) - .017, abs(y - .082) - .020), .62, 0.); add(r, length(q - vec2(-.090, -.185)) - .019, skin, 1.);
       } else if (b < .50) {                               // reading a phone
         add(r, arm_(q, L, vec2(-.112 * wide, -.05), vec2(.020, .010), .024, .019), arm, 2.);
-        add(r, arm_(q, R, vec2(.116 * wide, -.05), vec2(.045, .012), .024, .019), arm, 2.); add(r, max(abs(q.x - .034) - .014, abs(y - .040) - .026), 1.1, 0.); add(r, length(q - vec2(.024, .018)) - .017, skin, 1.); add(r, length(q - vec2(.047, .020)) - .015, skin, 1.);
+        add(r, arm_(q, R, vec2(.116 * wide, -.05), vec2(.045, .012), .024, .019), arm, 2.); if (vHer < .5) add(r, max(abs(q.x - .034) - .014, abs(y - .040) - .026), 1.1, 0.);
+        else {                                            // a pack of pills: foil with three rows of seven
+          vec2 k_ = q - vec2(.036, .050); k_ = vec2(k_.x * .985 + k_.y * .17, k_.y * .985 - k_.x * .17);
+          add(r, max(abs(k_.x) - .046, abs(k_.y) - .025) - .004, .78, 0.);
+          vec2 g_ = vec2(k_.x / .0122, k_.y / .0150), n_ = floor(g_ + .5);
+          if (abs(n_.x) < 3.5 && abs(n_.y) < 1.5) add(r, length((g_ - n_) * vec2(.0122, .0150)) - .0044, n_.y > .5 || n_.y > -.5 && n_.x < 1.5 ? .16 : 1.5, 0.);
+        } add(r, length(q - vec2(.024, .018)) - .017, skin, 1.); add(r, length(q - vec2(.047, .020)) - .015, skin, 1.);
       } else if (b < .75) {                               // reading a book
         add(r, arm_(q, L, vec2(-.110 * wide, -.055), vec2(-.022, -.022), .024, .019), arm, 2.); add(r, arm_(q, R, vec2(.112 * wide, -.055), vec2(.070, -.018), .024, .019), arm, 2.);
         vec2 k_ = q - vec2(.026, .016); add(r, max(abs(k_.x) - .052, abs(k_.y - abs(k_.x) * .24) - .034), .50, 0.); add(r, max(abs(k_.x) - .003, abs(k_.y) - .034), .10, 0.);
@@ -322,6 +328,12 @@
         float cone = max(abs(m.y) - .05, abs(m.x) - (.052 - m.y * .42)); 
         inside_ = mix(inside_, 1.9, smoothstep(aa, -aa, cone));
         inside_ += .10 * exp(-length(m) * 9.);
+        if (vHer > .5) {                                  // the news is on: a radio beside the lamp
+          vec2 z_ = m - vec2(-.088, -.158); float set_ = box(z_, vec2(0.), vec2(.040, .026)) - .006;
+          inside_ = mix(inside_, .13, smoothstep(aa, -aa, min(set_, limb(z_, vec2(.030, .030), vec2(.062, .118), .0022))));
+          float net = length(z_ - vec2(-.018, 0.)) - .018; inside_ = mix(inside_, .05 + .05 * step(.5, fract(z_.x * 170.)) , smoothstep(aa, -aa, net));
+          inside_ = mix(inside_, 1.5, smoothstep(aa, -aa, box(z_, vec2(.022, .011), vec2(.014, .005))));
+        }
         // the person, close to the glass, with the lamp behind them
         vec2 pq = (at + dir * (.20 + .12 * vSeed.w)) * one - vec2(-flip * (.02 + .10 * s1), ill > .5 ? .0 : -.02);
         vec2 toLamp = normalize(la - (at + dir * .2) * one + vec2(0., .10));
@@ -340,7 +352,7 @@
         vec3 cloth = body.w > 2.5 ? mix(vec3(.55, .62, .95), vec3(1., .80, .62), step(.6, pick)) : pick < .25 ? vec3(.42, .62, 1.) : pick < .5 ? vec3(.45, .86, .72) : pick < .75 ? vec3(1., .96, .90) : vec3(.86, .58, .82);
         vec3 tone_ = mix(vec3(.42, .25, .17), vec3(1.12, .84, .68), fract(vSeed.w * 57.3));
         dye = mix(vec3(1.), body.w < .5 ? vec3(1.) : body.w < 1.5 ? tone_ : body.w < 3.5 ? cloth : vec3(1., .78, .62), who);
-        float other = smoothstep(aa, -aa, pet((at * one - vec2(-flip * w.x * (.30 + .28 * s1), -.485)) * vec2(flip, 1.), fract(vSeed.w * 29.3)));
+        float other = smoothstep(aa, -aa, pet((at * one - vec2(-flip * w.x * (.30 + .28 * s1), -.485)) * vec2(flip, 1.), vHer > .5 ? .1 : fract(vSeed.w * 29.3)));
         inside_ = mix(inside_, .035 + .05 * fall, other); dye = mix(dye, vec3(1.), other);
         // curtains, the frame and its bars
         float drape = w.x * (.16 + .20 * vSeed.z), cx = w.x - abs(vUv.x * vSize.x * one); fold = .5 + .5 * sin(cx * 120. + sin(vUv.y * 5. + s1 * 9.) * 1.2);

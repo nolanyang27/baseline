@@ -29,7 +29,7 @@
   const u = {
     uTime: { value: 0 }, uMirror: { value: 0 }, uEye: { value: null }, uDay: { value: 0 }, uHorizon: { value: 0 }, uAspect: { value: 1.6 }, uGlow: { value: 1 },
     uMove: { value: 0 }, uSink: { value: 0 }, uBig: { value: 1 }, uCell: { value: null }, uPower: { value: 1 }, uReflect: { value: null }, uTouch: { value: null }, uBoat: { value: null },
-    uWide: { value: 1 }, uHigh: { value: 1 }, uSign: { value: null }, uSignOn: { value: 0 }, uPick: { value: -1 }, uPickZ: { value: 0 }, uPickAt: { value: null }, uFrame: { value: null }
+    uWide: { value: 1 }, uHigh: { value: 1 }, uSign: { value: null }, uSignOn: { value: 0 }, uPick: { value: -1 }, uPickZ: { value: 0 }, uPickAt: { value: null }, uHer: { value: -1 }, uHerSeed: { value: null }, uFrame: { value: null }
   };
   const su = {
     uBorn: { value: 0 }, uSweep: { value: 0 }, uFlat: { value: 0 }, uShow: { value: 0 }, uPx: { value: 2 }, uFew: { value: 0 }, uLum: { value: 1 },
@@ -244,7 +244,7 @@
     walls = add(wallMesh(made.list), raw(S.wall, u, { side: T.DoubleSide }), 2);
     const masts = tips;
 
-    panes = made.panes;
+    panes = made.panes; hers = -1;
     const g = new T.InstancedBufferGeometry(), q = [-.5, -.5, 0, .5, -.5, 0, .5, .5, 0, -.5, -.5, 0, .5, .5, 0, -.5, .5, 0];
     g.setAttribute('position', new T.Float32BufferAttribute(q, 3));
     const at = new Float32Array(N * 3), seed = new Float32Array(N * 4);
@@ -330,12 +330,27 @@
     for (let i = 0; i < N; i++) { const p = panes[i]; v.set(p[0], p[1], p[2]).project(camera); const d = Math.hypot(((v.x + 1) / 2 - px) * wide, (1 - v.y) / 2 - py); if (d < bd) { bd = d; best = i; } }
     return best;
   }
+  // The woman the page opens on: one window in the front row, the same one every time
+  let hers = -1;
+  function her() {
+    if (hers < 0) {
+      let bd = 1e9;
+      panes.forEach((p, i) => { const s = shapeOf(p[5]), d = Math.hypot(p[0] / plan.width - (wide < .9 ? .0 : .07), (p[1] / plan.tall - .22) * .8) + Math.abs(s[0] / s[1] - .78) * .4 - p[2] * .004; if (d < bd) { bd = d; hers = i; } });
+      u.uHer.value = hers; u.uHerSeed.value.set(.62, .28, .34, .4622);
+    }
+    return hers;
+  }
+  // Front windows near a place on the first camera's picture, for lights that have to be found
+  function closeTo(x, y) { let best = -1, bd = 1e9; panes.forEach((p, i) => { const d = Math.hypot(p[0] / plan.width - x, p[1] / plan.tall - y) - p[2] * .004; if (d < bd && i !== hers) { bd = d; best = i; } }); return best; }
+  const tipOf = i => { const p = panes[i]; return project(p[0], p[1] + shapeOf(p[5])[1] * .5, p[2]); };
+  // Everyone dark but these: [[window, gold, red, white], ...]
+  function few(list) { dark(); state = { type: 'few' }; for (const [i, g, r, w, l] of list) setAim(i, g || 0, r || 0, w || 0, l || 0); }
   // Fly up to a window and look in
-  function visit(i) {
+  function visit(i, seconds, aside) {
     const p = panes[i], tall = shapeOf(p[5])[1], back = tall / (wide < .9 ? .34 : clamp(.49 + .23 * tall, .6, .74)) / 2 / Math.tan(plan.fov * Math.PI / 360);
     u.uPick.value = i; u.uPickZ.value = p[2]; u.uPickAt.value.set(p[0], p[1], ...shapeOf(p[5]));
     if (who(i) === 'fine') aim[i * 4 + 3] = 1;                 // leave a light on
-    go({ x: p[0] / plan.width, y: p[1] / plan.tall, z: (p[2] + back) / plan.distance, shift: wide < .9 ? -.22 : -.02, side: wide < .9 ? 0 : .30, sway: .012 }, 2.6);
+    go({ x: p[0] / plan.width, y: p[1] / plan.tall, z: (p[2] + back) / plan.distance, shift: wide < .9 ? -.22 : -.02, side: wide < .9 ? 0 : aside || .30, sway: .012 }, seconds == null ? 2.6 : seconds);
   }
   // Who lives there: 'changed', 'still' or 'fine'
   function who(i) { const a = i * 4; return aim[a] > .2 || aim[a] < 0 || state.kind === 'harmed' && aim[a + 1] > .5 ? 'changed' : aim[a + 1] > 0 ? 'still' : 'fine'; }
@@ -650,7 +665,7 @@
     quality = options && options.quality != null ? options.quality : Math.min(innerWidth, innerHeight) < 600 ? 1 : 2;
     City.fixed = options && options.quality != null;
     camera = new T.PerspectiveCamera(plan.fov, 1, 1, 4000);
-    u.uEye.value = new T.Vector3(); u.uTouch.value = new T.Vector3(); u.uFrame.value = new T.Vector4(); u.uPickAt.value = new T.Vector4(); u.uBoat.value = [0, 1, 2, 3].map(() => new T.Vector4());
+    u.uEye.value = new T.Vector3(); u.uTouch.value = new T.Vector3(); u.uFrame.value = new T.Vector4(); u.uPickAt.value = new T.Vector4(); u.uHerSeed.value = new T.Vector4(); u.uBoat.value = [0, 1, 2, 3].map(() => new T.Vector4());
     for (const k of ['uArch', 'uAngles', 'uLine']) su[k].value = new T.Vector4();
     su.uSpan.value = new T.Vector2(0, 1); su.uZoom.value = new T.Vector2(0, 1);
     passCam = new T.PerspectiveCamera(); passScene = new T.Scene(); passMesh = new T.Mesh(plane(), null); passMesh.frustumCulled = false; passScene.add(passMesh);
@@ -681,7 +696,7 @@
   function pause() { running = false; }
 
   const City = root.City = {
-    N, paneAt, visit, who, find, start, pause, resume, go, sign, people, dark, sky: setSky, keep, unroll, roll, hideSky, skyPoint, starAt, trials, home, arch: archShape, chartPoint, project, chart,
+    N, paneAt, visit, her, near: closeTo, few, at: tipOf, who, find, start, pause, resume, go, sign, people, dark, sky: setSky, keep, unroll, roll, hideSky, skyPoint, starAt, trials, home, arch: archShape, chartPoint, project, chart,
     parts: { lay, pose, town, shapeOf, archShape, su, CELL, FOOT, LID },
     onframe: [], onrebuild: null, held: false, fixed: false,
     dim: v => { wantDim = v; }, day: v => { wantDay = v; }, glow: v => { wantGlow = v; },
