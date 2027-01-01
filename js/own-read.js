@@ -110,7 +110,7 @@
     const s = B.tidy(f.about).toLowerCase(), kind = /\b(?:all|heart|cancer|cardiovascular|infant|covid) deaths?\b/.exec(s); // not all deaths are the same
     if (kind) return f.change + '% ' + f.direction + ', ' + kind[0];
     const found = [...new Set([...s.matchAll(ANY)].filter(m => !TESTED_ON.test(s.slice(m.index + m[0].length))).map(m => m[0]))];
-    const group = (/\d\s?(?:%|per\s?cent)( (?:in|for|among) [a-z -]+)$/.exec(s) || ['', ''])[1];
+    const group = (/\d\s?(?:%|per\s?cent)( (?:in|for|among) [a-z0-9 -]+)$/.exec(s) || ['', ''])[1];
     return f.change + '% ' + f.direction + (found.length === 1 ? ', ' + found[0] + group : group && ',' + group);
   }
   // The same for an outcome given as a name, such as "Breast cancer"

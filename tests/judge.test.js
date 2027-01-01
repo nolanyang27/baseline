@@ -157,3 +157,14 @@ test('a third of the risk is two-thirds lower', () => {
   assert.equal(B.parse('Pill cuts stroke risk by a quarter').change, '25');
   assert.equal(B.parse('Pill cuts a quarter of the risk of stroke').change, '25');
 });
+test('twofold after the risk counts, and half of the patients does not', () => {
+  for (const [s, c] of [['Loneliness raises risk of death twofold', '100'], ['Stroke risk threefold in smokers', '200'], ['Triple negative breast cancer risk cut by 20%', '20'], ['Pill halves stroke risk in half the time', '50']]) assert.equal(B.parse(s).change, c, s);
+  for (const s of ['Statins cut risk of heart attacks in half the patients', 'Pill cuts stroke risk in half of patients', 'Pill cuts stroke risk in a third of adults', 'Pill cuts strokes in two-thirds of women']) assert.equal(B.parse(s).change, null, s);
+});
+test('twice as much of something else is not the change, and a year can tell two changes apart', () => {
+  assert.equal(B.parse('Eating twice as much fish cuts stroke risk 20%').change, '20');
+  assert.equal(check('Twice as many steps lowers stroke risk').problem, 'no-change');
+  assert.equal(B.parse('Twice as many strokes in pill users').change, '100');
+  assert.deepEqual(B.parse('Risk of stroke rose 20% in 2019 and 30% in 2020').figures.map(O.label), ['20% higher, stroke in 2019', '30% higher, stroke in 2020']);
+  assert.equal(B.parse('Pills double risk of dementia').change, '100');
+});
