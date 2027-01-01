@@ -351,7 +351,7 @@
       <p class="tally"><b><span><i class="lit"></i>12 in a single range,</span> <span><i class="half"></i>4 in one of two</span></b> <span><i class="out"></i>3 outside</span> <span><i class="shut"></i>1 turned down</span></p>
       <div class="tests-say">
         <p class="inside"><b>Inside</b> means the starting risk the study published was within the range Baseline worked out.</p>
-        <div class="then"><p><b>Version 1: 12 of the same 20</b></p><p class="mini" id="mini" aria-hidden="true"></p></div>
+        <p class="two">Five of the 20 print odds ratios, which can fit two different risks, so each got two ranges. Four of the 16 are right in one of those two. Count all five as misses and it’s 12.</p>
       </div>
     </div>
     <ul class="wall"></ul>
@@ -361,18 +361,9 @@
   <details class="earlier details"><summary>Details</summary>
     <div class="details-in">
     <p><b>How far can you trust it?</b> Three landed outside and one was turned down. So use it to see what a headline leaves out, then look for the study.</p>
-    <p><b>Why some got two ranges.</b> Five of the 20 print odds ratios, which can fit two different risks, so each got two ranges. Four of the 16 are right in one of those two. Count all five as misses and version 2 also has 12.</p>
     <p><b>How the usual math does.</b> On the same 20 trials, the standard formula for each kind of ratio gets 11. Baseline’s ranges are wider: typically 1.35 times from low to high, against 1.05. Worked out after the run, for comparison.</p>
     <p><b>How the test was run.</b> A rule fixed in advance picked the trials, and the goals were written down before the one run, on December 31, 2026, 10:07 pm Pacific.</p>
-    </div>
-  </details>
-  <details class="earlier"><summary>See the earlier tests</summary>
-    <p>Version 1 had two tests in one night, December 30, 2026. Read them together: it did well on 18 well-known trials and badly on the next 20.</p>
-    <div class="earlier-pair">
-      <figure><div class="facade" data-set="trials"><canvas aria-hidden="true"></canvas><p class="sign"><span class="sign-text"></span></p><ul class="wall"></ul></div>
-        <figcaption><b>18 well-known trials.</b> With only one formula it was 10.</figcaption></figure>
-      <figure><div class="facade" data-set="extra"><canvas aria-hidden="true"></canvas><p class="sign"><span class="sign-text"></span></p><ul class="wall"></ul></div>
-        <figcaption><b>20 more trials, the same night.</b> The goal was 16. It turned down 11 that print odds ratios, and that’s why version 2 reads them.</figcaption></figure>
+    <p><b>What came before.</b> Version 1 did well on well-known trials and badly on the next 20, because it turned down odds ratios. <a href="math.html#earlier">Every test, with its misses</a></p>
     </div>
   </details>
   </div>
@@ -382,10 +373,9 @@
   <div class="facade facade-left" data-set="left">
     <canvas aria-hidden="true"></canvas>
     <div class="left-say">
-      <h2 id="left-title">Then 16 summaries that really leave the number out</h2>
-      <p class="left-big">Baseline answered 16 first. 10 could be checked, and 9 were inside. The other 6 couldn’t be checked.</p>
-      <p>The standard formulas get 11 of the same 20, and 4 of the same 10. Four of Baseline’s 9 ranges are wide, 30 points or more.</p>
-      <p class="left-note">All 16 answers were published before any paper was opened. Press a window to see one. No person has reviewed the marks. <a href="https://github.com/nolanyang27/baseline/blob/main/results/left-out/README.md" rel="noopener">How it was done</a></p>
+      <h2 id="left-title">And when the number really is missing?</h2>
+      <p class="left-big">Baseline answered 16 summaries that leave it out, before any of the papers was opened. 10 could be checked, and 9 were inside. The other 6 couldn’t be checked.</p>
+      <p class="left-note">Four of the 9 ranges are wide, 30 points or more. Press a window to see one. No person has reviewed the marks. <a href="https://github.com/nolanyang27/baseline/blob/main/results/left-out/README.md" rel="noopener">How it was done</a></p>
     </div>
     <ul class="wall"></ul>
   </div>
@@ -393,71 +383,6 @@
     <h3>What hasn’t been tested</h3>
     <p>No class, student or reporter has tried Baseline yet. Every trial in its tests was randomized, so I don’t know how it does on studies that only observe people. The next test is one health class of about 25 students. It passes if at least 8 in 10 can name the missing number in a headline they haven’t seen.</p>
   </div>
-</section>
-
-<section class="low run" id="run" aria-labelledby="run-title">
-  <div class="run-top">
-    <h2 id="run-title">31 practice trials, worked out as you watch</h2>
-    <p class="run-score" id="run-score" role="status"><b>31</b> trials, waiting</p>
-  </div>
-  <p class="lead">If you don’t know how common a problem is, you can’t tell a big cut from a tiny one. Here Baseline works it out for 31 real trials.</p>
-  <p class="legend run-legend"><span><i class="lit"></i>Range that holds the published risk</span><span><i class="bad"></i>Range that misses it</span><span><i class="rule"></i>Published risk</span></p>
-  <div class="run-plot" id="run-plot" tabindex="0" role="slider" aria-label="Trial, from the rarest outcome to the most common" aria-valuemin="1" aria-valuemax="31" aria-valuenow="1">
-    <canvas id="run-canvas" aria-hidden="true"></canvas>
-  </div>
-  <div class="run-read" id="run-read">
-    <div class="run-who"><h3 id="run-name"></h3><p id="run-what"></p></div>
-    <dl>
-      <div><dt>All Baseline sees</dt><dd id="run-saw"></dd></div>
-      <div><dt><i class="key key-range" id="run-key"></i>What it works out</dt><dd id="run-range"></dd></div>
-      <div><dt><i class="key key-line"></i>What the study published</dt><dd id="run-truth"></dd></div>
-    </dl>
-  </div>
-  <div class="run-foot">
-    <label class="switch"><input type="checkbox" id="run-both" checked><i aria-hidden="true"></i><span>Use both interval formulas</span></label>
-    <button class="quiet" id="run-again" type="button">Run them again</button>
-    <p>Each tower is one trial. The method was chosen on these 31, so its real score is the 20 above.</p>
-  </div>
-  <p class="run-miss"><b>Why two miss with both formulas.</b> RECOVERY’s published risk was 25.69%, just over the top of its range, 25.66%. Twice as many people got usual care as got the drug, and Baseline was told only the total. With the real group sizes it lands inside. In Uganda the published risk was 1.85% and the range stopped at 1.69%.</p>
-  <details class="run-table"><summary>Read all 31 as a table</summary><p class="run-note">Worked out with <b id="run-with">both interval formulas</b>.</p><div class="scroll"><table><thead><tr><th scope="col">Trial</th><th scope="col">People</th><th scope="col">Printed</th><th scope="col">Worked out starting risk</th><th scope="col">Published starting risk</th><th scope="col">Result</th></tr></thead><tbody id="run-rows"></tbody></table></div></details>
-</section>
-
-<section class="low how" id="how" aria-labelledby="width-title">
-  <figure class="width" id="width" aria-labelledby="width-title" hidden>
-    <div class="width-top">
-      <h2 id="width-title">Why the width gives the number back</h2>
-      <div>
-        <p><b class="lead">A story can leave the number out, but the study’s interval still gives it away.</b> Here, 1,000 people in each group had a ratio of 0.60. Drag along the curve: only some starting risks give the interval the study printed.</p>
-        <div class="width-kinds" role="group" aria-label="What the study prints">
-          <button type="button" data-kind="risk" aria-pressed="true">Risk ratio</button><button type="button" data-kind="odds" aria-pressed="false">Odds ratio</button>
-        </div>
-      </div>
-    </div>
-    <canvas class="width-plot" id="width-plot" aria-hidden="true"></canvas>
-    <input class="width-risk" id="width-risk" type="range" min="0" max="1000" step="5" value="60" aria-label="Starting risk, without the treatment">
-    <div class="width-try">
-      <p class="width-words"><span id="width-says"></span><strong id="width-verdict"></strong></p>
-      <div class="width-rows" aria-hidden="true">
-        <div class="width-row is-printed"><span class="width-name"></span><span class="width-bar"></span><span class="width-ends"></span></div>
-        <div class="width-row"><span class="width-name"></span><span class="width-bar"></span><span class="width-ends"></span></div>
-        <div class="width-row"><span class="width-name"></span><span class="width-bar"></span><span class="width-ends"></span></div>
-      </div>
-      <figcaption class="width-answer" id="width-answer" aria-live="polite"></figcaption>
-    </div>
-  </figure>
-  <details class="rules"><summary>The exact rules</summary>
-    <ul>
-          <li>50% means anything from 49.5% up to 50.5%. “About half” means 45% to 55%.</li>
-          <li>The test is the two-sided two-proportion z-test at p below 0.05. With Fisher’s exact test the example would run from 2 to 715 treated for each one helped, instead of 2 to 834.</li>
-          <li>Groups are taken as equal unless the story says otherwise. If a study gave the treatment to twice as many people on purpose, type both sizes. Studies often adjust their figures for age or other differences, which plain counts can’t show.</li>
-          <li>Intervals are worked back with two standard formulas, one for <a href="https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/technical-supplement-chapter-10-statistical-algorithms" rel="noopener">risk ratios</a> and one for <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1920534" rel="noopener">hazard ratios</a>. The range covers both, and the rounding of the printed figures.</li>
-          <li>Odds ratios, <a href="https://doi.org/10.1002/sim.2287" rel="noopener">a known idea</a>, get two formulas of their own: the usual one and the exact one, which is worked out in full when any count is under 40. Their interval is narrowest when about half the people had the outcome, so one width can fit two risks. Baseline shows both and asks which fits.</li>
-          <li>A percentage alone doesn’t say if it’s a risk ratio or a hazard ratio. They part ways when the outcome is common, so there the range covers both.</li>
-          <li>If whole clinics or schools were put in groups, Baseline stops. Their intervals are wider by an amount the story doesn’t give.</li>
-          <li>Baseline’s range covers rounding and the two formulas, not chance. At the starting risk SPRINT counted, its interval, 0.64 to 0.89, means the true effect could be about 75 to 245 helped of every 10,000. Across every starting risk Baseline finds, it’s 68 to 280.</li>
-          <li><a href="https://realrisk.wintoncentre.uk/" rel="noopener">RealRisk</a> explains a result well once you have the baseline risk. Baseline starts when you don’t.</li>
-        </ul>
-  </details>
 </section>
 
 <section class="low lesson" id="lesson" aria-labelledby="lesson-title">
@@ -489,7 +414,7 @@
 
 <footer class="low foot">
   <p><b>Baseline</b> is a learning tool, not medical advice.</p>
-  <p><a href="https://github.com/nolanyang27/baseline" rel="noopener">Code and tests</a><a href="class.html">Class activity</a><span>Nothing you type leaves this page.</span></p>
+  <p><a href="https://github.com/nolanyang27/baseline" rel="noopener">Code and tests</a><a href="class.html">Class activity</a><a href="math.html">How it works and every test</a><span>Nothing you type leaves this page.</span></p>
 </footer>
 
   <script defer src="vendor/three.js"></script>
@@ -515,12 +440,10 @@
   <script defer src="js/own.js"></script>
   <script defer src="js/study.js"></script>
   <script defer src="city/story.js"></script>
-  <script defer src="js/trials.js"></script>
   <script defer src="js/results.js"></script>
   <script defer src="js/second.js"></script>
   <script defer src="js/page-data.js"></script>
   <script defer src="js/left-out.js"></script>
   <script defer src="js/page.js"></script>
-  <script defer src="js/width.js"></script>
 </body>
 </html>

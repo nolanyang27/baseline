@@ -1,5 +1,5 @@
 /*
- * The lower half of the page. Four pictures, all drawn from the trials and the results:
+ * The lower half of the page, and math.html. Four pictures, all drawn from the trials and the results:
  * the live run as a skyline, the locked tests as windows, the survey as lit numerals,
  * and a night that ends as the lesson does.
  */
@@ -32,8 +32,8 @@
   const whenSeen = (target, run, part) => { const o = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { o.disconnect(); run(); } }, { threshold: part || .35 }); o.observe(target); };
   document.fonts.ready.then(() => dispatchEvent(new Event('resize')));
 
-  /* ---------- 1. Thirty-one trials ---------- */
-  (function () {
+  /* ---------- 1. Thirty-one trials, on math.html ---------- */
+  if ($('run-plot')) (function () {
     // every trial here starts above 0.6%, so the scale can too, and each range gets more height
     const LOW = .006, place = risk => clamp(Math.log(risk / LOW) / Math.log(1 / LOW), 0, 1);
     const plot = $('run-plot'), rows = B.trials.map(t => ({ t, truth: t.c / t.nc, people: t.nc + t.nt })).sort((a, b) => a.truth - b.truth);
@@ -371,7 +371,6 @@
     document.addEventListener('pointerdown', e => { if (open && !open.box.contains(e.target) && !open.button.contains(e.target)) close(); });
     let across = innerWidth; addEventListener('resize', () => { if (innerWidth !== across) { across = innerWidth; close(); } });
 
-    for (const r of B.results.second) $('mini').append(el('i', r.first ? 'is-lit' : ''));
     [...document.querySelectorAll('.low .facade')].forEach((host, f) => {
       const [list, infos] = sets[host.dataset.set], wall = host.querySelector('.wall'), sign = host.querySelector('.sign-text');
       if (sign) sign.textContent = list.filter(r => r.inside).length + ' of ' + list.length;
@@ -390,7 +389,7 @@
   })();
 
   /* ---------- 3. Why it matters ---------- */
-  (function () {
+  if ($('stories')) (function () {
     const TEENS = 1017, LIT = Math.round(TEENS * .57); let shape = null, off = null, on = null, began = 0;
     // The numerals take the place the page leaves for them. Their windows are as large as 1,017 of them can be
     function plan(s) {
@@ -518,7 +517,7 @@
   })();
 
   /* ---------- 4. Night to morning, over twenty minutes ---------- */
-  (function () {
+  if ($('dawn')) (function () {
     const MARKS = [0, 3, 7, 11, 17, 20];
     stage($('dawn'), s => {
       const { g, w, h } = s, side = w < 820 ? 0 : Math.max(Math.min(72, Math.max(20, w * .044)), (w - wide(w)) / 2), X = m => side + m / 20 * (w - 2 * side), when = x => clamp((x - side) / (w - 2 * side), 0, 1);
