@@ -27,4 +27,5 @@ test('the 97 headlines: the page and the write-up say what the marks say', () =>
   const answers = JSON.parse(read('results/headlines-100/answers.json')); assert.deepStrictEqual(answers.map(a => a.headline), made.rows.map(r => r.headline)); assert.deepStrictEqual(answers.filter(a => a.tapped).map(a => a.id), [6, 20, 54]);
   const page = read('index.html').split('id="real"')[1].split('id="together"')[0].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
   assert.match(page, /It gave a useful answer on 46, and read 12 wrong/); assert.match(page, /9 a number of people 37 a question that fits 39 no help, mostly amounts and counts 12 wrong, 5 of them with a number/); assert.match(page, /missed all four goals/);
+  const risk = made.rows.filter(r => r.kind === 'risk'), of = (...m) => risk.filter(r => m.includes(r.mark)).length; assert.deepStrictEqual([risk.length, of('people', 'question'), of('wrong')], [35, 28, 6]); assert.match(page, /useful on 28 of 35, and wrong on 6/);
 });

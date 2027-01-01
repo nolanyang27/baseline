@@ -33,7 +33,7 @@ The list came with a key, made from the headlines alone. This breakdown explains
 | Amount: years, points, lives, cases | 33 | 0 | 5 | 26 | 2 |
 | Unclear | 9 | 0 | 3 | 4 | 2 |
 
-Baseline was built for a risk that goes up or down. On those it helped with 28 of 35. Most of the headlines it couldn't help with give an amount or a count, such as IQ points or lives saved.
+Baseline was built for a risk that goes up or down. On those it helped with 28 of 35 and was wrong on 6. Most of the headlines it couldn't help with give an amount or a count, such as IQ points or lives saved.
 
 ## The 12 it got wrong
 
