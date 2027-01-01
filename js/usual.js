@@ -1,5 +1,5 @@
 /*
- * "How common is it normally?" Most health stories print no interval and no count, so nothing in them
+ * "How common is it normally?" Many health stories print no interval and no count, so nothing in them
  * says what the percentage is a percentage of. A usual rate from an official source can stand in for it:
  * it shows what the headline would mean at that rate. It isn't the study's own number, so it never
  * touches the range, the stars or the copied sentence.
