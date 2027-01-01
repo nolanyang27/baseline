@@ -214,7 +214,9 @@
   const TIMES = /(?<![\d.,])\d[\d,.]*[- ]?(?:fold|times|x)\b/gi; // "11-fold in teens" isn't 11 teens
   // "1 million Americans affected" counts everyone who has it, not the people in a study
   const AFFECTED = new RegExp('(?<![\\d.,])\\d[\\d,.]*(?:\\s?(?:k|thousand|million))?\\s+(?:[a-z.]+\\s+)?(?:' + PEOPLE + ')\\s+(?:affected|at risk|living with|who (?:have|suffer)|suffer)\\b', 'gi');
-  const withoutAmounts = text => text.replace(AFFECTED, m => ' '.repeat(m.length)).replace(KIND_OF, m => m.replace(/\d/g, ' ')).replace(TIMES, m => ' '.repeat(m.length)).replace(MONEY, m => ' '.repeat(m.length)).replace(OTHER_UNITS, m => ' '.repeat(m.length)).replace(NOT_PERSONS, m => PERSON.test(m) ? m : ' '.repeat(m.length));
+  // "Dads over 45 have babies with...": 45 is their age
+  const OLDER = new RegExp('\\b(?:' + PEOPLE + '|fathers|parents) (?:aged )?(?:over|under|above|below) \\d{1,2}(?![\\d.,]*\\d|\\s?(?:%|per\\s?cent|k\\b|thousand|million)|\\s+(?:' + PEOPLE + ')\\b)', 'gi');
+  const withoutAmounts = text => text.replace(OLDER, m => m.replace(/\d/g, ' ')).replace(AFFECTED, m => ' '.repeat(m.length)).replace(KIND_OF, m => m.replace(/\d/g, ' ')).replace(TIMES, m => ' '.repeat(m.length)).replace(MONEY, m => ' '.repeat(m.length)).replace(OTHER_UNITS, m => ' '.repeat(m.length)).replace(NOT_PERSONS, m => PERSON.test(m) ? m : ' '.repeat(m.length));
   // "3,000 counties", "2,000 mice"
   const ANIMALS = '(?:mice|mouse|rats|monkeys|macaques|dogs|cats|pigs|rabbits|hamsters|zebrafish|worms|flies|ferrets|primates|guinea pigs|sheep)';
   const NOT_PERSONS = new RegExp('\\b(?:of|from|in|across|pooled|combined|reviewed) (?:about |over |more than |nearly )?\\d[\\d,]*\\s+(?:[a-z-]+\\s+){0,2}?(?:studies|trials|papers)\\b(?!\\s+(?:of|in|with)\\s+\\d)|(?<![\\d.,])\\d[\\d,]*(?:\\s?(?:k|thousand|million))?\\s+(?:(?!(?:and|or|in|at|of|from|with)\\b)[a-z-]+\\s+){0,2}?(?:count(?:y|ies)|schools|hospitals|clinics|cities|towns|villages|states|districts|neighbou?rhoods|zip codes|countries|regions|cells|' + ANIMALS + ')\\b(?:\\s+and\\s+(?:towns|cities|villages|clinics|hospitals|schools))?(?!\\s+(?:' + PEOPLE + ')\\b)', 'gi');
@@ -880,7 +882,7 @@
       if (out.problem) { if (out.problem !== 'no-link') out.people = out.nt = out.nc = null; return out; }
     }
     if (!change) { out.problem = /\d\s?(?:%|per\s?cent)(?!\s*(?:confidence|credible|CI\b))/i.test(clear) ? 'direction' : 'no-change'; return out; }
-    if (REJECTED.test(clear.slice(0, change.at + change.length))) { out.problem = 'rejected'; return out; }
+    if (REJECTED.test(clear.slice(0, change.at + change.length)) || /\? (?:no|nope|not really)\b/i.test(clear)) { out.problem = 'rejected'; return out; }
     if (change.several) { out.problem = 'two-figures'; if (change.figures) out.figures = change.figures; if (change.span) out.span = change.span; return out; }
     if (DENIED.test(clear.slice(0, change.at))) { out.problem = 'denied'; return out; }
     if (change.direction === 'unsure') { out.problem = 'direction'; return out; }

@@ -197,3 +197,18 @@ test('a usual rate that may already be the first group\u2019s own gives no numbe
   assert.deepEqual(B.parse('Ibuprofen users face 20% to 50% greater heart attack risk').figures.map(f => f.change), ['20', '50']);
   assert.equal(U.named('Tall women 37% more likely to get cancer than short women')[0].id, 'any-cancer');
 });
+test('people who already had the illness never get the usual rate', () => {
+  const again = s => U.offered(s).filter(r => U.role(r, s) !== 'none').some(r => U.again(r, s));
+  for (const s of ['Gout drug lowers heart attack risk by 23% after a heart attack', 'New pill cuts risk of stroke by 26% in stroke survivors', 'Calcium pills raise kidney stone risk by 20% in people with a history of kidney stones', 'Teens with a past concussion are four times as likely to get a concussion', 'People who broke a hip before have 2.5 times the risk of a hip fracture', 'Secondary prevention: aspirin cuts heart attack risk by 20%', 'Post-heart attack drug cuts risk of heart attack by 18%']) assert.ok(again(s), s);
+  for (const s of ['Mold linked with asthma, doubling asthma risk in kids', 'Children of parents with asthma have three times the asthma risk', 'Women with a family history of breast cancer have double the breast cancer risk', 'Diabetes risk falls 50% after diabetes prevention program', 'Statins cut risk of a first heart attack by 30%, heart attack study finds', 'Heart attack risk 30% higher after a stroke']) assert.ok(!again(s), s);
+  const note = s => U.cautions(U.offered(s).find(r => r.id === 'heart-attack'), s);
+  assert.match(note('Heart attack risk 30% higher after a stroke'), /already be at higher risk/);
+  assert.doesNotMatch(note('Your odds of a heart attack drop 30% within a year of quitting vaping'), /people who smoke/);
+});
+test('a rare kind, a few days, a denied claim and an age', () => {
+  assert.deepEqual(U.named('Breast implants linked to rare lymphoma: risk up 67-fold'), []);
+  assert.match(U.other('Chances of a stroke climb 17% on days after an argument')[0], /certain hours, days/);
+  assert.equal(B.parse('Married men 2.8 times less likely to be obese? No, study says').problem, 'rejected');
+  assert.equal(B.parse('Dads over 45 have babies with 14% greater odds of premature birth').people, null);
+  assert.equal(B.parse('Drug cut deaths 20% in over 900 patients').people, 900);
+});
