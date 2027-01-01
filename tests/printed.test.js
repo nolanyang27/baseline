@@ -147,7 +147,8 @@ test('a typed odds ratio is worked back as odds', () => {
 });
 
 test('every trial links to its own paper\u2019s page, not to a copy somewhere else', () => {
-  const urls = [...B.trials.map(t => t.url), B.hormoneTrial.url, ...(require('node:fs').readFileSync(require('node:path').join(__dirname, '../js/half.js'), 'utf8').match(/https?:[^"']+/g))];
+  const pageData = require('node:fs').readFileSync(require('node:path').join(__dirname, '../js/page-data.js'), 'utf8').split('"stories"')[0];
+  const urls = [...B.trials.map(t => t.url), B.hormoneTrial.url, ...pageData.match(/"url": "[^"]+"/g).map(u => u.slice(8, -1))];
   const known = ['https://core.ac.uk/download/15032504.pdf', 'https://www.ctsu.ox.ac.uk/publications/476138']; // no PubMed page confirmed with these counts
   for (const url of urls) assert.match(known.includes(url) ? 'https://doi.org/' : url, /^https:\/\/(?:pubmed\.ncbi|pmc\.ncbi|doi\.org|www\.ncbi)/, url);
 });

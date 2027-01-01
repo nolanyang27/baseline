@@ -123,10 +123,10 @@
 #stories .no b{color:#ff7a6e}#stories .yes b{color:var(--gold)}#stories .unknown b{color:var(--muted);font-weight:550}
 .why-drugs{margin-top:clamp(64px,8vw,128px)}.why-drugs>p:last-child{color:var(--muted);margin-top:18px}
 .pair{margin-top:26px;display:grid;gap:10px}
-.strip{height:clamp(84px,10.2vw,150px);display:flex;align-items:center;gap:clamp(12px,1.8vw,28px);padding:0 clamp(12px,1.4vw,22px)}
-.strip b{white-space:nowrap;font-weight:850;font-size:clamp(58px,8.4vw,128px);letter-spacing:-.055em;line-height:1}
-.strip span{font-weight:650;font-size:clamp(16px,1.5vw,22px);line-height:1.2}
-.strip-a{width:68%;color:#231603;background:var(--gold)}.strip-b{width:31%;background:#2a3557;position:relative}.strip-b span{position:absolute;left:calc(100% + clamp(12px,1.8vw,28px));width:max-content}
+.why-drugs .strip{height:clamp(84px,10.2vw,150px);display:flex;align-items:center;gap:clamp(12px,1.8vw,28px);padding:0 clamp(12px,1.4vw,22px)}
+.why-drugs .strip b{white-space:nowrap;font-weight:850;font-size:clamp(58px,8.4vw,128px);letter-spacing:-.055em;line-height:1}
+.why-drugs .strip span{font-weight:650;font-size:clamp(16px,1.5vw,22px);line-height:1.2}
+.why-drugs .strip-a{width:68%;color:#231603;background:var(--gold)}.why-drugs .strip-b{width:31%;background:#2a3557;position:relative}.why-drugs .strip-b span{position:absolute;left:calc(100% + clamp(12px,1.8vw,28px));width:max-content}
 
 /* 4. How it works */
 .how h2{max-width:13.5em}
@@ -187,7 +187,7 @@
   .house-big .wall{grid-template-columns:repeat(3,minmax(0,1fr))}.house[data-set=trials] .wall{grid-template-columns:repeat(6,minmax(0,1fr))}.house[data-set=extra] .wall{grid-template-columns:repeat(5,minmax(0,1fr))}
   .street::before{display:none}
   #stories small{display:none}#stories b{white-space:normal;max-width:7.5em}
-  .strip{height:74px;padding:0 10px;margin-bottom:34px;position:relative}.strip b{font-size:46px}.strip span,.strip-b span{position:absolute;left:0;top:calc(100% + 4px);width:calc(100vw - 2*var(--side));color:#cfd5e3;font-size:16px;font-weight:500}
+  .why-drugs .strip{height:74px;padding:0 10px;margin-bottom:34px;position:relative}.why-drugs .strip b{font-size:46px}.why-drugs .strip span,.why-drugs .strip-b span{position:absolute;left:0;top:calc(100% + 4px);width:calc(100vw - 2*var(--side));color:#cfd5e3;font-size:16px;font-weight:500}
   .width-try{grid-template-columns:1fr}.width-row{grid-template-columns:7.6em minmax(0,1fr) 6.6em}
   .low .width-plot{height:420px}
 }

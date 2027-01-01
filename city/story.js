@@ -57,7 +57,7 @@
     // every stop is one of the results that fit
     if (share <= 0) return all.least;
     if (share >= 1) return all.most;
-    const c = Math.round(Math.exp(Math.log(C0) + (Math.log(C1) - Math.log(C0)) * share)), t = Math.round(c / 2);
+    const t = Math.round(Math.exp(Math.log(C0) + (Math.log(C1) - Math.log(C0)) * share) / 2), c = 2 * t;  // exactly half
     return { c, t, helped: c - t };
   }
   function showSame(share) {

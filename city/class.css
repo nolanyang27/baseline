@@ -1,0 +1,61 @@
+/* class.html and 404.html. Colors, type, the top bar and buttons come from city.css */
+.sheet { background: linear-gradient(#0B1230, var(--night) 900px) var(--night); }
+.sheet .bar { position: static; }
+.sheet main { max-width: 1500px; padding: clamp(28px, 7vh, 84px) var(--gutter) 96px; }
+.sheet h1 { font-size: clamp(44px, 6.6vw, 104px); line-height: .95; max-width: 12ch; text-shadow: none; }
+.sheet .lead { margin-top: 22px; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; max-width: 60ch; color: #E6E6EA; text-wrap: pretty; }
+.sheet .lead + .lead { margin-top: 12px; color: var(--muted); font-size: 17px; }
+
+.plan { width: 100%; margin-top: 52px; border-collapse: collapse; }
+.plan th, .plan td { padding: 20px 32px 20px 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; line-height: 1.45; }
+.plan thead th { padding: 0 32px 10px 0; border: 0; color: var(--muted); font-weight: 500; font-size: 15px; }
+.plan tbody th { width: 7.2em; white-space: nowrap; font-size: 26px; line-height: 1.15; letter-spacing: -.02em; font-weight: 800; color: var(--gold); }
+.plan td:last-child { width: 34%; padding-right: 0; color: #E6E6EA; }
+.plan strong { display: block; font-size: 20px; letter-spacing: -.01em; }
+
+.aloud { margin-top: 44px; max-width: 64ch; font-size: clamp(19px, 1.6vw, 23px); line-height: 1.45; }
+.aloud strong { display: block; margin-bottom: 4px; }
+.sheet .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin-top: 32px; }
+
+.card { margin-top: 72px; padding: clamp(24px, 4.4vw, 60px); background: var(--paper); color: var(--night); border-radius: 4px; }
+.card h2 { font-size: clamp(32px, 3.6vw, 52px); }
+.card ol { margin-top: 14px; list-style: none; counter-reset: n; }
+.card li { counter-increment: n; position: relative; padding-left: 1.7em; margin-top: 24px; font-size: 20px; line-height: 1.9; }
+.card li::before { content: counter(n); position: absolute; left: 0; font-weight: 800; }
+.blank { display: inline-block; width: 6.5em; height: 1.2em; border-bottom: 2px solid var(--night); vertical-align: baseline; }
+.blank.long { display: block; width: auto; height: 2em; }
+.close { margin-top: 40px; color: var(--muted); font-size: 15px; }
+
+@media (max-width: 760px) {
+  .plan thead { position: absolute; clip-path: inset(50%); }
+  .plan, .plan tbody, .plan tr, .plan th, .plan td { display: block; }
+  .plan tr { padding: 18px 0; border-top: 1px solid var(--line); }
+  .plan tbody th, .plan td { width: auto; padding: 0; border: 0; }
+  .plan td, .plan td:last-child { width: auto; margin-top: 8px; }
+  .card { margin-left: calc(-.5 * var(--gutter)); margin-right: calc(-.5 * var(--gutter)); } .card li { font-size: 18px; }
+}
+
+/* Nothing here: the windows say so */
+.lost { min-height: 100vh; min-height: 100svh; }
+.lost .headline { padding-top: calc(var(--bar) + clamp(18px, 6vh, 64px)); }
+.lost h1 { font-size: clamp(40px, 6.4vw, 104px); padding: 0 var(--gutter); }
+.lost .act { position: fixed; }
+.lost .act p { font-size: clamp(17px, 1.6vw, 24px); font-weight: 650; text-shadow: 0 1px 18px #070B18, 0 0 4px #070B18; }
+@media (max-width: 760px) { .lost .act { flex-wrap: wrap; text-align: center; } .lost .act p { flex: 1 0 100%; } }
+
+/* On paper: black on white, the plan on one page and the card on its own */
+@media print {
+  @page { margin: 16mm; }
+  html, .sheet { background: #fff; color: #000; font-size: 11pt; line-height: 1.4; }
+  .sheet .bar, .sheet .acts, .skip { display: none !important; }
+  .sheet main { max-width: none; padding: 0; }
+  .sheet h1 { font-size: 28pt; max-width: none; }
+  .sheet .lead, .sheet .lead + .lead { max-width: none; margin-top: 8pt; color: #000; font-size: 11pt; }
+  .plan { margin-top: 14pt; } .plan tr { break-inside: avoid; }
+  .plan th, .plan td { padding: 7pt 14pt 7pt 0; border-color: #888; }
+  .plan thead th { color: #000; font-size: 10pt; padding-bottom: 4pt; } .plan tbody th { color: #000; font-size: 13pt; } .plan strong { font-size: 11pt; } .plan td:last-child { color: #000; }
+  .aloud { margin-top: 14pt; max-width: none; font-size: 11pt; }
+  .card { margin: 0; padding: 0; background: none; color: #000; break-before: page; break-inside: avoid; }
+  .card h2 { font-size: 24pt; } .card li { font-size: 13pt; margin-top: 16pt; } .blank { border-color: #000; }
+  .close { color: #000; margin-top: 24pt; font-size: 10pt; }
+}
