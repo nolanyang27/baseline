@@ -125,12 +125,15 @@
 
   // Whole clinics, schools or villages put in groups together, not single people
   const PLACES = '(?:villages?|schools?|clinics?|hospitals?|practices|wards?|communities|classrooms?|classes|households|families|towns|districts|cent(?:er|re)s|clusters|nursing homes|health facilities)';
-  const CLUSTER = new RegExp('\\bcluster(?:ed)?[- ]+(?:randomi[sz]\\w*|(?:controlled )?trial|assigned)|\\brandom(?:ly (?:assigned|allocated)|i[sz]ed) (?:the |(?:\\d[\\d,]*|' + WORDS + ') )?(?:(?!patients|people|in\\b|at\\b|of\\b|trials?|stud)[a-z-]+ )?' + PLACES + '\\b', 'i');
-  const PLACED = new RegExp('(\\b(?:in|at|from|across|of) )?((?:\\d[\\d,]*|[a-z]+) )?(?:[a-z-]+ )?\\b' + PLACES + ' (?:were|was) (?:randomly|randomi[sz]ed|(?:assigned|allocated) (?:at random|by chance))', 'i');
+  const CLUSTER = new RegExp('\\bcluster(?:ed)?[- ]+(?:randomi[sz]\\w*|(?:controlled )?trial|assigned)|\\brandom(?:ly (?:assigned|allocated)|i[sz]ed|i[sz]ing) (?:the |(?:\\d[\\d,]*|' + WORDS + ') )?(?:(?!patients|people|in\\b|at\\b|of\\b|trials?|stud)[a-z-]+ )?' + PLACES + '\\b|\\b(?:assigned|allocated|split|divided) (?:\\d[\\d,]* )?(?:[a-z-]+ )?' + PLACES + ' (?:at random|by (?:chance|lottery))', 'i');
+  const PLACED = new RegExp('\\b' + PLACES + ' (?:(?:were|was) )?(?:randomly (?:assigned|allocated|split|divided|put)|randomi[sz]ed|(?:assigned|allocated|split|divided|put in(?:to)? groups) (?:at random|by (?:chance|lottery)))', 'i');
   function isCluster(text) {
     if (CLUSTER.test(text)) return true;
     const m = PLACED.exec(text);
-    return !!m && !/\b(?:in|at|from|across|of)\s+(?:[\w,-]+\s+){0,3}$/i.test(text.slice(0, m.index + m[0].search(new RegExp(PLACES, 'i'))));
+    if (!m) return false;
+    // "Patients at 30 hospitals were randomly assigned" and "wards randomly assigned 400 patients" are about people
+    const before = text.slice(0, m.index).split(/[.;:!?]/).pop(), people = new RegExp('\\b(?:' + PEOPLE + ')\\b', 'i');
+    return !(/\b(?:in|at|from|across|of)\s+(?:[\w,-]+\s+){0,3}$/i.test(before) && people.test(before)) && !/^\s+(?:about |nearly )?\d[\d,]*\s+[a-z]/i.test(text.slice(m.index + m[0].length));
   }
 
   // "95% CI, 11% to 36%" is about the same change, so its percentages aren't read as others

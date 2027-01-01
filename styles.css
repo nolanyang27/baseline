@@ -211,9 +211,6 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border: 4px s
 .color-key-bar, .dots-key-bar { height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--navy), var(--blue), var(--violet), var(--pink), var(--apricot)); }
 .color-key-ends, .dots-key-ends { display: flex; justify-content: space-between; }
 
-/* Once there's a clue to try, the two ends keep only their starting risk, and the picture gets the room */
-.scene:has(.clue:not([hidden])) :is(.end-rest, .end-note) { display: none; }
-
 /* ---------- 3. the clue, and checking it ---------- */
 
 .clue, .truth, .routes, .ask, .answer { display: grid; gap: 10px; }
@@ -236,12 +233,28 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border: 4px s
 .message { padding: 14px 18px; border: 2px solid var(--line); border-radius: var(--round); background: var(--raised); max-width: 44em; }
 .message.is-problem { border-color: var(--ink); }
 
-.risk-bar { position: relative; height: 26px; border-radius: 6px; background: #d9dbe5; }
-/* --low and --high run from 0 to 1 */
-.risk-bar::before { content: ""; position: absolute; inset: 0 auto 0 calc(var(--low, 0) * 100%); width: max(12px, calc((var(--high, 0) - var(--low, 0)) * 100%)); border-radius: 6px; background: var(--violet); }
-
-/* An odds ratio can leave two ranges: a second piece on the same bar */
-.risk-bar-too { position: absolute; inset: 0 auto 0 calc(var(--low, 0) * 100%); width: max(12px, calc((var(--high, 0) - var(--low, 0)) * 100%)); border-radius: 6px; background: var(--violet); }
+/* One scale from no one to everyone, drawn as a crowd. The columns in color are the risks that fit. --low and --high run from 0 to 1 */
+.risk:not([hidden]) { display: grid; gap: 10px; align-self: center; width: 100%; margin-top: clamp(20px, 4vh, 44px); --across: 100; --down: 25; }
+.risk-bar {
+  position: relative; aspect-ratio: var(--across) / var(--down);
+  --tile: calc(100% / var(--across)) calc(100% / var(--down));
+  --round: radial-gradient(circle closest-side, transparent 88%, var(--ground) 96%);
+}
+.risk-bar, .risk-bar::before, .risk-bar-too { background: var(--round) 0 0 / var(--tile), radial-gradient(circle at 36% 30%, var(--light), var(--body) 42%, var(--dark) 90%) 0 0 / var(--tile); }
+.risk-bar { --light: #fff; --body: #d3d6e4; --dark: #a9adc6; }
+.risk-bar::before, .risk-bar-too {
+  content: ""; position: absolute; inset: 0; --light: #f3a9f0; --body: #c445c6; --dark: #7d1f8f;
+  --from: calc(min(var(--low, 0), 0.99) * 100%); --until: calc(max(var(--high, 0), var(--low, 0) + 0.01) * 100%);
+  -webkit-mask: linear-gradient(90deg, transparent var(--from), #000 0 var(--until), transparent 0); mask: linear-gradient(90deg, transparent var(--from), #000 0 var(--until), transparent 0);
+}
+@supports (width: round(1px, 1px)) {
+  /* Whole columns, rounded as the sentence above rounds them */
+  .risk-bar::before, .risk-bar-too { --from: calc(min(round(var(--low, 0) * 100, 1), 99) * 1%); --until: calc(max(round(var(--high, 0) * 100, 1), round(var(--low, 0) * 100, 1) + 1) * 1%); }
+}
+.risk-bar::after { content: ""; position: absolute; inset: auto 0 -12px; height: 2px; background: var(--ink); }
+.scene:has(.risk:not([hidden])) .scene-frame { min-height: 0; }
+.scene:has(.either:not([hidden])) .risk { --down: 19; }
+.risk-ends { display: flex; justify-content: space-between; margin-top: 8px; color: var(--soft); font-size: 18px; font-weight: 600; }
 
 /* ...and one question settles which */
 .either:not([hidden]) { display: grid; gap: 10px; }
@@ -322,6 +335,7 @@ input[type="checkbox"] { flex: none; width: 22px; height: 22px; margin: 0; accen
 .summary-groups:not([hidden]) { display: flex; flex-wrap: wrap; gap: 14px 24px; margin-top: 24px; }
 label.summary-people { display: grid; gap: 6px; }
 #summary-drop { margin-top: 20px; }
+.summary-people select.field-input { width: auto; min-width: 9em; padding-right: 10px; }
 .summary-people .field-input { width: 7.5em; min-height: 44px; padding: 7px 14px; }
 .summary-axis, .summary-row { display: grid; grid-template-columns: 17em minmax(0, 1fr) 15em; gap: 4px 28px; }
 .summary-axis { position: relative; margin-top: 28px; color: var(--soft); font-size: 16px; }
@@ -354,7 +368,16 @@ label.summary-people { display: grid; gap: 6px; }
 .summary-note { max-width: 44em; padding: 10px 16px; border-left: 4px solid var(--line); line-height: 1.4; }
 .summary-note { border-left: 4px solid var(--ink); background: var(--raised); font-weight: 600; }
 #why-clue { margin-top: 28px; }
-#results-extra { margin-top: 48px; }
+#results-extra { margin-top: 72px; }
+/* Each set's score in the same size, hit or miss */
+#results-extra > h3, #results-second > h3 { font-size: clamp(28px, 3.2vw, 46px); font-weight: 800; line-height: 1.06; letter-spacing: -0.03em; text-wrap: balance; }
+.results-extra-score { margin-top: 12px; font-size: clamp(38px, 4.2vw, 62px); font-weight: 800; line-height: 1; letter-spacing: -0.04em; }
+/* The second version's run: the same kind of test, after the miss above */
+#results-second { margin: 72px calc(var(--edge) * -1) 0; padding: clamp(44px, 7vh, 80px) var(--edge); background: var(--ink); color: #fff; --blue: #565bf0; }
+#results-second .tile.is-outside { box-shadow: inset 0 0 0 2px #fff; }
+#results-second a { color: #fff; }
+#results-second a:focus-visible { outline-color: #fff; }
+#results-second ~ .scene-caption { margin-top: 32px; }
 #results > .scene-caption { margin-top: 20px; }
 
 /* Hit or miss: a mark and a word, never color alone */
@@ -370,8 +393,8 @@ label.summary-people { display: grid; gap: 6px; }
 @media (min-width: 1240px) {
   /* Whole rows: 18 is two rows of nine, and 20 is two of ten */
   #results-tiles { grid-template-columns: repeat(9, 1fr); }
-  #results-extra-tiles { grid-template-columns: repeat(10, 1fr); }
-  #results-tiles .tile, #results-extra-tiles .tile { padding: 11px; }
+  #results-extra-tiles, #results-second-tiles { grid-template-columns: repeat(10, 1fr); }
+  .results-tiles .tile { padding: 11px; }
   .results-tiles .tile strong::before { display: block; margin-bottom: 3px; font-size: 18px; line-height: 1; }
 }
 
@@ -384,8 +407,8 @@ label.summary-people { display: grid; gap: 6px; }
 .why > h2 { max-width: 15em; }
 .why-reason { max-width: 34em; margin-top: 20px; font-size: 22px; }
 .why-figures { margin-top: clamp(28px, 5vh, 56px); }
-.why-figures li { display: grid; grid-template-columns: minmax(6.4em, 36%) minmax(0, 32em); gap: 0 32px; align-items: baseline; padding: 18px 0 22px; border-top: 2px solid var(--ink); font-size: 22px; line-height: 1.4; }
-.why-figures strong { grid-row: 1 / span 2; font-size: clamp(64px, 9.5vw, 148px); font-weight: 900; line-height: 0.95; letter-spacing: -0.055em; white-space: nowrap; }
+.why-figures li { display: grid; grid-template-columns: minmax(6.4em, 36%) minmax(0, 32em); grid-template-rows: auto 1fr; gap: 0 32px; align-items: baseline; text-wrap: pretty; padding: 18px 0 22px; border-top: 2px solid var(--ink); font-size: 22px; line-height: 1.4; }
+.why-figures strong { grid-row: 1 / span 2; font-size: clamp(64px, 9.5vw, 148px); font-weight: 900; line-height: 0.9; letter-spacing: -0.055em; text-wrap: balance; }
 .why-figures a, .why-source { grid-column: 2; justify-self: start; margin-top: 6px; color: var(--soft); font-size: 16px; }
 .why-class { margin-top: 12px; padding-top: 22px; border-top: 2px solid var(--ink); font-size: 22px; }
 
@@ -550,6 +573,11 @@ th, td { padding: 6px 20px 6px 0; border-bottom: 1px solid var(--line); text-ali
   .is-group { font-size: 24px; }
   .is-note, .is-note.is-foot { font-size: 18px; }
   .is-note.is-foot { width: 500px; }
+  .why-figures li { font-size: 27px; }
+  .why-figures a, .why-source { font-size: 19px; }
+  .method-step p { font-size: 20px; }
+  .wall-row, .wall-axis, .tile { font-size: 18px; }
+  .wall-row { min-height: 34px; }
   .study-choice strong { font-size: 30px; }
   .section-lead, .width-words, .width-answer { font-size: 23px; }
   .width-words strong { font-size: 32px; }
@@ -559,6 +587,8 @@ th, td { padding: 6px 20px 6px 0; border-bottom: 1px solid var(--line); text-ali
 /* ---------- tablets ---------- */
 
 @media (max-width: 1000px) {
+  .width-try { grid-template-columns: 1fr; gap: 14px; }
+  .width-words { min-height: 0; }
   .wall-row { grid-template-columns: 13em 1fr 5.5em; }
   .wall-axis { margin-left: calc(13em + 16px); }
   .summary-axis, .summary-row { grid-template-columns: 10em minmax(0, 1fr) 9em; gap: 4px 18px; }
@@ -661,6 +691,8 @@ th, td { padding: 6px 20px 6px 0; border-bottom: 1px solid var(--line); text-ali
   .study-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .study-table tr { padding: 12px 0; border-bottom: 1px solid var(--line); }
   .tiles, .results-tiles { grid-template-columns: repeat(2, 1fr); }
+  .risk:not([hidden]) { --down: 60; }
+  .scene:has(.either:not([hidden])) .risk { --down: 42; }
   .width-plot { height: 340px; }
   .width-try { grid-template-columns: 1fr; gap: 12px; }
   .width-row { grid-template-columns: 1fr auto; gap: 2px 10px; }
@@ -677,6 +709,8 @@ th, td { padding: 6px 20px 6px 0; border-bottom: 1px solid var(--line); text-ali
 /* ---------- short windows ---------- */
 
 @media (min-width: 641px) and (max-height: 760px) {
+  .color-key, .dots-key { width: 240px; }
+  .risk:not([hidden]) { --down: 15; }
   .scene { min-height: 576px; }
   .scene-top { padding-top: 0; }
   .end-counts, .end-note, .scene-caption, .dots-caption { font-size: 15px; }

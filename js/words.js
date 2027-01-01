@@ -266,7 +266,7 @@
 
   B.words = {
     say,
-    whole, up, people, outOf, share, risk, risks, eitherShare, counts, treatedPer, changeText, notClear,
+    whole, up, people, outOf, baseFor, share, risk, risks, eitherShare, counts, treatedPer, changeText, notClear,
     problem, problems, lessCertain, agreeNote, printed, mine, soft
   };
 

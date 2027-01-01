@@ -125,7 +125,7 @@
     for (let n = 0; n <= 100; n += 5) { const long = n % 25 === 0; ctx.fillRect(x(n / 100) - 1, floor(), 2, long ? 10 : 5); if (long) words(n + '%', n === 100 ? width : n ? x(n / 100) : 0, height - 4, n === 100 ? 'right' : n ? 'center' : 'left'); }
     if (turn === 1) b.risks.forEach((range, i) => {
       const text = percent(range[0]) + ' to ' + percent(range[1]), left = i === 1;
-      words(text, left ? x(range[0]) - 9 : x(range[1]) + 9, floor() - 13, left ? 'right' : 'left', 800, INK);
+      words(text, left ? x(range[0]) - 9 : x(range[1]) + 9, floor() - (left && small ? 35 : 13), left ? 'right' : 'left', 800, INK);
     });
 
     // The risk being tried

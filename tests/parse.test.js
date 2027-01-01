@@ -374,9 +374,11 @@ test('rates per 1,000 people are not the size of the study', () => {
 });
 
 test('whole places put in groups together are told apart from people', () => {
-  for (const s of ['A cluster-randomised trial of 40 villages', 'Thirty schools were randomly assigned', 'We randomly assigned 30 rural clinics', 'cluster randomized trial', 'a clustered trial'])
+  for (const s of ['A cluster-randomised trial of 40 villages', 'Thirty schools were randomly assigned', 'We randomly assigned 30 rural clinics', 'cluster randomized trial', 'a clustered trial',
+    'In 40 villages randomly assigned, nets cut malaria risk by 30%', '20 schools were split at random', 'Villages were assigned by lottery', 'Researchers randomized 24 nursing homes', 'We split 20 schools at random'])
     assert.equal(B.isCluster(s), true, s);
-  for (const s of ['4,000 patients at 30 hospitals were randomly assigned', 'A randomized trial in 12 schools of 900 teens', 'Trial of a drug for cluster headache', 'Randomly assigned patients in 40 clinics'])
+  for (const s of ['4,000 patients at 30 hospitals were randomly assigned', 'A randomized trial in 12 schools of 900 teens', 'Trial of a drug for cluster headache', 'Randomly assigned patients in 40 clinics',
+    'In 40 hospitals, patients were randomly assigned', '900 teens from 20 schools were split at random', 'Nurses in 12 wards randomly assigned 400 patients', 'In 30 clinics, 2,000 people were randomized', 'Patients at 12 centers randomly assigned to the drug'])
     assert.equal(B.isCluster(s), false, s);
 });
 

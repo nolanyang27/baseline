@@ -2,7 +2,7 @@
 
 Plain scripts with no page code in them. Each adds functions to `window.Baseline` (or `globalThis.Baseline` in Node). Load them in this order:
 
-`parse.js`, `count.js`, `recover.js`, `odds.js`, `agree.js`, `printed.js`, and `simulate.js` if you want made-up trials.
+`parse.js`, `count.js`, `recover.js`, `odds.js`, `agree.js`, `printed.js`, `words.js` for the sentences, and `simulate.js` if you want made-up trials.
 
 ## From a headline to what it could mean
 
@@ -39,6 +39,16 @@ const gone = B.ruledOut(claim, [k], dots);             // one byte for each dot:
 ## Printed numbers
 
 `B.readRow({ name, ratio, low, high, p })` reads what was typed, and `B.workOut(rows, { nc, nt }, { measure })` checks that the numbers fit together before it works anything out.
+
+## Made-up trials
+
+```js
+const set = B.simulate({ nc: 4681, nt: 4680, risk: 0.07, ratio: 0.75, seed: 1 }).run(10000);
+set.summary(); // { n, answered, inside, unclear, refused, ratio, risk, helped, meanAll, meanClear }
+```
+
+- Here `helped` counts fewer as plus and more as minus. `workBack` is the other way round: its `change` has fewer as minus.
+- Never show `inside` as accuracy. Each interval is made with a formula the engine knows, so it only shows that the algebra runs backwards.
 
 ## What not to change
 

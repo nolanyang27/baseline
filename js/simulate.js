@@ -1,14 +1,17 @@
 /*
  * Made-up trials, thousands a second. You set the world: how common the outcome
  * really is, what the treatment really does, and how many people are in each
- * group. Each trial then flips a coin for every person, prints its ratio and 95%
- * interval the way a study would, rounded to two decimals, and hands Baseline only
- * those printed numbers. Nobody has to be trusted: the true count is known, so
- * every answer can be marked.
+ * group. Each trial then flips a coin for every person and prints its ratio and
+ * 95% interval the way a study would, rounded to two decimals. Baseline gets those,
+ * the group sizes and the kind of ratio.
  *
- * Two things show up when thousands run at once. Chance moves the ratio a lot and
- * the interval's width very little, which is why the width gives the risk away. And
- * the trials that come out clear exaggerate what the treatment does.
+ * It nearly always gets the risk back, because each interval is made with a formula
+ * it knows. So this shows that the algebra runs backwards. It is not a score: the
+ * real trials in results/ are the test.
+ *
+ * Two other things show up when thousands run at once. Chance moves the ratio a lot
+ * and the interval's width very little, which is why the width gives the risk away.
+ * And the trials that come out clear exaggerate what the treatment does.
  */
 (function (root) {
   'use strict';

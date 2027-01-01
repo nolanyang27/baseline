@@ -39,7 +39,7 @@
     $('results-second').hidden = false;
     $('results-second-score').textContent = score(rows);
     $('results-second-why').textContent = 'The goal was 16. The first version gets ' + count(rows.filter(r => r.first)) + ' of the same 20. For ' + count(two) +
-      ' odds ratios Baseline gave two ranges, and ' + count(two.filter(r => r.inside)) + ' of those held the true risk in one of them.';
+      ' odds ratios Baseline gave two ranges, and ' + count(two.filter(r => r.inside)) + ' of those held the true risk in one of them. Counting those as misses, it\u2019s ' + count(rows.filter(r => r.inside && !two.includes(r))) + ' of 20.';
     fill($('results-second-tiles'), rows);
   }
   $('results').hidden = false;

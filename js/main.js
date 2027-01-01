@@ -422,7 +422,7 @@
     };
     text('either-question', say.whichRisk(now.names));
     box.textContent = '';
-    now.parts.forEach((part, at) => add(W.eitherShare([part.risk]), () => pickRisk(Object.assign({ at }, part))));
+    now.parts.forEach((part, at) => add(W.share(part.risk[0], part.risk[1], W.baseFor(now.parts[0].risk[0])), () => pickRisk(Object.assign({ at }, part))));
   }
 
   // The field closes on what's left. The count falls with it, then the answer shows.
