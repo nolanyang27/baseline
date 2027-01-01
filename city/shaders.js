@@ -92,7 +92,7 @@
       // the sky's light: what is left of the sun from the left, the moon from the right
       float dusk = 1. - clamp(uDay, 0., 1.), dawn = clamp(uDay - 1., 0., 1.);
       vec3 sun = skyAt(.0), L = normalize(vec3(mix(-.86, .9, dawn), .10, .32)), M = normalize(vec3(.62, .55, .45));
-      vec3 light = mix(vec3(.020, .027, .052), vec3(.022, .022, .040), dusk) + dawn * vec3(.16, .15, .19);
+      vec3 light = mix(vec3(.030, .041, .078), vec3(.022, .022, .040), dusk) + dawn * vec3(.16, .15, .19);
       light *= roof ? 1.5 : 1.;
       light += sun * (.115 * dusk + .30 * dawn) * max(dot(vN, L), 0.) + vec3(.030, .040, .070) * max(dot(vN, M), 0.) * (1. - .5 * dusk) * (1. - dawn);
       light += vec3(.17, .165, .17) * exp(-vP.y * .17) * uGlow * (front ? 1. : .5);      // lamps along the street

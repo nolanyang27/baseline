@@ -1,0 +1,147 @@
+'use strict';
+const test = require('node:test'), assert = require('node:assert/strict'), path = require('path');
+for (const f of ['parse', 'count', 'recover', 'odds', 'agree', 'printed', 'words', 'own-read']) require(path.join(__dirname, '../js', f + '.js'));
+const B = globalThis.Baseline, O = B.own;
+const typed = (s, more) => Object.assign(O.fields(B.parse(s)), more);
+const ready = (s, more) => { const r = O.check(B.parse(s), typed(s, more)); assert.equal(r.problem, undefined, s + ': ' + r.problem); return r; };
+const DRUG = 'Drug cuts deaths by 9% in trial of 20,127 patients';
+
+test('a headline fills the boxes, and equal groups are assumed when it gives one total', () => {
+  assert.deepEqual(O.fields(B.parse(DRUG)), { change: '9', direction: 'lower', nc: '10,064', nt: '10,063', trial: true, rough: false });
+  const r = ready(DRUG);
+  assert.equal(r.claim.equalAssumed, true);
+  assert.equal(r.kind, 'helped');
+  assert.equal(B.count(r.claim).total, 502909);
+});
+
+test('edited boxes win over the headline, and the groups are no longer assumed', () => {
+  const r = ready(DRUG, { nc: '10,067', nt: '10060' });
+  assert.deepEqual([r.claim.nc, r.claim.nt, r.claim.equalAssumed], [10067, 10060, false]);
+});
+
+test('only a randomized trial helps or harms anyone', () => {
+  assert.equal(ready(DRUG, { trial: false }).kind, 'neutral');
+  assert.equal(ready('Hormone pills raise breast cancer risk 26%, trial of 16,608 women').kind, 'harmed');
+  assert.equal(ready('Therapy raises survival by 20% in trial of 900 patients').kind, 'neutral');
+});
+
+test('every refusal names a sentence and the box to fix', () => {
+  const no = (s, more) => { const r = O.check(B.parse(s), typed(s, more)); return [r.problem, r.box]; };
+  assert.deepEqual(no('Pill cuts risk by 50%'), ['no-people', 'nt']);
+  assert.deepEqual(no('Pill cuts risk by 50%', { nt: '500' }), ['one-group', 'nc']);
+  assert.deepEqual(no(DRUG, { change: 'lots' }), ['not-a-number', 'change']);
+  assert.deepEqual(no(DRUG, { change: '120' }), ['over-100', undefined]);
+  assert.deepEqual(no(DRUG, { nc: '1', nt: '1' }), ['too-few', undefined]);
+  assert.deepEqual(no('', {}), ['empty', undefined]);
+  assert.deepEqual(no('Coffee is good for you', {}), ['no-change', undefined]);
+  assert.deepEqual(no('The drug cut deaths by 9% (95% CI 3% to 15%) in 20,127 patients'), ['study', undefined]);
+  assert.equal(O.check(B.parse('Death rate fell from 4% to 2%, 900 people'), typed('Death rate fell from 4% to 2%, 900 people')).problem, 'absolute');
+});
+
+test('a refusal always comes with words', () => {
+  for (const s of ['', 'Coffee is good', 'Pill cuts risk by 50%', 'Death rate fell from 4% to 2%, 900 people', 'Cut by 20%, 5% and 30%, 900 people', 'cut risk 9% (95% CI 3% to 15%), 900 people']) {
+    const reading = B.parse(s), r = O.check(reading, O.fields(reading));
+    if (r.problem) assert.ok(r.words.length > 20, s);
+  }
+});
+
+test('each stop of the slider is a real result, from the lowest to the highest', () => {
+  const r = ready(DRUG), all = B.count(r.claim), stops = O.stops(B.points(r.claim), all, 301);
+  assert.equal(stops.length, 301);
+  assert.deepEqual([stops[0].c, stops[0].t], [all.least.c, all.least.t]);
+  assert.deepEqual([stops[300].c, stops[300].t], [all.most.c, all.most.t]);
+  for (let i = 1; i < stops.length; i++) assert.ok(stops[i].helped >= stops[i - 1].helped, 'never goes back at ' + i);
+  for (const s of stops) {
+    assert.ok(Math.abs(B.per10k(s.c, r.claim.nc, s.t, r.claim.nt) - s.helped) < 1e-9);
+    assert.equal(Math.round(100 * (1 - s.t / r.claim.nt / (s.c / r.claim.nc))), 9);
+  }
+});
+
+test('a headline with few results still gets a full slider', () => {
+  const r = ready('Breathing setting cuts odds of lung trouble by 58%, trial of 292 patients'), all = B.count(r.claim), stops = O.stops(B.points(r.claim), all, 301);
+  assert.equal(stops.length, 301);
+  assert.ok(stops.every(s => s.c >= 0));
+});
+
+test('the city gets whole windows that never pass 10,000', () => {
+  const helped = ready(DRUG), harmed = ready('Hormone pills raise breast cancer risk 26%, trial of 16,608 women');
+  assert.deepEqual(O.people(helped, { c: 1613, t: 1463 }), { still: 1454, changed: 149, maybe: 0, kind: 'helped' });
+  const more = O.people(harmed, { c: 124, t: 166 });
+  assert.equal(more.still, Math.round(124 / 8304 * 10000));
+  assert.equal(more.kind, 'harmed');
+  const wide = O.people(helped, { treated: [0.9, 1], risk: [1, 1], helped: [900, 4000] });
+  assert.ok(wide.still + wide.changed + wide.maybe <= 10000);
+  assert.equal(wide.maybe, 3100);
+});
+
+test('the interval of a real trial leaves the published number inside', () => {
+  const r = ready(DRUG), got = O.interval('0.85 to 0.97', r);
+  assert.equal(got.problem, undefined);
+  assert.equal(got.parts.length, 1);
+  const real = B.per10k(1613, 10067, 1463, 10060);
+  assert.ok(got.helped[0] <= real && real <= got.helped[1], got.helped.join());
+  assert.ok(got.left.total > 0 && got.left.total < 502909);
+});
+
+test('an odds ratio can leave two risks, and picking one narrows the sky', () => {
+  const r = ready('Breathing setting cuts odds of lung trouble by 58%, trial of 292 patients', { nc: '147', nt: '145' }), got = O.interval('0.18 to 0.99', r);
+  assert.equal(got.problem, undefined);
+  assert.equal(got.parts.length, 2);
+  for (const part of got.parts) assert.equal(part.clue.kind, 'side');
+});
+
+test('intervals Baseline can’t use are refused in words, with the count as the way on when it helps', () => {
+  const r = ready(DRUG);
+  const words = (s, claim = r) => { const got = O.interval(s, claim); assert.ok(got.problem && got.words.length > 20, s + ' ' + got.problem); return got; };
+  assert.equal(words('about one').problem, 'not-an-interval');
+  assert.equal(words('1.1 to 1.7').problem, 'too-coarse');
+  assert.equal(words('1.1 to 1.7').ask, true);
+  assert.equal(words('0.20 to 0.30').problem, 'ratio-outside');
+  const villages = ready('Nets cut malaria risk by 30% in cluster randomized trial of 9,000 people');
+  assert.equal(words('0.60 to 0.82', villages).problem, 'cluster');
+  const pooled = ready('Drug cuts deaths by 9%, meta-analysis of 20,127 patients');
+  assert.equal(words('0.85 to 0.97', pooled).problem, 'pooled');
+});
+
+test('an interval that includes no change says so and never says helped', () => {
+  const got = O.interval('0.80 to 1.04', ready(DRUG));
+  assert.equal(got.none, true);
+  assert.ok(got.parts.length >= 1);
+});
+
+test('a count answers the question, typed any way', () => {
+  const r = ready(DRUG);
+  for (const [n, of] of [['1,613', '10,064'], ['1613 of 10064', ''], ['1613 out of 10,064', '5']]) {
+    const got = O.answer(n, of, r);
+    assert.equal(got.problem, undefined, n);
+    assert.equal(got.left.risk[0], 1613 / 10064);
+  }
+  const part = O.answer('16%', '10,064', r);
+  assert.ok(part.left.total > 1 && part.left.risk[0] >= 0.155 && part.left.risk[1] < 0.165);
+  for (const [n, of] of [['', '10,064'], ['lots', '10,064'], ['20,000', '10,064'], ['3', '10,064'], ['140%', '10,064'], ['-4', '100']]) assert.ok(O.answer(n, of, r).words.length > 20, n);
+});
+
+test('the sentence a headline could have said names what happened when it’s known', () => {
+  const r = ready(DRUG);
+  assert.equal(O.sentence(r, { parts: [{ risk: [0.14, 0.22], treated: [0.12, 0.2] }], helped: [107, 209] }),
+    'In a study of 20,127 people, about 14 to 22 in every 100 in the comparison group had the outcome, and about 12 to 20 in every 100 in the treated group did.');
+  r.names.had = 'died';
+  assert.equal(O.sentence(r, { parts: [{ risk: [0.16, 0.16], treated: [0.15, 0.15] }], helped: [1, 1] }, true).includes('comparison group died, and 15 in every 100'), true);
+  assert.equal(O.sentence(r, { parts: [{ risk: [0.16, 0.24], treated: [0, 0] }, { risk: [0.8, 0.88], treated: [0, 0] }], helped: [900, 1500] }),
+    'In a study of 20,127 people, either 16 to 24 or 80 to 88 in every 100 in the comparison group died. Whichever it was, 900 to 1,500 of every 10,000 treated were helped.');
+});
+
+test('the key to the city says who each window is', () => {
+  const r = ready(DRUG), text = (read, p) => O.key(read, p).map(row => row.part + ': ' + row.text);
+  r.names.had = 'died';
+  assert.deepEqual(text(r, { still: 1454, changed: 149, maybe: 0, kind: 'helped' }), ['changed: 149 helped', 'still: 1,454 died even so']);
+  assert.deepEqual(text(r, { still: 1632, changed: 108, maybe: 100, kind: 'helped' }), ['changed: 108 helped', 'maybe: Up to 100 more helped', 'still: About 1,632 died even so']);
+  assert.deepEqual(text(r, { still: null, changed: 0, maybe: 0, kind: 'helped' }), ['changed: Under 1 helped']);
+  const other = ready(DRUG, { trial: false });
+  assert.deepEqual(text(other, { still: 1454, changed: 149, maybe: 0, kind: 'neutral' }), ['changed: 149 fewer', 'still: 1,454 had the outcome either way']);
+});
+
+test('the answer always says how far chance reaches', () => {
+  const r = ready(DRUG), got = O.interval('0.85 to 0.97', r);
+  assert.match(O.doubts(r, got), /^That covers rounding and the formulas, not chance\. The study.s own interval allows 41 to 330\./);
+});

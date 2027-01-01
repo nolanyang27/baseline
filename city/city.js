@@ -290,12 +290,13 @@
     sky: { x: 0, y: .10, z: 2.05, shift: .84 },
     line: { x: 0, y: .10, z: 1.62, shift: .78 },
     chart: { x: 0, y: .12, z: 1.02, shift: .58 },
-    wide: { x: 0, y: .12, z: 1.34, shift: .62 }
+    wide: { x: 0, y: .12, z: 1.34, shift: .62 },
+    own: { x: 0, y: .12, z: 1.62, shift: .74, side: .36 }
   };
-  const NARROW = { front: { shift: .12 }, story: { shift: .30 }, sky: { shift: .62, z: 1.5 }, line: { shift: .55, z: 1.4 }, chart: { shift: .34 }, wide: { shift: .42, z: 1.16 } };
-  const cam = { x: 0, y: .16, z: 1, shift: .30 };
+  const NARROW = { front: { shift: .12 }, story: { shift: .30 }, sky: { shift: .62, z: 1.5 }, line: { shift: .55, z: 1.4 }, chart: { shift: .34 }, wide: { shift: .42, z: 1.16 }, own: { shift: -.12, z: 1.5, side: 0 } };
+  const cam = { x: 0, y: .16, z: 1, shift: .30, side: 0 };
   let camFrom = null, camTo = null, camT = 1, camFor = 1.8, tiltX = 0, tiltY = 0, aimX = 0, aimY = 0;
-  const pose = name => Object.assign({}, POSES[name] || POSES.front, wide < .9 ? NARROW[name] : null);
+  const pose = name => Object.assign({ side: 0 }, POSES[name] || POSES.front, wide < .9 ? NARROW[name] : null);
   function go(name, seconds) {
     const p = typeof name === 'string' ? pose(name) : name;
     camFrom = Object.assign({}, cam); camTo = p; camT = 0; camFor = calm.matches ? .01 : seconds == null ? 2.2 : seconds || .01;
@@ -309,6 +310,7 @@
     camera.near = 1; camera.far = 4000;
     camera.updateProjectionMatrix();
     camera.projectionMatrix.elements[9] = cam.shift;      // lens shift
+    camera.projectionMatrix.elements[8] = -cam.side;
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     camera.updateMatrixWorld();
     u.uEye.value.copy(e);
@@ -384,8 +386,15 @@
   const skyWant = { uShow: 0, uBorn: 0, uSweep: 0, uFlat: 0, uFew: 0 }, skyRate = { uShow: 1.6, uBorn: .42, uSweep: .40, uFlat: .55, uFew: 1.2 };
   const line01 = { uBorn: 1, uSweep: 1, uFlat: 1, uFew: 1, uShow: 1 };
   const flatT = { v: 0 };
-  function archShape() {
+  let archAt = '';
+  function archShape(name) {
     const tall = wide < .9;
+    archAt = name = name == null ? archAt : name;
+    if (name === 'own') {                                  // beside the card, or above it on a phone
+      su.uArch.value.set(tall ? 0 : .36, tall ? .36 : -.34, tall ? .84 : .50, tall ? .42 : .98); su.uAngles.value.set(.16, Math.PI - .16, tall ? .15 : .145, 0);
+      su.uLine.value.set(tall ? -.84 : -.16, tall ? .84 : .9, .4, .2);
+      return;
+    }
     su.uArch.value.set(0, tall ? -.30 : -.58, tall ? .88 : .87, tall ? .82 : 1.20);
     su.uAngles.value.set(tall ? .10 : .26, Math.PI - (tall ? .10 : .26), tall ? .17 : .155, 0);
     su.uLine.value.set(tall ? -.84 : -.80, tall ? .84 : .80, tall ? .02 : -.02, tall ? .15 : .19);
@@ -567,7 +576,7 @@
   }
   function step(dt, now) {
     u.uTime.value = now % 1000;
-    if (camT < 1) { camT = Math.min(1, camT + dt / camFor); const k = camT < .5 ? 4 * camT ** 3 : 1 - (-2 * camT + 2) ** 3 / 2; for (const a of ['x', 'y', 'z', 'shift']) cam[a] = mix(camFrom[a], camTo[a], k); }
+    if (camT < 1) { camT = Math.min(1, camT + dt / camFor); const k = camT < .5 ? 4 * camT ** 3 : 1 - (-2 * camT + 2) ** 3 / 2; for (const a of ['x', 'y', 'z', 'shift', 'side']) cam[a] = mix(camFrom[a], camTo[a], k); }
     tiltX += (aimX - tiltX) * (1 - Math.exp(-dt * 2)); tiltY += (aimY - tiltY) * (1 - Math.exp(-dt * 2));
     const jump = calm.matches ? 99 : 1;
     for (const k in skyWant) su[k].value = near(su[k].value, skyWant[k], dt * skyRate[k] * jump);
@@ -633,7 +642,7 @@
   function pause() { running = false; }
 
   const City = root.City = {
-    N, start, pause, resume, go, sign, people, dark, sky: setSky, keep, unroll, roll, hideSky, skyPoint, starAt, trials, home, chartPoint, project, chart,
+    N, start, pause, resume, go, sign, people, dark, sky: setSky, keep, unroll, roll, hideSky, skyPoint, starAt, trials, home, arch: archShape, chartPoint, project, chart,
     onframe: [], onrebuild: null, held: false, fixed: false,
     dim: v => { wantDim = v; }, day: v => { wantDay = v; }, glow: v => { wantGlow = v; },
     now: () => state, plan, cam, step, draw,

@@ -217,12 +217,13 @@
     trial() { City.day(1); City.home(); showTrial(0); },
     luck() { City.day(1); City.hideSky(); City.go('chart'); showLuck('found'); later(6500, () => { if (view === 'found') showLuck('width'); }); },
     four() { City.day(1); City.hideSky(); City.home(); City.go('wide'); worked = false; ill = 0; showFour(); },
-    own() { City.day(1); City.hideSky(); City.home(); City.go('story'); if (window.Own) window.Own.enter(); },
+    own() { City.day(1); City.hideSky(); City.home(); City.go('own'); City.arch('own'); if (window.Own) window.Own.enter(); },
     end() { City.day(2); City.hideSky(); City.home(); City.go('front'); City.sign('50%'); }
   };
   const scenes = [...document.querySelectorAll('[data-scene]')];
   function enter(name) {
     if (name === at) return;
+    if (at === 'own') { if (window.Own) window.Own.leave(); City.arch(''); }
     at = name; turn++; unmark();
     for (const s of scenes) s.classList.toggle('is-on', s.dataset.scene === name);
     document.body.dataset.at = name;

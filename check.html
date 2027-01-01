@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check a study’s printed numbers | Baseline</title>
+<meta name="description" content="Type a study’s ratios and intervals. Baseline checks that they fit together, then shows each one as people out of 10,000.">
+<meta name="theme-color" content="#070B18">
+<link rel="stylesheet" href="city/own.css">
+<link rel="stylesheet" href="city/check.css">
+</head>
+<body>
+<header class="check-top"><a class="check-home" href="index.html">Baseline</a><a class="own-link" href="index.html#own">Try a headline instead</a></header>
+<main class="own check" data-kind="neutral">
+  <section class="check-view" aria-labelledby="check-title">
+    <h1 class="check-title" id="check-title">Do the printed numbers fit?</h1>
+    <p class="check-lead">Each tower is 10,000 people treated, one window each. The lit windows are how many it changed.</p>
+    <div class="own-examples" id="check-examples" role="group" aria-label="Studies to try"></div>
+
+    <div class="check-result" id="check-result" hidden>
+      <h2 class="check-says" id="check-says" tabindex="-1"></h2>
+      <p class="own-label" id="check-note" role="status"></p>
+      <ol class="check-street" id="check-street"></ol>
+      <ul class="check-key" id="check-key" aria-label="What each window shows">
+        <li class="is-fewer">helped, or fewer with the outcome</li><li class="is-extra">extra with the outcome</li><li class="is-maybe">up to this many</li><li class="is-still">had it either way</li>
+      </ul>
+      <div class="check-more" id="check-more" aria-live="polite" hidden><h3 class="own-ask" id="check-more-name"></h3><p id="check-more-text"></p><p class="own-note" id="check-more-doubt"></p></div>
+    </div>
+  </section>
+
+  <form class="own-card check-form" id="check-form" novalidate aria-labelledby="check-form-title">
+    <h2 class="check-form-title" id="check-form-title">The study’s numbers</h2>
+    <p class="own-label">Type them just as they’re printed.</p>
+    <div class="check-rows" id="check-rows"></div>
+    <button class="own-link" id="check-add" type="button">Add another result</button>
+    <div class="own-fields check-sizes">
+      <label><span>People treated</span><input id="check-nt" inputmode="numeric" autocomplete="off"></label>
+      <label><span>Comparison group</span><input id="check-nc" inputmode="numeric" autocomplete="off"></label>
+      <label class="check-wide"><span>Kind of ratio</span><select id="check-kind"><option value="">Risk or hazard ratio</option><option value="odds">Odds ratio</option></select></label>
+      <label class="own-check"><input type="checkbox" id="check-trial"><span>A randomized trial: each person was put in one of two groups by chance</span></label>
+    </div>
+    <p class="own-message" id="check-message" role="alert" hidden></p>
+    <button class="own-go" type="submit">Check these numbers</button>
+  </form>
+</main>
+<script src="js/parse.js"></script>
+<script src="js/count.js"></script>
+<script src="js/recover.js"></script>
+<script src="js/odds.js"></script>
+<script src="js/agree.js"></script>
+<script src="js/printed.js"></script>
+<script src="js/words.js"></script>
+<script src="js/own-read.js"></script>
+<script src="js/printed-examples.js"></script>
+<script src="js/check.js"></script>
+</body>
+</html>

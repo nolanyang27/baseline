@@ -139,3 +139,13 @@ h1 { font-size: clamp(44px, 7.6vw, 124px); line-height: .96; text-shadow: 0 2px 
 .k-amber { --c: #B4602C; }
 .four-key { position: absolute; left: var(--gutter); bottom: 34px; }
 @media (max-width: 760px) { .four-key { bottom: 84px; flex-wrap: wrap; gap: 2px 14px; } }
+
+/* 7. your own headline */
+.own { --own-harmed-still: #B4602C; min-height: 130vh; align-items: flex-start; }
+.own .own-card { position: sticky; top: 88px; transition: opacity .6s; }
+.own:not(.is-on) .own-card { opacity: 0; }
+
+/* 8. first light */
+#end h2 { font-size: clamp(44px, 7.6vw, 124px); }
+.end-act { flex-wrap: wrap; row-gap: 10px; } .end-act .body { flex: 1 0 100%; text-align: center; margin: 0; max-width: none; font-size: clamp(19px, 1.9vw, 30px); font-weight: 700; letter-spacing: -.02em; }
+a.go { text-decoration: none; display: inline-block; }

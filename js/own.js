@@ -1,0 +1,313 @@
+/*
+ * "Try your own headline", step by step over the city:
+ *   read      the headline, and how it was read
+ *   range     every result that fits, with a slider that changes the city
+ *   interval  the study's 95% interval, and then the answer
+ *   ask       the question to send when there isn't one, and then the answer
+ * What each step works out is in own-read.js. The city is City.people, City.sky and City.keep.
+ */
+(function () {
+  'use strict';
+  const B = window.Baseline, W = B.words, O = B.own, say = W.say;
+  const $ = id => document.getElementById(id), box = $('own');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const STOPS = 301;
+
+  // Real trials, with the interval each study prints. Numbers and sources are in trials.js and examples.js.
+  const EXAMPLES = [
+    { label: 'Bleeding drug, 9%', had: 'died', text: 'Drug cuts deaths by 9% in trial of 20,127 patients', clue: '0.85 to 0.97', from: 'the CRASH-2 trial, 2010' },
+    { label: 'Hormone pills, 26%', had: 'got breast cancer', text: 'Hormone pills raise breast cancer risk 26%, trial of 16,608 women', clue: '1.00 to 1.59', from: 'the Women\u2019s Health Initiative trial, 2002' },
+    { label: 'Vaccine, 95%', had: 'got Covid-19', text: 'Vaccine 95% effective in trial of 36,523 people', clue: '90.3% to 97.6%', from: 'the Pfizer vaccine trial, 2020' },
+    { label: 'Lung trouble, 58%', had: 'had lung trouble', text: 'Breathing setting cuts odds of lung trouble by 58%, trial of 145 treated patients and 147 controls', clue: '0.18 to 0.99', from: 'a chest surgery trial, 2019' }
+  ];
+
+  let reading = null;  // what parse.js made of the headline
+  let read = null;     // the claim, its names and kind
+  let all = null, points = null, stops = [], shown = null; // every result, the stars, the slider, and what the city shows
+  let here = false, sweep = 0;
+
+  /* ---------- the city ---------- */
+
+  // The page works the same without it
+  const city = (name, arg) => { if (here && window.City && window.City[name]) window.City[name](arg); };
+  let kept = null;
+  function people(p) { shown = p; city('people', p); }
+  function sky(p) { points = p; kept = null; city('sky', p); }
+  function keep(bytes) { kept = bytes; city('keep', bytes || new Uint8Array(points.n)); }
+
+  // The scene is on screen: give the city back what this scene was showing
+  function enter() {
+    if (here) return;
+    here = true;
+    if (points) { city('sky', points); if (kept) city('keep', kept); }
+    city('people', shown || { still: 0, changed: 0, maybe: 0, kind: 'neutral' });
+  }
+  function leave() { here = false; cancelAnimationFrame(sweep); }
+
+  /* ---------- moving between steps ---------- */
+
+  const text = (id, s) => { $(id).textContent = s; };
+  const part = name => box.querySelector('.own-step[data-step="' + name + '"]');
+  function go(name, focus) {
+    cancelAnimationFrame(sweep);
+    message('');
+    box.dataset.step = name;
+    for (const s of box.querySelectorAll('.own-step')) s.hidden = s.dataset.step !== name;
+    const at = focus || part(name).querySelector('[tabindex="-1"]');
+    if (at) at.focus({ preventScroll: true });
+    // On a phone the card is taller than the screen, so a new step starts where its top can be seen
+    const top = box.querySelector('.own-card').getBoundingClientRect().top;
+    if (top < 0) scrollBy({ top: top - innerHeight * 0.3, behavior: still.matches ? 'instant' : 'smooth' });
+  }
+  function message(s, input) {
+    for (const f of box.querySelectorAll('[aria-invalid]')) f.removeAttribute('aria-invalid');
+    for (const m of box.querySelectorAll('[data-message]')) { m.hidden = !s || m.closest('.own-step').hidden; m.textContent = s || ''; }
+    if (input) { input.setAttribute('aria-invalid', 'true'); input.focus(); }
+  }
+  for (const b of box.querySelectorAll('[data-back]')) b.addEventListener('click', () => b.dataset.back === 'read' ? home() : range());
+
+  /* ---------- 1. the headline ---------- */
+
+  const BOXES = { change: 'own-change', direction: 'own-direction', nc: 'own-nc', nt: 'own-nt', trial: 'own-trial', rough: 'own-rough' };
+  const typed = () => Object.fromEntries(Object.entries(BOXES).map(([k, id]) => [k, $(id).type === 'checkbox' ? $(id).checked : $(id).value]));
+  const example = () => EXAMPLES.find(e => e.text === $('own-text').value.trim());
+
+  function openFields(open) {
+    $('own-fields').hidden = !open;
+    $('own-edit').setAttribute('aria-expanded', open);
+    text('own-edit', open ? 'Done' : 'Change');
+  }
+  // "Read as 9% lower risk, 10,063 treated and 10,064 not, in a randomized trial."
+  function how() {
+    const t = typed(), groups = t.nt && t.nc;
+    $('own-how').hidden = !t.change && !groups;
+    text('own-how-text', 'Read as ' + (t.change ? t.change + '% ' + t.direction + (t.direction.includes('odds') ? '' : ' risk') : 'no clear change') + ', ' +
+      (groups ? t.nt + ' people treated and ' + t.nc + ' not' : 'no group sizes') + (t.trial ? ', in a randomized trial.' : '. It doesn\u2019t say it was a randomized trial.'));
+  }
+  function readIt() {
+    reading = B.parse($('own-text').value);
+    for (const [k, v] of Object.entries(O.fields(reading))) if (typeof v === 'boolean') $(BOXES[k]).checked = v; else $(BOXES[k]).value = v;
+    for (const b of $('own-examples').children) b.setAttribute('aria-pressed', b.dataset.text === $('own-text').value.trim());
+    how();
+    message('');
+  }
+  for (const e of EXAMPLES) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = e.label;
+    b.dataset.text = e.text;
+    b.addEventListener('click', () => { $('own-text').value = e.text; readIt(); openFields(false); });
+    $('own-examples').append(b);
+  }
+  $('own-text').addEventListener('input', readIt);
+  $('own-text').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('own-read').requestSubmit(); } });
+  $('own-edit').addEventListener('click', () => openFields($('own-fields').hidden));
+  $('own-fields').addEventListener('input', () => { how(); message(''); });
+
+  $('own-read').addEventListener('submit', e => {
+    e.preventDefault();
+    const r = O.check(reading, typed());
+    if (r.problem) {
+      if (r.box) { $('own-how').hidden = false; openFields(true); }
+      message(r.words, r.box ? $(BOXES[r.box]) : $('own-text'));
+      return;
+    }
+    read = r;
+    if (example()) read.names.had = example().had;
+    all = B.count(read.claim);
+    box.dataset.kind = read.kind;
+    sky(B.points(read.claim) || B.sample(read.claim, B.EACH_LIMIT));
+    stops = O.stops(points, all, STOPS);
+    for (const q of box.querySelectorAll('[data-quote]')) q.textContent = reading.text || read.claim.change + '% ' + typed().direction;
+    $('own-clue').value = ''; $('own-count-in').value = ''; $('own-count-of').value = W.whole(read.claim.nc);
+    range(true);
+  });
+
+  function home() {
+    go('read', $('own-text'));
+  }
+
+  /* ---------- 2. the range ---------- */
+
+  const ends = (low, high) => [W.people(low), W.people(high)];
+  const fit = (el, list) => el.style.setProperty('--n', list.join('').length + 1.6);
+  // "people helped, of every 10,000 treated"
+  const unit = () => say.endLabel(read.claim, read.names);
+
+  function range(fresh) {
+    go('range');
+    if (kept) keep(null);
+    const list = ends(all.least.helped, all.most.helped), c = read.claim;
+    text('own-low', list[0]); text('own-high', list[1]);
+    fit($('own-ends'), list);
+    text('own-unit', unit() + '.');
+    text('own-count', W.whole(all.total) + (all.total === 1 ? ' result fits' : ' results fit') + ' this headline' +
+      (points.sampled ? '. The sky shows ' + W.whole(points.n) + ' of them.' : ', one star each. Drag to walk through them.') + (c.significance === 'no' ? ' ' + W.notClear : '') + (c.measure === 'odds' ? ' ' + say.odds : ''));
+    if (fresh && !still.matches && here) { sweepFrom(0, 150); return; }
+    if (fresh) $('own-slider').value = 150;
+    stop();
+  }
+  function stop() {
+    const s = $('own-slider'), r = stops[Number(s.value)];
+    s.style.setProperty('--at', s.value / (STOPS - 1) * 100 + '%');
+    const p = O.people(read, r), rows = key('own-key', p);
+    s.setAttribute('aria-valuetext', rows.map(row => row.text).join(', ') + ', of every 10,000');
+    people(p);
+  }
+  function key(id, p) {
+    const rows = O.key(read, p);
+    $(id).replaceChildren(...rows.map(row => { const li = document.createElement('li'); li.className = 'is-' + row.part; li.textContent = row.text; return li; }));
+    return rows;
+  }
+  const upper = s => s.replace(/^./, c => c.toUpperCase());
+  // The city runs once from the lowest result to the highest, then rests in the middle
+  function sweepFrom(from, rest) {
+    const s = $('own-slider'), began = performance.now(), up = 2600, down = 900, ease = x => x * x * (3 - 2 * x);
+    (function step(now) {
+      const t = Math.max(0, now - began), top = STOPS - 1;
+      s.value = Math.round(t < up ? from + (top - from) * ease(t / up) : top + (rest - top) * ease(Math.min(1, (t - up) / down)));
+      stop();
+      if (t < up + down) sweep = requestAnimationFrame(step);
+    })(began);
+  }
+  for (const kind of ['pointerdown', 'keydown']) $('own-slider').addEventListener(kind, () => cancelAnimationFrame(sweep));
+  $('own-slider').addEventListener('input', () => { cancelAnimationFrame(sweep); stop(); });
+  $('own-yes').addEventListener('click', () => {
+    const e = example();
+    go('interval', $('own-clue'));
+    text('own-clue-label', e ? 'This one is from ' + e.from + '.' : 'Look in the study\u2019s summary for two numbers after \u201c95% CI\u201d.' +
+      (read.claim.measure === 'odds' ? '' : ' The more people had the outcome, the narrower they are.'));
+    if (e && !$('own-clue').value) $('own-clue').value = e.clue;
+  });
+  $('own-no').addEventListener('click', ask);
+  $('own-instead').addEventListener('click', ask);
+
+  /* ---------- 3. the interval ---------- */
+
+  $('own-clue').addEventListener('input', () => message(''));
+  $('own-interval').addEventListener('submit', e => {
+    e.preventDefault();
+    const got = O.interval($('own-clue').value, read);
+    $('own-instead').classList.toggle('is-next', !!got.ask);
+    if (got.problem) { message(got.words, $('own-clue')); return; }
+    if (got.none) { noDifference(got); return; }
+    answer(got, [got.k]);
+  });
+
+  function noDifference(got) {
+    const mid = got.parts.length === 1 ? got.parts[0].risk : null;
+    words('No clear difference');
+    $('own-risk').hidden = false;
+    text('own-result-unit', 'The interval includes no change at all, so there\u2019s no number ' + (read.kind === 'harmed' ? 'harmed' : read.kind === 'helped' ? 'helped' : 'changed') + ' to show.');
+    text('own-risk', W.risks(got.parts, read.names));
+    for (const id of ['own-either', 'own-left', 'own-doubts', 'own-full', 'own-result-key']) $(id).hidden = true;
+    $('own-end').hidden = false;
+    $('own-copy').hidden = true;
+    people({ still: mid ? Math.round((mid[0] + mid[1]) / 2 * 10000) : 0, changed: 0, maybe: 0, kind: 'neutral' });
+    keep(B.ruledOut(read.claim, [got.k], points));
+    go('answer');
+  }
+  function words(s) { $('own-result').className = 'own-ends is-words'; text('own-result', s); }
+
+  /*
+   * The answer, from an interval or a count. got.parts holds one possible starting risk, or two
+   * for some odds ratios, and then the visitor says which is closer.
+   */
+  function answer(got, clues, picked) {
+    const parts = picked ? [picked] : got.parts, two = parts.length > 1, left = picked ? O.fitting(read.claim, clues) : got.left;
+    const span = { helped: got.helped }, exact = !got.found && left.total === 1;
+    const low = got.helped[0], high = got.helped[1], list = exact || W.people(low) === W.people(high) ? [W.people(low)] : say.band(span, read.claim, read.names).split(' ').slice(0, 1).concat(upOf(high));
+    const big = list.map(s => { const el = document.createElement('span'); el.className = 'own-big'; el.textContent = s; return el; });
+    const to = document.createElement('span');
+    to.className = 'own-to';
+    to.textContent = ' to ';
+    if (/^Under/i.test(list[0]) && big[1]) big[0].textContent = 'Under 1';
+    $('own-result').className = 'own-ends';
+    $('own-result').replaceChildren(...(big[1] ? [big[0], to, big[1]] : big));
+    fit($('own-result'), list.concat('to'));
+    text('own-result-unit', unit() + '.');
+    text('own-risk', exact ? upper(W.counts(left.least, read.claim, read.names)) + '. ' + W.treatedPer(left.least, read.claim, read.names) + '.' : W.risks(parts, read.names));
+
+    if (!picked) choices(got, clues);
+    $('own-either').hidden = got.parts.length < 2;
+    $('own-left').hidden = $('own-result-key').hidden = false;
+    text('own-left', left.total ? say.left(left.total, all.total) : say.onlyRange);
+    const doubt = got.found ? O.doubts(read, Object.assign({}, got, { left })) : got.sample ? 'This used an example number, not one from a study.' : read.names.trial ? '' : say.notTrial;
+    $('own-doubts').hidden = !doubt;
+    text('own-doubts', doubt);
+    $('own-full').hidden = two;
+    $('own-risk').hidden = !two && !exact; // the sentence below already says it
+    $('own-either-label').hidden = !two;
+    $('own-end').hidden = two;
+    $('own-copy').hidden = false;
+    text('own-full-text', O.sentence(read, { parts, helped: got.helped }, exact));
+
+    const look = O.people(read, { risk: parts[0].risk, treated: parts[0].treated, helped: got.helped });
+    key('own-result-key', two ? Object.assign({}, look, { still: null }) : look);
+    people(two ? Object.assign(look, { still: 0 }) : look); // who still had it waits for the visitor's pick
+    keep(B.ruledOut(read.claim, clues, points));
+    if (!picked) go('answer');
+  }
+  const upOf = n => W.whole(Math.ceil(n - 1e-9));
+
+  function choices(got, clues) {
+    const row = $('own-choices'), base = W.baseFor(got.parts[0].risk[0]);
+    row.replaceChildren();
+    if (got.parts.length < 2) return;
+    text('own-either-label', say.whichRisk(read.names));
+    for (const p of got.parts) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'own-btn';
+      b.textContent = W.share(p.risk[0], p.risk[1], base);
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => {
+        for (const other of row.children) other.setAttribute('aria-pressed', other === b);
+        const at = got.parts.indexOf(p), found = Object.assign({}, got.found, { risks: [got.found.risks[at]] });
+        answer(Object.assign({}, got, { found }), clues.concat(p.clue), p);
+      });
+      row.append(b);
+    }
+  }
+  $('own-undo').addEventListener('click', () => range());
+  $('own-again').addEventListener('click', () => { $('own-text').select(); home(); $('own-text').select(); });
+
+  /* ---------- 4. the question ---------- */
+
+  let from = '';
+  function ask() {
+    text('own-question', say.question(read.claim).replace('had the outcome', read.names.had) + ' ' + say.questionMore);
+    go('ask');
+  }
+  for (const id of ['own-count-in', 'own-count-of']) $(id).addEventListener('input', () => { from = ''; message(''); });
+  $('own-ask').addEventListener('submit', e => { e.preventDefault(); useCount(from === 'sample'); });
+  $('own-sample').addEventListener('click', () => {
+    $('own-count-in').value = W.whole(O.sampleAnswer(read, all));
+    $('own-count-of').value = W.whole(read.claim.nc);
+    from = 'sample';
+    useCount(true);
+  });
+  function useCount(sample) {
+    const got = O.answer($('own-count-in').value, $('own-count-of').value, read);
+    if (got.problem) { message(got.words, $('own-count-in')); return; }
+    answer(Object.assign(got, { sample }), [got.clue]);
+  }
+
+  for (const b of box.querySelectorAll('[data-copy]')) {
+    const label = b.textContent;
+    b.addEventListener('click', async () => {
+      const el = $(b.dataset.copy);
+      let done = false;
+      try { await navigator.clipboard.writeText(el.textContent); done = true; } catch (e) {
+        getSelection().selectAllChildren(el);
+        try { done = document.execCommand('copy'); } catch (e2) { done = false; }
+      }
+      b.textContent = done ? 'Copied' : 'Selected, now copy it';
+      setTimeout(() => { b.textContent = label; }, 1800);
+    });
+  }
+
+  $('own-text').value = EXAMPLES[0].text;
+  readIt();
+  window.Own = { enter, leave };
+})();

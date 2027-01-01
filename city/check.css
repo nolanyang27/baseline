@@ -1,0 +1,67 @@
+/* check.html. Colors, buttons and boxes come from own.css */
+body { margin: 0; background: var(--night); }
+.check-top { display: flex; justify-content: space-between; align-items: center; padding: 20px 4vw; font: 400 17px/1.4 "Schibsted Grotesk", system-ui, sans-serif; }
+.check-top a { color: var(--paper); }
+.check-top .own-link { font-size: 17px; text-decoration: underline; text-underline-offset: 3px; }
+.check-home { font-weight: 800; font-size: 22px; letter-spacing: -.01em; text-decoration: none; }
+.check-top :focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }
+.check [hidden] { display: none !important; }
+.check { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 56px; align-items: start; min-height: 0; padding: 24px 4vw 72px; pointer-events: auto; max-width: 1640px; margin: 0 auto; }
+.check > section, .check > form { min-width: 0; }
+.check-title { margin: 0; font-size: clamp(44px, 4.5vw, 76px); line-height: .98; letter-spacing: -.03em; font-weight: 800; text-wrap: balance; }
+.check-lead { margin: 18px 0 20px !important; max-width: 60ch; color: var(--muted); }
+.check-result { margin-top: 30px; border-top: 1px solid var(--line); padding-top: 24px; }
+.check-says { font-size: 30px; line-height: 1.1; font-weight: 800; letter-spacing: -.015em; }
+.check-says:focus { outline: none; }
+.check-says + p { margin-top: 6px; max-width: 64ch; }
+
+.check-street { list-style: none; margin: 26px 0 0; padding: 0; display: flex; align-items: flex-end; gap: clamp(10px, 1.6vw, 26px); border-bottom: 1px solid rgba(255, 255, 255, .34); }
+.check-street li { flex: 1 1 0; min-width: 0; max-width: 150px; }
+.check-tower { display: flex; flex-direction: column; width: 100%; padding: 0; background: none; border: 0; color: var(--paper); text-align: left; }
+.check-tower:disabled { cursor: default; color: var(--paper); }
+.check-tower canvas { display: block; width: 100%; aspect-ratio: 50 / 140; margin-top: 10px; opacity: .92; transition: opacity .2s; }
+.check-tower:hover:not(:disabled) canvas, .check-tower[aria-expanded=true] canvas { opacity: 1; }
+.check-tower[aria-expanded=true] { box-shadow: 0 4px 0 var(--paper); }
+.check-tower strong { display: block; font-size: clamp(20px, 2.1vw, 32px); line-height: 1; font-weight: 800; letter-spacing: -.02em; }
+.check-tower .check-way { font-size: 15px; color: var(--muted); }
+.check-street .check-name, .check-people { display: block; font-size: 15px; line-height: 1.3; overflow-wrap: break-word; }
+.check-names { list-style: none; }
+.check-name { margin-top: 2px; min-height: 2.6em; }
+.check-people { font-weight: 700; margin: 10px 0 12px; min-height: 2.6em; }
+.is-extra > .check-tower .check-people { color: #ff8075; }
+.is-fewer > .check-tower .check-people { color: var(--gold); }
+.check-key { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 15px; color: var(--muted); }
+.check-key li::before { content: ""; display: inline-block; width: 9px; height: 12px; margin-right: 8px; background: var(--c); transform: translateY(1px); }
+.check-key .is-fewer { --c: var(--gold); } .check-key .is-extra { --c: var(--red); } .check-key .is-maybe { --c: linear-gradient(135deg, #8f7542 50%, #a8463e 50%); } .check-key .is-still { --c: #74393b; }
+/* Nothing to draw: the sentence is the result */
+.is-flat .check-street { align-items: flex-start; border: 0; }
+.is-flat .check-street canvas { display: none; }
+.is-flat .check-street li { max-width: 220px; }
+.is-flat .check-tower[aria-expanded=true] { box-shadow: none; }
+.is-flat .check-name, .is-flat .check-people { min-height: 0; }
+.is-flat .check-more p:first-of-type { font-size: 24px; line-height: 1.3; font-weight: 600; }
+.check-more { margin-top: 22px; max-width: 66ch; }
+.check-more p { margin-top: 6px; }
+
+.check-form { width: auto; }
+.check-form > * + * { margin-top: 16px; }
+.check-form-title { font-size: 26px; line-height: 1.1; font-weight: 800; letter-spacing: -.01em; }
+.check-form-title + p { margin-top: 4px; }
+.check-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 12px 0 !important; border-bottom: 1px solid var(--line) !important; min-width: 0; }
+.check-row label { font-size: 14px; color: var(--muted); }
+.check-row label:first-of-type { grid-column: 1 / -1; }
+.check-row input { display: block; width: 100%; min-height: 42px; margin-top: 2px; padding: 6px 9px; color: var(--paper); background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .34); border-radius: 6px; font: inherit; font-size: 16px; }
+.check-row label:first-of-type span { position: absolute; clip-path: inset(50%); }
+.check-row label:first-of-type input { background: none; border-color: transparent; padding-left: 0; font-weight: 700; font-size: 17px; margin: 0; }
+.check-row label:first-of-type input:hover, .check-row label:first-of-type input:focus { border-color: rgba(255, 255, 255, .34); padding-left: 9px; }
+.check-wide { grid-column: 1 / -1; }
+
+@media (max-width: 1100px) { .check { grid-template-columns: minmax(0, 1fr); gap: 40px; } .check-form { max-width: 620px; } }
+@media (max-width: 760px) {
+  .check { display: block; padding: 8px 20px 56px; }
+  .check-top { padding: 16px 20px; }
+  .check-form { margin: 44px -20px 0; width: auto; }
+  .check-street { flex-wrap: wrap; border: 0; gap: 26px 14px; }
+  .check-street li { flex: 0 0 calc((100% - 28px) / 3); max-width: none; }
+  .check-tower canvas { aspect-ratio: 50 / 130; }
+}

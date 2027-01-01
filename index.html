@@ -13,6 +13,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/SchibstedGrotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="city/own.css">
   <link rel="stylesheet" href="city/city.css">
 </head>
 <body>
@@ -128,10 +129,97 @@
       </div>
     </section>
 
-    <!-- own.html -->
+    <!-- Try your own headline: a full-screen scene over the live city. Styles in own.css, behavior in js/own.js -->
+    <section class="own" id="own" data-scene="own" data-step="read" aria-labelledby="own-title">
+      <div class="own-card">
+
+        <form class="own-step" data-step="read" id="own-read" novalidate>
+          <h2 class="own-title" id="own-title" tabindex="-1">Try your own headline</h2>
+          <label class="own-label" for="own-text">Paste one that gives a percentage and a number of people.</label>
+          <textarea class="own-text" id="own-text" rows="2" maxlength="2000" spellcheck="false" autocomplete="off"></textarea>
+          <div class="own-examples" id="own-examples" role="group" aria-label="Examples"></div>
+          <p class="own-how" id="own-how"><span id="own-how-text" role="status"></span> <button class="own-link" id="own-edit" type="button" aria-expanded="false" aria-controls="own-fields">Change</button></p>
+          <fieldset class="own-fields" id="own-fields" hidden>
+            <legend class="own-hidden">How Baseline read it</legend>
+            <label><span>Change, %</span><input id="own-change" inputmode="decimal" autocomplete="off"></label>
+            <label><span>Direction</span><select id="own-direction"><option value="lower">lower risk</option><option value="higher">higher risk</option><option value="lower odds">lower odds</option><option value="higher odds">higher odds</option></select></label>
+            <label><span>People treated</span><input id="own-nt" inputmode="numeric" autocomplete="off"></label>
+            <label><span>Comparison group</span><input id="own-nc" inputmode="numeric" autocomplete="off"></label>
+            <label class="own-check"><input type="checkbox" id="own-trial"><span>A randomized trial: each person was put in a group by chance</span></label>
+            <label class="own-check"><input type="checkbox" id="own-rough"><span>A rough or adjusted figure: allow 5 points either way</span></label>
+          </fieldset>
+          <p class="own-message" data-message role="alert" hidden></p>
+          <button class="own-go" type="submit">See what could fit</button>
+          <a class="own-link own-aside" id="own-check-link" href="check.html">Check a study’s printed numbers</a>
+        </form>
+
+        <div class="own-step" data-step="range" hidden>
+          <button class="own-link own-back" type="button" data-back="read">Change the headline</button>
+          <p class="own-quote" data-quote></p>
+          <h3 class="own-ends" id="own-ends" tabindex="-1"><span class="own-big" id="own-low"></span><span class="own-to"> to </span><span class="own-big" id="own-high"></span></h3>
+          <p class="own-unit" id="own-unit"></p>
+          <input class="own-slider" id="own-slider" type="range" min="0" max="300" step="1" value="150" aria-label="Move through the results that fit">
+          <ul class="own-key" id="own-key"></ul>
+          <p class="own-note" id="own-count"></p>
+          <div class="own-next">
+            <p class="own-ask">Does the study give a 95% interval?</p>
+            <div class="own-row"><button class="own-go" id="own-yes" type="button">Yes, use it</button><button class="own-btn" id="own-no" type="button">No, or not sure</button></div>
+          </div>
+        </div>
+
+        <form class="own-step" data-step="interval" id="own-interval" novalidate hidden>
+          <button class="own-link own-back" type="button" data-back="range">Back to the range</button>
+          <h3 class="own-title" tabindex="-1">Type its 95% interval</h3>
+          <label class="own-label" for="own-clue" id="own-clue-label"></label>
+          <input class="own-line" id="own-clue" autocomplete="off" placeholder="0.85 to 0.97">
+          <p class="own-message" data-message role="alert" hidden></p>
+          <div class="own-row"><button class="own-go" type="submit">Use this clue</button><button class="own-btn" id="own-instead" type="button">Ask for the count instead</button></div>
+        </form>
+
+        <div class="own-step" data-step="answer" hidden>
+          <button class="own-link own-back" type="button" id="own-undo">Put the stars back</button>
+          <p class="own-quote" data-quote></p>
+          <h3 class="own-ends" id="own-result" tabindex="-1"></h3>
+          <p class="own-unit" id="own-result-unit"></p>
+          <ul class="own-key" id="own-result-key"></ul>
+          <p class="own-risk" id="own-risk"></p>
+          <div class="own-either" id="own-either" role="group" aria-labelledby="own-either-label" hidden><p class="own-ask" id="own-either-label"></p><div class="own-row" id="own-choices"></div></div>
+          <p class="own-note" id="own-left"></p>
+          <p class="own-note" id="own-doubts"></p>
+          <div class="own-full" id="own-full">
+            <p class="own-ask">What the headline could have said</p>
+            <p id="own-full-text"></p>
+          </div>
+          <div class="own-row" id="own-end"><button class="own-go" id="own-again" type="button">Try another headline</button><button class="own-btn" id="own-copy" type="button" data-copy="own-full-text">Copy sentence</button></div>
+        </div>
+
+        <form class="own-step" data-step="ask" id="own-ask" novalidate hidden>
+          <button class="own-link own-back" type="button" data-back="range">Back to the range</button>
+          <h3 class="own-title" tabindex="-1">Ask for the count</h3>
+          <blockquote class="own-question" id="own-question"></blockquote>
+          <button class="own-btn" type="button" data-copy="own-question">Copy the question</button>
+          <div class="own-reply">
+            <label class="own-label" for="own-count-in">The answer you got</label>
+            <div class="own-pair"><input class="own-line" id="own-count-in" autocomplete="off"><span>of</span><input class="own-line" id="own-count-of" inputmode="numeric" autocomplete="off" aria-label="People in the comparison group"></div>
+          </div>
+          <p class="own-message" data-message role="alert" hidden></p>
+          <div class="own-row"><button class="own-go" type="submit">Use this count</button><button class="own-btn" id="own-sample" type="button">Show me an example</button></div>
+        </form>
+
+      </div>
+    </section>
   </main>
 
   <!-- page.html -->
+
+  <section class="scene" id="end" data-scene="end">
+    <div class="pin">
+      <div class="headline">
+        <h2>A percent of what?</h2>
+      </div>
+      <div class="act end-act"><p class="body">Ask it of every health headline you read.</p><a class="go" href="#own">Try your own headline</a><a class="quiet" href="class.html">Use it in class</a></div>
+    </div>
+  </section>
 
   <script src="vendor/three.js"></script>
   <script src="js/parse.js"></script>
@@ -142,9 +230,11 @@
   <script src="js/printed.js"></script>
   <script src="js/simulate.js"></script>
   <script src="js/words.js"></script>
+  <script src="js/own-read.js"></script>
   <script src="city/shaders.js"></script>
   <script src="city/life.js"></script>
   <script src="city/city.js"></script>
+  <script src="js/own.js"></script>
   <script src="city/story.js"></script>
 </body>
 </html>
