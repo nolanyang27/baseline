@@ -26,7 +26,16 @@
    * named that moved it and no second group, is a change over time.
    */
   const MOVED = /\b(?:rates?|cases|prevalence|use|numbers?|diagnoses|admissions)\s+(?:(?:is|are|have|has|had)\s+)?(?:up|down|rose|risen|rises?|climb(?:s|ed)?|jump(?:s|ed)?|f[ae]ll(?:s|en)?|drop(?:s|ped)?|declin(?:es?|ed)|soar(?:s|ed)?|surg(?:es?|ed)|gr[eo]wn?|increased|decreased)\s+(?:by\s+)?(?:about |nearly |around |almost )?\d/i;
-  const overTime = r => MOVED.test(r.text || '') && !B.isTrial(r.text) && !carried(r) && !/\b(?:with|on|after|taking|using|than|compared|vs|versus|linked|tied)\b|\b(?:drinkers|eaters|smokers|vapers|users|vegetarians)\b/i.test(r.text);
+  // "Depression rose 25% in a study of 10,000 teens": the illness itself moved, in people in general
+  const ALONE = /^\W*(?:(?:new |large |big )*(?:study|survey|report|review|analysis|data)(?: (?:finds|shows|says))?:?\s+)?((?:[a-z\d'\u2019-]+\s+){0,3}?[a-z'\u2019-]+)\s+(?:(?:is|are|has|have)\s+)?(?:up|down|rose|risen|rises?|climb(?:s|ed)?|jump(?:s|ed)?|f[ae]ll(?:s|en)?|drop(?:s|ped)?|declin(?:es?|ed)|soar(?:s|ed)?|surg(?:es?|ed)|gr[eo]wn?|increased|decreased)\s+(?:by\s+)?(?:about |nearly |around |almost )?\d/i;
+  const ANYONE = '(?:(?:a|an|the|this|new|large|big|us|u\\.s\\.|american|british|high school|college|young|younger|older|middle-aged|teenage)\\s+)*(?:study|survey|review|analysis|report|poll|\\d[\\d,]*|people|adults|women|men|teens|teenagers|adolescents|children|kids|girls|boys|students|youth|seniors|americans|babies|infants)\\b';
+  const SOME = new RegExp('\\b(?:in|among|for)\\s+(?!' + ANYONE + ')', 'i');
+  function byItself(text) {
+    const m = ALONE.exec(text), what = m && m[1];
+    return !!m && (BAD.test(what) || /\b(?:vaping|smoking|drinking)$/i.test(what)) && !/\b(?:risks?|odds|dangers?|chances?|likelihood|of|by|for|from|in|and|or)\b/i.test(what) && !SOME.test(text) &&
+      !/\b(?:who|whose|thanks|due|because|during|amid|near|without|if|when|where|from|given|by (?!\w*\s?\d))\b|\bdrugs?\b|\bpills?\b|\bvaccin/i.test(text);
+  }
+  const overTime = r => (MOVED.test(r.text || '') || byItself(r.text || '')) && !B.isTrial(r.text) && !carried(r) && !/\b(?:with|on|after|taking|using|than|compared|vs|versus|linked|tied)\b|\b(?:drinkers|eaters|smokers|vapers|users|vegetarians)\b/i.test(r.text);
 
   // What a headline puts in the boxes
   function fields(reading) {

@@ -34,16 +34,41 @@
   const OF_PEOPLE = new RegExp('^\\s+of\\s+(?:(?!(?:in|on|with|who)\\b)[a-z\'\u2019-]+\\s+){0,4}' + WHO + '\\b', 'i');
   const BETTER = /\b(?:relief|reliev\w*|shr[aiu]nk\w*|improv\w*|heal(?:s|ed|ing)?|better|eased|felt well|slept (?:well|better)|pain-free|lost weight)\b/i;
   const LESS = /^[^.;,]*\b(?:less|more|fewer)(?: often)?\s*(?:$|[,.;]|(?:vs|versus|compared|against|on|with|in)\b)/i;
-  const NEXT = new RegExp('^\\s*(?:$|[^\\sa-z]|(?:of|on|in|among|for|with|without|who|to|at|after|by|from|and|but|while|vs|versus|v|against|compared|more|than|taking|given|using|did|had|have|has|got|get|were|was|are|felt|feel|slept|quit|die|vape|smoke|drink|use|say|[a-z]+ed|' + NONE + '|' + B.PEOPLE + ')\\b)', 'i');
+  const NEXT = new RegExp('^\\s*(?:$|[^\\sa-z]|(?:of|on|in|among|for|with|without|who|to|at|since|after|by|from|and|but|while|vs|versus|v|against|compared|more|than|taking|given|using|did|had|have|has|got|get|were|was|are|felt|feel|slept|quit|die|vape|smoke|drink|use|say|[a-z]+ed|' + NONE + '|' + B.PEOPLE + ')\\b)', 'i');
   const NAMED = new RegExp('\\b(?:' + NONE + '|(?:on|with|in|among|for|taking|without|after|who|given)\\s+[a-z]+|' + B.PEOPLE.replace('|cases|', '|') + ')\\b', 'i');
   const LEAD = new RegExp('(?:^|[^\\sa-z]\\s*|\\b(?:hit|reached|in|to|from|at|was|were|is|are|of|just|only|about|around|nearly|almost|compared with|vs|versus|against|than|and|but|while|drugs?|pills?|vaccines?|treatment|survival|' + NONE + '|' + B.PEOPLE + ')\\.?\\s+)$', 'i');
+
+  /*
+   * "Teen vaping fell from 20% to 8%": what comes before the verb is what moved. A habit, or the use of
+   * something a person takes or wears, is a share of people. Spending, news coverage and bed use aren't.
+   */
+  const VERB = /(?:,?\s*\b(?:is|was|are|were|has|have|had|now|still|just|only|about|around|nearly|almost|sharply|steadily|slowly|slightly|up|down|at|to|from|hit|reached|went|rose|ris(?:es?|en|ing)|f[ae]ll(?:s|en|ing)?|dropp?(?:s|ed|ing)?|climb(?:s|ed|ing)?|jump(?:s|ed|ing)?|surg(?:es?|ed|ing)|soar(?:s|ed|ing)?|plung(?:es?|ed|ing)|gr[eo]wn?|increased|decreased|declined|doubled|tripled|halved))+\s*$/i;
+  const THOSE = new RegExp('\\s+(?:in|among|by)\\s+(?:the\\s+|all\\s+)?(?:[a-z-]+\\s+){0,2}?' + WHO + '$|\\s+(?:in|across)\\s+(?:the\\s+)?(?:us|u\\.s\\.|usa|uk|united states|united kingdom|america|britain|england|scotland|wales|ireland|canada|australia|new zealand|europe|france|germany|spain|italy|sweden|norway|denmark|finland|japan|china|india|california|texas|florida|new york)$', 'i');
+  const USED = '(?:(?:e-?|electronic )?cigarettes?|(?:nicotine )?pouch(?:es)?|nicotine|tobacco|vapes?|cannabis|marijuana|weed|alcohol|(?:illegal |hard )?drugs?|opioids?|cocaine|heroin|steroids?|insulin|statins?|aspirin|ibuprofen|painkillers?|antidepressants?|antibiotics?|medicines?|medications?|supplements?|vitamins?|melatonin|ozempic|wegovy|inhalers?|pills?|condoms?|contracepti(?:ves?|on)|birth control|helmets?|seat ?belts?|sunscreen|masks?|hearing aids?|sleeping pills?|social media|(?:smart)?phones?|tanning beds?|energy drinks?)';
+  const COVER = '(?:vaccin\\w+|immuni[sz]ation|boosters?|shots?|jabs?|insurance|screening)';
+  const ALONE = '(?:^|[^\\w\\s\'\u2019-]\\s*)(?:(?!(?:of|on|for|from|about|to|against|by|in|with|and|or|near|after|over)\\b)[\\w\'\u2019.-]+\\s+){0,4}?';
+  const MOVED = [[new RegExp(ALONE + '(?:vaping)$', 'i'), 'vaped'], [new RegExp(ALONE + '(?:smoking)$', 'i'), 'smoked'], [new RegExp(ALONE + '(?:drinking)$', 'i'), 'drank'], [new RegExp(ALONE + '(?:obesity)$', 'i'), 'had obesity'],
+    [new RegExp(ALONE + '(?:' + USED + '\\s+(?:use|usage|uptake)|use of\\s+(?:[a-z-]+\\s+){0,2}?' + USED + ')$', 'i'), 'used it'], [new RegExp(ALONE + '(?:' + COVER + '\\s+(?:coverage|uptake|rates?))$', 'i'), 'were covered']];
+  const NOT_WHO = /\b(?:spending|costs?|prices?|sales|budgets?|funding|revenue|profits?|coverage|news|media|press|ads?|advertising|searches|mentions|stories|articles|posts|headlines|research|awareness|concerns?|fears?|worr(?:y|ies)|support|demand|occupancy|use|usage|uptake|consumption|levels?|beds?|water|vaping|smoking|drinking)(?:\s+(?:of|on|in|about|for|by|from|around|over)\s+.*)?$/i;
+  const PLAIN = new RegExp('^(?:.*[^\\w\\s\'\\u2019-])?\\s*(?:(?:teen(?:age|ager)?s?|youth|adults?|student|high school|college|us|u\\.s\\.|uk|american|british|women|men|kids?|child(?:hood|ren)?)(?:[\'\u2019]s?)?\\s+)*(?:vaping|smoking|drinking|' + USED + '\\s+(?:use|usage|uptake)|use of\\s+' + USED + ')$', 'i');
+  // What they did, such as "vaped". '' when what moved isn't people, null when this can't tell
+  function moved(lead) {
+    if (!VERB.test(lead)) return null;
+    const s = lead.replace(VERB, '').replace(THOSE, ''), last = s.replace(/\s+(?:rates?|numbers?)$/i, ''), hit = MOVED.find(([p]) => p.test(s) || p.test(last));
+    if (!hit) return NOT_WHO.test(last) ? '' : null;
+    const kind = /\b(severe|extreme|morbid) obesity$/i.exec(last);
+    if (kind) return 'had ' + kind[0].toLowerCase();
+    // "Binge drinking" isn't all drinking, and "quitting smoking" isn't smoking
+    if (/^(?:vaped|smoked|drank|used it)$/.test(hit[1]) && !PLAIN.test(last)) return 'did this';
+    return hit[1] === 'used it' && /(?<!cannabi)s$/i.test(last) ? 'used them' : hit[1];
+  }
   function ofPeople(s, list) {
     const after = list.map(f => s.slice(f.end));
     if (B.isAmount(s) || list.some(f => /\b(?:protect|prevent|stop|spar|block)\w*\s+(?:[a-z]+\s+){0,2}$/i.test(s.slice(0, f.start))) || after.some(a => /^\s+of\s/i.test(a) && !OF_PEOPLE.test(a))) return false;
     // "20% died less", "patients with 20% blockage"
     if (after.some(a => LESS.test(a) || !NEXT.test(a)) || list.some(f => /(?<!\bcompared )\b(?:with|having|has|had|have)\s+$/i.test(s.slice(0, f.start)))) return false;
-    const over = /\bfrom\s+$/i.test(s.slice(0, list[0].start)) || /\b(?:up|down)\s+from\s+$/i.test(s.slice(list[0].end, list[1].start));
-    if (over && /\b(?:use|uptake|vaping|smoking|drinking|coverage|obesity)\b/i.test(s)) return true; // "use rose from 3% to 5%"
+    const habit = /\bfrom\s+$/i.test(s.slice(0, list[0].start)) || /\bfrom\s+$/i.test(s.slice(list[0].end, list[1].start)) ? moved(s.slice(0, list[0].start)) : null;
+    if (habit != null && !after.some(a => OF_PEOPLE.test(a))) return !!habit;
     if (after.some(a => OF_PEOPLE.test(a)) || /(?<!\bheart )\b(?:rates?|prevalence|risks?)\b/i.test(s) || what(s)) return true;
     // An illness or a cure is enough only when a group is named too: not "Strokes: 20% vs 5%". "From 12% to 8%" names two times
     // and the word before each one isn't a verb Baseline doesn't know: not "strokes nudged 20%"
@@ -85,7 +110,7 @@
     const flip = then ? rises || !!y2 && !!y1 && y2 > y1 : rises || first && !second, clear = rises || was || then || first !== second;
     if (!rises && !was && !AGAINST.test(between) && !(clear && (mine || theirs) && /\b(?:and|but|while|whereas)\b|[,;]/i.test(between))) return null;
     const [t, c] = flip ? [b, a] : [a, b];
-    return { t: t.n, nt: t.of, c: c.n, nc: c.of, clear, then, round: !percent && !/\bin\b/i.test(s.slice(a.start, a.end)) && t.of >= 100, treated, percent, lead: s.slice(0, a.start), tail: s.slice(b.end), rest: percent && /\bin\s+$/i.test(before) ? '' : s.slice(0, a.start) + s.slice(a.end, b.start) + s.slice(b.end), had: mine || theirs || O.happened(s) };
+    return { t: t.n, nt: t.of, c: c.n, nc: c.of, clear, then, round: !percent && !/\bin\b/i.test(s.slice(a.start, a.end)) && t.of >= 100, treated, percent, lead: s.slice(0, a.start), tail: s.slice(b.end), rest: percent && /\bin\s+$/i.test(before) ? '' : s.slice(0, a.start) + s.slice(a.end, b.start) + s.slice(b.end), had: mine || theirs || O.happened(s) || (rises || was) && moved(before) || null };
   }
 
   /*

@@ -377,3 +377,7 @@ test('an answer from an interval says an adjusted figure can differ from the pla
   const hr = wholeAnswer('Drug cuts stroke risk by 25% (HR 0.75, 95% CI 0.64 to 0.89) in trial of 9,361 adults');
   assert.doesNotMatch(O.doubts(hr.c, hr.got), /If the study adjusted/); // already says so in its own words
 });
+test('an illness that went up by itself has no second group, so the page asks', () => {
+  for (const s of ['Depression rose 25% in a study of 10,000 teens', 'Anxiety jumped 30% in survey of 9,000 teens', 'Strokes fell 20% in study of 50,000 people', 'Teen obesity up 15% among 20,000 children', 'Study: heart attacks fell 20% in 50,000 adults', 'Vaping rose 30%, survey of 9,000 teens']) { const c = check(s); assert.equal(c.problem, 'over-time', s); }
+  for (const s of ['Stroke risk drops 20% with exercise, study of 50,000', 'Coffee cuts strokes by 20% in study of 50,000', 'Depression fell 25% in teens who exercised, study of 10,000', 'Depression rose 25% in night-shift workers, study of 10,000', 'Strokes rose 20% in lonely adults, study of 50,000', 'Trial: strokes fell 20%, 5,000 people', 'Heat waves: strokes rose 20%, study of 50,000', 'Strokes fell 20% thanks to statins, study of 50,000', 'Syphilis cases fell 22% in men taking doxycycline, study of 5,000']) assert.notEqual(check(s).problem, 'over-time', s);
+});
