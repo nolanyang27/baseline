@@ -2,7 +2,7 @@
 
 Of 100 trial summaries that print a ratio and a 95% interval, **49 don't say how common the problem was in the comparison group.** Baseline could be used on 28 of those 49.
 
-That's half of a narrow group. An older study found that only 26.4% of trial summaries with a test printed an interval at all.
+That's half of a narrow group. [An older study](https://pmc.ncbi.nlm.nih.gov/articles/PMC10570208) found that only 26.4% of trial summaries with a test printed an interval at all.
 
 | Of the 100 | Count |
 |---|---|

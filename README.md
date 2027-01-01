@@ -55,7 +55,9 @@ There's no trained model. The counting is exact, and it all runs in the browser.
 
 ### The second version: one run on twenty new trials
 
-The first version turned odds ratios down, which cost it 11 of 20 extra trials (below). The second works them back. Its method and [goals](results/rules/goals-2.md) were pushed first, in commit e1fb782. Then it ran once, on December 31, 2026, at 10:07 pm Pacific, on 20 trials chosen by a [rule fixed in advance](results/rules/trials-second.md). The full output is in [results/second.md](results/second.md).
+The first version turned odds ratios down, which cost it 11 of 20 extra trials (below). The second works them back. Its method and [goals](results/rules/goals-2.md) were pushed first, in commit e1fb782. Then it ran once, on December 31, 2026, at 10:07 pm Pacific, on 20 trials chosen by a [rule fixed in advance](results/rules/trials-second.md). The results were committed about a minute and a half after the goals. The full output is in [results/second.md](results/second.md).
+
+The goals of 16 and 14 came from a rehearsal on the 20 extra trials below, where this version gets 17 and 14. Those had already been seen, so that isn't a fair test.
 
 | Goal | Result | |
 |---|---|---|
@@ -72,7 +74,7 @@ How often is the interval there when the starting risk isn't? In [100 trial summ
 
 ### The first version: one run on trials and headlines it had never seen
 
-The code was frozen first (commit 440c195), then each set was run once, on December 30, 2026, at 11:57 pm Pacific. The goals were written on December 27. The full output is in [results/final.md](results/final.md), and the trials, headlines, answers and [rules](results/rules) are beside it. Six goals were met and three were missed.
+The code was frozen first (commit 440c195), then each set was run once, on December 30, 2026, at 11:57 pm Pacific. The [goals](results/rules/goals.md) are dated December 27, but they were published with the results, in commit 1d24d89, so the commits can't show they came first. The full output is in [results/final.md](results/final.md), and the trials, headlines, answers and [rules](results/rules) are beside it. Six goals were met and three were missed.
 
 | Goal | Result | |
 |---|---|---|
