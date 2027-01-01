@@ -228,7 +228,7 @@ test('no one is called treated unless it was a trial', () => {
 
 test('two percentages are both named and offered, instead of "no clear change"', () => {
   const s = 'Statin cuts heart attacks by 30% and strokes by 20% in 12,000 patients', r = B.parse(s);
-  assert.deepEqual(r.figures, [{ change: '30', direction: 'lower' }, { change: '20', direction: 'lower' }]);
+  assert.deepEqual(r.figures.map(f => [f.change, f.direction, f.about]), [['30', 'lower', 'Statin cuts heart attacks by 30%'], ['20', 'lower', 'strokes by 20%']]);
   assert.match(O.how(typed(s), r), /^This gives two percentages, 30% and 20%, in two groups of 6,000 people\./);
   assert.match(O.check(r, O.fields(r)).words, /two percentages, 30% and 20%\. Pick one/);
   assert.deepEqual(B.parse('Pill cuts strokes by 20% but raises bleeding by 30%, 9,000 people').figures.map(f => f.direction), ['lower', 'higher']);
