@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Baseline: a 20-minute class activity</title>
-  <meta name="description" content="A 20-minute lesson on the number health headlines leave out, with a student card to print.">
+  <meta name="description" content="A 20-minute lesson on the number health headlines leave out, with six real stories, a student card, a three-question check and an answer key.">
   <meta name="theme-color" content="#0B1230">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="city/city.css">
@@ -14,7 +14,7 @@
   <header class="bar">
     <a class="brand" href="index.html"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 25V9h7v16M12 25V3h7v22M21 25V13h4v12" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 7h3v3h-3zM14 13h3v3h-3zM5.5 13h2v3h-2z" fill="#FFC861"/></svg>Baseline</a>
     <span class="tagline">The number health headlines leave out</span>
-    <nav aria-label="Page"><a class="try" href="index.html">Open Baseline</a></nav>
+    <nav aria-label="Page"><a href="#stories">Stories</a><a href="#check">Check</a><a href="answers.html">Answer key</a><a class="try" href="index.html">Open Baseline</a></nav>
   </header>
   <main>
     <h1>Ask for the missing number</h1>
@@ -23,27 +23,132 @@
     <table class="plan">
       <thead><tr><th scope="col">Minutes</th><th scope="col">Students do</th><th scope="col">Teacher asks</th></tr></thead>
       <tbody>
+        <tr><th scope="row">First</th><td><strong>Before</strong> Each student answers <a href="#before">three quick questions</a>, on a screen or on paper.</td><td>Don’t give the answers yet. Allow a few extra minutes for this and the last step.</td></tr>
         <tr><th scope="row">0 to 3</th><td><strong>Guess</strong> “New drug cuts risk by 50% in a study of 20,000 people.” Of every 10,000 who take it, how many does it help? Everyone writes a number before touching the screen.</td><td>“Who said more than 1,000? Fewer than 100?”</td></tr>
-        <tr><th scope="row">3 to 7</th><td><strong>Light the city</strong> Set the guess, press “Check my guess”, then slide from one end to the other. The same headline fits anywhere from 12 to 5,049 people helped.</td><td>“Whose guess was wrong?” (Nobody’s, if it was from 12 to 5,049.)</td></tr>
+        <tr><th scope="row">3 to 7</th><td><strong>Light the city</strong> Open Baseline and go past the 1995 window. Set the guess, press “Check my guess”, then slide from one end to the other. The same headline fits anywhere from 12 to 5,049 people helped.</td><td>“Whose guess was wrong?” (Nobody’s, if it was from 12 to 5,049.)</td></tr>
         <tr><th scope="row">7 to 11</th><td><strong>Find the number</strong> Scroll to the real trial. Use its 95% interval as a clue, get a range, then check it against the study’s own count.</td><td>“What did the headline leave out?”</td></tr>
-        <tr><th scope="row">11 to 17</th><td><strong>Try your own headline</strong> Pairs paste a health headline that gives a percentage and a number of people, then look in the story for the missing number. If it isn’t there, copy the question Baseline writes.</td><td>“Did the story give it? Where?”</td></tr>
+        <tr><th scope="row">11 to 17</th><td><strong>Hunt for it</strong> Each pair opens one of <a href="#stories">six real stories</a> and looks for the missing number. If it isn’t there, they write the question they’d ask. Fast pairs try a headline of their own.</td><td>“Did the story give it? Where?”</td></tr>
         <tr><th scope="row">17 to 20</th><td><strong>Share</strong> One sentence each: “The story said ___. It didn’t say ___.”</td><td>“Would you share this story now? With what added?”</td></tr>
+        <tr><th scope="row">Last</th><td><strong>After</strong> Each student answers <a href="#after">three new questions</a> and sees the answers.</td><td>“Which number do you ask for now?”</td></tr>
       </tbody>
     </table>
     <p class="aloud"><strong>Say this out loud</strong> “A small number helped doesn’t mean a medicine is bad. It depends on how serious the illness is. Nobody should start or stop a medicine because of this. Ask a doctor or pharmacist.”</p>
-    <p class="acts"><button class="go" id="print" type="button">Print the plan and the card</button></p>
+    <p class="acts"><button class="go" id="print" type="button">Print the lesson</button><a class="quiet" href="answers.html">Open the teacher’s answer key</a></p>
+    <section class="six" id="stories" aria-labelledby="stories-title">
+      <h2 id="stories-title">Six real stories to hunt through</h2>
+      <p class="lead">Look for one thing: how many people had the problem in the group it’s compared with. Four of the six never say.</p>
+      <ol>
+        <li>
+          <h3><a href="https://www.medicinenet.com/family_dinners_can_steer_teens_away_from_alcohol/news.htm" rel="noopener">Family dinners and teen drinking</a></h3>
+          <p class="from">medicinenet.com</p>
+          <p>Teens are 22% less likely to drink if they spend more quality time at the family dinner table.</p>
+          <details><summary>Check your answer</summary><p><strong>It leaves the number out.</strong> It never says how many teens with fewer family dinners drink. The national drinking figures near the end aren’t from this study.</p></details>
+        </li>
+        <li>
+          <h3><a href="https://www.sciencedaily.com/releases/2026/12/261218221256.htm" rel="noopener">Less sugar and anxiety</a></h3>
+          <p class="from">sciencedaily.com</p>
+          <p>People who lived through sugar rationing very early in life had a 17% lower risk of anxiety.</p>
+          <details><summary>Check your answer</summary><p><strong>It leaves the number out.</strong> It gives 66,223 people in all. It never says how many of those without rationing had anxiety.</p></details>
+        </li>
+        <li>
+          <h3><a href="https://bmjgroup.com/1-2-min-bursts-of-incidental-vigorous-physical-activity-may-substantially-lower-dementia-risk/" rel="noopener">Short bursts of activity and dementia</a></h3>
+          <p class="from">bmjgroup.com</p>
+          <p>A couple of minutes of hard activity a day went with a 28% lower risk of dementia.</p>
+          <details><summary>Check your answer</summary><p><strong>It leaves the number out.</strong> It gives 280 cases of dementia in all, not how many were among the less active people.</p></details>
+        </li>
+        <li>
+          <h3><a href="https://newsroom.heart.org/news/rural-residents-faced-nearly-3x-higher-risk-of-heart-attack-death-before-reaching-a-hospital" rel="noopener">Heart attacks far from a city</a></h3>
+          <p class="from">newsroom.heart.org</p>
+          <p>Rural residents were nearly 3 times more likely to die before reaching a hospital.</p>
+          <details><summary>Check your answer</summary><p><strong>It leaves the number out.</strong> It counts more than 2.5 million heart attack deaths, but never says how many city residents died before reaching a hospital.</p></details>
+        </li>
+        <li>
+          <h3><a href="https://bmjgroup.com/vocalists-not-drummers-face-highest-risk-of-death-in-heavy-metal-bands/" rel="noopener">Singers in heavy metal bands</a></h3>
+          <p class="from">bmjgroup.com</p>
+          <p>Vocalists died at 1.25 times the rate of guitarists.</p>
+          <details><summary>Check your answer</summary><p><strong>Nothing, but you have to scroll.</strong> Near the end: 61.1 guitarists died for every 100,000 followed for a year. For vocalists it’s 72.5.</p></details>
+        </li>
+        <li>
+          <h3><a href="https://www.sciencedaily.com/releases/2026/12/261222034052.htm" rel="noopener">A Mediterranean diet and diabetes</a></h3>
+          <p class="from">sciencedaily.com</p>
+          <p>A lower-calorie Mediterranean diet with exercise cuts diabetes risk by 31%.</p>
+          <details><summary>Check your answer</summary><p><strong>Nothing, but you have to scroll.</strong> Lower down: 12% of the comparison group got diabetes in six years, against 9.5% with the program. That’s about 250 fewer in every 10,000.</p></details>
+        </li>
+      </ol>
+    </section>
     <section class="card" aria-labelledby="card-title">
       <h2 id="card-title">Student card</h2>
       <ol>
         <li>My guess: <span class="blank"></span> of 10,000 helped.</li>
         <li>What fits the headline: from <span class="blank"></span> to <span class="blank"></span>.</li>
-        <li>My headline: <span class="blank long"></span></li>
+        <li>Our story: <span class="blank long"></span></li>
         <li>Out of every 10,000 people who <strong>didn’t</strong> get it, how many had the problem? <span class="blank"></span> or: the story doesn’t say.</li>
         <li>The question I’d ask: <span class="blank long"></span></li>
+        <li>My check: before <span class="blank short"></span> of 3, after <span class="blank short"></span> of 3.</li>
       </ol>
+    </section>
+    <section class="check" id="check" aria-labelledby="check-title">
+      <h2 id="check-title">Three questions, before and after</h2>
+      <p class="lead">The headlines are made up, and they’re different each time. Your score is worked out on this device. Nothing is sent or saved, so write it on your card.</p>
+      <div class="quizzes">
+        <form class="quiz" id="before" novalidate>
+          <h3>Before the lesson</h3>
+          <fieldset data-right="1">
+            <legend><b>1</b> A headline says: “New nose spray cuts the risk of a cold by 40%, 8,000-person study finds.” Which one number would let you work out how many people it helped?</legend>
+            <label><input type="radio" name="before-1" value="0"><span><i>A</i> How many people were in the study</span></label>
+            <label><input type="radio" name="before-1" value="1"><span><i>B</i> How many people got a cold without the spray</span></label>
+            <label><input type="radio" name="before-1" value="2"><span><i>C</i> How much the spray costs</span></label>
+            <label><input type="radio" name="before-1" value="3"><span><i>D</i> How many doctors recommend it</span></label>
+            <p class="why" hidden>40% of what? You need to know how many people got a cold without the spray.</p>
+          </fieldset>
+          <fieldset data-right="2">
+            <legend><b>2</b> Three stories cover the same study. Which one gives the number the others leave out?</legend>
+            <label><input type="radio" name="before-2" value="0"><span><i>A</i> “Energy drinks raise the risk of headaches by 30%, a study of 5,000 teens finds.”</span></label>
+            <label><input type="radio" name="before-2" value="1"><span><i>B</i> “Teens who have energy drinks are 1.3 times as likely to get headaches. Experts are worried.”</span></label>
+            <label><input type="radio" name="before-2" value="2"><span><i>C</i> “Headaches were 30% more common with energy drinks. Of every 100 teens who didn’t drink them, 10 had headaches.”</span></label>
+            <p class="why" hidden>It says how many had headaches without energy drinks: 10 in every 100.</p>
+          </fieldset>
+          <fieldset data-right="0">
+            <legend><b>3</b> A new cream doubles the risk of a rash. Without it, 1 in every 1,000 people gets the rash. How many do with it?</legend>
+            <label><input type="radio" name="before-3" value="0"><span><i>A</i> 2 in every 1,000</span></label>
+            <label><input type="radio" name="before-3" value="1"><span><i>B</i> 50 in every 1,000</span></label>
+            <label><input type="radio" name="before-3" value="2"><span><i>C</i> 500 in every 1,000</span></label>
+            <p class="why" hidden>Double 1 is 2. “Doubles” sounds big, but the starting number was small.</p>
+          </fieldset>
+          <p class="acts"><button class="go" type="submit">Get my score</button><button class="quiet" type="reset" hidden>Clear for the next student</button></p>
+          <p class="score" role="status"></p>
+        </form>
+        <form class="quiz" id="after" novalidate>
+          <h3>After the lesson</h3>
+          <fieldset data-right="3">
+            <legend><b>1</b> A headline says: “New lozenge cuts the risk of a sore throat by 35%, 6,000-person study finds.” Which one number would let you work out how many people it helped?</legend>
+            <label><input type="radio" name="after-1" value="0"><span><i>A</i> How old the people in the study were</span></label>
+            <label><input type="radio" name="after-1" value="1"><span><i>B</i> How many people bought the lozenge</span></label>
+            <label><input type="radio" name="after-1" value="2"><span><i>C</i> How many people were in the study</span></label>
+            <label><input type="radio" name="after-1" value="3"><span><i>D</i> How many people got a sore throat without the lozenge</span></label>
+            <p class="why" hidden>35% of what? You need to know how many people got a sore throat without the lozenge.</p>
+          </fieldset>
+          <fieldset data-right="0">
+            <legend><b>2</b> Three stories cover the same study. Which one gives the number the others leave out?</legend>
+            <label><input type="radio" name="after-2" value="0"><span><i>A</i> “Neck pain was 20% more common with late-night scrolling. Of every 100 people who didn’t scroll, 15 had neck pain.”</span></label>
+            <label><input type="radio" name="after-2" value="1"><span><i>B</i> “Late-night scrolling raises the risk of neck pain by 20%, a study of 4,000 people finds.”</span></label>
+            <label><input type="radio" name="after-2" value="2"><span><i>C</i> “People who scroll at night are 1.2 times as likely to have neck pain. Doctors are concerned.”</span></label>
+            <p class="why" hidden>It says how many had neck pain without scrolling: 15 in every 100.</p>
+          </fieldset>
+          <fieldset data-right="1">
+            <legend><b>3</b> A new mouthwash cuts the risk of a toothache by half. Without it, 4 in every 1,000 people get a toothache. How many do with it?</legend>
+            <label><input type="radio" name="after-3" value="0"><span><i>A</i> 500 in every 1,000</span></label>
+            <label><input type="radio" name="after-3" value="1"><span><i>B</i> 2 in every 1,000</span></label>
+            <label><input type="radio" name="after-3" value="2"><span><i>C</i> 50 in every 1,000</span></label>
+            <p class="why" hidden>Half of 4 is 2. So it helps 2 people in every 1,000, not half of them.</p>
+          </fieldset>
+          <p class="acts"><button class="go" type="submit">Get my score and the answers</button><button class="quiet" type="reset" hidden>Clear for the next student</button></p>
+          <p class="score" role="status"></p>
+        </form>
+      </div>
     </section>
     <p class="close">Baseline is a learning tool, not medical advice.</p>
   </main>
-  <script>document.getElementById('print').addEventListener('click', () => window.print());</script>
+  <script src="js/lesson.js"></script>
 </body>
 </html>
