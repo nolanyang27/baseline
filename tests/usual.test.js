@@ -191,6 +191,7 @@ test('women against men starts from men, and says so', () => {
   assert.match(U.question(r, U.work(r, '50', 'higher'), s), /in women\. What/);
   assert.match(U.twin(r, U.work(r, '50', 'higher'), s), /rate for women is 17\.4 in every 10,000, so this study may have counted a special group/);
   assert.equal(U.twin(rate('acl-boys'), U.work(rate('acl-boys'), '240', 'higher'), 'Girls have 240% more ACL tears than boys'), '');
+  for (const t of ['Women 2x as likely as men to have a stroke', 'Stroke twice as common in women as men', 'Stroke twice as common in women as in men']) assert.equal(U.named(t)[0].id, 'stroke-men', t);
   assert.equal(U.sides(rate('stroke-men'), 'Tall men have 20% higher stroke risk than short men'), null);
   assert.deepEqual(U.sides(rate('acl-boys'), 'ACL tears 3 times more common in girls'), { from: 'boys', to: 'girls' });
   const d = 'Women 30% more likely to get dementia than men'; assert.match(U.cautions(U.named(d)[0], d, false, false), /compares women with men, and this rate counts both/);
