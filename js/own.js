@@ -169,6 +169,7 @@
       $('own-study').focus();
       return;
     }
+    if (r.problem === 'both') { bothCounts(B.counts.answer($('own-text').value)); return; }
     if (r.problem === 'two-figures' && reading.figures) { message(r.words); $('own-figures-row').firstChild.focus(); return; }
     if (r.problem === 'no-people' && $('own-fields').hidden && !O.carried(reading)) { usual(false); return; } // most headlines: no interval and nothing to count, so the usual rate
     if (r.problem === 'too-many') { usual(false); return; } // too many to count here, and the usual rate doesn't need the number
@@ -217,6 +218,7 @@
     $('own-link').hidden = yes; // a link holds a headline, not a pasted study
     text('own-undo', yes ? 'Back to the study' : 'Put the stars back');
     text('own-again', yes ? 'Paste another study' : 'Try another');
+    text('own-full-title', 'What the headline could have said');
     $('own-printed').hidden = true;
   }
   // From study.js: numbers out of a study's text, already worked out by study-read.js
@@ -261,6 +263,9 @@
     text('own-top', top);
     text('own-count', W.whole(all.total) + (all.total === 1 ? ' result fits' : ' results fit') +
       (points.sampled ? '. The sky shows ' + W.whole(points.n) + '.' : ' this headline, one star each. Drag to walk through them.') + (c.significance === 'no' ? ' ' + W.notClear : '') + (c.measure === 'odds' ? ' ' + say.odds : ''));
+    const luck = example() ? '' : O.luck(read, all);
+    $('own-luck').hidden = !luck;
+    text('own-luck', luck);
     if (fresh && !still.matches && here) { sweepFrom(0, 0); return; }
     if (fresh) $('own-slider').value = 0;
     stop();
@@ -327,6 +332,35 @@
     $('own-copy').hidden = true;
     people({ still: mid ? Math.round((mid[0] + mid[1]) / 2 * 10000) : 0, changed: 0, maybe: 0, kind: 'neutral' });
     if (all) keep(B.ruledOut(read.claim, [got.k], points));
+    go('answer');
+  }
+  // The headline gives both counts, so there's nothing to work out: its own numbers, on the same scale
+  function bothCounts(got) {
+    clear();
+    read = got.read;
+    box.dataset.kind = O.look(read);
+    for (const q of box.querySelectorAll('[data-quote]')) q.textContent = reading.text;
+    fromStudy(false);
+    readAs('');
+    text('own-undo', 'Change the headline');
+    text('own-full-title', 'This headline already gives both numbers');
+    used = {};
+    const look = O.people(read, { risk: [got.rates[0], got.rates[0]], treated: [got.rates[1], got.rates[1]], helped: [got.number, got.number] });
+    if (got.number) words(W.whole(got.number)); else words('No difference');
+    text('own-result-unit', got.number ? unit() + '.' + (got.luck ? ' This gap could be luck alone.' : '') : got.both.then ? 'The rate was the same both times.' : 'Both groups had the same rate.');
+    text('own-full-text', got.text);
+    text('own-left', 'From its own numbers, ' + got.said + '. Giving both is what a good health headline does.' + (got.both.then ? '' : ' Ask how long the study ran.'));
+    const doubts = got.doubts;
+    text('own-doubts', doubts);
+    for (const id of ['own-paper', 'own-either', 'own-risk', 'own-split']) $(id).hidden = true;
+    for (const id of ['own-left', 'own-full', 'own-end', 'own-copy']) $(id).hidden = false;
+    $('own-doubts').hidden = !doubts;
+    $('own-result-key').hidden = !got.number;
+    $('own-copy').dataset.more = '';
+    onCard = got.number ? Object.assign({ trial: read.names.trial, title: 'What its own counts come to' }, look) : null;
+    key('own-result-key', look);
+    people(look);
+    city('go', 'own');
     go('answer');
   }
   let onCard = null;
@@ -414,7 +448,7 @@
       row.append(b);
     }
   }
-  $('own-undo').addEventListener('click', () => study ? go('study') : range());
+  $('own-undo').addEventListener('click', () => study ? go('study') : all ? range() : home());
   $('own-again').addEventListener('click', () => { if (study) { window.Study.open(''); return; } $('own-text').select(); home(); $('own-text').select(); });
 
   /* ---------- 4. the question ---------- */
