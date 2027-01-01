@@ -380,7 +380,23 @@
     document.body.classList.toggle('no-3d', !ok);
     City.onframe.push(placeMarks);
     const keepOnly = City.keep;
-    City.keep = bytes => { if (at === 'own') unmark(); return keepOnly(bytes); }; // the old ends say nothing about what's left
+    // In "Try your own" the stars a clue leaves roll out flat over a scale of their own, like the trial's did
+    City.keep = bytes => {
+      const r = keepOnly(bytes);
+      if (at !== 'own' || !r) return r;
+      turn++; unmark(); City.roll();
+      const all = City.field && City.field();
+      if (!all || !r.n) return r;
+      if (r.n === all.n) { later(700, () => arcEnds(r.low, r.high, 'of 10,000')); return r; }
+      later(1500, () => { const room = Math.max((r.high - r.low) * .1, .5); City.unroll(r.low - room, r.high + room); });
+      later(3000, () => {
+        const x = v => City.skyPoint(v, 0)[0], y = () => City.skyPoint(r.low, 1)[1] + .035;
+        mark('range', '', (m, w, h) => { m.style.cssText = `left:${x(r.low) * w}px;width:${(x(r.high) - x(r.low)) * w}px;top:${y() * h}px`; }, 'range');
+        mark('low', `<b>${whole(r.low)}</b>of 10,000`, pinTo(() => [x(r.low), y()], .5, 0, 0, 52));
+        mark('high', `<b>${whole(r.high)}</b>of 10,000`, pinTo(() => [x(r.high), y()], .5, 0, 0, 52));
+      });
+      return r;
+    };
     document.body.classList.toggle('no-visit', !City.visit);
     const sky = City.sky;
     City.sky = (points, options) => {

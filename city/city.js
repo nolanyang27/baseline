@@ -685,7 +685,7 @@
     parts: { lay, pose, town, shapeOf, archShape, su, CELL, FOOT, LID },
     onframe: [], onrebuild: null, held: false, fixed: false,
     dim: v => { wantDim = v; }, day: v => { wantDay = v; }, glow: v => { wantGlow = v; },
-    now: () => state, plan, cam, step, draw,
+    now: () => state, field: () => field, plan, cam, step, draw,
     starsInfo: () => ({ count: stars.geometry.attributes.position.count, range: stars.geometry.drawRange.count, pos: field.pos, lum: su.uLum.value }),
     info: () => ({ quality, ratio, panes: panes && panes.length, signed: signMask ? signMask.on.reduce((a, b) => a + b, 0) : 0, calls: renderer && renderer.info.render.calls })
   };

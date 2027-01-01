@@ -503,7 +503,7 @@
   }
 
   const calls = {
-    flat: true, go, sign, people, dark, sky: setSky, keep, skyPoint, starAt, trials, arch, project, who, find, paneAt, pause, resume, step, draw,
+    flat: true, field: () => field, go, sign, people, dark, sky: setSky, keep, skyPoint, starAt, trials, arch, project, who, find, paneAt, pause, resume, step, draw,
     home: () => { if (sunk) { sunk = false; turnPage(); } },
     unroll: (a, b) => { Z = [a, b]; wantFlat = 1; starDirty = true; }, roll: () => { wantFlat = 0; }, hideSky: () => { shown = false; touched = true; },
     chartPoint: (share, up) => project((share - chart.low) / (chart.high - chart.low) * chart.width - chart.width / 2, (up || 0) * chart.rows, 0),
