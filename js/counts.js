@@ -126,7 +126,7 @@
    */
   const DOES = '(?:cuts?|lower(?:s|ed)|reduc(?:es|ed)|rais(?:es|ed)|increas(?:es|ed)|doubl(?:es|ed)|tripl(?:es|ed)|halv(?:es|ed)|slash(?:es|ed)|prevent(?:s|ed)|boost(?:s|ed)|drops?)';
   const TAKEN = '(?:drugs?|pills?|vaccines?|jabs?|shots?|medicines?|medications?|treatments?|therapy|surgery|screening|supplements?|vitamins?(?: [a-z])?|diets?|exercise|aspirin|ibuprofen|statins?|ozempic|wegovy|hormones?|antibiotics?|coffee|alcohol|wine|soda|energy drinks|salt|sugar|red meat|bacon|fasting|painkillers?|tablets?|implants?|patch(?:es)?|creams?|sprays?|inhalers?|steroids?|opioids?|antidepressants?|blood thinners?|contraceptives?|[a-z]{2,}[kp]ing)';
-  const CAUSE = new RegExp('\\b' + TAKEN + '\\s+' + DOES + '\\s+(?!from\\b)|\\b(?:on|with|after|taking|using|by)\\s+(?:the |an? |this |these |daily )?(?:[a-z-]+\\s+){0,2}' + TAKEN + '\\b|\\b(?:could|may|might|can) (?:help )?(?:cut|lower|reduce|raise|increase|halve|double)\\b', 'i');
+  const CAUSE = new RegExp('\\b' + TAKEN + '\\s+' + DOES + '\\s+(?!from\\b)|\\b(?:on|with|after|taking|using|by)\\s+(?:the |an? |this |these |daily )?(?:[a-z-]+\\s+){0,2}' + TAKEN + '\\b|\\bin an? (?:[\\w-]+ ){0,4}?trial\\b|\\b(?:could|may|might|can) (?:help )?(?:cut|lower|reduce|raise|increase|halve|double)\\b', 'i');
 
   // The two counts: t of nt in the group the headline is about, c of nc in the other. null when it isn't plain.
   function read(text) {
@@ -209,6 +209,12 @@
     const says = maybe ? 'If that\u2019s ' + (nt === nc ? W.whole(nt) : W.whole(nt) + ' and ' + W.whole(nc)) + ' people in each group, this gap could be luck alone.' : 'This gap could be luck alone.';
     const nice = !!helped(text) || B.isGood(text) || BETTER.test(both.had || text) || O.good(text) || direction === 'higher' && O.welcome(text);
     const names = Object.assign({}, B.groupNames[trial ? 'own' : 'other'], treated ? { comparison: 'without it', treated: 'with it' } : clear ? {} : { comparison: 'in the second group', treated: 'in the first group' });
+    // "1 in 5 women versus 1 in 6 men" names its groups
+    const who = !treated && !clear ? [...text.matchAll(/(\d+) (?:in|out of) (\d+) (women|men|girls|boys)\b/gi)] : [];
+    if (who.length === 2 && who[0][3].toLowerCase() !== who[1][3].toLowerCase()) {
+      const at = (m, v) => Math.abs(m[1] / m[2] - v) < 1e-9, swap = at(who[0], rc) && at(who[1], rt);
+      Object.assign(names, { comparison: 'in ' + who[swap ? 0 : 1][3].toLowerCase(), treated: 'in ' + who[swap ? 1 : 0][3].toLowerCase() });
+    }
     if (nice || luck) names.neutral = true; // what could be luck didn't help or harm anyone for sure
     names.had = both.had || names.had;
     const claim = { direction, sign: rt > rc ? 1 : -1, measure: 'risk', nc, nt, people: nc + nt, change: rc ? Math.abs(rt / rc - 1) * 100 : null };
@@ -217,7 +223,7 @@
     // Both rates as whole numbers, unless taking one from the other would then give a different answer
     let [x, y] = [rc, rt].map(v => Math.round(v * 10000));
     if (Math.abs(x - y) !== n) [x, y] = [rc, rt].map(v => one(v * 10000)); else [x, y] = [x, y].map(W.whole);
-    const words = 'Of every 10,000 people, ' + (!n ? 'about ' + x + ' ' + names.had + (then ? ' both times.' : ' in both groups.')
+    const sexes = n && /^in (?:women|men|girls|boys)$/.test(names.comparison), words = (sexes ? 'Of every 10,000 ' + names.comparison.slice(3) + ', ' + x + ' ' + names.had + ', and of every 10,000 ' + names.treated.slice(3) + ', ' + y + ' did. That\u2019s ' + W.whole(n) + (direction === 'higher' ? ' more.' : ' fewer.') : 'Of every 10,000 people, ') + (sexes ? luck ? ' ' + says.replace('This gap', 'A gap this size') : '' : !n ? 'about ' + x + ' ' + names.had + (then ? ' both times.' : ' in both groups.')
       : (then ? x + ' ' + names.had + ' before and ' + y + ' after' : x + ' ' + names.comparison + ' ' + names.had + ' and ' + y + ' ' + names.treated + ' did') + '. That\u2019s ' + W.whole(n) + (direction === 'higher' ? ' more.' : ' fewer.') + (luck ? ' ' + says.replace('This gap', 'A gap this size') : ''));
     const wrong = clash(text, claim, both), size = sized ? '' : !both.percent && !both.lone && nt >= 100 ? 'If these are rounded rates, ask how many people were studied.' : 'It doesn\u2019t say how many people were studied, so ask that too.';
     return { both, read: result, number: n, luck: luck && n > 0, luckSays: says, said: both.people ? W.whole(t) + ' and ' + W.whole(c) + ' of ' + W.whole(both.people) + ' people' : [[t, nt], [c, nc]].map(([v, of]) => both.percent ? v + '%' : W.whole(v) + ' of ' + W.whole(of)).join(' and '), rates: [rc, rt], text: words, clash: wrong,
