@@ -78,6 +78,7 @@
     for (const row of $('check-rows').children) {
       const typed = Object.fromEntries(FIELDS.map(([key]) => [key, field(row, key).value])), r = B.readRow(typed);
       if (r.empty) continue;
+      if (O.crisis(typed.name)) { message(W.problems.crisis); return false; } // no number, and who to call
       if (r.problem) { message(L.problems[r.problem], field(row, r.field)); return false; }
       results.push(Object.assign(r, { name: r.name || row.firstChild.textContent }));
     }

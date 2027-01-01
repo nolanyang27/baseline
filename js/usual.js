@@ -52,10 +52,10 @@
   // or the medicine, as in "diabetes drug" or "stroke survivors". 'dead' is deaths from it. '' can't be told.
   const AFTER_WHO = /^(?:['\u2019]s)?[\s-]*(?:drugs?|inhalers?|injections?|creams?|supplements?|medicines?|medications?|meds?|pills?|shots?|vaccin\w+|jabs?|boosters?|treatments?|therap\w+|patients?|survivors?|sufferers?|screening|tests?|scans?|season|history|clinics?|doctors?|surgery|diagnos\w+|(?:can |may |could |might )?(?:rais|cut|lower|increas|doubl|tripl|reduc|link|tied|leads?|caus)\w*(?=.*\b(?:risks?|odds|chances?|linked|tied|to)\b))\b/i;
   const MOVED = /^ (?:up|down|ris(?:e|es|ing)|rose|fall(?:s|ing)?|fell|drop(?:s|ped)?|climb(?:s|ed)?|jump(?:s|ed)?|doubl(?:e|es|ed)|tripl(?:e|es|ed)|halv(?:e|es|ed)|(?:by )?\d+(?:%| percent) (?:lower|higher|more|less|fewer)|(?:about |nearly )?(?:twice|half|(?:two|three|four|five) times))\b/i;
-  const BEFORE_WHO = /\b(?:(?:people|patients?|adults?|wom[ae]n|m[ae]n|those|kids?|children|teens?|anyone|someone|mothers?|survivors?) (?:with|who (?:have|had|survived)|living with|recovering from)|history of|after|following|treat(?:s|ing|ment for)?|(?:drugs?|pills?|medicines?|shots?|jabs?|vaccines?|screening|tests?) (?:for|against))(?: (?:an?|the|their|type \d|first|early|mild|severe|advanced))* $/i;
+  const BEFORE_WHO = /\b(?:(?:people|patients?|adults?|wom[ae]n|m[ae]n|boys?|girls?|babies|teenagers?|students?|seniors|workers?|athletes?|parents?|dads?|moms?|those|kids?|children|teens?|anyone|someone|mothers?|survivors?) (?:with|who (?:have|had|survived)|living with|recovering from)|history of|after|following|treat(?:s|ing|ment for)?|(?:drugs?|pills?|medicines?|shots?|jabs?|vaccines?|screening|tests?) (?:for|against))(?: (?:an?|the|their|type \d|first|early|mild|severe|advanced))* $/i;
   const KIND = '(?: (?:an?|the|new|first|early|serious|severe|major|getting|having|developing|later|future|childhood|late-life|ischemic|type \\d|cases of|dangerous|deadly|fatal|invasive|advanced))* $';
   const RISK_OF = new RegExp('\\b(?:risks?|odds|chances?|likelihood|danger|threat|rates?|cases|incidence)(?: [\\w%]+){0,3}? (?:of|for|from)' + KIND + '|\\blikely (?:(?:than|as) [\\w ]{2,20} )?to (?:get|have|develop|catch|suffer(?: from)?|be diagnosed with)' + KIND, 'i');
-  const VERB = new RegExp('\\b(?:cuts?|cutting|lower(?:s|ed|ing)?|reduc(?:e|es|ed|ing)|slash(?:es|ed)?|halv(?:e|es|ed)|doubl(?:e|es|ed|ing)|tripl(?:e|es|ed|ing)|rais(?:e|es|ed|ing)|increas(?:e|es|ed|ing)|boosts?|prevent(?:s|ed|ing)?|ward(?:s|ed)? off|caus(?:e|es|ed|ing)|trigger(?:s|ed)?|linked (?:to|with)|tied to|associated with|leads? to|against|develop(?:s|ed|ing)?|get|have|suffer(?:ed|ing)?|fewer|more|less)' + KIND, 'i');
+  const VERB = new RegExp('\\b(?:cuts?|cutting|lower(?:s|ed|ing)?|reduc(?:e|es|ed|ing)|slash(?:es|ed)?|halv(?:e|es|ed)|doubl(?:e|es|ed|ing)|tripl(?:e|es|ed|ing)|rais(?:e|es|ed|ing)|increas(?:e|es|ed|ing)|boosts?|prevent(?:s|ed|ing)?|ward(?:s|ed)? off|caus(?:e|es|ed|ing)|trigger(?:s|ed)?|linked (?:to|with)|tied to|associated with|leads? to|against|develop(?:s|ed|ing)?|get|have|suffer(?:ed|ing)?|(?:more|less|as) likely to be|fewer|more|less)' + KIND, 'i');
   const DEAD = /\b(?:deaths?|dying|die[sd]?|killed|mortality|fatalit\w+) (?:from|of|by|due to|caused by)(?: (?:an?|the))* $/i;
   // The right word for the wrong thing: an illness that came back or got worse, or another one with the same name
   const LATER = /^(?:['\u2019]s)?[\s-]*(?:recurr\w+|relaps\w+|return\w*|com(?:es?|ing) back|complications?|spread\w*|metasta\w+|progress\w*|hospitali[sz]\w+|hospital (?:stays?|visits?|admissions?)|flare\w*|symptoms?|severity|(?<!heart )attacks?|days)\b/i;
@@ -151,6 +151,8 @@
   }
   // "Risk of X", "X risk", "likely to get X": the headline says what changed
   const aim = text => /\b(?:risks?|odds|chances?|likelihood) (?:of|for) (?!(?:the |an? )?(?:\d|people|women|men|teens|kids|adults|those))[a-z]|\blikely to (?:get|develop|have|suffer|be diagnosed)\b|\b(?!(?:an?|the|this|that|no|any|all|its|their|your|my|at|of|health|higher|lower|high|low|greater|big|bigger|less|more|increased|reduced|added|extra|relative|absolute|overall|double|triple|twice|same|cuts?|cutting|lowers?|lowering|reduces?|reducing|raises?|raising|increases?|increasing|doubles|triples|halves|slashes|ups|boosts|hikes|percent|and|or|as|without|with|about|own|future|lifetime|possible|potential|serious|major|minor|small|slight|slightly) )[a-z]+ risks?\b/i.test(text || '');
+  // "More likely to have asthma" counts everyone who has it. "Raises the risk of asthma" counts new cases
+  const HAS = /\b(?:have|has|had|having|living with|diagnosed with) (?:\w+ ){0,2}?asthma\b/i;
   function named(text) {
     const s = text || '', list = offered(s).filter(r => !/^(?:none|who)$/.test(role(r, s))), who = about(s);
     let women = WOMEN.test(s), men = MEN.test(s);
@@ -158,18 +160,18 @@
     if (than) { men = than.from === 'm'; women = !men; }
     const fits = r => {
       const [a, b] = r.ages, sex = sexOf(r);
-      return (r.only ? 100 : 0) + (role(r, s) === 'changed' ? 50 : 0) + (r.id === 'clot-older-pill-now' ? NEWER.test(s) ? 20 : -20 : 0) + (women !== men && sex ? sex === (women ? 'w' : 'm') ? 3 : -10 : 0) +
+      return (r.only ? 100 : 0) + (role(r, s) === 'changed' ? 50 : 0) + (r.kind === 'Asthma' ? HAS.test(s) === !r.over ? 20 : -20 : 0) + (r.id === 'clot-older-pill-now' ? NEWER.test(s) ? 20 : -20 : 0) + (women !== men && sex ? sex === (women ? 'w' : 'm') ? 3 : -10 : 0) +
         (who ? 5 * overlap(r.ages, who[0]) : 0) + (who ? 0 : (b - a) / 120);
     };
     // When what changed is named and no rate fits it, the cause or the people studied must not stand in for it
     const only = r => /^(?:changed|dead)$/.test(role(r, s)) || /hospital/.test(r.illness) && /hospital/i.test(s) || !aim(s) && !offered(s).some(x => role(x, s) === 'changed' && apart(x, s));
     const sure = list.some(r => role(r, s) === 'changed' && !apart(r, s));
-    return list.filter(r => !apart(r, s) && (sure || only(r))).filter(r => !/^maternal/.test(r.id) || ((RACE.exec(r.id) || [])[1] || '') === race(s).start).filter(r => r.only || women === men || !sexOf(r) || sexOf(r) === (women ? 'w' : 'm')).map((r, i) => [fits(r), i, r]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map(x => x[2]);
+    return list.filter(r => !apart(r, s) && (sure || only(r))).filter(r => !/^maternal/.test(r.id) || ((RACE.exec(r.id) || [])[1] || '') === race(s).start).filter(r => r.kind !== 'Asthma' || !(HAS.test(s) && r.over) && !(who && overlap(who[0], r.ages) < .5)).filter(r => r.only || women === men || !sexOf(r) || sexOf(r) === (women ? 'w' : 'm')).map((r, i) => [fits(r), i, r]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map(x => x[2]);
   }
   // How much of the counted ages the headline is about, 0 to 1
   const overlap = ([a, b], [c, d]) => a === b ? Number(c <= a && a <= d) : Math.max(0, Math.min(b, d) - Math.max(a, c)) / (b - a);
   // Most illnesses get far more common late in life, so a rate that starts at 20 can't stand for people over 60
-  const sameAges = (rate, [from, to]) => overlap(rate.ages, [from, to]) >= .6 && !(from >= 50 && from - rate.ages[0] > 15);
+  const sameAges = (rate, [from, to]) => (overlap(rate.ages, [from, to]) >= .6 || from >= 3 && rate.ages[1] <= 19 && rate.ages[0] <= from && to <= rate.ages[1]) && !(from >= 50 && from - rate.ages[0] > 15);
   // One clear match can be answered at once. A rate for only ten years of life can't stand for everyone.
   const clear = (rate, text) => {
     const who = about(text), kinds = new Set(named(text).map(r => r.kind || r.id));
@@ -213,7 +215,7 @@
   const stop = s => /\b(?:drugs?|pills?|medicines?|medications?|meds|statins?|hormones?|hormone therapy|treatments?|tablets?|inhalers?|antidepressants?|antibiotics?|painkillers?|birth control|contracepti\w+|injections?|aspirin|ibuprofen|tylenol|\w+(?:mab|tide|pril|statin|sartan|prazole|ozempic))\b/i.test(s || '') ? ' If I take this medicine, what happens if I stop?' : '';
   const said = s => s && s.length < 200 ? 'I read \u201c' + s + '.\u201d ' : '';
   // When there's no percentage, or no rate for the illness, this still gets the number that's missing
-  const plainly = headline => said(String(headline || '').trim().replace(/[.\s]+$/, '')) +
+  const plainly = headline => (against(headline) || {}).both || race(headline).from ? said(String(headline || '').trim().replace(/[.\s]+$/, '')) + 'Out of every 10,000 people in each group, how many does this happen to? Over how long?' : said(String(headline || '').trim().replace(/[.\s]+$/, '')) +
     'Out of every 10,000 people like me, how many does this happen to normally, and how many with this? Over how long?' + stop(headline);
   // Other illnesses the headline names, which this number leaves out
   function also(rate, text) {
@@ -228,9 +230,11 @@
     if (/\bslow(?:s|ed|er|ing)?\b.{0,60}\b(?:decline|progress\w*|growth|spread|aging|ageing|loss|worsening)\b|\b(?:decline|progress\w*|growth|aging|ageing) (?:is |was )?slow\w*/i.test(s)) return ['This is about how fast something gets worse, not about how many people get it.', 'How much slower is that, in months? Would someone notice the difference?'];
     if (/\b(?:since (?:the )?(?:19|20)\d\ds?|between (?:19|20)\d\d and (?:19|20)\d\d|from (?:19|20)\d\d to (?:19|20)\d\d|(?:over|in) the (?:past|last) (?:\w+ )?(?:years?|decades?|months?)|in (?:a|one|just a|two|three|five|ten|\d+) (?:years?|decades?|months?)|(?:this|last) year|year over year|(?:a|per|each|every) (?:year|decade))\b/i.test(s) && !/\b(?:cups?|times|servings?|hours?|days?|drinks?|visits?|shots?) (?:a|per|each|every) year\b/i.test(s) && !/\b(?:study|trial|linked|cuts?(?! (?:in|by) half)|lowers?|raises?|reduces?|tied)\b|\bwith (?:a |an |the |new |daily )*(?:[a-z]+ ){0,2}?(?:programs?|diets?|drugs?|pills?|vaccines?|shots?|treatment|therapy|screening|exercise|statins?|aspirin)\b/i.test(s)) return TREND;
     if (/\b(?:cases|infections|deaths|rates?|outbreaks?|diagnoses)\b (?:\w+ ){0,2}?(?:doubl\w+|tripl\w+|quadrupl\w+|surg\w+|soar\w*|spik\w+|jump\w*|hit)\b/i.test(s) && /\b(?:in|since|from) (?:19|20)\d\d\b/i.test(s)) return TREND;
-    // "Deaths up 50% in Texas" names nothing that did it, and no second group
-    if (/^[^:,;]*\b(?:deaths?|mortality|cases(?: of [a-z]+(?: [a-z]+)?)?|infections|diagnoses|rates?)(?: rates?| numbers)? (?:is |are |has |have )?(?:up|down|rose|ris(?:e|es|en|ing)|fell|fall(?:s|en|ing)?|climb(?:s|ed)?|jump(?:s|ed)?|surge[sd]?|soar(?:s|ed)?|drop(?:s|ped)?|plunge[sd]?|doubled?|tripled?)\b/i.test(s) && !/\b(?:after|thanks|due|from|linked|tied|with|without|than|versus|vs|who|whose|study|trial|risk|on|when|where|users?|takers?|drinkers?|eaters?|smokers?|vaccinated|treated|patients?|workers?|taking|using|getting|given|eating|drinking|[a-z]+(?:cycline|mab|tide|pril|statin|sartan|prazole|vir|cillin))\b/i.test(s)
-      && !/\b(?:in|among) (?!the\b|a\b|\d|[A-Z]|adults?\b|teens?\b|teenagers|children|kids|babies|women|men|girls|boys|young|older|white)[a-z]+/.test(s)) return TREND;
+    // "Deaths up 50% in Texas" and "Skin cancer up 27% in Gen Z" name nothing that did it, and no second group
+    const moved = '(?: rates?| numbers| cases| diagnoses)?(?: (?:among|in|for) (?:(?:young|older|US|American|high school) )?[a-z]+)? (?:is |are |has |have )?(?:up|down|rose|ris(?:e|es|en|ing)|fell|fall(?:s|en|ing)?|climb(?:s|ed)?|jump(?:s|ed)?|surge[sd]?|soar(?:s|ed)?|drop(?:s|ped)?|plunge[sd]?|doubled?|tripled?)\\b';
+    const counted = new RegExp('^[^:,;]*\\b(?:deaths?|mortality|cases(?: of [a-z]+(?: [a-z]+)?)?|infections|hospitali[sz]ations|hospital stays|diagnoses|rates?)' + moved, 'i').test(s) || new RegExp('^(?:[a-z-]+ ){0,3}(?:cancers?|syphilis|measles|gonorrhea|chlamydia|diabetes|obesity|autism|asthma|dementia|strokes|heart attacks|allergies|anxiety|depression)' + moved, 'i').test(s);
+    if (counted && !/\b(?:after|thanks|due|from|linked|tied|with|without|than|versus|vs|who|whose|study|trial|risk|on|when|where|users?|takers?|drinkers?|eaters?|smokers?|vaccinated|treated|patients?|workers?|taking|using|getting|given|eating|drinking|[a-z]+(?:cycline|mab|tide|pril|statin|sartan|prazole|vir|cillin))\b/i.test(s)
+      && !/\b(?:in|among) (?!the\b|a\b|\d|[A-Z]|adults?\b|teens?\b|teenagers|children|kids|babies|women|men|girls|boys|young|older|white|millennials|seniors)[a-z]+/.test(s) && !/\b(?:kids|children|babies|teens|teenagers|women|men|girls|boys|adults|people|students) (?:near|of|living|exposed|born|raised|fed|from|by|under (?!\d)|[a-z]+ing)\b/i.test(s)) return TREND;
     // A habit or a count of cases that went up or down, with nothing named that did it
     if (/\b(?:vaping|smoking)\b(?: rates?| use)? (?:is |has |have )?(?:up|down|fall(?:s|en)?|fell|ris(?:es|en|ing)|rose|drop(?:s|ped)?|climb(?:s|ed)?|jump(?:s|ed)?|surg(?:es|ed)|plung(?:es|ed))\b/i.test(s) && !/\b(?:after|ban\w*|law|tax\w*|program|thanks|linked|risk|when|where|with)\b/i.test(s)
       || /\b(?:rates?|cases|deaths?|numbers)\b (?:\w+ ){0,3}?(?:up|down|fell|fall(?:s|en)?|rose|ris(?:es|en)|drop(?:s|ped)?|climb(?:s|ed)?|jump(?:s|ed)?)\b.*\bover (?:\w+ )?(?:years?|decades?)\b/i.test(s) && !/\bwith (?:a |an |the |new |daily )*(?:[a-z]+ ){0,2}?(?:programs?|diets?|drugs?|pills?|vaccines?|shots?|treatment|therapy|screening|exercise|statins?|aspirin)\b/i.test(s)) return TREND;
@@ -285,9 +289,9 @@
       b.addEventListener('click', () => go(b));
       return b;
     });
-    const one = r => [r.name, b => pick(r, b)], people = r => [r.group[0].toUpperCase() + r.group.slice(1), b => pick(r, b)];
+    const one = r => [r.name, b => pick(r, b)], people = r => r.kind === 'Asthma' ? one(r) : [r.group[0].toUpperCase() + r.group.slice(1), b => pick(r, b)];
     // Several rates for one illness share a button, which then asks whose
-    const group = kind => show(rates.filter(r => r.kind === kind).map(people), kind + '. Pick the people closest to the headline\u2019s.', true, true);
+    const group = kind => show((kind === 'Asthma' && close.some(r => r.kind === kind) ? close : rates).filter(r => r.kind === kind).map(people), kind + '. Pick the people closest to the headline\u2019s.', true, true);
     const rates = offered(now.text), seen = new Set(), all = [];
     for (const r of close.concat(rates.filter(r => r.teen), rates)) {
       const key = r.kind || r.id;
@@ -310,11 +314,11 @@
     for (const el of $('usual-out').parentNode.querySelectorAll('[data-works]')) el.hidden = true;
     $('usual-ask').hidden = !now.ask;
     now.people(DARK);
-    if (/\b(?:suicid\w*|self-harm\w*)\b/i.test(now.text || '')) {
+    if (/\bsuicid\w*/i.test(now.text || '') || B.own.crisis(now.text)) {
       without(null);
       for (const el of $('usual-out').parentNode.querySelectorAll('[data-always]')) el.hidden = true;
       text('usual-title', 'No number for this one');
-      text('usual-not', 'Baseline doesn\u2019t put a number on this one. If you or someone you know is struggling, talk to someone you trust. In the US, you can call or text 988 at any time.');
+      text('usual-not', B.words.problems.crisis);
       return;
     }
     const not = other(now.text);
