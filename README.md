@@ -12,7 +12,11 @@
 2. It opens on a real trial: "Drug cuts deaths by 9%." Press **See what could fit**. 502,909 results do.
 3. Press **Add the interval**, then **Use this clue**. Baseline works out the missing number, then shows what the paper counted beside it.
 
-Press **Another trial** for more, or paste a headline of your own. For the whole story, start at the top and press the right arrow key. A copy of this folder works too: open `index.html`.
+Press **Another trial** for more, or paste a headline of your own.
+
+**Copy link** makes an address that opens the same answer for someone else. On a laptop, drag **Check with Baseline** to your bookmarks bar, select a headline on any page and press it. The headline sits after the `#` in the address, a part browsers don't send to a server.
+
+For the whole story, start at the top and press the right arrow key. A copy of this folder works too: open `index.html`.
 
 **The proof:** on 20 new trials, run once, the published risk landed inside Baseline's answer for 16. Five of the 20 got two ranges, and counting those as misses it's 12. Every trial, hit or miss, is in [`results/second.md`](results/second.md). To work the 16 out again, run `node results/compare/compare.js`.
 

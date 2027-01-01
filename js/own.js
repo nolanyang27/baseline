@@ -206,6 +206,9 @@
     text('own-low', list[0]); text('own-high', list[1]);
     fit($('own-ends'), list);
     text('own-unit', unit() + '.');
+    const top = O.topEnd(read, all);
+    $('own-top').hidden = !top;
+    text('own-top', top);
     text('own-count', W.whole(all.total) + (all.total === 1 ? ' result fits' : ' results fit') + ' this headline' +
       (points.sampled ? '. The sky shows ' + W.whole(points.n) + ' of them.' : ', one star each. Drag to walk through them.') + (c.significance === 'no' ? ' ' + W.notClear : '') + (c.measure === 'odds' ? ' ' + say.odds : ''));
     if (fresh && !still.matches && here) { sweepFrom(0, 150); return; }
