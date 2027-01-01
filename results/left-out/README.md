@@ -2,6 +2,16 @@
 
 Rule and goals written January 1, 2027, before any of the 16 papers was opened. Changes go in the log at the bottom.
 
+## The result
+10 of the 16 papers could be checked. **The counted share was inside Baseline's answer for 9 of the 10**, and the counted difference for 7 of the 8 where the interval shows a clear one. Both goals were met. On the same 10, the standard formula for each kind of ratio gets 4. Its ranges are narrower. Across the 10, the high end of Baseline's range is typically 1.41 times the low end.
+
+- The miss is place 64, a pilot trial of krill oil with 40 people. Baseline gave two ranges, and the paper's 40% is in neither.
+- The difference it missed is place 115. The paper counted 162 fewer per 10,000, and Baseline said 1,619 to 3,493 fewer.
+- Two of the 9, places 6 and 115, have answers so wide that being inside says little.
+- Six papers give no answer either way. Four couldn't be opened (places 7, 21, 26 and 92), and two give no usable count (places 87 and 124).
+
+Every trial is in [score.md](score.md), the counts are in [counts.csv](counts.csv), and the words they come from are in [quotes.md](quotes.md). The answers were published in commit bf77b01, before any paper was opened. It's a small set, and it isn't added to the others. No person has reviewed the marks.
+
 ## The question
 Some trial summaries print a ratio and a 95% interval and never say how common the outcome was in the comparison group. That's the case Baseline is made for. When the full paper is opened, is the count in it inside Baseline's answer?
 
@@ -53,6 +63,6 @@ node results/left-out/run.js score results/left-out/counts.csv
 ```
 
 ## Log
-- January 1, 2027, 08:29 UTC, after the papers were read and before any count was seen here or set against an answer. Two papers needed a ruling:
+- January 1, 2027, 08:28 UTC, after the papers were read and before any count was seen here or set against an answer. Two papers needed a ruling:
   - Place 64 prints a percentage for each group and no counts. Rule 4 applies, with the 20 people per group the paper says were analyzed.
-  - Place 87 prints no event counts. Its supplement does, but its license doesn't allow text and data mining, so it isn't used. That makes it "no usable count".
+  - Place 87 prints no event counts. Its supplement does, but its license doesn't allow text and data mining, so it isn't used. That makes it "no usable count". The paper carries the same license line, which was noticed only after it had been read. None of its numbers are used beyond its public summary.
