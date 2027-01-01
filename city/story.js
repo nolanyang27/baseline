@@ -19,7 +19,7 @@
     if (!m) { m = marks[key] = document.createElement('div'); m.className = cls || 'mark'; $('marks').append(m); }
     if (cls) m.className = cls + (m.classList.contains('on') ? ' on' : ''); else if (/^mark/.test(m.className)) m.className = m.classList.contains('on') ? 'mark on' : 'mark';
     if (html != null) m.innerHTML = html;
-    m.where = where;
+    m.where = where; if (where && window.innerWidth) where(m, innerWidth, innerHeight); // in its place before anyone sees it
     requestAnimationFrame(() => m.classList.add('on'));
     return m;
   }

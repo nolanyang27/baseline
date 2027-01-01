@@ -210,7 +210,7 @@ a.go { text-decoration: none; display: inline-block; }
 #her .small { max-width: 34em; margin-top: 20px; font-size: 15px; color: #C3CADA; }
 .her-go { display: flex; align-items: center; gap: 24px; margin-top: 28px; }
 #her-1, #her-2 { top: calc(64px + 5vh); transform: none; width: min(40vw, 620px); }
-.her-count { font-size: clamp(20px, 1.8vw, 28px); font-weight: 600; line-height: 1.25; margin-top: 14px; max-width: 15em; } .her-count b { display: block; font-size: clamp(64px, 7.6vw, 128px); line-height: .95; letter-spacing: -.045em; color: var(--red, #FF5B4D); }
+.her-count { font-size: clamp(20px, 1.8vw, 28px); font-weight: 600; line-height: 1.25; margin-top: 14px; max-width: 17.5em; text-wrap: balance; } .her-count b { display: block; font-size: clamp(64px, 7.6vw, 128px); line-height: .95; letter-spacing: -.045em; color: var(--red, #FF5B4D); }
 [data-at=her]:has(#her[data-step="0"]) #shade { background: linear-gradient(rgba(4, 6, 16, .55), rgba(4, 6, 16, 0) 20%), linear-gradient(90deg, rgba(5, 7, 18, .95), rgba(5, 7, 18, .86) 38%, rgba(5, 7, 18, 0) 60%); }
 
 .glow { width: 64px; height: 64px; margin: 0; background: radial-gradient(rgba(255, 91, 77, .75), rgba(255, 60, 60, .22) 34%, rgba(255, 60, 60, 0) 68%); mix-blend-mode: screen; }
