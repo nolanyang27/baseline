@@ -62,7 +62,7 @@
 
     let y = put('The headline', 92, 28, 600, COLOR.muted, 1, 1);
     y = put('\u201c' + what.headline.replace(/[.\s]+$/, '') + '\u201d', y + 54, 44, 700, COLOR.paper, 3, 1.16);
-    y = put(what.title || 'What it left out', y + 74, 28, 600, COLOR.muted, 1, 1);
+    y = put(what.title, y + 74, 28, 600, COLOR.muted, 2, 1.2);
     let size = 132;
     for (type(900, size); c.measureText(what.number).width > wide; type(900, size)) size -= 4;
     y = put(what.number, y + size * .9, size, 900, what.color, 1, 1);
@@ -127,7 +127,7 @@
   function fromUsual() {
     const c = B.usually.card();
     const color = c.red ? COLOR.red : COLOR.paper, dim = c.red ? '#93392F' : '#7C7F8A';
-    return Object.assign(c, { headline: quoted(), title: 'At the usual rate, that means', color: COLOR.paper, lit: [[c.still, COLOR.amber], [c.changed, color], [c.maybe, dim]],
+    return Object.assign(c, { headline: quoted(), color: COLOR.paper, lit: [[c.still, COLOR.amber], [c.changed, color], [c.maybe, dim]],
       key: c.tiny ? [] : [[c.higher ? 'Usually' : 'Still', COLOR.amber], [c.higher ? 'More' : 'Fewer', c.changed ? color : dim]] });
   }
   async function save(what, button) {

@@ -54,7 +54,8 @@ test('a headline finds its illness, and the rest stay on offer', () => {
   assert.deepEqual(ids('Energy drinks double the risk of kidney stones in teenagers'), ['kidney-stones-girls', 'kidney-stones-boys']);
   assert.deepEqual(ids('Long flights double the risk of blood clots'), ['clot-no-pill']);
   for (const s of ['Painkiller pills raise blood clot risk 20%', 'Morning-after pill linked to clots']) assert.equal(ids(s)[0], 'clot-no-pill', s);
-  for (const s of ['The pill doubles the risk of blood clots', 'Blood clots twice as likely on birth control']) assert.deepEqual(ids(s), ['clot-older-pill-now', 'clot-no-pill'], s);
+  for (const s of ['The pill doubles the risk of blood clots', 'Blood clots twice as likely on birth control']) assert.deepEqual(ids(s), ['clot-no-pill', 'clot-older-pill-now'], s);
+  for (const s of ['Newer birth control pills double the risk of blood clots', 'Third-generation birth control pills double clot risk', 'Newer pills double the risk of blood clots', 'New pill doubles clot risk compared with older pills']) assert.equal(ids(s)[0], 'clot-older-pill-now', s);
 });
 test('deaths, heart attacks and miscarriage find the right people', () => {
   const ids = s => U.named(s).map(r => r.id), first = s => ids(s)[0], clear = s => U.clear(U.named(s)[0], s);
@@ -84,7 +85,7 @@ test('the illness that changed is told from who took part and what a drug treats
     ['Breast cancer deaths down 44% since 1989', 'breast-cancer dead false'], ['Coffee drinkers have a 20% lower risk of dying from stroke', 'stroke-women dead false'],
     ['Weight loss drug cuts heart attacks and strokes by 20%', 'heart-attack changed false'], ['Kidney stones double in teens who drink soda', 'kidney-stones-girls changed true'],
     ['Concussions up 40% among high school athletes', 'concussion-teens changed true'], ['A stroke doubles the risk of dementia', 'dementia changed true'],
-    ['Asthma inhaler halves risk of severe attacks', 'none'], ['The pill doubles the risk of blood clots', 'clot-older-pill-now changed true']
+    ['Asthma inhaler halves risk of severe attacks', 'none'], ['The pill doubles the risk of blood clots', 'clot-no-pill changed true']
   ]) assert.equal(at(s), want, s);
   for (const s of ['Exercise cuts risk of breast cancer recurrence by 30%', 'Aspirin cuts stroke recurrence 20%', 'Diet cuts diabetes complications by 30%', 'New drug slows melanoma spread by 40%', 'Walking cuts dementia progression by 20%', 'Drug cuts heart failure hospitalization by 30%', 'Virus raises risk of type 1 diabetes by 60%',
     'Gestational diabetes risk up 30%', 'Pill cuts risk of a mini-stroke by 20%', 'Heat stroke risk doubles', 'Bird flu risk doubles', 'Stomach flu cases up 50%', 'Sunscreen cuts skin cancer risk by 40%', 'Breast cancer risk 20% lower in men'])
@@ -107,6 +108,14 @@ test('the newest rates answer only the headlines they fit', () => {
   ]) assert.equal(at(s), want, s);
   assert.doesNotMatch(U.cautions(rate('dementia'), 'Common heartburn pills linked to 44% higher risk of dementia', true), /higher risk/);
   assert.match(U.question(rate('autism'), U.work(rate('autism'), '30', 'higher'), 'x'), /322 in every 10,000 8-year-olds, so/);
+});
+test('a percentage that isn’t a risk gets no usual rate, and the question only mentions stopping a medicine', () => {
+  for (const s of ['New Alzheimer’s drug slows decline by 35%', 'Breast cancer deaths have fallen 44% since 1989', 'Gun deaths among children up 50% between 2019 and 2021', 'Cases of whooping cough jump 400% in a year', 'Teen vaping falls 10% this year']) assert.ok(U.other(s), s);
+  for (const s of ['Bacon raises bowel cancer risk 18%', 'Walking cuts dementia risk by 30% in 10 years, study finds', 'Drug cuts stroke risk 20% in a year-long trial']) assert.equal(U.other(s), null, s);
+  assert.doesNotMatch(U.plainly('Bacon raises bowel cancer risk 18%'), /stop/); assert.match(U.plainly('Heartburn pills linked to dementia'), /what happens if I stop/);
+  assert.match(U.cautions(rate('heart-attack'), 'Ozempic cuts risk of heart attack and stroke by 20%', true), /also names stroke, and this number leaves that out/);
+  assert.match(U.cautions(rate('cervical-cancer'), 'HPV vaccine cuts cervical cancer by 87%', true), /protect for many years/);
+  assert.doesNotMatch(U.cautions(rate('stroke-men'), 'Diabetes drug cuts stroke risk 17%', true), /also names/);
 });
 test('the three numbers shown always add up', () => {
   const n = s => s.split(' to ').map(x => Number(x.replace(/,/g, '')));

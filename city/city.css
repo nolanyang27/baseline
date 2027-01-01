@@ -247,3 +247,6 @@ a.go { text-decoration: none; display: inline-block; }
 @media (max-width: 599px) and (max-height: 780px) { [data-at=her]:has(#her[data-step="0"]) #shade { background: linear-gradient(0deg, rgba(5, 7, 18, .97) 52%, rgba(5, 7, 18, 0) 74%); } #her .what { display: none; } }
 @media (max-width: 599px) and (min-height: 781px) { [data-at=her]:has(#her[data-step="0"]) #shade { background: linear-gradient(0deg, rgba(5, 7, 18, .97) 44%, rgba(5, 7, 18, 0) 68%); } }
 [data-at=own] .bar { background: linear-gradient(rgba(7, 11, 24, .98) 78%, rgba(7, 11, 24, 0)); }
+.mark.whose span { color: #E9E4D6; }
+@media (min-width: 761px) and (max-height: 800px) { #left .tell { max-width: 56%; } #left h2 { font-size: clamp(36px, 3.2vw, 46px); white-space: nowrap; } #left .tell .body, #left .tell .small { max-width: 60ch; margin-top: 8px; } }
+@media (min-width: 761px) and (max-height: 680px) { #left .tell .small { max-width: none; white-space: nowrap; font-size: 14px; } #left .count-n { font-size: 88px; } }

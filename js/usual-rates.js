@@ -31,7 +31,7 @@
     { id: "clot-older-pill-now", name: "A blood clot, on an older birth control pill (newer estimate)", group: "women on older pills", illness: "a blood clot on an older pill",
       count: [5, 7], per: 10000, over: "1 year", ages: [15, 49], kind: "A blood clot",
       who: "Women using a pill with levonorgestrel, norethisterone or norgestimate, Europe, 2014 review.", serious: "Can be deadly.",
-      source: "European Medicines Agency, January 16, 2014", url: "https://www.ema.europa.eu/en/documents/referral/benefits-combined-hormonal-contraceptives-chcs-continue-outweigh-risks_en.pdf", words: /\b(?:(?:the pill|birth control|contracepti\S*)\b(?=.*\b(?:clots?|thrombosis|DVT)\b)|(?:clots?|thrombosis|DVT)\b(?=.*\b(?:the pill|birth control|contracepti)))\b/i },
+      source: "European Medicines Agency, January 16, 2014", url: "https://www.ema.europa.eu/en/documents/referral/benefits-combined-hormonal-contraceptives-chcs-continue-outweigh-risks_en.pdf", words: /\b(?:(?:the pill|newer pills?|older pills?|(?:third|fourth)-generation|birth control|contracepti\S*)\b(?=.*\b(?:clots?|thrombosis|DVT)\b)|(?:clots?|thrombosis|DVT)\b(?=.*\b(?:the pill|newer pills?|older pills?|(?:third|fourth)-generation|birth control|contracepti)))\b/i },
     { id: "asthma-teens", name: "Asthma, new cases, ages 15 to 19", group: "people 15 to 19", illness: "new asthma",
       count: [12.9, 12.9], per: 1000, over: "1 year", ages: [15, 19],
       who: "Young people 15 to 19 in US studies, 1980 to 2017.", serious: "Long-lasting. An attack can be deadly.",
