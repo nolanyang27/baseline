@@ -1012,7 +1012,7 @@
     openClaim({
       randomized: true,
       before: r.name + ', ' + W.printed.headline(r, measure), change: r.change, direction: r.direction, measure, nc: groups.nc, nt: groups.nt,
-      interval: r.interval, outcome: r.name.split(' ').length <= 5 ? r.name.toLowerCase() : null,
+      interval: r.interval, outcome: r.name.split(' ').length <= 5 && !/^Result \d+$|^.{1,2}$/.test(r.name) ? W.soft(r.name) : null,
       note: r.name + ': ' + W.printed.headline(r, measure) + ', ' + W.whole(groups.nc + groups.nt) + ' people.'
     }, { significance: 'any' }, false);
   }
