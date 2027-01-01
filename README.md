@@ -32,7 +32,7 @@ That's the SPRINT blood pressure trial. Its interval leaves 150 to 196 people he
 
 **Summaries that leave the number out.** Baseline's answers for 16 of them were published before any of the papers was opened. 10 could be checked, and 9 of those were inside. Four of the 9 answers are wide, spanning 30 points or more. The other 6 couldn't be checked: 4 papers and one supplement have terms that bar text and data mining, and one paper printed no count. The miss was a krill oil pilot with 40 people. The standard formulas get 4 of the same 10. It's a small set, only the ones with a free paper. [All 16, with the miss](results/left-out/README.md).
 
-**What went wrong.** Version 1 got 17 of 18 well-known trials, but only 8 of the next 20, because it turned down 11 that printed odds ratios, and one was outside. It read 15 of 20 real headlines right, and one of the others was confident and wrong. Reading whole pasted summaries got 24 of 63 results wrong, so it was removed.
+**What went wrong.** Version 1 got 17 of 18 well-known trials, but only 8 of the next 20, because it turned down 11 that printed odds ratios, and one was outside. It read 15 of 20 real headlines right, and one of the others was confident and wrong. Reading whole pasted summaries got 24 of 63 results wrong, so it was removed. A second reader, a small neural network trained from scratch, was tested once on 60 new summaries. It read 16 of the 51 results that print both group sizes, short of its goal of 24, so it isn't on the site. [Its full test](results/reader/README.md).
 
 These sets are never added together. No person has reviewed the marks in any of them. Every goal, met or missed, is in [docs/testing.md](docs/testing.md), with the math.
 
@@ -40,7 +40,7 @@ These sets are never added together. No person has reviewed the marks in any of 
 
 No class, student or reporter has tried Baseline yet. Every trial in its tests was randomized, so how it does on studies that only observe people is unknown. Its ranges cover rounding and formulas, not chance. At SPRINT's own starting risk, its interval means the true effect could be about 75 to 245 helped of every 10,000, so the page gives a chance range too.
 
-Next test: one health class of about 25 students. It passes if at least 8 in 10 can name the missing number in a headline they haven't seen. The [class activity](class.html), planned for 20 minutes or 30 with the check, and its [answer key](answers.html) are ready.
+Next test: one health class of about 25 students. It passes if at least 8 in 10 can name the missing number in a headline they haven't seen. The [class activity](class.html), planned for 45 minutes or a shorter 30, and its [answer key](answers.html) are ready.
 
 ## Run it
 
@@ -54,6 +54,6 @@ The math is in [js/count.js](js/count.js), [js/recover.js](js/recover.js) and [j
 
 ## Credits
 
-The city is drawn with [three.js](https://threejs.org) (MIT License, in `vendor/`). The typeface is [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk) (SIL Open Font License 1.1, in `assets/`). The formulas and trial figures are published, with [their sources](docs/testing.md#sources).
+The city is drawn with [three.js](https://threejs.org) (MIT License, in `vendor/`). The typeface is [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk) (SIL Open Font License 1.1, in `assets/`). The formulas and trial figures are published, with [their sources](docs/testing.md#sources). The 60 study summaries in `results/reader/` are shared under CC BY licenses, each listed there with its DOI.
 
 Baseline is a learning tool, not medical advice.

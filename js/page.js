@@ -516,11 +516,11 @@
     });
   })();
 
-  /* ---------- 4. Night to morning, over twenty minutes ---------- */
+  /* ---------- 4. Night to morning, over one class ---------- */
   if ($('dawn')) (function () {
-    const MARKS = [0, 3, 7, 11, 17, 20];
+    const MARKS = [0, 5, 13, 20, 28, 36], END = 45;
     stage($('dawn'), s => {
-      const { g, w, h } = s, side = w < 820 ? 0 : Math.max(Math.min(72, Math.max(20, w * .044)), (w - wide(w)) / 2), X = m => side + m / 20 * (w - 2 * side), when = x => clamp((x - side) / (w - 2 * side), 0, 1);
+      const { g, w, h } = s, side = w < 820 ? 0 : Math.max(Math.min(72, Math.max(20, w * .044)), (w - wide(w)) / 2), X = m => side + m / END * (w - 2 * side), when = x => clamp((x - side) / (w - 2 * side), 0, 1);
       const sky = g.createLinearGradient(0, 0, w, 0); for (const [p, c] of [[0, '#0a1023'], [.35, '#16204a'], [.6, '#46457f'], [.8, '#b0707f'], [.93, '#f3a76f'], [1, '#ffd08a']]) sky.addColorStop(p, c); g.fillStyle = sky; g.fillRect(0, 0, w, h);
       const veil = g.createLinearGradient(0, 0, 0, h); veil.addColorStop(0, NIGHT); veil.addColorStop(.42, 'rgba(7,11,24,.18)'); veil.addColorStop(1, 'rgba(7,11,24,0)'); g.fillStyle = veil; g.fillRect(0, 0, w, h);
       for (const layer of [0, 1]) { let x = -8, i = 0; while (x < w) {
@@ -528,7 +528,7 @@
         g.fillStyle = layer ? `rgb(${mix(13, 58, t) | 0},${mix(19, 34, t) | 0},${mix(40, 58, t) | 0})` : `rgb(${mix(20, 138, t) | 0},${mix(28, 82, t) | 0},${mix(58, 100, t) | 0})`; g.fillRect(x, y, bw + .5, bh);
         for (let yy = y + 8; yy < h - 6; yy += 11) for (let xx = x + 5; xx < x + bw - 6; xx += 9) { const r = hash(xx * 3 | 0, yy * 7 + layer | 0); if (r < .5 * (1 - t * 1.08)) { g.fillStyle = `rgba(255,${190 + r * 70 | 0},100,${layer ? .95 : .5})`; g.fillRect(xx, yy, 4.5, 6); } else if (layer) { g.fillStyle = `rgba(190,205,255,${.06 + t * .05})`; g.fillRect(xx, yy, 4.5, 6); } }
         x += bw + (layer ? hash(i, 9) * 20 : 0); i++; } }
-      if (w >= 820) { g.fillStyle = 'rgba(255,255,255,.55)'; for (const m of MARKS.slice(0, 5)) g.fillRect(Math.round(X(m)), h * .5, 1, h * .5); }
+      if (w >= 820) { g.fillStyle = 'rgba(255,255,255,.55)'; for (const m of MARKS) g.fillRect(Math.round(X(m)), h * .5, 1, h * .5); }
       return false;
     });
   })();

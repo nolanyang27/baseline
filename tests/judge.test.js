@@ -304,3 +304,19 @@ test('"by 1 in 10,000" is the real difference, not a percentage', () => {
 test('faster and slower are times, not risks', () => {
   for (const s of ['Melatonin helps teens fall asleep 20% faster', 'Patients recover 30% faster on new drug', 'Cream heals wounds 30 percent faster', 'Runners 20% slower after bad sleep', 'Kids with tutors read 15% quicker', 'Patients left the hospital 20% sooner']) assert.equal(check(s).problem, 'not-risk', s + ' ' + check(s).problem);
 });
+test('a multiplier after the risk is read', () => {
+  for (const [s, c] of [['Ibuprofen ups risk of stomach bleeding 2.4x', '140'], ['Heavy phone use raises brain tumor risk 5.6 times', '460'], ['Smoking raises stroke risk by 3 times in women', '200'], ['Stroke risk 3x in smokers', '200'], ['Vaping increases risk of stroke 2 times, study finds', '100']]) {
+    const r = B.parse(s); assert.deepEqual([r.change, r.direction], [c, 'higher'], s);
+  }
+  for (const s of ['Eating nuts cuts heart disease risk 5 times a week', 'Energy drinks raise stroke risk 3 times a day', 'Sauna lowers stroke risk 4 times weekly', 'Pill cuts stroke risk 3 times', 'Researchers measured stroke risk 3 times', 'Coffee does not raise stroke risk 2x', 'Pill raises stroke risk if taken 3 times']) assert.equal(B.parse(s).change, null, s);
+});
+
+test('a second change in the same breath isn\u2019t dropped', () => {
+  for (const s of ['Risk up 12% in smokers, 8% in non-smokers', 'Risk up 12% in smokers and 8% in others', 'Risk up 12% in smokers but only 8% in non-smokers']) {
+    const r = B.parse(s); assert.equal(r.problem, 'two-figures', s); assert.deepEqual((r.figures || []).map(f => f.change + f.direction), ['12higher', '8higher'], s);
+  }
+});
+
+test('likelier, riskier and deadlier point up', () => {
+  for (const s of ['Smokers 20% likelier to die, study of 9,000 people', 'Night shifts 20% riskier for the heart, study of 9,000 people']) { const r = B.parse(s); assert.deepEqual([r.change, r.direction], ['20', 'higher'], s); }
+});

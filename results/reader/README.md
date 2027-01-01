@@ -1,6 +1,6 @@
 # The study reader: its one test, and why it isn't on the site
 
-The idea: paste a study summary into Baseline, and a small neural network, trained from scratch, reads the numbers. Baseline's arithmetic checks what it read. The [goals](../rules/reader-goals.md) were published first. Then it ran once, on January 1, 2027, on 60 summaries it had never seen. **It missed the two goals that mattered most, so it stays off the site.**
+The idea: paste a study summary into Baseline, and a small neural network, trained from scratch, reads the numbers. Baseline's arithmetic checks what it read. The [goals](../rules/reader-goals.md) were published first, in commit 34fa751. Then it ran once, on January 1, 2027, on 60 summaries it had never seen. **It missed the two goals that mattered most, so it stays off the site.**
 
 | Goal | Result | |
 |---|---|---|
@@ -33,10 +33,10 @@ On the site you type the ratio, interval and group sizes yourself, and the same 
 
 ## Check it
 
-`summaries.json` holds the 60 summaries and the key, `marks.json` every mark, and [rule.md](rule.md) how they were picked. To run it again, from `frozen/`:
+`summaries.json` holds the 60 summaries and the key, `marks.json` every mark, and [rule.md](rule.md) how they were picked. The network and the plain rules' readings aren't kept here, since nothing uses them. To run it again, get commit 41c1a98 and run this in [`results/reader/frozen/`](https://github.com/nolanyang27/baseline/tree/41c1a98/results/reader/frozen):
 
 ```
 node final.js weights.js ../summaries.json ../rules-read.json out.json
 ```
 
-No person has reviewed the key or the marks. The summaries are shared under CC BY licenses, with each paper's DOI in the file.
+No person has reviewed the key or the marks. The summaries are shared under CC BY licenses, with each paper's title, journal and DOI in the file. Only the HTML tags were taken out.

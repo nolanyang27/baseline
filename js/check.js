@@ -229,7 +229,7 @@
     message('');
     $('check-paste').hidden = false;
     const filled = new Set(found.flatMap(r => [r.ratio, r.low, r.high]).concat(known ? [sizes.nt, sizes.nc] : []));
-    $('check-text').replaceChildren(...B.study.cut(s, {}).map(piece => {
+    $('check-text').replaceChildren(...O.cut(s).map(piece => {
       if (!piece.number) return document.createTextNode(piece.text);
       const b = document.createElement('button');
       b.type = 'button';
