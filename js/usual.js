@@ -62,12 +62,15 @@
   const ELSE = /\b(?:(?:recurrence|recurring|recurrent|relapse|return|complications?|spread|progression|symptoms?) (?:of|from) (?:the |an? )?|hemorrhagic |adult |recurrent |second |another |repeat |type 1 |type one |type I |gestational |mini[- ]|heat[- ]?|bird |avian |swine |stomach |keto )$/i;
   const HABIT = /\b(?:cuts?|cutting|lower(?:s|ed)?|reduc(?:e|es|ed|ing)|rais(?:e|es|ed)|increas(?:e|es|ed)|boosts?|prevent(?:s|ed)?|less|more|(?:risk|odds|chances?|likelihood|rates?) of)(?: (?:teens?|teenagers?|youth|student|underage|school|high school|middle school))* $/i;
   const STAYS = /\b(?:cuts?|lowers?|reduces?|prevents?|fewer|less|effective|keep(?:s|ing)?)\b.*\bhospital/i;
+  // A seat belt or a helmet only changes deaths in a crash or a fall, which are few of all deaths
+  const SAFETY = /\b(?:seat ?belts?|air ?bags?|helmets?|(?:car|booster) seats?|life ?(?:jackets?|vests?)|smoke (?:alarms?|detectors?))\b/i;
   const CAUSE = /\b(?:childbirth|giving birth|pregnan\w+|labou?r|maternal|postpartum|new mothers|surgery|surgical|operations?|in hospitals?|crib|bab(?:y|ies)|infants?|newborns?|child(?:ren)?|kids?|toddlers?|drown\w*|overdos\w+|gun\w*|shooting\w*|heat ?waves?)\b/i;
   const SICK = /\b(?:high-risk|at (?:high|higher|increased) risk|(?:people|adults|patients|wom[ae]n|m[ae]n|those) (?:with|who (?:have|had)|living with)|patients|survivors?|family history)\b/i;
   function role(rate, text) {
     if (rate.only) return 'changed';
     // Dying in childbirth, or after an operation, isn't dying of any cause
-    if (rate.kind === DEATH) return rate.words.test(text) && !CAUSE.test(text) ? 'changed' : 'none';
+    if (rate.kind === DEATH) return rate.words.test(text) && !CAUSE.test(text) && !SAFETY.test(text) ? 'changed' : 'none';
+    if (/^car-crash/.test(rate.id) && SAFETY.test(text) && rate.words.test(text)) return 'changed';
     const words = rate.kind === 'A blood clot' ? /\b(?:(?:blood )?clots?|clotting|thrombosis|DVT)\b/gi : new RegExp(rate.words.source, 'gi'), found = new Set();
     if (!rate.words.test(text)) return 'none';
     // One flu rate counts hospital stays and the other counts children who got ill
@@ -161,12 +164,12 @@
     const fits = r => {
       const [a, b] = r.ages, sex = sexOf(r);
       return (r.only ? 100 : 0) + (role(r, s) === 'changed' ? 50 : 0) + (r.kind === 'Asthma' ? HAS.test(s) === !r.over ? 20 : -20 : 0) + (r.id === 'clot-older-pill-now' ? NEWER.test(s) ? 20 : -20 : 0) + (women !== men && sex ? sex === (women ? 'w' : 'm') ? 3 : -10 : 0) +
-        (who ? 5 * overlap(r.ages, who[0]) : 0) + (who ? 0 : (b - a) / 120);
+        (who ? 5 * overlap(r.ages, who[0]) : 0) + (who ? 0 : /^(?:depression|blood-pressure)-60$/.test(r.id) ? 0 : (b - a) / 120);
     };
     // When what changed is named and no rate fits it, the cause or the people studied must not stand in for it
     const only = r => /^(?:changed|dead)$/.test(role(r, s)) || /hospital/.test(r.illness) && /hospital/i.test(s) || !aim(s) && !offered(s).some(x => role(x, s) === 'changed' && apart(x, s));
     const sure = list.some(r => role(r, s) === 'changed' && !apart(r, s));
-    return list.filter(r => !apart(r, s) && (sure || only(r))).filter(r => !/^maternal/.test(r.id) || ((RACE.exec(r.id) || [])[1] || '') === race(s).start).filter(r => r.kind !== 'Asthma' || !(HAS.test(s) && r.over) && !(who && overlap(who[0], r.ages) < .5)).filter(r => r.only || women === men || !sexOf(r) || sexOf(r) === (women ? 'w' : 'm')).map((r, i) => [fits(r), i, r]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map(x => x[2]);
+    return list.filter(r => !(!r.over && role(r, s) === 'dead') && !apart(r, s) && (sure || only(r))).filter(r => !/^maternal/.test(r.id) || ((RACE.exec(r.id) || [])[1] || '') === race(s).start).filter(r => r.kind !== 'Asthma' || !(HAS.test(s) && r.over) && !(who && overlap(who[0], r.ages) < .5)).filter(r => r.only || women === men || !sexOf(r) || sexOf(r) === (women ? 'w' : 'm')).map((r, i) => [fits(r), i, r]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map(x => x[2]);
   }
   // How much of the counted ages the headline is about, 0 to 1
   const overlap = ([a, b], [c, d]) => a === b ? Number(c <= a && a <= d) : Math.max(0, Math.min(b, d) - Math.max(a, c)) / (b - a);
@@ -175,7 +178,7 @@
   // One clear match can be answered at once. A rate for only ten years of life can't stand for everyone.
   const clear = (rate, text) => {
     const who = about(text), kinds = new Set(named(text).map(r => r.kind || r.id));
-    return !!rate.only || kinds.size === 1 && role(rate, text) === 'changed' && (who ? sameAges(rate, who[0]) : rate.always || rate.ages[1] - rate.ages[0] >= 30);
+    return !!rate.only || kinds.size === 1 && role(rate, text) === 'changed' && (who ? sameAges(rate, who[0]) : rate.always || rate.ages[1] - rate.ages[0] >= 30 && !/^(?:depression|blood-pressure)-/.test(rate.id));
   };
 
   // Who was counted, as ages, and who the headline is about. A usual rate for everyone can be far off for one age group.
@@ -212,7 +215,7 @@
     return said(s) + 'The usual rate I found for ' + rate.illness + ' is ' + now.before + ' ' + outOf(rate, got.per).replace(', in', ' in') +
       ', so that would be ' + now.after + (sides(rate, s) ? ' in ' + sides(rate, s).to : '') + '. ' + (who ? 'But the headline is about ' + who[1] + '. What is the risk for them?' : 'What is the risk for someone like me?') + stop(s);
   }
-  const stop = s => /\b(?:drugs?|pills?|medicines?|medications?|meds|statins?|hormones?|hormone therapy|treatments?|tablets?|inhalers?|antidepressants?|antibiotics?|painkillers?|birth control|contracepti\w+|injections?|aspirin|ibuprofen|tylenol|\w+(?:mab|tide|pril|statin|sartan|prazole|ozempic))\b/i.test(s || '') ? ' If I take this medicine, what happens if I stop?' : '';
+  const stop = s => /\b(?:drugs?|pills?|medicines?|medications?|meds|statins?|hormones?|hormone therapy|treatments?|tablets?|inhalers?|antidepressants?|antibiotics?|painkillers?|birth control|contracepti\w+|injections?|aspirin|ibuprofen|tylenol|accutane|isotretinoin|ozempic|wegovy|mounjaro|zoloft|prozac|lexapro|ssris?|adderall|ritalin|metformin|prednisone|the patch|\w+(?:mab|tide|pril|statin|sartan|prazole|cycline|oxetine))\b/i.test(s || '') ? ' If I take this medicine, what happens if I stop?' : '';
   const said = s => s && s.length < 200 ? 'I read \u201c' + s + '.\u201d ' : '';
   // When there's no percentage, or no rate for the illness, this still gets the number that's missing
   const plainly = headline => (against(headline) || {}).both || race(headline).from ? said(String(headline || '').trim().replace(/[.\s]+$/, '')) + 'Out of every 10,000 people in each group, how many does this happen to? Over how long?' : said(String(headline || '').trim().replace(/[.\s]+$/, '')) +
