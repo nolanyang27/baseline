@@ -260,11 +260,11 @@
    * For a common one it isn't: if everyone has the outcome in the end, a hazard
    * ratio of 0.6 leaves no difference at all. A percentage alone doesn't say which
    * kind it is, so the range covers both.
-   *   Ratio above 1: fewer treated people had it than ratio x p, so the same width
-   *     means a higher p. That p is solved for, at both ends of the width.
-   *   Ratio below 1: the p that solves it is already between the two formulas in
-   *     recover.js. Only the change needs widening, once the outcome is common.
-   * When under 2% had it, the two kinds differ by less than the rounding does.
+   * The p that gives this width is solved for, at both ends of the width. With a
+   * ratio above 1 it can be far higher than ratio x p suggests, because fewer
+   * treated people had the outcome. Below 1 it's nearly always inside the range
+   * already, so that only starts once the outcome is common. Rare outcomes, under
+   * 2%, keep the plain rule: there the two kinds barely differ.
    */
   const RARE = 0.02, COMMON = 0.2;
   function overTime(r, k, groups) {
@@ -275,7 +275,7 @@
       const q = 1 - Math.pow(1 - p, ratio);
       widen(treated, q); widen(change, (q - p) * 10000);
     };
-    if (up) for (const w of B.widthRange(k)) for (const ratio of ratios) { const p = hazardRisk(groups, ratio, w); widen(risk, p); at(p, ratio); }
+    for (const w of B.widthRange(k)) for (const ratio of ratios) { const p = hazardRisk(groups, ratio, w); widen(risk, p); at(p, ratio); }
     for (const ratio of ratios) {
       for (const p of risk) at(p, ratio);
       const peak = ratio === 1 ? 0 : 1 - Math.pow(ratio, -1 / (ratio - 1)); // where the two groups are furthest apart

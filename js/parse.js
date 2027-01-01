@@ -400,7 +400,7 @@
 
     if (LEVEL.test(clear)) { out.problem = 'level'; return out; }
     const change = findChange(clear);
-    if (!change) { out.problem = 'no-change'; return out; }
+    if (!change) { out.problem = /\d\s?(?:%|per\s?cent)(?!\s*(?:confidence|credible|CI\b))/i.test(clear) ? 'direction' : 'no-change'; return out; }
     if (change.several) { out.problem = 'two-figures'; return out; }
     if (change.direction === 'unsure') { out.problem = 'direction'; return out; }
     out.change = change.change;

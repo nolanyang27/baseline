@@ -379,3 +379,8 @@ test('whole places put in groups together are told apart from people', () => {
   for (const s of ['4,000 patients at 30 hospitals were randomly assigned', 'A randomized trial in 12 schools of 900 teens', 'Trial of a drug for cluster headache', 'Randomly assigned patients in 40 clinics'])
     assert.equal(B.isCluster(s), false, s);
 });
+
+test('one percentage with no direction asks for the direction', () => {
+  for (const s of ['Pill improves survival by 25%, randomized trial of 3,000 people', '50%']) assert.equal(B.parse(s).problem, 'direction', s);
+  for (const s of ['hello world', '20,000 people']) assert.equal(B.parse(s).problem, 'no-change', s);
+});

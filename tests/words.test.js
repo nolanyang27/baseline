@@ -18,13 +18,18 @@ test('an odds headline says odds, and its two possible risks share one base', ()
 
 test('the chance note gives about 75 to 245 for SPRINT, and never a narrower range than rounding does', () => {
   const sprint = { ratio: 0.75, low: 0.64, high: 0.89 }, c = B.makeClaim({ change: 25, direction: 'lower', people: 9361 });
-  const s = W.say.chance(B.workBack(c, sprint), sprint, c), [, a, b] = /about ([\d,]+) to ([\d,]+) in every 10,000/.exec(s);
+  const s = W.say.chance(B.workBack(c, sprint), sprint, c), [, a, b] = /from ([\d,]+) to ([\d,]+) in every 10,000/.exec(s);
   assert.ok(Number(a) <= 75 && Number(a) > 55 && Number(b) >= 240 && Number(b) < 300, s);
-  const o = /about ([\d,]+) to ([\d,]+) in/.exec(W.say.chance(found, k, claim)).slice(1).map(n => Number(n.replace(/,/g, '')));
+  const o = /from ([\d,]+) to ([\d,]+) in/.exec(W.say.chance(found, k, claim)).slice(1).map(n => Number(n.replace(/,/g, '')));
   assert.ok(o[0] < answer.helped[0] && o[1] > answer.helped[1]);
 });
 
 test('every problem the code can give has words', () => {
   for (const id of ['cluster', 'impossible', 'too-coarse', 'wrong-method', 'not-an-interval', 'ratio-outside']) assert.ok(W.problems[id], id);
   assert.equal(W.problems.odds, undefined);
+});
+
+test('a group where nobody had the outcome keeps a base people can read', () => {
+  const s = W.say.fullHeadline({ people: 200, risk: [0.2, 0.2], treated: [0, 0], names: B.groupNames.own, exact: true });
+  assert.match(s, /20 in every 100 in the comparison group, and 0 in every 100/);
 });

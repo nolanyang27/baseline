@@ -104,7 +104,7 @@
   }
 
   const reasons = {
-    'adjusted': 'the study adjusted its figure for age or other differences',
+    'adjusted': 'the figure may be adjusted for age or other differences',
     'few-events': 'fewer than 100 people in the study had the outcome',
     'lopsided': 'the interval was made with a different method',
     'no-pair': 'no pair of counts fits both the headline and the interval exactly'
@@ -214,7 +214,7 @@
         if (!odds && p > 0.2) reach.push(1 - Math.pow(1 - p, r) - p); // a hazard ratio, when the outcome is common
       }
       const ends = reach.map(d => Math.abs(d) * 10000);
-      return 'This range covers rounding and the formulas, not chance. By the study\u2019s own interval, the true effect could be about ' +
+      return 'This range covers rounding and the formulas, not chance. By the study\u2019s own interval, the true effect could be from ' +
         near(Math.min(...ends)) + ' to ' + near(Math.max(...ends)) + ' in every 10,000.';
     },
     notTrial: 'Baseline was tested on randomized trials, and this story doesn\u2019t say it was one. So the difference may have another cause.',
@@ -257,7 +257,7 @@
         return 'In a study of ' + whole(o.people) + ' people, ' + outcome + ' happened to either ' + eitherShare(o.parts.map(p => p.risk)) + ' ' + o.names.comparison +
           '. Whichever it was, ' + say.band({ helped: o.helped }, o.claim, o.names) + '.';
       }
-      const base = baseFor(Math.min(o.risk[0], o.treated[0])); // one base for both, so they compare
+      const base = baseFor(Math.min(...[o.risk[0], o.treated[0], 1].filter(v => v > 0))); // one base for both, so they compare
       const a = share(o.risk[0], o.risk[1], base), b = share(o.treated[0], o.treated[1], base);
       return 'In a study of ' + whole(o.people) + ' people, ' + outcome + ' happened to ' + (o.exact ? '' : 'about ') + a + ' ' + o.names.comparison +
         ', and ' + (o.exact ? '' : 'about ') + b + ' ' + o.names.treated + '.';
