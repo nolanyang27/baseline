@@ -60,6 +60,8 @@
   // The right word for the wrong thing: an illness that came back or got worse, or another one with the same name
   const LATER = /^(?:['\u2019]s)?[\s-]*(?:recurr\w+|relaps\w+|return\w*|com(?:es?|ing) back|complications?|spread\w*|metasta\w+|progress\w*|hospitali[sz]\w+|hospital (?:stays?|visits?|admissions?)|flare\w*|symptoms?|severity)\b/i;
   const ELSE = /\b(?:(?:recurrence|recurring|recurrent|relapse|return|complications?|spread|progression|symptoms?) (?:of|from) (?:the |an? )?|hemorrhagic |adult |recurrent |second |another |repeat |type 1 |type one |type I |gestational |mini[- ]|heat[- ]?|bird |avian |swine |stomach |keto )$/i;
+  const HABIT = /\b(?:cuts?|cutting|lower(?:s|ed)?|reduc(?:e|es|ed|ing)|rais(?:e|es|ed)|increas(?:e|es|ed)|boosts?|prevent(?:s|ed)?|less|more|(?:risk|odds|chances?|likelihood|rates?) of)(?: (?:teens?|teenagers?|youth|student|underage|school|high school|middle school))* $/i;
+  const STAYS = /\b(?:cuts?|lowers?|reduces?|prevents?|fewer|less)\b.*\bhospital/i;
   const SICK = /\b(?:high-risk|at (?:high|higher|increased) risk|(?:people|adults|patients|wom[ae]n|m[ae]n|those) (?:with|who (?:have|had)|living with)|patients|survivors?|family history)\b/i;
   function role(rate, text) {
     if (rate.only) return 'changed';
@@ -70,7 +72,9 @@
       const before = text.slice(0, m.index), after = text.slice(m.index + m[0].length);
       if (rate.self) { found.add(/^[\s-]*(?:deaths?|mortality)\b/i.test(after) ? 'dead' : LATER.test(after) || AFTER_WHO.test(after) || /^ in remission/i.test(after) ? 'who' : 'changed'); continue; }
       if (/^[\s-]*(?:deaths?|mortality|fatalit\w+)\b/i.test(after) || DEAD.test(before)) found.add('dead');
-      else if (rate.id === 'flu-hospital' && !ELSE.test(before)) found.add(/^[\s-]*hospital/i.test(after) || /hospitali[sz]\w+ (?:for|from|with)(?: the)? $/i.test(before) ? 'changed' : AFTER_WHO.test(after) ? 'who' : '');
+      // A habit such as vaping is mostly what raises a risk. It's what changed only when the headline says it went up or down
+      else if (rate.habit) found.add(MOVED.test(after) && !AFTER_WHO.test(after) || HABIT.test(before) ? 'changed' : 'who');
+      else if (/^(?:flu-hospital|rsv-babies)$/.test(rate.id) && !ELSE.test(before)) found.add(/^[\s-]*hospital/i.test(after) || /hospitali[sz]\w+ (?:for|from|with)(?: the)? $/i.test(before) ? 'changed' : AFTER_WHO.test(after) && !STAYS.test(after) ? 'who' : '');
       else if (BEFORE_WHO.test(before) || LATER.test(after) || ELSE.test(before)) found.add('who');
       else if (/^ (?:risks?|rates?|cases|odds|chances?|danger|incidence)\b/i.test(after) || RISK_OF.test(before)) found.add('changed');
       else if (AFTER_WHO.test(after)) found.add('who');
@@ -133,7 +137,7 @@
   // Other illnesses the headline names, which this number leaves out
   function also(rate, text) {
     const names = new Set(B.usual.filter(r => !r.only && r.id !== rate.id && (r.kind || r.id) !== (rate.kind || rate.id) && ['changed', ''].includes(role(r, text)))
-      .map(r => (r.kind || r.name).replace(/^(?:First|A) /, '').replace(/[,(].*$/, '').trim()).map(n => /^(?:ADHD|Parkinson)/.test(n) ? n : n[0].toLowerCase() + n.slice(1)));
+      .map(r => (r.kind || r.name).replace(/^(?:First|A) /, '').replace(/[,(].*$/, '').trim()).map(n => /^(?:[A-Z]{2}|Parkinson)/.test(n) ? n : n[0].toLowerCase() + n.slice(1)));
     return names.size && !rate.self && 'The headline also names ' + [...names].join(' and ') + ', and this number leaves that out.';
   }
   // Percentages that aren't about how many people get ill, so no usual rate fits them
@@ -249,7 +253,7 @@
     $('usual-not').hidden = !bad;
     if (bad) {
       text('usual-not', got.problem === 'too-low' ? 'This study can\u2019t have had the usual rate. In a study this size, ' + now.change + '% ' + (/^higher/.test(now.direction) ? 'more' : 'less') + ' means at least ' + whole(now.least) + ' in every 10,000. The usual rate would give ' + (got.gap[1] < 1 ? 'less than 1' : 'about ' + span(got.gap.map(n => n >= 10 ? Math.round(n) : n))) + '. So its people were at higher risk, or it ran for longer than a year. Ask for its 95% interval, or its count.' : got.problem === 'deaths' ? 'The headline is about deaths from it. Baseline\u2019s rate counts people who get it, so it would give a wrong number here. Ask how many die of it, with and without.' : got.problem === 'change' ? 'Baseline can\u2019t work with that percentage. Check it in the headline.' :
-        got.problem === 'already-common' ? /pregnancy/.test(rate.over) ? 'About ' + span(rate.count.map(n => n / rate.per * 100)) + ' in every 100 pregnancies already end this way. Raising a rate this common could overstate it, so ask for the study\u2019s own two numbers. ' + rate.serious : 'About ' + span(rate.count.map(n => n / rate.per * 100)) + ' in every 100 ' + rate.group + ' have this' + (rate.over ? ' in ' + rate.over.replace(/^(1|one|a) year$/, 'any one year') : '') + ', and that counts the people the headline is warning about. Raising a rate this common could overstate it, so ask for the study\u2019s own two numbers. ' + rate.serious : 'At this rate the headline would mean more people than there are, so the study\u2019s rate must be lower.');
+        got.problem === 'already-common' ? /pregnancy/.test(rate.over) ? 'About ' + span(rate.count.map(n => n / rate.per * 100)) + ' in every 100 pregnancies already end this way. Raising a rate this common could overstate it, so ask for the study\u2019s own two numbers. ' + rate.serious : 'About ' + span(rate.count.map(n => n / rate.per * 100)) + ' in every 100 ' + rate.group + (rate.habit ? ' already vape' : ' have this') + (rate.over ? ' in ' + rate.over.replace(/^(1|one|a) year$/, 'any one year') : '') + ', and that counts the people the headline is warning about. Raising a rate this common could overstate it, so ask for the study\u2019s own two numbers. ' + rate.serious : 'At this rate the headline would mean more people than there are, so the study\u2019s rate must be lower.');
       for (const el of $('usual-out').parentNode.querySelectorAll('[data-always]')) el.hidden = false; // the question still helps
       text('usual-question', plainly(now.text));
       now.people(DARK);
