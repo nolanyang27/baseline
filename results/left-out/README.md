@@ -2,6 +2,16 @@
 
 Rule and goals written January 1, 2027, before any of the 16 papers was opened. Changes go in the log at the bottom.
 
+## The result
+10 of the 16 papers could be checked. **The counted share was inside Baseline's answer for 9 of the 10**, and the counted difference for 7 of the 8 where the interval shows a clear one. Both goals were met. On the same 10, the standard formula for each kind of ratio gets 4, with narrower ranges. One fixed range for every trial, as wide as Baseline's typical one and placed with hindsight, gets 5. Counting each trial once, the high end of Baseline's range is typically 1.46 times the low end.
+
+- The miss is place 64, a pilot trial of krill oil with 40 people. Baseline gave two ranges, and the paper's 40% is in neither.
+- The difference it missed is place 115. The paper counted 162 fewer per 10,000, and Baseline said 1,619 to 3,493 fewer.
+- Four of the 9 have wide answers, spanning 30 percentage points or more: places 6, 11, 49 and 115. Being inside those says less.
+- Six papers say nothing either way. Four weren't read, because their publishers reserve text and data mining (places 7, 21, 26 and 92). Place 87's supplement prints a count, which wasn't used because of its license. Place 124 gives no usable count.
+
+Every trial is in [score.md](score.md), the counts are in [counts.csv](counts.csv), and the words they come from are in [quotes.md](quotes.md). The answers were published in commit bf77b01, before any paper was opened. It's a small set, and it isn't added to the others. No person has reviewed the marks.
+
 ## The question
 Some trial summaries print a ratio and a 95% interval and never say how common the outcome was in the comparison group. That's the case Baseline is made for. When the full paper is opened, is the count in it inside Baseline's answer?
 
@@ -53,3 +63,7 @@ node results/left-out/run.js score results/left-out/counts.csv
 ```
 
 ## Log
+- January 1, 2027, 08:28 UTC, after the papers were read and before any count was seen here or set against an answer. Two papers needed a ruling:
+  - Place 64 prints a percentage for each group and no counts. Rule 4 applies, with the 20 people per group the paper says were analyzed.
+  - Place 87 prints no event counts. Its supplement does, but its license doesn't allow text and data mining, so it isn't used. That's a departure from rule 6, which counts the supplement and says nothing about licenses. The paper carries the same license line, which was noticed only after it had been read. None of its numbers are used beyond its public summary.
+- January 1, 2027, 08:32 UTC, after the score. A recount with separate code gives the same score, and its check of all 10 counts against the papers found no difference. The wording changed in three places: "not read" and "count not used" say why five papers have no count here, where the files first said "couldn't open" and "no usable count", and four wide answers are named instead of two. No answer, count or mark changed.

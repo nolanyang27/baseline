@@ -15,6 +15,7 @@
   <link rel="preload" href="assets/SchibstedGrotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="city/own.css">
   <link rel="stylesheet" href="city/page.css">
+  <link rel="stylesheet" href="city/left-out.css">
   <link rel="stylesheet" href="city/city.css">
 </head>
 <body>
@@ -274,7 +275,13 @@
   <div class="studies">
     <canvas id="studies" role="img" aria-label="A street at night with 100 windows, one for each trial summary. 51 are lit because the summary gives the starting risk. Of the 49 dark ones, 28 light up again because Baseline can be used, and 21 stay dark."></canvas>
     <h3>Of 100 trial summaries that print a ratio and a 95% interval, 49 don’t give the starting risk. <b>Baseline can be used on 28 of those.</b></h3>
-    <p>These are the first 100 that qualified from June 2026, not a random sample. Baseline’s answers on the 28 weren’t checked against the papers. No person has reviewed the marks. <a href="https://github.com/nolanyang27/baseline/blob/main/results/interval-count/README.md" rel="noopener">How they were counted</a></p>
+    <p>These are the first 100 that qualified from June 2026, not a random sample. No person has reviewed the marks. <a href="https://github.com/nolanyang27/baseline/blob/main/results/interval-count/README.md" rel="noopener">How they were counted</a></p>
+  </div>
+  <div class="sealed" id="sealed">
+    <h3>Baseline answered first. Then the papers were opened, and <b>9 of the 10 that could be checked were inside.</b></h3>
+    <p class="sealed-key"><span><i></i>Baseline’s answer for the starting risk</span> <span><b></b>What the paper counted</span></p>
+    <ol id="sealed-list"></ol>
+    <p class="sealed-foot">Of the 28, 16 have a free paper, and Baseline’s answers for all 16 were published before any was opened. Five of those don’t allow text and data mining and one gives no count. Four of the nine answers are wide, 30 points or more. On these 10, the standard formulas get 4. No person has reviewed the marks. <a href="https://github.com/nolanyang27/baseline/blob/main/results/left-out/README.md" rel="noopener">All 16, and the rules</a></p>
   </div>
   <div class="why-drugs">
     <p class="big">In one trial, plain numbers changed the choice.</p>
@@ -438,6 +445,7 @@
   <script defer src="js/results.js"></script>
   <script defer src="js/second.js"></script>
   <script defer src="js/page-data.js"></script>
+  <script defer src="js/left-out.js"></script>
   <script defer src="js/page.js"></script>
   <script defer src="js/width.js"></script>
 </body>

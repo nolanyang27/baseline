@@ -1,0 +1,25 @@
+/* Baseline's sealed answers as lit windows on ten streets, one window for each 2 in 100, and the paper's count as a pin */
+.low .sealed{margin-top:clamp(56px,8vh,104px)}
+.low .sealed h3{max-width:20.5em;font-weight:800;font-size:clamp(28px,min(3.3vw,5.4vh),56px);line-height:1.06;letter-spacing:-.032em;text-wrap:pretty}
+.low .sealed h3 b{font-weight:inherit;color:var(--gold)}
+.low .sealed-key{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:24px;color:var(--muted)}
+.low .sealed-key span{display:flex;align-items:center;gap:10px}
+.low .sealed-key i{width:30px;height:18px;background:repeating-linear-gradient(90deg,var(--gold) 0 7px,transparent 7px 10px)}
+.low .sealed-key b{width:4px;height:24px;border-radius:2px;background:#fff}
+.low #sealed-list{margin-top:14px}
+.low #sealed-list li{display:grid;grid-template-columns:minmax(0,19em) minmax(0,1fr) 15.5em;gap:4px clamp(18px,2.2vw,36px);align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.low .sealed-name{font-weight:650;line-height:1.25}
+.low .sealed-street{position:relative;height:30px}
+.low .sealed-street::before,.low .sealed-street i{content:"";position:absolute;inset:4px 0;-webkit-mask:repeating-linear-gradient(90deg,#000 0 1.4%,transparent 1.4% 2%);mask:repeating-linear-gradient(90deg,#000 0 1.4%,transparent 1.4% 2%)}
+.low .sealed-street::before{background:#1a2444}
+.low .sealed-street i{background:var(--gold);clip-path:inset(0 var(--b) 0 var(--a))}
+.low .sealed-street b{position:absolute;top:0;width:3px;height:30px;margin-left:-1.5px;border-radius:2px;background:#fff;box-shadow:0 0 0 1.5px var(--night)}
+.low .is-out .sealed-street i{background:var(--red)}
+.low .sealed-says{display:flex;justify-content:space-between;gap:12px;color:var(--muted);line-height:1.25}
+.low .sealed-says strong{color:var(--paper);white-space:nowrap}
+.low .is-out .sealed-says strong{color:#ff8a7f}
+.low .sealed-foot{margin-top:22px;max-width:60em;color:var(--muted)}
+@media(max-width:999px){
+  .low #sealed-list li{grid-template-columns:minmax(0,1fr);padding:12px 0}
+  .low .sealed-says{justify-content:flex-start;flex-wrap:wrap;gap:0 14px}
+}

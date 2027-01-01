@@ -93,7 +93,7 @@ What does 16 stand against? [A comparison](results/compare/README.md), worked ou
 
 How often is the interval there when the starting risk isn't? In [100 trial summaries from June 2026](results/interval-count/README.md) that print a ratio and a 95% interval, 49 don't give the starting risk, and Baseline can be used on 28 of those. They're the first 100 that qualified, not a random sample. No person has reviewed the marks.
 
-Is Baseline right on summaries like those? 16 of the 28 have a free full paper. [Its answers for all 16](results/left-out/README.md) were published, with the rule and the goals, before any of those papers was opened. The papers' counts come next.
+Is Baseline right on summaries like those? 16 of the 28 have a free full paper. [Its answers for all 16](results/left-out/README.md) were published, with the rule and the goals, in commit bf77b01, before any of those papers was opened. 10 could then be checked, and the paper's count was inside the answer for 9 of the 10. Four of those 9 answers span 30 points or more, so they say less. The other 6 papers couldn't be used: 4 publishers and one license reserve text and data mining, and one paper gives no usable count. On the same 10, the standard formulas get 4, and the best single range for every trial, picked with hindsight, gets 5. It's a small set, and it isn't added to the others.
 
 <details>
 <summary>The first version, and the checks made while building it</summary>
@@ -139,11 +139,9 @@ The eighteen were sealed, not blind: whoever collected them knew the method. The
 
 ## Limits and the next test
 
-- No class, student or reporter has tried Baseline yet.
-- Every trial in its tests was randomized, so it isn't known how it does on studies that only observe people.
-- On the 20 new trials, 3 landed outside and 1 was turned down. A range covers rounding and the formulas, not chance.
+No class, student or reporter has tried Baseline yet. Every trial in its tests was randomized, so how it does on studies that only observe people is unknown. Its ranges cover rounding and formulas, not chance.
 
-The next test is one health class of about 25 students. It passes if at least 8 in 10 can name the missing number in a headline they haven't seen. The [20-minute activity](class.html) and its student card are ready.
+Next test: one health class of about 25 students. It passes if at least 8 in 10 can name the missing number in a headline they haven't seen. The [20-minute activity](class.html) and its student card are ready.
 
 ## Run it
 
