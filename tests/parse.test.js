@@ -46,7 +46,7 @@ const phrasings = [
   ['cuts risk by two-thirds, 900 patients', '67', 'lower', 900, { loose: true }],
   ['1.5 times as likely in 7,000 people', '50', 'higher', 7000],
   ['A 2.5-fold increase in risk among 6,500 adults', '150', 'higher', 6500],
-  ['Risk tripled in a study of 4,000 workers', '200', 'higher', 4000, { loose: true }],
+  ['Risk tripled in a study of 4,000 workers', '200', 'higher', 4000, { within: 50 }],
   ['New treatment prevents 70% of infections in 2,200 babies', '70', 'lower', 2200],
   ['Aspirin users had a 10% increased risk of bleeding, 19,114 older adults', '10', 'higher', 19114],
   ['Fewer strokes: a 13% decrease in 25,871 Americans', '13', 'lower', 25871],

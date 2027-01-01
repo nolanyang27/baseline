@@ -108,7 +108,7 @@
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'own-btn';
-      b.textContent = f.change + '% ' + f.direction;
+      b.textContent = O.label(f);
       b.addEventListener('click', () => { $('own-change').value = f.change; $('own-direction').value = f.direction; how(); $('own-read').requestSubmit(); });
       return b;
     }));
@@ -165,6 +165,7 @@
     }
     if (r.problem === 'two-figures' && reading.figures) { message(r.words); $('own-figures-row').firstChild.focus(); return; }
     if (r.problem === 'no-people' && $('own-fields').hidden && !O.carried(reading)) { usual(false); return; } // most headlines: no interval and nothing to count, so the usual rate
+    if (r.problem === 'too-many') { usual(false); return; } // too many to count here, and the usual rate doesn't need the number
     if (r.problem) {
       if (r.box) openFields(true, r.opens);
       message(r.words, r.box ? $(BOXES[r.box]) : $('own-text'));
@@ -315,11 +316,14 @@
     text('own-risk', W.risks(got.parts, read.names));
     for (const id of ['own-paper', 'own-either', 'own-left', 'own-doubts', 'own-full', 'own-result-key']) $(id).hidden = true;
     $('own-end').hidden = false;
+    onCard = null;
     $('own-copy').hidden = true;
     people({ still: mid ? Math.round((mid[0] + mid[1]) / 2 * 10000) : 0, changed: 0, maybe: 0, kind: 'neutral' });
     if (all) keep(B.ruledOut(read.claim, [got.k], points));
     go('answer');
   }
+  let onCard = null;
+  B.onCard = () => onCard;
   function words(s) { $('own-result').className = 'own-ends is-words'; text('own-result', s); }
 
   /*
@@ -357,6 +361,7 @@
     text('own-full-text', O.sentence(read, Object.assign({}, got, { parts }), exact));
 
     const look = O.people(read, { risk: parts[0].risk, treated: parts[0].treated, helped: got.helped });
+    onCard = Object.assign({ trial: read.names.trial, from: used.interval ? 'its interval' : 'the study\u2019s count' }, look); // for the picture, in card.js
     key('own-result-key', two ? Object.assign({}, look, { still: null }) : look, parts[0]);
     people(two ? Object.assign(look, { still: 0 }) : look); // who still had it waits for the visitor's pick
     keep(B.ruledOut(read.claim, clues, points));
@@ -418,7 +423,7 @@
     city('hideSky');
     go('usual');
     B.usually.open({
-      change: f.change, direction: f.direction, text: reading.text, trial: f.trial, people: rare,
+      change: f.change, direction: f.direction, text: O.about(reading, f), trial: f.trial, people: rare,
       back: () => { if (!ranged) { home(); return; } city('sky', points); range(); },
       ask: ranged && (() => { city('sky', points); ask(); })
     });

@@ -241,3 +241,9 @@ a.go { text-decoration: none; display: inline-block; }
 @media (min-width: 761px) and (max-height: 760px) { #back .tell { max-width: 54%; } #back .tell .body { max-width: 62ch; margin-top: 10px; } #back h2 { font-size: 44px; } }
 @media (max-width: 760px) and (max-height: 760px) { #back .axis { top: 50%; } }
 @media (min-width: 761px) and (min-height: 641px) and (max-height: 760px) { #back .axis { top: 46.5%; } }
+.her-own { display: inline-flex; align-items: center; min-height: 52px; padding: 0 20px; border: 1px solid rgba(243, 241, 234, .5); border-radius: 8px; color: var(--paper); font-weight: 650; text-decoration: none; }
+.her-own:hover { background: rgba(243, 241, 234, .1); border-color: var(--paper); }
+#her-0 .her-go { gap: 12px; }
+@media (max-width: 599px) and (max-height: 780px) { [data-at=her]:has(#her[data-step="0"]) #shade { background: linear-gradient(0deg, rgba(5, 7, 18, .97) 52%, rgba(5, 7, 18, 0) 74%); } #her .what { display: none; } }
+@media (max-width: 599px) and (min-height: 781px) { [data-at=her]:has(#her[data-step="0"]) #shade { background: linear-gradient(0deg, rgba(5, 7, 18, .97) 44%, rgba(5, 7, 18, 0) 68%); } }
+[data-at=own] .bar { background: linear-gradient(rgba(7, 11, 24, .98) 78%, rgba(7, 11, 24, 0)); }

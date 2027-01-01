@@ -396,14 +396,14 @@
     const still = clamp(Math.round(p.still || 0), 0, N), changed = clamp(Math.round(p.changed || 0), 0, N - still), maybe = clamp(Math.round(p.maybe || 0), 0, N - still - changed);
     state = { type: 'people', still, changed, maybe, kind: p.kind || 'helped' };
     // a handful of people has to be findable among 10,000
-    const few = n => 1 + 3.2 * Math.exp(-n / 260), harmed = state.kind === 'harmed', plain = state.kind === 'neutral';
+    const few = n => 1 + 3.2 * Math.exp(-n / 260), harmed = state.kind === 'harmed', plain = state.kind === 'neutral' || state.kind === 'have';
     // and when thousands are lit, the sick step back so the two colors don't run together
     const many = ease(clamp((changed + still - 900) / 5000, 0, 1)), g = 1.2 * few(changed + maybe) * mix(1, .86, many), r = .44 * few(still) * mix(1, .58, many);
     for (let k = 0; k < N; k++) {
       const i = order[k];
       if (k < changed) harmed ? setAim(i, 0, 1.5 * few(changed), 0, 0) : plain ? setAim(i, 0, 0, .9 * few(changed), 0) : setAim(i, g, 0, 0, 0);
       else if (k < changed + maybe) setAim(i, -1, harmed ? 1 : 0, 0, 0); // these flicker: the range says maybe
-      else if (k < changed + maybe + still) harmed ? setAim(i, .10, .17, 0, .02) : setAim(i, 0, r, 0, 0);
+      else if (k < changed + maybe + still) harmed || state.kind === 'have' ? setAim(i, .10, .17, 0, .02) : setAim(i, 0, r, 0, 0);
       else setAim(i, 0, 0, 0, .085);
     }
   }
