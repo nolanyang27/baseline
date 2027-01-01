@@ -71,7 +71,7 @@
 .low .mini i{aspect-ratio:1/1.4;background:#100d22;box-shadow:inset 0 0 0 1px #6a5a80}.low .mini .is-lit{background:#d9a65a;box-shadow:none}
 .low .wall{position:relative;display:grid;grid-template-columns:1.12fr .94fr .94fr 1.12fr 1.06fr 1.06fr 1.12fr .94fr .94fr 1.12fr;padding:clamp(34px,4.6vh,46px) clamp(8px,1vw,16px) 0}
 .low .pane{display:block;width:100%;position:relative}
-.low .hole{display:block;margin:0 clamp(8px,.95vw,16px);height:clamp(92px,14vh,190px);border-radius:1px}
+.low .hole{display:block;margin:0 clamp(8px,.95vw,16px);height:clamp(92px,12.4vh,176px);border-radius:1px}
 .low .wall li:nth-child(n+11) .hole{margin-top:clamp(20px,2.8vh,30px)}
 .low .pane:hover .hole{box-shadow:0 0 0 3px #fff3d4,0 0 34px 6px rgba(255,200,97,.5)}
 .low .pane[aria-expanded=true] .hole{box-shadow:0 0 0 3px #fff}
@@ -84,7 +84,8 @@
 .low .tests-hint{padding-top:20px;font-weight:600;font-size:clamp(18px,1.4vw,22px)}
 .low .tests-more{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 14px}.low .tests-more .earlier[open]{flex:1 1 100%}
 .low .details-in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px clamp(24px,3vw,52px);margin-top:26px;padding-bottom:18px;color:#dfe4ef;font-size:18px}.low .details-in b{display:block;margin-bottom:6px;color:var(--paper)}
-.low .tally{position:relative;grid-column:1;margin-top:-16px;padding-bottom:40px;display:flex;justify-content:center;gap:6px 18px;font-weight:650;font-size:clamp(17px,1.36vw,24px);line-height:1.2;white-space:nowrap;letter-spacing:-.015em}
+.low .tally{position:relative;grid-column:1;width:0;min-width:100%;margin-top:-16px;padding-bottom:40px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 24px;font-weight:650;font-size:clamp(17px,1.36vw,24px);line-height:1.2;white-space:nowrap;letter-spacing:-.015em}
+.low .tally b{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 20px;flex:1 1 100%;font-weight:750;font-size:clamp(21px,min(2.1vw,4.2vh),40px);letter-spacing:-.025em;color:#fff3d4}.low .tally b i{width:.8em;height:.92em}
 .low .tally span{display:flex;align-items:center;gap:8px}
 .low .legend{display:flex;flex-wrap:wrap;gap:10px 28px;color:#dfe3ee}
 .low .legend span{display:flex;align-items:center;gap:10px}.low .tally i,.low .legend i{flex:none;width:18px;height:20px;border:2px solid #846077;background:#120e22}
@@ -98,9 +99,22 @@
 .low .earlier-pair .wall{grid-template-columns:repeat(5,minmax(0,1fr));margin:0 10px;padding:26px 8px 22px;row-gap:20px}.low [data-set=trials] .wall{grid-template-columns:repeat(6,minmax(0,1fr))!important}
 .low .earlier-pair .hole{margin:0 clamp(5px,.6vw,9px)!important;height:clamp(58px,6.4vw,88px)}
 
+/* the second test: a smaller house on its own street */
+.low.left-out{overflow:hidden;padding-top:0}
+.low .facade-left{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.34fr);gap:clamp(40px,4.6vw,100px);align-items:end;min-height:calc(100svh - 64px);margin:0 calc(50% - 50vw);padding:clamp(76px,10vh,110px) max(var(--side),calc((100vw - var(--wide))/2)) clamp(64px,9vh,92px)}
+.low .left-say{position:relative;align-self:start;text-shadow:0 0 16px rgba(7,11,24,.8)}
+.low .left-say h2{font-size:clamp(34px,min(4vw,7.4vh),66px);line-height:1;text-wrap:balance}
+.low .left-say p{margin-top:clamp(14px,2.2vh,22px);font-size:clamp(17px,1.35vw,21px);line-height:1.4;color:#e3e2ee}
+.low .left-say .left-big{margin-top:clamp(18px,3.4vh,36px);font-size:clamp(23px,min(2.35vw,4.2vh),38px);line-height:1.18;font-weight:700;letter-spacing:-.022em;color:#fff3d4;text-wrap:balance}
+.low .left-say .left-note{font-size:17px;color:var(--muted)}
+.low .facade-left .wall{grid-template-columns:repeat(4,minmax(0,1fr));padding:clamp(30px,4.4vh,44px) 12px 0}
+.low .facade-left .hole{height:clamp(62px,10.2vh,132px);margin:0 clamp(10px,1.3vw,24px)!important}.low .facade-left .wall li:nth-child(n+5) .hole{margin-top:clamp(14px,2vh,22px)!important}
+.low .facade-left .pane-plate{height:46px;margin:11px -8px 0;padding:4px 0;white-space:nowrap;letter-spacing:-.02em}.low .facade-left .pane-name{margin:0;letter-spacing:inherit}.low .facade-left .pane-says{display:block;font-size:16px;color:#cfd2e4;font-weight:600}.low .facade-left .is-in .pane-says{color:#ffd98e;font-weight:750}.low .facade-left .is-out .pane-says{color:#ff9c8f;font-weight:800}
+.low .limits{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px clamp(28px,5vw,88px);align-items:baseline;padding-top:22px}.low .limits h3{font-weight:800;font-size:clamp(24px,2.2vw,34px);letter-spacing:-.025em;line-height:1.05}.low .limits p{max-width:48em;font-size:clamp(18px,1.4vw,21px);line-height:1.45;color:#e3e2ee}
 /* an opened window */
 .low .opened{scroll-margin:80px 0 16px;position:absolute;z-index:5;width:min(392px,calc(100vw - 32px));perspective:1400px;filter:drop-shadow(0 30px 50px rgba(0,0,0,.65))}
 .low .opened-room{position:relative;padding:22px 24px 20px;border:5px solid #46547f;border-bottom-width:10px;border-radius:4px;background:radial-gradient(120% 90% at 50% 0,#ffdc92,#f9bb52 62%,#dd9230);color:#231603;animation:low-lit .35s both}
+.low .opened.is-dark .opened-room{background:linear-gradient(#171b36,#0c1022);color:var(--paper);border-color:#6a5a80}.low .opened.is-dark .scale i{background:#8b93b8}
 .low .opened.is-out .opened-room,.low .opened.is-shut .opened-room{background:linear-gradient(#111a33,#0a1021);color:var(--paper);border-color:var(--red)}
 .low .opened h4{margin:0;padding-right:36px;font-weight:800;font-size:24px;line-height:1.1;letter-spacing:-.02em}
 .low .opened p{margin-top:6px!important;font-size:17px;line-height:1.35}
@@ -214,7 +228,7 @@
   .low .run-plot canvas{height:400px}
   .low .run-read dl{grid-template-columns:1fr 1fr;row-gap:16px}.low .run-read dl>div:first-child{grid-column:1/-1;border-left:0;padding-left:0}.low .run-read dl>div:nth-child(2){border-left:0;padding-left:0}
   .low .run-foot p{margin-left:0}
-  .low .facade-big{padding-top:72px}.low .facade-big .wall{grid-template-columns:repeat(3,minmax(0,1fr));margin:0 -12px;padding:30px 5px 0}.low .facade-big .hole{height:98px;margin:0 8px}.low .facade-big .wall li:nth-child(n+4) .hole{margin-top:20px}.low .facade-big .pane-plate{height:64px;padding:4px 0}.low .door{display:block;margin:20px 8px 0;height:98px}.low .tally{white-space:normal;display:grid;grid-template-columns:auto auto;justify-content:center}
+  .low .facade-big{padding-top:72px}.low .facade-big .wall{grid-template-columns:repeat(3,minmax(0,1fr));margin:0 -12px;padding:30px 5px 0}.low .facade-big .hole{height:98px;margin:0 8px}.low .facade-big .wall li:nth-child(n+4) .hole{margin-top:20px}.low .facade-big .pane-plate{height:64px;padding:4px 0}.low .door{display:block;margin:20px 8px 0;height:98px}
   .low .facade-big .sign{font-size:21vw}.low .then{grid-template-columns:1fr}.low .earlier-pair{grid-template-columns:1fr}
   .low #stories{display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:min(70vw,290px);gap:14px 10px;margin:14px calc(-1*var(--side)) 0;padding:10px var(--side) 34px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#846077 transparent}.low #stories li{--drop:0px!important}.low #stories .claim,.low #stories .no .claim{font-size:21px}.low #stories a{padding:13px 15px 15px}
   .low .strip{height:74px;padding:0 10px;margin-bottom:56px;position:relative}.low .strip b{font-size:46px}.low .strip span,.low .strip-b span{position:absolute;left:0;top:calc(100% + 4px);width:calc(100vw - 2*var(--side));color:#cfd5e3;font-size:17px;font-weight:500}
@@ -224,3 +238,6 @@
 @media(prefers-reduced-motion:reduce){.low *,.low *::before,.low *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 @media(max-width:1439px){.low .facade-big .pane-name{display:block;margin:0 -7px;letter-spacing:-.03em}}
 @media(min-width:621px) and (max-width:1279px){.low .facade-big .pane-plate{height:82px}}
+@media(max-width:1279px){.low .facade-left{grid-template-columns:1fr;gap:36px}}
+@media(max-width:999px){.low .limits{grid-template-columns:1fr}}
+@media(max-width:620px){.low .facade-left{min-height:0;padding-top:64px}.low .facade-left .wall{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 -8px}.low .facade-left .hole{height:88px;margin:0 16px!important}.low .facade-left .wall li:nth-child(n+3) .hole{margin-top:22px!important}}
