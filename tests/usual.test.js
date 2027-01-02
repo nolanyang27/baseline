@@ -269,3 +269,9 @@ test('smoking as a comparison, and serious RSV, are read for what they are', () 
   assert.equal(U.named('New RSV shot 82% effective at preventing severe illness in babies')[0].id, 'rsv-babies');
   assert.equal(U.otherAge(rate('flu-hospital-5-17'), 'Flu shot cuts risk of flu hospitalization by 41% in kids'), '');
 });
+
+test('a reply to send carries the number, whose rate it is, the cautions, the source and a link', () => {
+  const rate = B.usual.find(r => r.illness === 'bowel cancer'), card = { title: 'At the usual rate for bowel cancer, that means', number: '6.8 more', unit: 'in every 100,000 people, in 1 year.', pair: '37.6 usually, 44.4 with 18% more.' };
+  const s = B.usually.reply(card, rate, 'Bacon raises colon cancer risk 18%.', 'This may be a link, not a cause.', 'https://x.test/#headline=a');
+  for (const part of ['\u201cBacon raises colon cancer risk 18%\u201d', 'At the usual rate for bowel cancer, that\u2019s 6.8 more in every 100,000 people, in 1 year (37.6 usually, 44.4 with 18% more). ' + rate.serious, 'not this study\u2019s own number. This may be a link', 'don\u2019t start or stop a medicine', rate.source, rate.url, 'https://x.test/#headline=a']) assert.ok(s.includes(part), part);
+});

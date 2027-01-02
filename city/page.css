@@ -243,6 +243,7 @@
 @media(prefers-reduced-motion:reduce){.low *,.low *::before,.low *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 @media(max-width:1439px){.low .facade-big .pane-name{display:block;margin:0 -7px;letter-spacing:-.03em}}
 @media(min-width:621px) and (max-width:1279px){.low .facade-big .pane-plate{height:82px}}
+@media(min-width:1000px) and (max-width:1279px){.low .facade-big .pane-name{margin:0 -4px;font-size:15px}}
 @media(max-width:1279px){.low .facade-left{grid-template-columns:1fr;gap:36px}}
 @media(max-width:999px){.low .limits,.low .together,.low .real{grid-template-columns:minmax(0,1fr)}}@media(max-width:600px){#real-wall{grid-template-columns:repeat(10,minmax(0,1fr))}}
 @media(max-width:620px){.low .facade-left{min-height:0;padding-top:64px}.low .facade-left .wall{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 -8px}.low .facade-left .hole{height:88px;margin:0 16px!important}.low .facade-left .wall li:nth-child(n+3) .hole{margin-top:22px!important}}

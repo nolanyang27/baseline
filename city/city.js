@@ -631,10 +631,11 @@
     requestAnimationFrame(tick);
     const dtReal = (ms - last) / 1000, dt = clamp(dtReal, 0, .05), now = ms / 1000;
     last = ms;
-    step(dt, now);
-    draw();
+    // Before drawing: changing the detail resizes the canvas, which clears it, and it has to be filled again in the same frame
     frames++;
     if (!City.fixed && frames > 20 && document.visibilityState === 'visible' && dtReal < .5) pace(dtReal);
+    step(dt, now);
+    draw();
     for (const f of City.onframe) f(now);
   }
   function step(dt, now) {

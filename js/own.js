@@ -64,6 +64,9 @@
     aim();
     const at = focus || part(name).querySelector('[tabindex="-1"]');
     if (at) at.focus({ preventScroll: true });
+    land(name);
+  }
+  function land(name) {
     // When the top of the card is out of sight, a new step starts where it can be seen
     const top = box.querySelector('.own-card').getBoundingClientRect().top;
     // On a phone or an upright tablet the sky is above the card, so the steps about the stars start with the sky in view.
@@ -71,7 +74,7 @@
     if (top < innerHeight * Math.max(0, sky - .02) || !phone && top > 96 && bottom > innerHeight) scrollBy({ top: top - (sky ? innerHeight * sky : phone ? innerHeight * .25 : 88), behavior: still.matches ? 'instant' : 'smooth' });
   }
   function message(s, input) {
-    $('own-study').hidden = true;
+    $('own-study').hidden = $('own-said').hidden = true;
     for (const f of box.querySelectorAll('[aria-invalid]')) f.removeAttribute('aria-invalid');
     for (const m of box.querySelectorAll('[data-message]')) { m.hidden = !s || m.closest('.own-step').hidden; m.textContent = s || ''; }
     if (input) { input.setAttribute('aria-invalid', 'true'); input.focus(); }
@@ -155,7 +158,19 @@
   $('own-text').addEventListener('input', e => { linked(false); readIt(); openFields(false); if (/paste|drop/i.test(e.inputType || '')) $('own-read').querySelector('.own-go[type=submit]').scrollIntoView({ block: 'nearest', behavior: still.matches ? 'instant' : 'smooth' }); });
   $('own-text').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('own-read').requestSubmit(); } });
   $('own-edit').addEventListener('click', () => { message(''); openFields($('own-edit').getAttribute('aria-expanded') === 'false'); });
-  $('own-fields').addEventListener('input', () => { how(); message(''); });
+  $('own-fields').addEventListener('input', () => { if (!$('own-trial').checked) reading.said = false; how(); message(''); });
+  // One total and an interval: the group sizes are missing. A randomized trial nearly always splits people in half.
+  const halves = said => {
+    reading.said = said;
+    const f = O.fields(reading);
+    $('own-nt').value = f.nt; $('own-nc').value = f.nc; $('own-trial').checked = said;
+  };
+  const askTrial = words => {
+    const maybe = O.couldBeTrial(reading);
+    message(words + (maybe ? ' ' + W.problems['maybe-trial'] : ''), $('own-nt'));
+    $('own-said').hidden = !maybe;
+  };
+  $('own-said').addEventListener('click', () => { halves(true); openFields(false); how(); $('own-read').requestSubmit(); });
 
   const NARROW = $('own-narrow').textContent;
   $('own-read').addEventListener('submit', e => {
@@ -179,7 +194,7 @@
     if (r.problem === 'too-many') { usual(false); return; } // too many to count here, and the usual rate doesn't need the number
     if (r.problem) {
       if (r.box) openFields(true, r.opens);
-      message(r.words, r.box ? $(BOXES[r.box]) : $('own-text'));
+      if (r.problem === 'uneven') askTrial(r.words); else message(r.words, r.box ? $(BOXES[r.box]) : $('own-text'));
       return;
     }
     // Sizes that aren't plain are a guess. They go in the boxes, and the next press says they're right.
@@ -205,6 +220,8 @@
     const counted = clue ? '' : O.eventsMean(reading, read);
     $('own-events').hidden = !counted;
     text('own-events', counted);
+    $('own-asking').hidden = !!clue || !!example(); // with an interval in hand, that comes first
+    text('own-asking-text', toAsk());
     text('own-cant', clue ? 'The percentage alone can\u2019t tell you.' : 'You can\u2019t tell from this headline.');
     text('own-narrow', clue && clue !== held ? 'Your headline gives the 95% interval, and that narrows this.' : NARROW);
     if (!got || got.problem) { range(true); return; }
@@ -303,7 +320,7 @@
       held = $('own-clue').value;
       go('read');
       $('own-nt').value = $('own-nc').value = '';
-      openFields(true, ['nt', 'nc']); how(); message(got.words, $('own-nt'));
+      openFields(true, ['nt', 'nc']); how(); askTrial(got.words);
       return;
     }
     if (got.problem) { message(got.words, $('own-clue')); return; }
@@ -463,14 +480,18 @@
     go('usual');
     B.usually.open({
       change: f.change, direction: f.direction, size: O.size({ change: f.change, direction: f.direction, upTo: reading.upTo && f.change === reading.change }), text: O.crisis(reading.text) ? reading.text : O.about(reading, f), trial: f.trial, people: rare, least: ranged && all && all.least ? all.least.helped : 0, // the study's size says it can't be fewer
+      whole: reading.text, link: () => reading.text ? L.make(location.href, { headline: reading.text }) : '',
       back: () => { if (!ranged) { home(); return; } city('sky', points); range(); },
       ask: ranged && (() => { city('sky', points); ask(); })
     });
+    land('usual'); // its words are in now, and on a phone they make the card taller
   }
 
   let from = '';
+  // A study that isn't a trial rarely has two equal groups, so the question doesn't guess at the size
+  const toAsk = () => (read.claim.equalAssumed && !read.names.trial ? say.questionOpen : say.question(read.claim)).replace('had the outcome', read.names.had) + ' ' + say.questionMore;
   function ask() {
-    text('own-question', say.question(read.claim).replace('had the outcome', read.names.had) + ' ' + say.questionMore);
+    text('own-question', toAsk());
     text('own-last', O.last(read, all));
     go('ask');
   }
@@ -489,11 +510,14 @@
     answer(Object.assign(got, { sample }), [got.clue]);
   }
 
+  const sends = matchMedia('(pointer: coarse)').matches && !!navigator.share; // a phone opens its own share sheet
   for (const b of box.querySelectorAll('[data-copy]')) {
+    if (b.dataset.share && sends) b.textContent = b.dataset.share;
     const label = b.textContent;
     b.addEventListener('click', async () => {
       const el = $(b.dataset.copy);
       let done = false;
+      if (b.dataset.share && sends) { try { await navigator.share({ text: el.textContent }); return; } catch (e) { if (e.name === 'AbortError') return; } }
       try { await navigator.clipboard.writeText([el.textContent, b.dataset.more].filter(Boolean).join(' ')); done = true; } catch (e) {
         getSelection().selectAllChildren(el);
         try { done = document.execCommand('copy'); } catch (e2) { done = false; }
@@ -525,6 +549,7 @@
     openFields(false);
     for (const [k, id] of Object.entries(BOXES)) if (k in v) { if (typeof v[k] === 'boolean') $(id).checked = v[k]; else $(id).value = v[k]; }
     told = sized = !!(v.nt && v.nc);
+    if (v.trial && O.uneven(reading) && !sized) halves(true); // the sender said it was a randomized trial
     how();
     linked(!!v.headline && !example()); // the page's own trials are real
     if (!v.headline && !v.change) { $('own-text').focus({ preventScroll: true }); return; }

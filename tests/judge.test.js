@@ -553,3 +553,18 @@ test('people who skipped, refused or missed a treatment are the group without it
   assert.equal(B.counts.read('5% got flu after turning down the shot, 4% after getting it').had, 'got flu');
   const q = B.counts.read('20% of parents refused the vaccine vs 10% of nurses'); assert.ok(!q || !q.clear); // refusing is what happened here
 });
+
+test('one total and an interval: a visitor who says it was a randomized trial gets an answer', () => {
+  const O = B.own, text = 'Blood pressure drug reduces stroke risk by 25% (95% CI 0.64 to 0.89) in 9,361 people', r = B.parse(text);
+  assert.equal(O.check(r, O.fields(r)).problem, 'uneven');
+  r.said = true;
+  const f = Object.assign(O.fields(r), { trial: true }), c = O.check(r, f);
+  assert.deepEqual([f.nt, f.nc], ['4,680', '4,681']); assert.equal(c.problem, undefined); assert.equal(c.kind, 'helped'); assert.equal(c.claim.equalAssumed, true);
+  assert.match(O.how(f, r), /You said it was a randomized trial, so this assumes two equal groups/);
+  assert.deepEqual(O.interval('0.64 to 0.89', c).parts[0].helped.map(Math.round), [150, 196]);
+});
+
+test('brain power, focus and skills are scores, not risks', () => {
+  for (const s of ['Creatine boosts brain power by 24%', 'Coffee boosts focus by 15%, study of 200 people finds', 'Yoga improves flexibility by 35%', 'New app improves reading skills by 40%']) assert.equal(check(s).problem, check('Creatine improves memory by 24%').problem, s);
+  assert.equal(check('Eating with a focus on vegetables cuts heart disease risk by 20%').problem, 'no-people');
+});
