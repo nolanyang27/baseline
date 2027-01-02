@@ -49,7 +49,7 @@
     const tall = innerWidth < innerHeight * .9, me = City.her(), home = [me, 0, 0, n ? 3.2 : 1.1, 1], lit = [[tall ? -.15 : -.085, .30], [.235, .34], [-.005, .44], [.34, .18], [-.11, .13], [.13, .50]].map(p => tall ? City.near(p[0] * 1.3, p[1] * (innerHeight < (n > 1 ? 800 : 720) ? .46 : .62)) : City.near(...p));
     const red = (i, k) => [i, 0, 12 * (k || 1), 0, 0], tag = (key, i, words) => { mark(key + 'g', '', pinTo(() => City.at(i), .5, .5, 0, 3), 'mark glow' + (/hers/.test(key) ? ' is-hers' : '')); mark(key, words, pinTo(() => City.at(i), .5, 1, 0, -12), 'mark mid'); };
     // where the city isn't 3D her window is a picture, and it shrinks back into its place
-    const spot = City.at(me); $('her-pic').style.setProperty('--x', spot[0] * 100 + '%'); $('her-pic').style.setProperty('--y', spot[1] * 100 + '%');
+    if (n) { const spot = City.at(me); $('her-pic').style.setProperty('--x', spot[0] * 100 + '%'); $('her-pic').style.setProperty('--y', spot[1] * 100 + '%'); }
     $('her-old').classList.toggle('is-now', n > 1); $('her-new').classList.toggle('is-now', n > 1);
     if (n === 0) { City.few([home]); if (City.visit) City.visit(me, fast || was < 0 ? .01 : 2.6, .38); else City.go('story'); return; }
     const from = was === 0 ? 2600 : 300;

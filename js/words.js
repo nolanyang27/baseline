@@ -302,6 +302,7 @@
       const low = people(r.least), high = people(r.most);
       return [ask, answer, (low === high ? low : low + ' to ' + high) + (claim.direction === 'higher' ? ' more' : ' fewer')];
     },
+    questionOpen: 'How many people were in the comparison group, how many of them had the outcome, and over how long?',
     questionMore: 'And the same for the other group, if you have it.',
     fullHeadline(o) {
       const outcome = o.outcome || 'the outcome';

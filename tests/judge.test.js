@@ -563,3 +563,8 @@ test('one total and an interval: a visitor who says it was a randomized trial ge
   assert.match(O.how(f, r), /You said it was a randomized trial, so this assumes two equal groups/);
   assert.deepEqual(O.interval('0.64 to 0.89', c).parts[0].helped.map(Math.round), [150, 196]);
 });
+
+test('brain power, focus and skills are scores, not risks', () => {
+  for (const s of ['Creatine boosts brain power by 24%', 'Coffee boosts focus by 15%, study of 200 people finds', 'Yoga improves flexibility by 35%', 'New app improves reading skills by 40%']) assert.equal(check(s).problem, check('Creatine improves memory by 24%').problem, s);
+  assert.equal(check('Eating with a focus on vegetables cuts heart disease risk by 20%').problem, 'no-people');
+});

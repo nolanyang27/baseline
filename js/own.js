@@ -64,6 +64,9 @@
     aim();
     const at = focus || part(name).querySelector('[tabindex="-1"]');
     if (at) at.focus({ preventScroll: true });
+    land(name);
+  }
+  function land(name) {
     // When the top of the card is out of sight, a new step starts where it can be seen
     const top = box.querySelector('.own-card').getBoundingClientRect().top;
     // On a phone or an upright tablet the sky is above the card, so the steps about the stars start with the sky in view.
@@ -217,6 +220,8 @@
     const counted = clue ? '' : O.eventsMean(reading, read);
     $('own-events').hidden = !counted;
     text('own-events', counted);
+    $('own-asking').hidden = !!clue || !!example(); // with an interval in hand, that comes first
+    text('own-asking-text', toAsk());
     text('own-cant', clue ? 'The percentage alone can\u2019t tell you.' : 'You can\u2019t tell from this headline.');
     text('own-narrow', clue && clue !== held ? 'Your headline gives the 95% interval, and that narrows this.' : NARROW);
     if (!got || got.problem) { range(true); return; }
@@ -479,11 +484,14 @@
       back: () => { if (!ranged) { home(); return; } city('sky', points); range(); },
       ask: ranged && (() => { city('sky', points); ask(); })
     });
+    land('usual'); // its words are in now, and on a phone they make the card taller
   }
 
   let from = '';
+  // A study that isn't a trial rarely has two equal groups, so the question doesn't guess at the size
+  const toAsk = () => (read.claim.equalAssumed && !read.names.trial ? say.questionOpen : say.question(read.claim)).replace('had the outcome', read.names.had) + ' ' + say.questionMore;
   function ask() {
-    text('own-question', say.question(read.claim).replace('had the outcome', read.names.had) + ' ' + say.questionMore);
+    text('own-question', toAsk());
     text('own-last', O.last(read, all));
     go('ask');
   }
