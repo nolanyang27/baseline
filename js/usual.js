@@ -437,6 +437,14 @@
       !odds && rate.count[1] / rate.per >= .1 && 'If the study measured odds, the real difference is smaller.'
     ].filter(Boolean).join(' ');
   }
+  /*
+   * Something to send back to whoever shared the headline: the number, whose rate it is, every caution on the page,
+   * the source and a link that opens the same headline here.
+   */
+  function reply(card, rate, text, care, link) {
+    return ['\u201c' + String(text).trim().replace(/[.\s]+$/, '') + '\u201d', card.title.replace(/, that means$/, '') + ', that\u2019s ' + card.number + ' ' + card.unit.replace(/\.$/, '') + ' (' + card.pair.replace(/\.$/, '') + '). ' + rate.serious,
+      'That\u2019s the usual rate, not this study\u2019s own number.' + (care ? ' ' + care : ''), 'It\u2019s about groups of people, so don\u2019t start or stop a medicine because of it.', 'Source: ' + rate.source + ', ' + rate.url, link && 'Check a headline: ' + link].filter(Boolean).join('\n\n');
+  }
   // How much of the city that is. A tenth of a person can't be a window, so it says so.
   function windows(gap) {
     const [a, b] = gap;
@@ -449,7 +457,7 @@
   const belted = (rate, text) => /^car-crash/.test(rate.id) && SAFETY.test(text || '');
   const unlike = text => (text || '').replace(/\b(?:as (?:\w+ )?(?:as|much as)|equal to|equivalent (?:to|of)|like|same as|worse than|on par with|comparable to|similar to) (?:smoking |having )?(?:\w+ |\d+ )?(?:cigarettes?|smoking)\b.*$/i, '');
   const smoked = (rate, text) => (rate.id === 'lung-cancer' || rate.kind === DEATH) && /\b(?:smok\w*|non-?smok\w*|cigarettes?|vap(?:es?|ing|ers?)|tobacco)\b/i.test(unlike(text));
-  const api = B.usually = { work: usually, named, offered, question, plainly, cautions, ill, windows, span, shown, about, otherAge, clear, role, again, worse, other, sides, against, twin, pair, split, brief, mixed, alike, dies, apart, STORY };
+  const api = B.usually = { work: usually, named, offered, question, plainly, cautions, ill, windows, span, shown, about, otherAge, clear, role, again, worse, other, sides, against, twin, pair, split, brief, mixed, alike, dies, apart, reply, STORY };
   if (typeof document === 'undefined') return;
 
   /* ---------- the step on the page ---------- */
@@ -586,6 +594,7 @@
     card = { title: 'At the usual rate for ' + rate.illness + ', that means', number: say.gap + (got.higher ? ' more' : ' fewer'), unit: unit + (rate.only ? ', by the 1995 estimate' : '') + '.', pair: say.before + ' ' + usual + ', ' + say.after + ' ' + then + '.',
       tiny, city: rate.each ? city : 'Each window is one person. ' + (tiny ? 'Here it\u2019s less than one window.' : windows(got.city.gap)),
       small: (rate.lifetime ? rate.lifetime + ' ' : '') + 'Counted: ' + (/^[A-Z]{2}/.test(whose) ? whose : whose[0].toLowerCase() + whose.slice(1)) + ' Source: ' + rate.source + '. ' + care, last: 'The usual rate, not this study\u2019s. About groups of people, not about you.' };
+    text('usual-reply', reply(card, rate, now.whole || now.text, care, now.link && now.link()));
     const [low, high] = got.city.gap, one = high - low < 1e-9 && low >= 3, sure = one ? Math.round(low) : Math.floor(low + 1e-9), top = one ? sure : Math.ceil(high - 1e-9), even = got.higher ? got.city.before[0] : got.city.before[0] - low;
     const red = got.higher && !!rate.over; // red is for getting ill. Having autism or ADHD isn't that
     Object.assign(card, { red, still: tiny ? 0 : Math.round(even), changed: tiny ? 0 : sure, maybe: tiny ? 0 : top - sure, higher: got.higher });

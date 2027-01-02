@@ -475,6 +475,7 @@
     go('usual');
     B.usually.open({
       change: f.change, direction: f.direction, size: O.size({ change: f.change, direction: f.direction, upTo: reading.upTo && f.change === reading.change }), text: O.crisis(reading.text) ? reading.text : O.about(reading, f), trial: f.trial, people: rare, least: ranged && all && all.least ? all.least.helped : 0, // the study's size says it can't be fewer
+      whole: reading.text, link: () => reading.text ? L.make(location.href, { headline: reading.text }) : '',
       back: () => { if (!ranged) { home(); return; } city('sky', points); range(); },
       ask: ranged && (() => { city('sky', points); ask(); })
     });
@@ -501,11 +502,14 @@
     answer(Object.assign(got, { sample }), [got.clue]);
   }
 
+  const sends = matchMedia('(pointer: coarse)').matches && !!navigator.share; // a phone opens its own share sheet
   for (const b of box.querySelectorAll('[data-copy]')) {
+    if (b.dataset.share && sends) b.textContent = b.dataset.share;
     const label = b.textContent;
     b.addEventListener('click', async () => {
       const el = $(b.dataset.copy);
       let done = false;
+      if (b.dataset.share && sends) { try { await navigator.share({ text: el.textContent }); return; } catch (e) { if (e.name === 'AbortError') return; } }
       try { await navigator.clipboard.writeText([el.textContent, b.dataset.more].filter(Boolean).join(' ')); done = true; } catch (e) {
         getSelection().selectAllChildren(el);
         try { done = document.execCommand('copy'); } catch (e2) { done = false; }
