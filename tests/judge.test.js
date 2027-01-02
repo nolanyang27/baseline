@@ -553,3 +553,13 @@ test('people who skipped, refused or missed a treatment are the group without it
   assert.equal(B.counts.read('5% got flu after turning down the shot, 4% after getting it').had, 'got flu');
   const q = B.counts.read('20% of parents refused the vaccine vs 10% of nurses'); assert.ok(!q || !q.clear); // refusing is what happened here
 });
+
+test('one total and an interval: a visitor who says it was a randomized trial gets an answer', () => {
+  const O = B.own, text = 'Blood pressure drug reduces stroke risk by 25% (95% CI 0.64 to 0.89) in 9,361 people', r = B.parse(text);
+  assert.equal(O.check(r, O.fields(r)).problem, 'uneven');
+  r.said = true;
+  const f = Object.assign(O.fields(r), { trial: true }), c = O.check(r, f);
+  assert.deepEqual([f.nt, f.nc], ['4,680', '4,681']); assert.equal(c.problem, undefined); assert.equal(c.kind, 'helped'); assert.equal(c.claim.equalAssumed, true);
+  assert.match(O.how(f, r), /You said it was a randomized trial, so this assumes two equal groups/);
+  assert.deepEqual(O.interval('0.64 to 0.89', c).parts[0].helped.map(Math.round), [150, 196]);
+});

@@ -71,7 +71,7 @@
     if (top < innerHeight * Math.max(0, sky - .02) || !phone && top > 96 && bottom > innerHeight) scrollBy({ top: top - (sky ? innerHeight * sky : phone ? innerHeight * .25 : 88), behavior: still.matches ? 'instant' : 'smooth' });
   }
   function message(s, input) {
-    $('own-study').hidden = true;
+    $('own-study').hidden = $('own-said').hidden = true;
     for (const f of box.querySelectorAll('[aria-invalid]')) f.removeAttribute('aria-invalid');
     for (const m of box.querySelectorAll('[data-message]')) { m.hidden = !s || m.closest('.own-step').hidden; m.textContent = s || ''; }
     if (input) { input.setAttribute('aria-invalid', 'true'); input.focus(); }
@@ -155,7 +155,19 @@
   $('own-text').addEventListener('input', e => { linked(false); readIt(); openFields(false); if (/paste|drop/i.test(e.inputType || '')) $('own-read').querySelector('.own-go[type=submit]').scrollIntoView({ block: 'nearest', behavior: still.matches ? 'instant' : 'smooth' }); });
   $('own-text').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('own-read').requestSubmit(); } });
   $('own-edit').addEventListener('click', () => { message(''); openFields($('own-edit').getAttribute('aria-expanded') === 'false'); });
-  $('own-fields').addEventListener('input', () => { how(); message(''); });
+  $('own-fields').addEventListener('input', () => { if (!$('own-trial').checked) reading.said = false; how(); message(''); });
+  // One total and an interval: the group sizes are missing. A randomized trial nearly always splits people in half.
+  const halves = said => {
+    reading.said = said;
+    const f = O.fields(reading);
+    $('own-nt').value = f.nt; $('own-nc').value = f.nc; $('own-trial').checked = said;
+  };
+  const askTrial = words => {
+    const maybe = O.couldBeTrial(reading);
+    message(words + (maybe ? ' ' + W.problems['maybe-trial'] : ''), $('own-nt'));
+    $('own-said').hidden = !maybe;
+  };
+  $('own-said').addEventListener('click', () => { halves(true); openFields(false); how(); $('own-read').requestSubmit(); });
 
   const NARROW = $('own-narrow').textContent;
   $('own-read').addEventListener('submit', e => {
@@ -179,7 +191,7 @@
     if (r.problem === 'too-many') { usual(false); return; } // too many to count here, and the usual rate doesn't need the number
     if (r.problem) {
       if (r.box) openFields(true, r.opens);
-      message(r.words, r.box ? $(BOXES[r.box]) : $('own-text'));
+      if (r.problem === 'uneven') askTrial(r.words); else message(r.words, r.box ? $(BOXES[r.box]) : $('own-text'));
       return;
     }
     // Sizes that aren't plain are a guess. They go in the boxes, and the next press says they're right.
@@ -303,7 +315,7 @@
       held = $('own-clue').value;
       go('read');
       $('own-nt').value = $('own-nc').value = '';
-      openFields(true, ['nt', 'nc']); how(); message(got.words, $('own-nt'));
+      openFields(true, ['nt', 'nc']); how(); askTrial(got.words);
       return;
     }
     if (got.problem) { message(got.words, $('own-clue')); return; }
@@ -525,6 +537,7 @@
     openFields(false);
     for (const [k, id] of Object.entries(BOXES)) if (k in v) { if (typeof v[k] === 'boolean') $(id).checked = v[k]; else $(id).value = v[k]; }
     told = sized = !!(v.nt && v.nc);
+    if (v.trial && O.uneven(reading) && !sized) halves(true); // the sender said it was a randomized trial
     how();
     linked(!!v.headline && !example()); // the page's own trials are real
     if (!v.headline && !v.change) { $('own-text').focus({ preventScroll: true }); return; }

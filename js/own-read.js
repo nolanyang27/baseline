@@ -18,7 +18,11 @@
    * One total in a study that isn't a trial: of 472,377 people, 8,685 were vegetarians. With an interval the
    * answer hangs on that, so it's asked. Without one, halves give close to the widest range of any split.
    */
-  const uneven = r => r.people != null && !!(r.assumed && r.assumed.groups) && !B.isTrial(r.text || '') && !!carried(r);
+  const uneven = r => r.people != null && !!(r.assumed && r.assumed.groups) && !B.isTrial(r.text || '') && !r.said && !!carried(r);
+  // A study that watched what people already do, by its own words, so no one could have been put in a group by chance
+  const WATCHED = /\b(?:link(?:s|ed)?|tie[sd]|associat(?:ed|ion)|observational|cohort|surveys?|followed|registry|biobank|eaters|drinkers|smokers|vapers|owls|who (?:eat|ate|drink|drank|smoked?|vaped?|slee?pt?|walk(?:ed)?|skip(?:ped)?|have|had))\b/i;
+  const couldBeTrial = r => !WATCHED.test(r.text || '');
+  // r.said: the visitor says it was a randomized trial. Those nearly always aim for equal groups, so the total is split in half.
 
   const halved = (r, nt, nc) => r.people != null && !!(r.assumed && r.assumed.groups) && nc + nt === r.people && Math.abs(nc - nt) <= 1;
   /*
@@ -87,6 +91,7 @@
       : reading && reading.figures ? 'This gives ' + W.figures(reading.figures) : 'No size for the change yet';
     if (!nt && !nc) return start + (reading && reading.people != null && !reading.arm ? '. It gives ' + W.whole(reading.people) + ' people in all, not the size of each group.' : reading && reading.spare ? '. It gives more than one number of people.' : '. It doesn\u2019t say how many people were in the study.');
     if (!nt || !nc) return start + ', ' + (nt || nc) + ' people in one group. It doesn\u2019t say how many were in the other.';
+    if (typed.trial && reading && reading.said && halved(reading, plain(nt), plain(nc))) return start + '. It gives ' + W.whole(reading.people) + ' people in all. You said it was a randomized trial, so this assumes two equal groups.';
     if (typed.trial) return start + ', ' + nt + ' people treated and ' + nc + ' not, in a randomized trial.';
     if (reading && halved(reading, plain(nt), plain(nc))) return start + '. It gives ' + W.whole(reading.people) + ' people in all, so this assumes two equal groups. It doesn\u2019t say it was a randomized trial.';
     return start + (nt === nc ? ', in two groups of ' + nt : ', in groups of ' + nt + ' and ' + nc) + ' people. It doesn\u2019t say it was a randomized trial.';
@@ -614,5 +619,5 @@
     };
   }
 
-  B.own = { crisis, size, passing, asked, counted, plain, fields, how, happened, happenedTo, unit, isStudy, carried, good, bad: text => BAD.test(text), welcome, split, luck, printedRows, cut, about, label, check, unsure, eventsNote, eventsMean, look, topEnd, stops, ends, people, interval, solve, fitting, doubts, chance, key, last, sentence, answer, sampleAnswer };
+  B.own = { crisis, size, passing, asked, counted, plain, fields, how, happened, happenedTo, unit, isStudy, carried, good, bad: text => BAD.test(text), welcome, split, uneven, couldBeTrial, luck, printedRows, cut, about, label, check, unsure, eventsNote, eventsMean, look, topEnd, stops, ends, people, interval, solve, fitting, doubts, chance, key, last, sentence, answer, sampleAnswer };
 })(typeof window !== 'undefined' ? window : globalThis);

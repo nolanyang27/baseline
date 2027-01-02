@@ -83,6 +83,7 @@
     'zero': 'This headline says there was no difference, so there\u2019s nothing to count. Ask how many people were studied, because a small study can miss a real difference.',
     'blamed': 'This is an estimate of a share of cases. It doesn\u2019t say how many people get ill. Ask how it was worked out, and how many of every 10,000 people get it with and without this.',
     'uneven': 'This gives one total. In a study like this, one group can be far bigger than the other, and the answer depends on it. Type the size of each group.',
+    'maybe-trial': 'If it was a randomized trial, the groups are usually about equal.',
     'which-sizes': 'This gives more than one number of people. Type the size of each group in the two boxes, so nothing gets misread.',
     'one-group': 'One more number: how many people were in the other group? If you don\u2019t know, use the same size for both.',
     'two-figures': 'This gives more than one change. Type the one you want to check in the box marked \u201cChange,\u00a0%\u201d. Or ask how many of every 10,000 people each one happens to, with it and without it.',

@@ -900,6 +900,8 @@
       else if (out.significance === 'no' || NOT_CAUSE.test(text)) out.problem = 'no-link';
       if (out.problem) { if (out.problem !== 'no-link') out.people = out.nt = out.nc = null; return out; }
     }
+    const plainOdds = !change && /\b(?:risks?|chances?|odds)\b[^.;%]{0,60}?\b(?:is|are|was)\s+(?:about |only |just |roughly |around )?(?:1|one) in (?:an? )?(\d[\d,.]*(?: [mb]illion)?|million|billion)\b(?!\s*%)/i.exec(clear);
+    if (plainOdds) { out.problem = 'one-rate'; out.rate = '1 in every ' + plainOdds[1]; return out; }
     if (!change) { out.problem = /\d\s?(?:%|per\s?cent)(?!\s*(?:confidence|credible|CI\b))/i.test(clear) ? 'direction' : 'no-change'; return out; }
     if (REJECTED.test(clear.slice(0, change.at + change.length)) && !ABOUT_PRODUCT.test(clear.slice(0, change.at + change.length)) || /\? (?:no|nope|not really)\b/i.test(clear)) { out.problem = 'rejected'; return out; }
     if (change.several) { out.problem = 'two-figures'; if (change.figures) out.figures = change.figures; if (change.span) out.span = change.span; return out; }
